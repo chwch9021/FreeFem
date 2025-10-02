@@ -199,8 +199,7 @@ MSHMET_pMesh mesh3_to_MSHMET_pMesh(const Mesh3 &Th3) {
   return meshMSHMET;
 }
 
-MSHMET_pSol sol_mshmet(const int &dim, const int &np, const int &type, const int &size, int *typtab,
-                       const KN< double > &solutions) {
+MSHMET_pSol sol_mshmet(const int &dim, const int &np, const int &type, const int &size, int *typtab, const KN< double > &solutions) {
   static const int wrapperMetric[6] = {0, 1, 3, 2, 4, 5};
   MSHMET_pSol sol;
   int k, ia, i;
@@ -234,8 +233,7 @@ void metric_mshmet(MSHMET_pSol sol, MSHMET_Info *info, const KN< double > &metri
   static const int wrapperMetric[6] = {0, 1, 3, 2, 4, 5};
   int k, ia, i;
 
-  if(verbosity > 1)
-      cout << " info->iso " << info->iso << endl;
+  if (verbosity > 1) cout << " info->iso " << info->iso << endl;
   if (info->iso == 1) {
     cout << " info->iso 11 " << info->iso << endl;
     sol->met = (double *)M_calloc(sol->np + 1, sizeof(double), "sol->met");
@@ -266,8 +264,8 @@ void metric_mshmet_to_ff_metric(MSHMET_pSol sol, MSHMET_Info *info, KN< double >
 
   if (info->iso == 1) {
     if (verbosity > 1)
-        cout << " info->iso "
-             << " metric " << metric.N( ) << " " << sol->np << endl;
+      cout << " info->iso "
+           << " metric " << metric.N( ) << " " << sol->np << endl;
 
     // isotrope
     for (k = 1; k <= sol->np; k++) {
@@ -298,25 +296,15 @@ class mshmet3d_Op : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  int arg(int i, Stack stack, int a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  int arg(int i, Stack stack, int a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  int arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  int arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
  public:
   mshmet3d_Op(const basicAC_F0 &args) : sol(args.size( ) - 1) {
@@ -589,21 +577,13 @@ class mshmet2d_Op : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   mshmet2d_Op(const basicAC_F0 &args) : sol(args.size( ) - 1) {
@@ -676,9 +656,7 @@ class mshmet2d_Op : public E_F0mps {
   operator aType( ) const { return atype< KN_< double > >( ); }
 };
 
-basicAC_F0::name_and_type mshmet2d_Op::name_param[] = {{"loptions", &typeid(KN_< long >)},
-                                                       {"doptions", &typeid(KN_< double >)},
-                                                       {"metric", &typeid(KN_< double >)}};
+basicAC_F0::name_and_type mshmet2d_Op::name_param[] = {{"loptions", &typeid(KN_< long >)}, {"doptions", &typeid(KN_< double >)}, {"metric", &typeid(KN_< double >)}};
 AnyType mshmet2d_Op::operator( )(Stack stack) const {
   // initialisation
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;

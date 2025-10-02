@@ -78,16 +78,14 @@ const sym2 ExampleMetric< 4 >(const R2 &P) {
 }    // diagonal
 
 template<>
-const sym2 ExampleMetric< 5 >(
-  const R2 &P) {    // High anisotropy along the spiral r=k(theta+2 mu Pi), mu in {0,1,2}.
+const sym2 ExampleMetric< 5 >(const R2 &P) {    // High anisotropy along the spiral r=k(theta+2 mu Pi), mu in {0,1,2}.
   const double pi = 4 * atan(1);
   const double width = 0.006;
   const double k = 0.4 / (6 * pi);
   const double mu = 100.;
   const R2 Q = P - R2(0.5, 0.5);
   const double r = Q.norm( );
-  double theta =
-    Q.x == -r ? pi : 2 * atan(Q.y / (r + Q.x));    // theta = theta >= 0 ? theta : theta+pi;
+  double theta = Q.x == -r ? pi : 2 * atan(Q.y / (r + Q.x));    // theta = theta >= 0 ? theta : theta+pi;
 
   if (fabs(r - k * theta) <= width)
     theta = theta + 0 * pi;
@@ -165,8 +163,7 @@ const sym3 ExampleMetric3D< 3 >(const R3 &P) {    // tire bouchon...
     return sym3( );
   }
 
-  if (square(Q.x - r * cos(theta0 * Q.z)) + square(Q.y - r * sin(theta0 * Q.z)) >
-      square(r * delta0)) {
+  if (square(Q.x - r * cos(theta0 * Q.z)) + square(Q.y - r * sin(theta0 * Q.z)) > square(r * delta0)) {
     return sym3( );
   }
 

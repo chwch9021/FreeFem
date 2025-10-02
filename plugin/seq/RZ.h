@@ -127,9 +127,7 @@ class RZ : totally_ordered< RZ > {    // could have used std::pair but too late
 
   bool operator==(const RZ &L) const { return distance == L.distance && number == L.number; }
 
-  bool operator<(const RZ &L) const {
-    return distance < L.distance || (distance == L.distance && number < L.number);
-  }
+  bool operator<(const RZ &L) const { return distance < L.distance || (distance == L.distance && number < L.number); }
 
   RZ MIN( ) { return RZ(-DBL_MAX, INT_MIN); }
 
@@ -152,8 +150,8 @@ template< class ring >
 class BiDim : vector_space< BiDim< ring >, ring >, totally_ordered< BiDim< ring > > {
  public:
   ring x, y;
-  BiDim( ) : x(0), y(0){};
-  BiDim(ring X, ring Y) : x(X), y(Y){};
+  BiDim( ) : x(0), y(0) {};
+  BiDim(ring X, ring Y) : x(X), y(Y) {};
   BiDim &operator*=(ring c) {
     x *= c;
     y *= c;
@@ -186,15 +184,10 @@ class BiDim : vector_space< BiDim< ring >, ring >, totally_ordered< BiDim< ring 
 
   const BiDim operator-( ) const { return BiDim(-x, -y); }
 
-  const BiDim lin_sum(const BiDim &P, const BiDim &Q) const {
-    return BiDim(x * P.x + y * Q.x, x * P.y + y * Q.y);
-  };    // produit [P,Q] *this
-  const TriDim< ring > lin_sum(const TriDim< ring > &P, const TriDim< ring > &Q) const {
-    return TriDim< ring >(x * P.x + y * Q.x, x * P.y + y * Q.y, x * P.z + y * Q.z);
-  }
+  const BiDim lin_sum(const BiDim &P, const BiDim &Q) const { return BiDim(x * P.x + y * Q.x, x * P.y + y * Q.y); };    // produit [P,Q] *this
+  const TriDim< ring > lin_sum(const TriDim< ring > &P, const TriDim< ring > &Q) const { return TriDim< ring >(x * P.x + y * Q.x, x * P.y + y * Q.y, x * P.z + y * Q.z); }
 
-  const BiDim lin_solve(const BiDim &P, const BiDim &Q)
-    const;    // coefficients de *this dans la base (P,Q) : [P,Q]^{-1} *this.
+  const BiDim lin_solve(const BiDim &P, const BiDim &Q) const;    // coefficients de *this dans la base (P,Q) : [P,Q]^{-1} *this.
 
   ring prod( ) const { return x * y; }
 
@@ -253,8 +246,7 @@ ring det(const BiDim< ring > &P, const BiDim< ring > &Q) {
 inline R2 ZdtoRd(const Z2 &P) { return R2(P.x, P.y); }
 
 template< class ring >
-const BiDim< ring > BiDim< ring >::lin_solve(const BiDim< ring > &P, const BiDim< ring > &Q)
-  const {    // coefficients de *this dans la base (P,Q) : [P,Q]^{-1} *this.
+const BiDim< ring > BiDim< ring >::lin_solve(const BiDim< ring > &P, const BiDim< ring > &Q) const {    // coefficients de *this dans la base (P,Q) : [P,Q]^{-1} *this.
   ring Det = P.x * Q.y - P.y * Q.x;
 
   if (Det == 0) {
@@ -264,8 +256,7 @@ const BiDim< ring > BiDim< ring >::lin_solve(const BiDim< ring > &P, const BiDim
 
   ring invDet = 1 / Det;
   if (invDet == 0) {
-    cout << name << "::lin_solve error : determinant is not invertible " << Det << "; " << P << "; "
-         << Q << endl;
+    cout << name << "::lin_solve error : determinant is not invertible " << Det << "; " << P << "; " << Q << endl;
     return NABiDim;
   }
 
@@ -283,7 +274,7 @@ class sym2 : vector_space< sym2, double > {
   sym2(double lambda, double mu, const R2 &P);
   sym2(const sym2 &S) : xx(S.xx), xy(S.xy), yy(S.yy) {}
 
-  explicit sym2(double s) : xx(s), xy(0), yy(s){};
+  explicit sym2(double s) : xx(s), xy(0), yy(s) {};
 
   template< class ring >
   double norm2(const BiDim< ring > &P) const {
@@ -399,8 +390,7 @@ inline sym2::sym2(double lambda, double mu, const R2 &P) {
   yy = nu * Q.y * Q.y + mu;
 }
 
-inline R2 sym2::eigensys(double E[2])
-  const {    // petite puis grande vap. vecteur propre associé à la petite valeur propre
+inline R2 sym2::eigensys(double E[2]) const {    // petite puis grande vap. vecteur propre associé à la petite valeur propre
   eigen(E);
   const double div = E[0] * E[0] - E[1] * E[1];
   if (div == 0.) {
@@ -436,8 +426,7 @@ inline sym2 sym2::sqrtSym( ) const {
   eigen(E);
   sym2 Sq(*this);
 
-  assert_msg(E[0] >= 0 && E[1] > 0,
-             "sym2::sqrtSym error : non positive definite matrix. " << *this);
+  assert_msg(E[0] >= 0 && E[1] > 0, "sym2::sqrtSym error : non positive definite matrix. " << *this);
   double a = 1 / (sqrt(E[0]) + sqrt(E[1]));
   double b = a * sqrt(E[0] * E[1]);
   Sq *= a;
@@ -462,9 +451,8 @@ inline sym2 sym2::exaggerate( ) const {    // returns a symmetric matrix with th
   return sym2(a) + b * Ex;
 }
 
-inline sym2 sym2::tame( )
-  const {    // returns a symmetric matrix with the same eigenvectors, but with the largest
-             // eigenvalue divided by 4 or equal to the smallest
+inline sym2 sym2::tame( ) const {    // returns a symmetric matrix with the same eigenvectors, but with the largest
+                                     // eigenvalue divided by 4 or equal to the smallest
   double E[2];
 
   eigen(E);
@@ -514,8 +502,8 @@ template< class ring >
 class TriDim : vector_space< TriDim< ring >, ring >, totally_ordered< TriDim< ring > > {
  public:
   ring x, y, z;
-  TriDim( ) : x( ), y( ), z( ){};
-  TriDim(ring X, ring Y, ring Z) : x(X), y(Y), z(Z){};
+  TriDim( ) : x( ), y( ), z( ) {};
+  TriDim(ring X, ring Y, ring Z) : x(X), y(Y), z(Z) {};
   explicit TriDim(int i) : x( ), y( ), z( ) {
     assert_msg(0 <= i && i <= 2, "TriDim::Tridim(int i) error : out of bounds " << i);
     if (i == 0) {
@@ -558,18 +546,13 @@ class TriDim : vector_space< TriDim< ring >, ring >, totally_ordered< TriDim< ri
 
   bool operator==(const Z3 &P) const { return x == P.x && y == P.y && z == P.z; }
 
-  TriDim operator^(const TriDim &P) const {
-    return TriDim(y * P.z - z * P.y, z * P.x - x * P.z, x * P.y - y * P.x);
-  }
+  TriDim operator^(const TriDim &P) const { return TriDim(y * P.z - z * P.y, z * P.x - x * P.z, x * P.y - y * P.x); }
 
-  bool operator<(const TriDim &P) const {
-    return x < P.x || (x == P.x && (y < P.y || (y == P.y && z < P.z)));
-  }
+  bool operator<(const TriDim &P) const { return x < P.x || (x == P.x && (y < P.y || (y == P.y && z < P.z))); }
 
   TriDim lin_sum(const TriDim &P, const TriDim &Q, const TriDim &R) const    // [P,Q,R]*this
   {
-    return TriDim(x * P.x + y * Q.x + z * R.x, x * P.y + y * Q.y + z * R.y,
-                  x * P.z + y * Q.z + z * R.z);
+    return TriDim(x * P.x + y * Q.x + z * R.x, x * P.y + y * Q.y + z * R.y, x * P.z + y * Q.z + z * R.z);
   }
 
   TriDim lin_solve(const TriDim &P, const TriDim &Q, const TriDim &R) const;    // [P,Q,R]^{-1}*this
@@ -622,27 +605,20 @@ inline R3 ZdtoRd(const Z3 &P) { return R3(P.x, P.y, P.z); }
 
 template< class ring >
 inline double determinant(TriDim< ring > &P, TriDim< ring > &Q, TriDim< ring > &R) {
-  return P.x * Q.y * R.z + P.y * Q.z * R.x + P.z * Q.x * R.y - P.z * Q.y * R.x - P.y * Q.x * R.z -
-         P.x * Q.z * R.y;
+  return P.x * Q.y * R.z + P.y * Q.z * R.x + P.z * Q.x * R.y - P.z * Q.y * R.x - P.y * Q.x * R.z - P.x * Q.z * R.y;
 }
 
 template< class ring >
-TriDim< ring > TriDim< ring >::lin_solve(const TriDim< ring > &P, const TriDim< ring > &Q,
-                                         const TriDim< ring > &R) const {
-  const ring Det = P.x * Q.y * R.z + P.y * Q.z * R.x + P.z * Q.x * R.y - P.z * Q.y * R.x -
-                   P.y * Q.x * R.z - P.x * Q.z * R.y;
+TriDim< ring > TriDim< ring >::lin_solve(const TriDim< ring > &P, const TriDim< ring > &Q, const TriDim< ring > &R) const {
+  const ring Det = P.x * Q.y * R.z + P.y * Q.z * R.x + P.z * Q.x * R.y - P.z * Q.y * R.x - P.y * Q.x * R.z - P.x * Q.z * R.y;
 
-  assert_msg(Det != 0, name << "::lin_solve error : matrix is not invertible" << P << "; " << Q
-                            << "; "
+  assert_msg(Det != 0, name << "::lin_solve error : matrix is not invertible" << P << "; " << Q << "; "
                             << "; " << R);
   const ring invDet = 1 / Det;
-  assert_msg(invDet != 0, name << "::lin_solve error : determinant is not invertible" << Det << "; "
-                               << P << "; " << Q << "; "
+  assert_msg(invDet != 0, name << "::lin_solve error : determinant is not invertible" << Det << "; " << P << "; " << Q << "; "
                                << "; " << R);
-  return R3((Q.y * R.z - Q.z * R.y) * x + (Q.z * R.x - Q.x * R.z) * y + (Q.x * R.y - Q.y * R.x) * z,
-            (R.y * P.z - R.z * P.y) * x + (R.z * P.x - R.x * P.z) * y + (R.x * P.y - R.y * P.x) * z,
-            (P.y * Q.z - P.z * Q.y) * x + (P.z * Q.x - P.x * Q.z) * y +
-              (P.x * Q.y - P.y * Q.x) * z) *
+  return R3((Q.y * R.z - Q.z * R.y) * x + (Q.z * R.x - Q.x * R.z) * y + (Q.x * R.y - Q.y * R.x) * z, (R.y * P.z - R.z * P.y) * x + (R.z * P.x - R.x * P.z) * y + (R.x * P.y - R.y * P.x) * z,
+            (P.y * Q.z - P.z * Q.y) * x + (P.z * Q.x - P.x * Q.z) * y + (P.x * Q.y - P.y * Q.x) * z) *
          invDet;
 }
 
@@ -654,8 +630,7 @@ class sym3 : vector_space< sym3, double >, equality_comparable< sym3 > {
 
   explicit sym3(double lambda) : xx(lambda), yy(lambda), zz(lambda), xy(0), yz(0), zx(0) {}
 
-  sym3(double XX, double YY, double ZZ, double XY, double YZ, double ZX)
-    : xx(XX), yy(YY), zz(ZZ), xy(XY), yz(YZ), zx(ZX) {}
+  sym3(double XX, double YY, double ZZ, double XY, double YZ, double ZX) : xx(XX), yy(YY), zz(ZZ), xy(XY), yz(YZ), zx(ZX) {}
 
   sym3(double lambda, double mu, const R3 &P) {
     const R3 Q = P / P.norm( );
@@ -671,8 +646,7 @@ class sym3 : vector_space< sym3, double >, equality_comparable< sym3 > {
 
   template< class ring >
   double norm2(const TriDim< ring > &P) const {
-    return xx * (P.x * P.x) + yy * (P.y * P.y) + zz * (P.z * P.z) + 2 * xy * (P.x * P.y) +
-           2 * yz * (P.y * P.z) + 2 * zx * (P.z * P.x);
+    return xx * (P.x * P.x) + yy * (P.y * P.y) + zz * (P.z * P.z) + 2 * xy * (P.x * P.y) + 2 * yz * (P.y * P.z) + 2 * zx * (P.z * P.x);
   }
 
   template< class ring >
@@ -682,13 +656,10 @@ class sym3 : vector_space< sym3, double >, equality_comparable< sym3 > {
 
   template< class ring >
   double scal(const TriDim< ring > &P, const TriDim< ring > &Q) const {
-    return xx * (P.x * Q.x) + yy * (P.y * Q.y) + zz * (P.z * Q.z) + xy * (P.x * Q.y + P.y * Q.x) +
-           yz * (P.y * Q.z + P.z * Q.y) + zx * (P.z * Q.x + P.x * Q.z);
+    return xx * (P.x * Q.x) + yy * (P.y * Q.y) + zz * (P.z * Q.z) + xy * (P.x * Q.y + P.y * Q.x) + yz * (P.y * Q.z + P.z * Q.y) + zx * (P.z * Q.x + P.x * Q.z);
   }
 
-  double det( ) const {
-    return xx * yy * zz + 2 * xy * yz * zx - xx * yz * yz - yy * zx * zx - zz * xy * xy;
-  }
+  double det( ) const { return xx * yy * zz + 2 * xy * yz * zx - xx * yz * yz - yy * zx * zx - zz * xy * xy; }
 
   double trace( ) const { return xx + yy + zz; }
 
@@ -699,9 +670,7 @@ class sym3 : vector_space< sym3, double >, equality_comparable< sym3 > {
   bool isPositiveDefinite( ) const { return det( ) > 0 && trace( ) > 0 && invariant( ) > 0; }
 
   void reduced_basis(Z3 Basis[3]) const;
-  bool operator==(const sym3 &S) const {
-    return xx == S.xx && yy == S.yy && zz == S.zz && xy == S.xy && yz == S.yz && zx == S.zx;
-  }
+  bool operator==(const sym3 &S) const { return xx == S.xx && yy == S.yy && zz == S.zz && xy == S.xy && yz == S.yz && zx == S.zx; }
 
   sym3 &operator+=(double mu) {
     xx += mu;
@@ -745,10 +714,7 @@ class sym3 : vector_space< sym3, double >, equality_comparable< sym3 > {
     return *this;
   }
 
-  const R3 operator*(const R3 &P) const {
-    return R3(xx * P.x + xy * P.y + zx * P.z, xy * P.x + yy * P.y + yz * P.z,
-              zx * P.x + yz * P.y + zz * P.z);
-  }
+  const R3 operator*(const R3 &P) const { return R3(xx * P.x + xy * P.y + zx * P.z, xy * P.x + yy * P.y + yz * P.z, zx * P.x + yz * P.y + zz * P.z); }
 
   const sym3 comatrix( ) const;
   const R3 KernelRep( ) const;    // matrix needs to be rank 2, otherwise a null vector is returned.
@@ -759,10 +725,7 @@ class sym3 : vector_space< sym3, double >, equality_comparable< sym3 > {
   }
 };
 
-inline const sym3 sym3::comatrix( ) const {
-  return sym3(yy * zz - square(yz), xx * zz - square(zx), xx * yy - square(xy), yz * zx - xy * zz,
-              zx * xy - xx * yz, xy * yz - yy * zx);
-}
+inline const sym3 sym3::comatrix( ) const { return sym3(yy * zz - square(yz), xx * zz - square(zx), xx * yy - square(xy), yz * zx - xy * zz, zx * xy - xx * yz, xy * yz - yy * zx); }
 
 inline const sym3 sym3::inverse( ) const {
   const double Det = det( );
@@ -849,13 +812,9 @@ inline void sym3::reduced_basis(Z3 Basis[3]) const {
 
 inline const R3 sym3::KernelRep( ) const {
   const sym3 co = comatrix( );
-  const double norms2[3] = {square(co.xx) + square(co.xy) + square(co.zx),
-                            square(co.xy) + square(co.yy) + square(co.yz),
-                            square(co.zx) + square(co.yz) + square(co.zz)};
+  const double norms2[3] = {square(co.xx) + square(co.xy) + square(co.zx), square(co.xy) + square(co.yy) + square(co.yz), square(co.zx) + square(co.yz) + square(co.zz)};
 
-  return norms2[1] > norms2[2]
-           ? (norms2[0] > norms2[1] ? R3(co.xx, co.xy, co.zx) : R3(co.xy, co.yy, co.yz))
-           : (norms2[0] > norms2[2] ? R3(co.xx, co.xy, co.zx) : R3(co.zx, co.yz, co.zz));
+  return norms2[1] > norms2[2] ? (norms2[0] > norms2[1] ? R3(co.xx, co.xy, co.zx) : R3(co.xy, co.yy, co.yz)) : (norms2[0] > norms2[2] ? R3(co.xx, co.xy, co.zx) : R3(co.zx, co.yz, co.zz));
 }
 
 /************************** affichage de variables et tableaux **********************/
@@ -917,8 +876,7 @@ inline ostream &operator<<(ostream &f, const sym3 &S) {
 
 inline ostream_math operator<<(ostream_math f, const sym3 &S) {
   if (f.format == Mathematica) {
-    f << "{{" << S.xx << "," << S.xy << "," << S.zx << "},{" << S.xy << "," << S.yy << "," << S.yz
-      << "},{" << S.zx << "," << S.yz << "," << S.zz << "}}";
+    f << "{{" << S.xx << "," << S.xy << "," << S.zx << "},{" << S.xy << "," << S.yy << "," << S.yz << "},{" << S.zx << "," << S.yz << "," << S.zz << "}}";
   } else {
     f.os << S;
   }
@@ -928,8 +886,7 @@ inline ostream_math operator<<(ostream_math f, const sym3 &S) {
 
 // affichage de tableaux
 template< class ForwardIterator, class Zd >
-void print_array(ostream_math f, ForwardIterator first, ForwardIterator last, Zd N,
-                 bool one_per_line = false) {
+void print_array(ostream_math f, ForwardIterator first, ForwardIterator last, Zd N, bool one_per_line = false) {
   int prod[N.dim];
 
   prod[0] = N[0];
@@ -982,7 +939,7 @@ void print_array(ostream_math f, ForwardIterator first, ForwardIterator last, Zd
 class Metric2 {
  public:
   double lip;
-  Metric2( ) : lip(0){};    // ?? value -1 is reserved to identify the euclidean metric ?? Useful ??
+  Metric2( ) : lip(0) {};    // ?? value -1 is reserved to identify the euclidean metric ?? Useful ??
   virtual const sym2 operator( )(const R2 &P) const { return sym2(1, 0, 1); }
 
   virtual ~Metric2( ) {}
@@ -1000,7 +957,7 @@ class FctMetric2 : public Metric2 {
 class Metric3 {
  public:
   double lip;
-  Metric3( ) : lip(0){};
+  Metric3( ) : lip(0) {};
   virtual const sym3 operator( )(const R3 &P) const { return sym3(1, 1, 1, 0, 0, 0); }
 
   virtual ~Metric3( ) {}

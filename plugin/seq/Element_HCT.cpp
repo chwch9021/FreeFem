@@ -114,13 +114,10 @@ namespace Fem2D {
     }
   }
 
-#define P3(a, b, c) a *b *c
-#define P3abcx(x, a, b, c) a##x *b *c + a *b##x *c + a *b *c##x
-#define P3abcxy(x, y, a, b, c) \
-  a##x *b##y *c + a##y *b##x *c + a##y *b *c##x + a##x *b *c##y + a *b##x *c##y + a *b##y *c##x
-#define P3abcxyz(x, y, z, a, b, c)                                                               \
-  a##x *b##y *c##z + a##y *b##x *c##z + a##y *b##z *c##x + a##x *b##z *c##y + a##z *b##x *c##y + \
-    a##z *b##y *c##x
+#define P3(a, b, c) a * b * c
+#define P3abcx(x, a, b, c) a##x * b * c + a *b##x *c + a * b * c##x
+#define P3abcxy(x, y, a, b, c) a##x *b##y *c + a##y *b##x *c + a##y * b * c##x + a##x * b * c##y + a *b##x *c##y + a *b##y *c##x
+#define P3abcxyz(x, y, z, a, b, c) a##x *b##y *c##z + a##y *b##x *c##z + a##y *b##z *c##x + a##x *b##z *c##y + a##z *b##x *c##y + a##z *b##y *c##x
 
 #define P3X(a, b, c) P3abcx(x, a, b, c)
 #define P3Y(a, b, c) P3abcx(y, a, b, c)
@@ -132,14 +129,9 @@ namespace Fem2D {
 #define P3XXY(a, b, c) P3abcxyz(x, x, y, a, b, c)
 #define P3XYY(a, b, c) P3abcxyz(x, y, y, a, b, c)
 
-#define LL10(P3)                                                                                 \
-  {                                                                                              \
-    P3(li, li, li), P3(li1, li1, li1), P3(li2, li2, li2), P3(li, li, li2), P3(li, li, li1),      \
-      P3(li1, li1, li), P3(li1, li1, li2), P3(li2, li2, li1), P3(li2, li2, li), P3(li, li1, li2) \
-  }
+#define LL10(P3) {P3(li, li, li), P3(li1, li1, li1), P3(li2, li2, li2), P3(li, li, li2), P3(li, li, li1), P3(li1, li1, li), P3(li1, li1, li2), P3(li2, li2, li1), P3(li2, li2, li), P3(li, li1, li2)}
 
-  void TypeOfFE_HCT::FB(const bool *whatd, const Mesh &, const Triangle &K, const R2 &P,
-                        RNMK_ &val) const {
+  void TypeOfFE_HCT::FB(const bool *whatd, const Mesh &, const Triangle &K, const R2 &P, RNMK_ &val) const {
     typedef double R;
     double area = K.area;
     int Nop = val.K( );
@@ -171,9 +163,7 @@ namespace Fem2D {
     double lix = Dl[i0].x, li1x = Dl[i1].x, li2x = Dl[i2].x;
     double liy = Dl[i0].y, li1y = Dl[i1].y, li2y = Dl[i2].y;
     // i0,i1,i2,
-    int p12[12] = {
-      3 * i0,     3 * i1,     3 * i2, 3 * i0 + 2, 3 * i0 + 1, 3 * i1 + 2, 3 * i1 + 1,
-      3 * i2 + 2, 3 * i2 + 1, 9 + i0, 9 + i1,     9 + i2};    // renumerotation DL .. ff-> paper
+    int p12[12] = {3 * i0, 3 * i1, 3 * i2, 3 * i0 + 2, 3 * i0 + 1, 3 * i1 + 2, 3 * i1 + 1, 3 * i2 + 2, 3 * i2 + 1, 9 + i0, 9 + i1, 9 + i2};    // renumerotation DL .. ff-> paper
 
     /*
      * double ll[10]={ P3(li,li,li),   P3(li1,li1,li1),   P3(li2,li2,li2),
@@ -187,23 +177,18 @@ namespace Fem2D {
     // Warning
     // double ccc[] = { 1./(Dl[0],Ne[0]), 1./(Dl[1],Ne[1]), 1./(Dl[2],Ne[2]) };
     double c12 = 1. / 12.;
-    double Ai[12][10] = {
-      {(-0.5) * (etai1 - etai2), 0, 0, (1.5) * (3 + etai1), (1.5) * (3 - etai2), 0, 0, 0, 0, 0},
-      {(0.5) * (1 - 2 * etai - etai2), 1, 0, (-1.5) * (1 - etai), (1.5) * (etai + etai2), 3, 3, 0,
-       0, 3 * (1 - etai)},
-      {(0.5) * (1 + 2 * etai + etai1), 0, 1, (-1.5) * (etai + etai1), (-1.5) * (1 + etai), 0, 0, 3,
-       3, 3 * (1 + etai)},
-      {(-c12) * (1 + etai1), 0, 0, (0.25) * (7 + etai1), (-0.5), 0, 0, 0, 0, 0},
-      {(-c12) * (1 - etai2), 0, 0, (-0.5), (0.25) * (7 - etai2), 0, 0, 0, 0, 0},
-      {(-c12) * (7 + etai2), 0, 0, (0.5), (0.25) * (5 + etai2), 1, 0, 0, 0, -1},
-      {(1. / 6.) * (4 - etai), 0, 0, (-0.25) * (3 - etai), (-0.25) * (5 - etai), 0, 1, 0, 0,
-       (0.5) * (3 - etai)},
-      {(1. / 6.) * (4 + etai), 0, 0, (-0.25) * (5 + etai), (-0.25) * (3 + etai), 0, 0, 1, 0,
-       (0.5) * (3 + etai)},
-      {(-c12) * (7 - etai1), 0, 0, (0.25) * (5 - etai1), (0.5), 0, 0, 0, 1, -1},
-      {(4. / 3.), 0, 0, -2, -2, 0, 0, 0, 0, 4},
-      {(-2. / 3.), 0, 0, 2, 0, 0, 0, 0, 0, 0},
-      {(-2. / 3.), 0, 0, 0, 2, 0, 0, 0, 0, 0}};
+    double Ai[12][10] = {{(-0.5) * (etai1 - etai2), 0, 0, (1.5) * (3 + etai1), (1.5) * (3 - etai2), 0, 0, 0, 0, 0},
+                         {(0.5) * (1 - 2 * etai - etai2), 1, 0, (-1.5) * (1 - etai), (1.5) * (etai + etai2), 3, 3, 0, 0, 3 * (1 - etai)},
+                         {(0.5) * (1 + 2 * etai + etai1), 0, 1, (-1.5) * (etai + etai1), (-1.5) * (1 + etai), 0, 0, 3, 3, 3 * (1 + etai)},
+                         {(-c12) * (1 + etai1), 0, 0, (0.25) * (7 + etai1), (-0.5), 0, 0, 0, 0, 0},
+                         {(-c12) * (1 - etai2), 0, 0, (-0.5), (0.25) * (7 - etai2), 0, 0, 0, 0, 0},
+                         {(-c12) * (7 + etai2), 0, 0, (0.5), (0.25) * (5 + etai2), 1, 0, 0, 0, -1},
+                         {(1. / 6.) * (4 - etai), 0, 0, (-0.25) * (3 - etai), (-0.25) * (5 - etai), 0, 1, 0, 0, (0.5) * (3 - etai)},
+                         {(1. / 6.) * (4 + etai), 0, 0, (-0.25) * (5 + etai), (-0.25) * (3 + etai), 0, 0, 1, 0, (0.5) * (3 + etai)},
+                         {(-c12) * (7 - etai1), 0, 0, (0.25) * (5 - etai1), (0.5), 0, 0, 0, 1, -1},
+                         {(4. / 3.), 0, 0, -2, -2, 0, 0, 0, 0, 4},
+                         {(-2. / 3.), 0, 0, 2, 0, 0, 0, 0, 0, 0},
+                         {(-2. / 3.), 0, 0, 0, 2, 0, 0, 0, 0, 0}};
     const int nnzdd = 6 * 3;    // nb coef..
     double add[] = {1., 1., 0., 0., 1., 1., 1., 0., 0., 1., 1., 1., 0., 0., 1., 1., 1., 1.};
     int idd[] = {0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 7, 7, 8, 8, 9, 10, 11};

@@ -63,9 +63,7 @@ class readsol_Op : public E_F0mps {
   static const int n_name_param = 1;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   readsol_Op(const basicAC_F0 &args) {
@@ -92,7 +90,7 @@ class readsol_Op : public E_F0mps {
 basicAC_F0::name_and_type readsol_Op::name_param[] = {{"number", &typeid(long)}};
 AnyType readsol_Op::operator( )(Stack stack) const {
   string *ffname = GetAny< string * >((*filename)(stack));
-  int k, i, isol, type,  ver, dim, typtab[GmfMaxTyp], offset;
+  int k, i, isol, type, ver, dim, typtab[GmfMaxTyp], offset;
   int64_t inm;
   char *ptr, data[128];
   // rajout freefem++
@@ -165,8 +163,7 @@ AnyType readsol_Op::operator( )(Stack stack) const {
       nbsol = nsol * dim * (dim + 1) / 2;
       offsettab = dim * (dim + 1) / 2;
     } else {
-      cerr << "bug in the definition of type of solution: 1 scalar, 2 vector, 3 symmetric tensor"
-           << endl;
+      cerr << "bug in the definition of type of solution: 1 scalar, 2 vector, 3 symmetric tensor" << endl;
       exit(1);
     }
 
@@ -179,8 +176,7 @@ AnyType readsol_Op::operator( )(Stack stack) const {
         firstelem = firstelem + dim * (dim + 1) / 2;
         ;
       } else {
-        cerr << "bug in the definition of type of solution: 1 scalar, 2 vector, 3 symmetric tensor"
-             << endl;
+        cerr << "bug in the definition of type of solution: 1 scalar, 2 vector, 3 symmetric tensor" << endl;
         exit(1);
       }
     }
@@ -287,9 +283,7 @@ class datasolMesh2_Op : public E_F0mps {
   static const int n_name_param = 1;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   datasolMesh2_Op(const basicAC_F0 &args) : l(args.size( ) - 2) {
@@ -316,8 +310,7 @@ class datasolMesh2_Op : public E_F0mps {
       } else if (args[i].left( ) == atype< E_Array >( )) {
         const E_Array *a0 = dynamic_cast< const E_Array * >(args[i].LeftValue( ));
         if (a0->size( ) != ddim && a0->size( ) != stsize) {
-          CompileError(
-            "savesol in 2D: vector solution is 2 composant, tensor solution is 3 composant");
+          CompileError("savesol in 2D: vector solution is 2 composant, tensor solution is 3 composant");
         }
 
         if (a0->size( ) == ddim) {
@@ -344,9 +337,7 @@ class datasolMesh2_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< pmesh >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< pmesh >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new datasolMesh2_Op(args); }
 
@@ -369,7 +360,7 @@ AnyType datasolMesh2_Op::operator( )(Stack stack) const {
   int TypTab[l.size( )];
   int resultorder = arg(0, stack, 1L);
   long longdefault;
-    int ver = GmfFloat;
+  int ver = GmfFloat;
   int64_t outm;
   // determination de TypTab
   solnbfloat = 0;
@@ -511,9 +502,7 @@ class datasolMeshT_Op : public E_F0mps {
   static const int n_name_param = 1;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   datasolMeshT_Op(const basicAC_F0 &args) : l(args.size( ) - 2) {
@@ -564,9 +553,7 @@ class datasolMeshT_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< ppmesh >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< ppmesh >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new datasolMeshT_Op< MMesh, v_fes >(args); }
 
@@ -574,11 +561,9 @@ class datasolMeshT_Op : public E_F0mps {
 };
 
 template<>
-basicAC_F0::name_and_type datasolMeshT_Op< MeshS, v_fesS >::name_param[] = {
-  {"order", &typeid(long)}};
+basicAC_F0::name_and_type datasolMeshT_Op< MeshS, v_fesS >::name_param[] = {{"order", &typeid(long)}};
 template<>
-basicAC_F0::name_and_type datasolMeshT_Op< MeshL, v_fesL >::name_param[] = {
-  {"order", &typeid(long)}};
+basicAC_F0::name_and_type datasolMeshT_Op< MeshL, v_fesL >::name_param[] = {{"order", &typeid(long)}};
 
 template< class MMesh, class v_fes >
 AnyType datasolMeshT_Op< MMesh, v_fes >::operator( )(Stack stack) const {
@@ -601,7 +586,7 @@ AnyType datasolMeshT_Op< MMesh, v_fes >::operator( )(Stack stack) const {
   int TypTab[l.size( )];
   int resultorder = arg(0, stack, 1);
   long longdefault;
-    int ver = GmfFloat;
+  int ver = GmfFloat;
   int64_t outm;
   // determination de TypTab
   solnbfloat = 0;
@@ -637,7 +622,7 @@ AnyType datasolMeshT_Op< MMesh, v_fes >::operator( )(Stack stack) const {
     for (int it = 0; it < nt; it++) {
       int h = 0;
       const T &K(Th.elements[it]);
-      mp3->set(Th, K(Cdg_hat), Cdg_hat, K, K.lab );
+      mp3->set(Th, K(Cdg_hat), Cdg_hat, K, K.lab);
 
       for (size_t i = 0; i < l.size( ); i++)
         for (size_t j = 0; j < l[i].nbfloat; j++) {
@@ -744,9 +729,7 @@ class datasolMesh3_Op : public E_F0mps {
   static const int n_name_param = 1;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   datasolMesh3_Op(const basicAC_F0 &args) : l(args.size( ) - 2) {
@@ -769,8 +752,7 @@ class datasolMesh3_Op : public E_F0mps {
         const E_Array *a0 = dynamic_cast< const E_Array * >(args[i].LeftValue( ));
         if (a0->size( ) != ddim && a0->size( ) != stsize) {
           if (a0 == nullptr) cout << "dynamic cast failed" << endl;
-          CompileError(
-            "savesol in 3D: vector solution is 3 composant, vector solution is 6 composant");
+          CompileError("savesol in 3D: vector solution is 3 composant, vector solution is 6 composant");
         }
 
         if (a0->size( ) == ddim) {
@@ -796,9 +778,7 @@ class datasolMesh3_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< pmesh3 >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< pmesh3 >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new datasolMesh3_Op(args); }
 
@@ -823,7 +803,7 @@ AnyType datasolMesh3_Op< v_fes >::operator( )(Stack stack) const {
   int TypTab[l.size( )];
   int resultorder = arg(0, stack, 1);
   long longdefault;
-    int ver = GmfFloat;
+  int ver = GmfFloat;
   int64_t outm;
   // determination de TypTab
   solnbfloat = 0;
@@ -936,8 +916,7 @@ AnyType datasolMesh3_Op< v_fes >::operator( )(Stack stack) const {
 //
 // *************************
 
-static char *meditcmd(long filebin, int nbsol, int smedit, const string &meditff,
-                      const string &ffnn) {
+static char *meditcmd(long filebin, int nbsol, int smedit, const string &meditff, const string &ffnn) {
   string meditcmm = meditff;
   int ddebug = 0;
 
@@ -982,9 +961,7 @@ static char *meditcmd(long filebin, int nbsol, int smedit, const string &meditff
   }
 
   if (nbstrings != smedit) {
-    cout
-      << "The number of string defined in string parameter is different of the number of solution"
-      << endl;
+    cout << "The number of string defined in string parameter is different of the number of solution" << endl;
     if (nbstrings < smedit) {
       // Add strings
       while (nbstrings < smedit) {
@@ -1008,16 +985,14 @@ void writetabsol(const int &tsize, const int &nbofsol, const KN< double > &v1, K
   }
 }
 
-void writetabsol(const int &tsize, const int &nbofsol, const KN< double > &v1,
-                 const KN< double > &v2, KNM< double > &vv) {
+void writetabsol(const int &tsize, const int &nbofsol, const KN< double > &v1, const KN< double > &v2, KNM< double > &vv) {
   for (int i = 0; i < tsize; i++) {
     vv(nbofsol, i) = v1(i);
     vv(nbofsol + 1, i) = v2(i);
   }
 }
 
-void writetabsol(const int &tsize, const int &nbofsol, const KN< double > &v1,
-                 const KN< double > &v2, const KN< double > &v3, KNM< double > &vv) {
+void writetabsol(const int &tsize, const int &nbofsol, const KN< double > &v1, const KN< double > &v2, const KN< double > &v3, KNM< double > &vv) {
   for (int i = 0; i < tsize; i++) {
     vv(nbofsol, i) = v1(i);
     vv(nbofsol + 1, i) = v2(i);
@@ -1025,9 +1000,8 @@ void writetabsol(const int &tsize, const int &nbofsol, const KN< double > &v1,
   }
 }
 
-void writetabsol(const int &tsize, const int &nbofsol, const KN< double > &v1,
-                 const KN< double > &v2, const KN< double > &v3, const KN< double > &v4,
-                 const KN< double > &v5, const KN< double > &v6, KNM< double > &vv) {
+void writetabsol(const int &tsize, const int &nbofsol, const KN< double > &v1, const KN< double > &v2, const KN< double > &v3, const KN< double > &v4, const KN< double > &v5, const KN< double > &v6,
+                 KNM< double > &vv) {
   for (int i = 0; i < tsize; i++) {
     vv(nbofsol, i) = v1(i);
     vv(nbofsol + 1, i) = v2(i);
@@ -1076,13 +1050,9 @@ class PopenMeditMesh_Op : public E_F0mps {
   static const int n_name_param = 5;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
   PopenMeditMesh_Op(const basicAC_F0 &args) : l(args.size( ) - 1) {
@@ -1108,8 +1078,7 @@ class PopenMeditMesh_Op : public E_F0mps {
         const E_Array *a0 = dynamic_cast< const E_Array * >(args[i].LeftValue( ));
         if (a0 == nullptr) cout << "dynamic cast error" << endl;
         if (a0->size( ) != ddim && a0->size( ) != stsize) {
-          CompileError(
-            "medit in 2D: vector solution is 2 composant, tensor solution is 3 composant");
+          CompileError("medit in 2D: vector solution is 2 composant, tensor solution is 3 composant");
         }
 
         if (a0->size( ) == ddim) {
@@ -1174,9 +1143,7 @@ class PopenMeditMesh_Op : public E_F0mps {
       for (size_t jj = offset; jj < l.size( ); jj++) {
         if (l[jj].what != l[jj % offset].what) {
           char StringError[256];
-          snprintf(StringError, 256,
-                   "compile error ::  The solution %ld of mesh 1 and mesh %ld is not the same type",
-                   jj % offset, jj / offset + 1);
+          snprintf(StringError, 256, "compile error ::  The solution %ld of mesh 1 and mesh %ld is not the same type", jj % offset, jj / offset + 1);
           CompileError(StringError);
         }
       }
@@ -1185,20 +1152,14 @@ class PopenMeditMesh_Op : public E_F0mps {
     // verification que la nature des solutions sont identiques pour les differents maillages.
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< pmesh >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< pmesh >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new PopenMeditMesh_Op(args); }
 
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type PopenMeditMesh_Op::name_param[] = {{"order", &typeid(long)},
-                                                             {"meditff", &typeid(string *)},
-                                                             {"save", &typeid(string *)},
-                                                             {"wait", &typeid(bool)},
-                                                             {"bin", &typeid(long)}};
+basicAC_F0::name_and_type PopenMeditMesh_Op::name_param[] = {{"order", &typeid(long)}, {"meditff", &typeid(string *)}, {"save", &typeid(string *)}, {"wait", &typeid(bool)}, {"bin", &typeid(long)}};
 AnyType PopenMeditMesh_Op::operator( )(Stack stack) const {
   if (NoGraphicWindow) {
     return Nothing;
@@ -1541,8 +1502,7 @@ AnyType PopenMeditMesh_Op::operator( )(Stack stack) const {
               int i = Th(it, iv);
 
               mp3->setP(&Th, it, iv);
-              vxx[i] =
-                vxx[i] + l[jojo1].eval(0, stack);    // GetAny< double >( (*nargs[1])(stack) );
+              vxx[i] = vxx[i] + l[jojo1].eval(0, stack);    // GetAny< double >( (*nargs[1])(stack) );
               takemesh[i] = takemesh[i] + 1;
             }
           }
@@ -1730,11 +1690,13 @@ AnyType PopenMeditMesh_Op::operator( )(Stack stack) const {
   // il faut faire thread qui lance ca de maniere asyncrone ...
   // a faire .. FH ...
   // if (wait && !NoWait)
-  { pclose(popenstream); }
+  {
+    pclose(popenstream);
+  }
 
   // rajout pout la sauvegarde de la solution
   if (boolsave) {
-      int64_t outm;
+    int64_t outm;
     int nbtype = nbsol;
     float *OutSolTab = new float[solnbfloat];
 
@@ -1818,13 +1780,9 @@ class PopenMeditMesh3_Op : public E_F0mps {
   static const int n_name_param = 5;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
   PopenMeditMesh3_Op(const basicAC_F0 &args) : l(args.size( ) - 1) {
@@ -1848,8 +1806,7 @@ class PopenMeditMesh3_Op : public E_F0mps {
         const E_Array *a0 = dynamic_cast< const E_Array * >(args[i].LeftValue( ));
         if (a0 == nullptr) cout << "Dynamic cast error" << endl;
         if (a0->size( ) != ddim && a0->size( ) != stsize) {
-          CompileError(
-            "medit in 3D: vector solution is 3 composant, tensor solution is 6 composant");
+          CompileError("medit in 3D: vector solution is 3 composant, tensor solution is 6 composant");
         }
 
         if (a0->size( ) == ddim) {
@@ -1902,9 +1859,7 @@ class PopenMeditMesh3_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< pmesh3 >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< pmesh3 >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new PopenMeditMesh3_Op(args); }
 
@@ -1913,11 +1868,7 @@ class PopenMeditMesh3_Op : public E_F0mps {
 
 template< class v_fes >
 basicAC_F0::name_and_type PopenMeditMesh3_Op< v_fes >::name_param[] = {
-  {"order", &typeid(long)},
-  {"meditff", &typeid(string *)},
-  {"save", &typeid(string *)},
-  {"wait", &typeid(bool)},
-  {"bin", &typeid(long)}};
+  {"order", &typeid(long)}, {"meditff", &typeid(string *)}, {"save", &typeid(string *)}, {"wait", &typeid(bool)}, {"bin", &typeid(long)}};
 
 template< class v_fes >
 AnyType PopenMeditMesh3_Op< v_fes >::operator( )(Stack stack) const {
@@ -2026,8 +1977,7 @@ AnyType PopenMeditMesh3_Op< v_fes >::operator( )(Stack stack) const {
   assert(iv == nv);
   assert(ibe = nbe);
   if (verbosity > 2) {
-    cout << "meditff :: Value of elements: vertex " << nv << " Tet " << nt << " triangle " << nbe
-         << endl;
+    cout << "meditff :: Value of elements: vertex " << nv << " Tet " << nt << " triangle " << nbe << endl;
   }
 
   Mesh3 *pTh = new Mesh3(nv, nt, nbe, v, t, b);
@@ -2320,8 +2270,7 @@ AnyType PopenMeditMesh3_Op< v_fes >::operator( )(Stack stack) const {
             }
           } else {
             for (int k = 0; k < nt; k++) {
-              fprintf(popenstream, "%f %f %f %f %f %f\n", vxx[k], vyx[k], vyy[k], vzx[k], vzy[k],
-                      vzz[k]);
+              fprintf(popenstream, "%f %f %f %f %f %f\n", vxx[k], vyx[k], vyy[k], vzx[k], vzy[k], vzz[k]);
             }
           }
         }
@@ -2355,8 +2304,7 @@ AnyType PopenMeditMesh3_Op< v_fes >::operator( )(Stack stack) const {
               int i = Th(it, iv);
 
               mp3->setP(&Th, it, iv);
-              vxx[i] =
-                vxx[i] + l[jojo1].eval(0, stack);    // GetAny< double >( (*nargs[1])(stack) );
+              vxx[i] = vxx[i] + l[jojo1].eval(0, stack);    // GetAny< double >( (*nargs[1])(stack) );
 
               takemesh[i] = takemesh[i] + 1;
             }
@@ -2469,8 +2417,7 @@ AnyType PopenMeditMesh3_Op< v_fes >::operator( )(Stack stack) const {
               vzy[k] = vzy[k] / takemesh[k];
               vzz[k] = vzz[k] / takemesh[k];
 
-              fprintf(popenstream, "%f %f %f %f %f %f\n", vxx[k], vyx[k], vyy[k], vzx[k], vzy[k],
-                      vzz[k]);
+              fprintf(popenstream, "%f %f %f %f %f %f\n", vxx[k], vyx[k], vyy[k], vzx[k], vzy[k], vzz[k]);
             }
           }
         }
@@ -2509,10 +2456,12 @@ AnyType PopenMeditMesh3_Op< v_fes >::operator( )(Stack stack) const {
 
   // drawing part  ------------------------------
 
-  { pclose(popenstream); }
+  {
+    pclose(popenstream);
+  }
 
   if (boolsave) {
-      int64_t outm;
+    int64_t outm;
     int nbtype = nbsol;
     float *OutSolTab = new float[solnbfloat];
 
@@ -2566,7 +2515,15 @@ class PopenMeditMeshT_Op : public E_F0mps {
     long what;       // 0 mesh, 1 scalar, 2 vector, 3 symtensor
     long nbfloat;    // 0 mesh(3D), 1 scalar, 2 vector (3D), 3 symtensor(3D)
     Expression e[6];
-    Expression2( ) { e[0]=0 ; e[1]=0 ; e[2]=0; e[3]=0 ; e[4]=0; e[5]=0 ; what=0; nbfloat=0;
+    Expression2( ) {
+      e[0] = 0;
+      e[1] = 0;
+      e[2] = 0;
+      e[3] = 0;
+      e[4] = 0;
+      e[5] = 0;
+      what = 0;
+      nbfloat = 0;
     };
     Expression &operator[](int i) { return e[i]; }
 
@@ -2588,13 +2545,9 @@ class PopenMeditMeshT_Op : public E_F0mps {
   static const int n_name_param = 5;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
   PopenMeditMeshT_Op(const basicAC_F0 &args) : l(args.size( ) - 1) {
@@ -2618,8 +2571,7 @@ class PopenMeditMeshT_Op : public E_F0mps {
         const E_Array *a0 = dynamic_cast< const E_Array * >(args[i].LeftValue( ));
         if (a0 == nullptr) cout << "Dynamic cast error" << endl;
         if (a0->size( ) != ddim && a0->size( ) != stsize) {
-          CompileError(
-            "medit in 3D: vector solution is 3 composant, tensor solution is 6 composant");
+          CompileError("medit in 3D: vector solution is 3 composant, tensor solution is 6 composant");
         }
 
         if (a0->size( ) == ddim) {
@@ -2672,9 +2624,7 @@ class PopenMeditMeshT_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< ppmesh >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< ppmesh >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new PopenMeditMeshT_Op< MMesh, v_fes >(args); }
 
@@ -2683,18 +2633,10 @@ class PopenMeditMeshT_Op : public E_F0mps {
 
 template<>
 basicAC_F0::name_and_type PopenMeditMeshT_Op< MeshS, v_fesS >::name_param[] = {
-  {"order", &typeid(long)},
-  {"meditff", &typeid(string *)},
-  {"save", &typeid(string *)},
-  {"wait", &typeid(bool)},
-  {"bin", &typeid(long)}};
+  {"order", &typeid(long)}, {"meditff", &typeid(string *)}, {"save", &typeid(string *)}, {"wait", &typeid(bool)}, {"bin", &typeid(long)}};
 template<>
 basicAC_F0::name_and_type PopenMeditMeshT_Op< MeshL, v_fesL >::name_param[] = {
-  {"order", &typeid(long)},
-  {"meditff", &typeid(string *)},
-  {"save", &typeid(string *)},
-  {"wait", &typeid(bool)},
-  {"bin", &typeid(long)}};
+  {"order", &typeid(long)}, {"meditff", &typeid(string *)}, {"save", &typeid(string *)}, {"wait", &typeid(bool)}, {"bin", &typeid(long)}};
 
 template< class MMesh, class v_fes >
 AnyType PopenMeditMeshT_Op< MMesh, v_fes >::operator( )(Stack stack) const {
@@ -2791,8 +2733,7 @@ AnyType PopenMeditMeshT_Op< MMesh, v_fes >::operator( )(Stack stack) const {
   assert(iv == nv);
   assert(ibe == nbe);
   if (verbosity > 2) {
-    cout << "meditff :: Value of elements: vertex " << nv << " surface Triangle " << nt
-         << " boundary edge " << nbe << endl;
+    cout << "meditff :: Value of elements: vertex " << nv << " surface Triangle " << nt << " boundary edge " << nbe << endl;
   }
 
   MMesh *pTh = new MMesh(nv, nt, nbe, v, t, b);
@@ -3075,8 +3016,7 @@ AnyType PopenMeditMeshT_Op< MMesh, v_fes >::operator( )(Stack stack) const {
             }
           } else {
             for (int k = 0; k < nt; k++) {
-              fprintf(popenstream, "%f %f %f %f %f %f\n", vxx[k], vyx[k], vyy[k], vzx[k], vzy[k],
-                      vzz[k]);
+              fprintf(popenstream, "%f %f %f %f %f %f\n", vxx[k], vyx[k], vyy[k], vzx[k], vzy[k], vzz[k]);
             }
           }
         }
@@ -3110,8 +3050,7 @@ AnyType PopenMeditMeshT_Op< MMesh, v_fes >::operator( )(Stack stack) const {
               int i = Th(it, iv);
 
               mp3->setP(&Th, it, iv);
-              vxx[i] =
-                vxx[i] + l[jojo1].eval(0, stack);    // GetAny< double >( (*nargs[1])(stack) );
+              vxx[i] = vxx[i] + l[jojo1].eval(0, stack);    // GetAny< double >( (*nargs[1])(stack) );
 
               takemesh[i] = takemesh[i] + 1;
             }
@@ -3224,8 +3163,7 @@ AnyType PopenMeditMeshT_Op< MMesh, v_fes >::operator( )(Stack stack) const {
               vzy[k] = vzy[k] / takemesh[k];
               vzz[k] = vzz[k] / takemesh[k];
 
-              fprintf(popenstream, "%f %f %f %f %f %f\n", vxx[k], vyx[k], vyy[k], vzx[k], vzy[k],
-                      vzz[k]);
+              fprintf(popenstream, "%f %f %f %f %f %f\n", vxx[k], vyx[k], vyy[k], vzx[k], vzy[k], vzz[k]);
             }
           }
         }
@@ -3264,10 +3202,12 @@ AnyType PopenMeditMeshT_Op< MMesh, v_fes >::operator( )(Stack stack) const {
 
   // drawing part  ------------------------------
 
-  { pclose(popenstream); }
+  {
+    pclose(popenstream);
+  }
 
   if (boolsave) {
-      int64_t outm;
+    int64_t outm;
     int nbtype = nbsol;
     float *OutSolTab = new float[solnbfloat];
 

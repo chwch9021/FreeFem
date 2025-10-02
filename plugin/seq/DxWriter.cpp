@@ -76,9 +76,7 @@ class DxWriter {
       _ofts << "object \"" << _vecofts[i].name << "\" class series" << std::endl;
 
       for (int j = 0; j < _vecofts[i].vecistant.size( ); ++j) {
-        _ofts << "member " << j << " value file \"" << _nameofdatafile << "\",\""
-              << _vecofts[i].name << "_" << j << "\" position " << _vecofts[i].vecistant[j]
-              << std::endl;
+        _ofts << "member " << j << " value file \"" << _nameofdatafile << "\",\"" << _vecofts[i].name << "_" << j << "\" position " << _vecofts[i].vecistant[j] << std::endl;
       }
 
       _ofts << std::endl;
@@ -113,9 +111,7 @@ class DxWriter {
     _vecmesh.push_back(mesh);
     _ofdata.flags(std::ios_base::scientific);
     _ofdata.precision(17);
-    _ofdata << "object \"pos_" << _vecmesh.size( ) - 1
-            << "\" class array type float rank 1 shape 2 items " << Th.nv << " data follows"
-            << std::endl;
+    _ofdata << "object \"pos_" << _vecmesh.size( ) - 1 << "\" class array type float rank 1 shape 2 items " << Th.nv << " data follows" << std::endl;
 
     for (int k = 0; k < Th.nv; ++k) {    // Scorre tutti i vertici
       _ofdata << Th(k).x << " " << Th(k).y << endl;
@@ -123,8 +119,7 @@ class DxWriter {
 
     _ofdata << std::endl;
     _ofdata.flags(std::ios_base::fixed);
-    _ofdata << "object \"conn_" << _vecmesh.size( ) - 1
-            << "\" class array type int rank 1 shape 3 items " << Th.nt << " data follows " << endl;
+    _ofdata << "object \"conn_" << _vecmesh.size( ) - 1 << "\" class array type int rank 1 shape 3 items " << Th.nt << " data follows " << endl;
 
     for (int i = 0; i < Th.nt; i++) {
       for (int j = 0; j < 3; j++) {
@@ -143,8 +138,7 @@ class DxWriter {
     tsinfo ts;
 
     ts.name = nameofts;
-    std::vector< const Fem2D::Mesh * >::const_iterator first = _vecmesh.begin( ),
-                                                       last = _vecmesh.end( );
+    std::vector< const Fem2D::Mesh * >::const_iterator first = _vecmesh.begin( ), last = _vecmesh.end( );
 
     if (std::find(first, last, mesh) == last) {
       addmesh(mesh);
@@ -169,30 +163,24 @@ class DxWriter {
     _vecofts[jj].vecistant.push_back(t);
     _ofdata.flags(std::ios_base::scientific);
     _ofdata.precision(17);
-    _ofdata << "object \"" << nameofts << "_data_" << _vecofts[jj].vecistant.size( ) - 1
-            << "\" class array type float rank 0 items " << val.size( ) << " data follows"
-            << std::endl;
+    _ofdata << "object \"" << nameofts << "_data_" << _vecofts[jj].vecistant.size( ) - 1 << "\" class array type float rank 0 items " << val.size( ) << " data follows" << std::endl;
 
     for (int i = 0; i < val.size( ); ++i) {
       _ofdata << val[i] << std::endl;
     }
 
     _ofdata << "attribute \"dep\" string \"positions\"" << std::endl << std::endl;
-    _ofdata << "object \"" << nameofts << "_" << _vecofts[jj].vecistant.size( ) - 1
-            << "\" class field" << std::endl;
+    _ofdata << "object \"" << nameofts << "_" << _vecofts[jj].vecistant.size( ) - 1 << "\" class field" << std::endl;
     _ofdata << "component \"positions\" value \"pos_" << _vecofts[jj].imesh << "\"" << std::endl;
     _ofdata << "component \"connections\" value \"conn_" << _vecofts[jj].imesh << "\"" << std::endl;
-    _ofdata << "component \"data\" value \"" << nameofts << "_data_"
-            << _vecofts[jj].vecistant.size( ) - 1 << "\"" << std::endl
-            << std::endl;
+    _ofdata << "component \"data\" value \"" << nameofts << "_data_" << _vecofts[jj].vecistant.size( ) - 1 << "\"" << std::endl << std::endl;
     _ofdata.flush( );
     save_header( );
   }
 
   /*!Add a field*/
   void addfield(const string &nameoffield, const Fem2D::Mesh *mesh, const KN< double > &val) {
-    std::vector< const Fem2D::Mesh * >::const_iterator first = _vecmesh.begin( ),
-                                                       last = _vecmesh.end( );
+    std::vector< const Fem2D::Mesh * >::const_iterator first = _vecmesh.begin( ), last = _vecmesh.end( );
     int im;
 
     if (std::find(first, last, mesh) == last) {
@@ -204,8 +192,7 @@ class DxWriter {
 
     _ofdata.flags(std::ios_base::scientific);
     _ofdata.precision(17);
-    _ofdata << "object \"" << nameoffield << "_data\" class array type float rank 0 items "
-            << val.size( ) << " data follows" << std::endl;
+    _ofdata << "object \"" << nameoffield << "_data\" class array type float rank 0 items " << val.size( ) << " data follows" << std::endl;
 
     for (int i = 0; i < val.size( ); ++i) {
       _ofdata << val[i] << std::endl;
@@ -290,9 +277,7 @@ class Dxwritesol_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< DxWriter * >( ), atype< string * >( ), atype< double >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< DxWriter * >( ), atype< string * >( ), atype< double >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new Dxwritesol_Op(args); }
 
@@ -357,19 +342,15 @@ void *call_addtimeseries(DxWriter *const &mt, string *const &name, const Fem2D::
 
 // Add the function name to the freefem++ table
 static void Load_Init( ) {
-  Dcl_Type< DxWriter * >(
-    InitP< DxWriter >,
-    Destroy< DxWriter >);    // declare deux nouveau type pour freefem++  un pointeur et
+  Dcl_Type< DxWriter * >(InitP< DxWriter >,
+                         Destroy< DxWriter >);    // declare deux nouveau type pour freefem++  un pointeur et
 
   zzzfff->Add("DxWriter", atype< DxWriter * >( ));    // ajoute le type myType a freefem++
   // constructeur  d'un type myType  dans freefem
   TheOperators->Add("<-", new OneOperator2_< DxWriter *, DxWriter *, string * >(&init_DxWriter));
 
-  Global.Add("Dxaddmesh", "(",
-             new OneOperator2_< void *, DxWriter *, const Fem2D::Mesh * >(call_addmesh));
-  Global.Add("Dxaddtimeseries", "(",
-             new OneOperator3_< void *, DxWriter *, std::string *, const Fem2D::Mesh * >(
-               call_addtimeseries));
+  Global.Add("Dxaddmesh", "(", new OneOperator2_< void *, DxWriter *, const Fem2D::Mesh * >(call_addmesh));
+  Global.Add("Dxaddtimeseries", "(", new OneOperator3_< void *, DxWriter *, std::string *, const Fem2D::Mesh * >(call_addtimeseries));
 
   Global.Add("Dxaddsol2ts", "(", new OneOperatorCode< Dxwritesol_Op >);
 

@@ -83,25 +83,15 @@ class RemplissageNetgen_Op : public E_F0mps {
   static const int n_name_param = 5;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  int arg(int i, Stack stack, int a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  int arg(int i, Stack stack, int a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
   RemplissageNetgen_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {
@@ -170,9 +160,7 @@ class RemplissageNetgen : public OneOperator {
  public:
   RemplissageNetgen( ) : OneOperator(atype< pmesh3 >( ), atype< pmesh3 >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new RemplissageNetgen_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new RemplissageNetgen_Op(args, t[0]->CastTo(args[0])); }
 };
 
 AnyType RemplissageNetgen_Op::operator( )(Stack stack) const {
@@ -304,8 +292,7 @@ AnyType RemplissageNetgen_Op::operator( )(Stack stack) const {
   Tet *tt = t;
   Triangle3 *bb = b;
 
-  cout << " donnee sortie netgen:  Vertex" << netgen_nv << " Tetrahedre " << netgen_nt << "  "
-       << netgen_nbe << endl;
+  cout << " donnee sortie netgen:  Vertex" << netgen_nv << " Tetrahedre " << netgen_nt << "  " << netgen_nbe << endl;
 
   for (int ii = 0; ii < netgen_nv; ii++) {
     Ng_GetPoint(netgen_mesh, ii + 1, point);
@@ -360,25 +347,15 @@ class Netgen_STL_Op : public E_F0mps {
   static const int n_name_param = 3;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  int arg(int i, Stack stack, int a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  int arg(int i, Stack stack, int a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
   Netgen_STL_Op(const basicAC_F0 &args, Expression ffname) : filename(ffname) {
@@ -402,9 +379,7 @@ class Netgen_STL : public OneOperator {
  public:
   Netgen_STL( ) : OneOperator(atype< pmesh3 >( ), atype< string * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new Netgen_STL_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new Netgen_STL_Op(args, t[0]->CastTo(args[0])); }
 };
 
 AnyType Netgen_STL_Op::operator( )(Stack stack) const {
@@ -483,8 +458,7 @@ AnyType Netgen_STL_Op::operator( )(Stack stack) const {
   Tet *tt = t;
   Triangle3 *bb = b;
 
-  cout << " donnee sortie netgen:  Vertex" << netgen_nv << " Tetrahedre " << netgen_nt << "  "
-       << netgen_nbe << endl;
+  cout << " donnee sortie netgen:  Vertex" << netgen_nv << " Tetrahedre " << netgen_nt << "  " << netgen_nbe << endl;
 
   for (int ii = 0; ii < netgen_nv; ii++) {
     double point[3];
@@ -540,7 +514,7 @@ class Netgen_Face {
   int bcd;
   Netgen_Face *pp;
   Netgen_Face( );
-  Netgen_Face(int a, int b, int c, int d) : label(a), domin(b), domout(c), bcd(d), pp(0){};
+  Netgen_Face(int a, int b, int c, int d) : label(a), domin(b), domout(c), bcd(d), pp(0) {};
 
   int Test_Face(int a, int b, int c, int d) {
     if (label == a && domin == b && domout == c && bcd == d) {
@@ -584,16 +558,13 @@ class Netgen_LoadMesh_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type Netgen_LoadMesh_Op::name_param[] = {{"reftet", &typeid(long)},
-                                                              {"renum", &typeid(long)}};
+basicAC_F0::name_and_type Netgen_LoadMesh_Op::name_param[] = {{"reftet", &typeid(long)}, {"renum", &typeid(long)}};
 
 class Netgen_LoadMesh : public OneOperator {
  public:
   Netgen_LoadMesh( ) : OneOperator(atype< pmesh3 >( ), atype< string * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new Netgen_LoadMesh_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new Netgen_LoadMesh_Op(args, t[0]->CastTo(args[0])); }
 };
 
 Mesh3 *NETGEN_Load(const string &filename, const int &flagsnewlabelsurf) {
@@ -802,8 +773,7 @@ Mesh3 *NETGEN_Load(const string &filename, const int &flagsnewlabelsurf) {
           label = -1;
 
           for (j = 0; j < nbfacesnetg; j++) {
-            if (ngf[4 * j] == surfnr && ngf[4 * j + 1] == bcp && ngf[4 * j + 2] == domin &&
-                ngf[4 * j + 3] == domout) {
+            if (ngf[4 * j] == surfnr && ngf[4 * j + 1] == bcp && ngf[4 * j + 2] == domin && ngf[4 * j + 3] == domout) {
               label = j + 1;
             }
           }
@@ -968,8 +938,7 @@ Mesh3 *NETGEN_Load(const string &filename, const int &flagsnewlabelsurf) {
           label = -1;
 
           for (j = 0; j < nbfacesnetg; j++) {
-            if (ngf[4 * j] == surfnr && ngf[4 * j + 1] == bcp && ngf[4 * j + 2] == domin &&
-                ngf[4 * j + 3] == domout) {
+            if (ngf[4 * j] == surfnr && ngf[4 * j + 1] == bcp && ngf[4 * j + 2] == domin && ngf[4 * j + 3] == domout) {
               label = j + 1;
             }
           }

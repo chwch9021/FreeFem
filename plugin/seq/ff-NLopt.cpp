@@ -175,16 +175,13 @@ const char *Info< nlopt::GN_DIRECT_L_RAND >::name = "Randomized Locally Biased D
 template<>
 const char *Info< nlopt::GN_DIRECT_NOSCAL >::name = "Dividing Rectangles (no scaling)";
 template<>
-const char *Info< nlopt::GN_DIRECT_L_NOSCAL >::name =
-  "Locally Biased Dividing Rectangles (no scaling)";
+const char *Info< nlopt::GN_DIRECT_L_NOSCAL >::name = "Locally Biased Dividing Rectangles (no scaling)";
 template<>
-const char *Info< nlopt::GN_DIRECT_L_RAND_NOSCAL >::name =
-  "Randomized Locally Biased Dividing Rectangles (no scaling)";
+const char *Info< nlopt::GN_DIRECT_L_RAND_NOSCAL >::name = "Randomized Locally Biased Dividing Rectangles (no scaling)";
 template<>
 const char *Info< nlopt::GN_ORIG_DIRECT >::name = "Original Glabonsky's Dividing Rectangles";
 template<>
-const char *Info< nlopt::GN_ORIG_DIRECT_L >::name =
-  "Original Glabonsky's Locally Biased Dividing Rectangles";
+const char *Info< nlopt::GN_ORIG_DIRECT_L >::name = "Original Glabonsky's Locally Biased Dividing Rectangles";
 const char *Info< nlopt::GD_STOGO >::name = "StoGO";
 const char *Info< nlopt::GD_STOGO_RAND >::name = "Randomized StoGO";
 const char *Info< nlopt::LD_LBFGS_NOCEDAL >::name = "Nocedal's Low-Storage BFGS";
@@ -194,20 +191,15 @@ const char *Info< nlopt::LN_PRAXIS >::name = "Principal Axis";
 const char *Info< nlopt::LD_VAR1 >::name = "Rank-1 Shifted Limited Memory Variable Metric";
 const char *Info< nlopt::LD_VAR2 >::name = "Rank-2 Shifted Limited Memory Variable Metric";
 const char *Info< nlopt::LD_TNEWTON >::name = "Truncated Newton";
-const char *Info< nlopt::LD_TNEWTON_RESTART >::name =
-  "Steepest Descent Restarting Truncated Newton";
+const char *Info< nlopt::LD_TNEWTON_RESTART >::name = "Steepest Descent Restarting Truncated Newton";
 const char *Info< nlopt::LD_TNEWTON_PRECOND >::name = "BFGS Preconditionned Truncated Newton";
-const char *Info< nlopt::LD_TNEWTON_PRECOND_RESTART >::name =
-  "BFGS Precondionned Truncated Newton with Steepest Descent Resrtarting";
+const char *Info< nlopt::LD_TNEWTON_PRECOND_RESTART >::name = "BFGS Precondionned Truncated Newton with Steepest Descent Resrtarting";
 template<>
 const char *Info< nlopt::GN_CRS2_LM >::name = "Controlled Random Search with Local Mutation";
 const char *Info< nlopt::GN_MLSL >::name = "Multi-Level Single-Linkage (derivative free)";
-const char *Info< nlopt::GD_MLSL >::name =
-  "Multi-Level Single-Linkage (with gradient-based local search)";
-const char *Info< nlopt::GN_MLSL_LDS >::name =
-  "Low Discrepancy Sequence Multi-Level Single-Linkage (derivative free)";
-const char *Info< nlopt::GD_MLSL_LDS >::name =
-  "Low Discrepancy Sequence Multi-Level Single-Linkage (with gradient-based local search)";
+const char *Info< nlopt::GD_MLSL >::name = "Multi-Level Single-Linkage (with gradient-based local search)";
+const char *Info< nlopt::GN_MLSL_LDS >::name = "Low Discrepancy Sequence Multi-Level Single-Linkage (derivative free)";
+const char *Info< nlopt::GD_MLSL_LDS >::name = "Low Discrepancy Sequence Multi-Level Single-Linkage (with gradient-based local search)";
 const char *Info< nlopt::LD_MMA >::name = "Method of Moving Asymptotes";
 template<>
 const char *Info< nlopt::LN_COBYLA >::name = "Constrained Optimization by Linear Approximations";
@@ -219,14 +211,10 @@ template<>
 const char *Info< nlopt::LN_NELDERMEAD >::name = "Nelder-Mead Simplex";
 template<>
 const char *Info< nlopt::LN_SBPLX >::name = "Subplex";
-const char *Info< nlopt::LN_AUGLAG >::name =
-  "Inequality/Equality Constraints Augmented Lagrangian (derivative free)";
-const char *Info< nlopt::LD_AUGLAG >::name =
-  "Inequality/Equality Constraints Augmented Lagrangian (with gradient-based subsidiary search)";
-const char *Info< nlopt::LN_AUGLAG_EQ >::name =
-  "Equality Constraints Augmented Lagrangian (derivative free)";
-const char *Info< nlopt::LD_AUGLAG_EQ >::name =
-  "Equality Constraints Augmented Lagrangian (with gradient-based subsidiary search)";
+const char *Info< nlopt::LN_AUGLAG >::name = "Inequality/Equality Constraints Augmented Lagrangian (derivative free)";
+const char *Info< nlopt::LD_AUGLAG >::name = "Inequality/Equality Constraints Augmented Lagrangian (with gradient-based subsidiary search)";
+const char *Info< nlopt::LN_AUGLAG_EQ >::name = "Equality Constraints Augmented Lagrangian (derivative free)";
+const char *Info< nlopt::LD_AUGLAG_EQ >::name = "Equality Constraints Augmented Lagrangian (with gradient-based subsidiary search)";
 template<>
 const char *Info< nlopt::LN_BOBYQA >::name = "BOBYQA";
 template<>
@@ -288,13 +276,11 @@ typedef ffcalfunc< Rnm > *MatrixFunc;
 class GenericOptimizer {
  public:
   GenericOptimizer(nlopt::algorithm ALGO, int dim = 0)
-    : opt(ALGO, dim), x(0), econsttol(0), iconsttol(0), econstrained(false), iconstrained(false),
-      fit(0), d_fit(0), equaconst(0), d_equaconst(0), ineqconst(0), d_ineqconst(0), subopt(0) {}
+    : opt(ALGO, dim), x(0), econsttol(0), iconsttol(0), econstrained(false), iconstrained(false), fit(0), d_fit(0), equaconst(0), d_equaconst(0), ineqconst(0), d_ineqconst(0), subopt(0) {}
 
   GenericOptimizer(nlopt::algorithm ALGO, const ffcalfunc< R > &_ff, Rn &xstart)
-    : opt(ALGO, xstart.n), x(&xstart), econsttol(0), iconsttol(0), econstrained(false),
-      iconstrained(false), fit(new ffcalfunc< R >(_ff)), d_fit(0), equaconst(0), d_equaconst(0),
-      ineqconst(0), d_ineqconst(0), subopt(0) {
+    : opt(ALGO, xstart.n), x(&xstart), econsttol(0), iconsttol(0), econstrained(false), iconstrained(false), fit(new ffcalfunc< R >(_ff)), d_fit(0), equaconst(0), d_equaconst(0), ineqconst(0),
+      d_ineqconst(0), subopt(0) {
     opt.set_min_objective(NLoptFunc, static_cast< void * >(this));
   }
 
@@ -459,8 +445,7 @@ class GenericOptimizer {
     return *this;
   }
 
-  static double NLoptFunc(const std::vector< double > &xx, std::vector< double > &grad,
-                          void *data) {
+  static double NLoptFunc(const std::vector< double > &xx, std::vector< double > &grad, void *data) {
     GenericOptimizer *pthis = static_cast< GenericOptimizer * >(data);
     int n = xx.size( );
     Rn X(n);
@@ -480,8 +465,7 @@ class GenericOptimizer {
     return pthis->fit->J(X);
   }
 
-  static void NLoptECDF(unsigned m, double *result, unsigned n, const double *xx, double *grad,
-                        void *data) {
+  static void NLoptECDF(unsigned m, double *result, unsigned n, const double *xx, double *grad, void *data) {
     GenericOptimizer *pthis = static_cast< GenericOptimizer * >(data);
 
     if (pthis->equaconst) {
@@ -521,8 +505,7 @@ class GenericOptimizer {
     }
   }
 
-  static void NLoptICDF(unsigned m, double *result, unsigned n, const double *xx, double *grad,
-                        void *data) {
+  static void NLoptICDF(unsigned m, double *result, unsigned n, const double *xx, double *grad, void *data) {
     GenericOptimizer *pthis = static_cast< GenericOptimizer * >(data);
 
     if (pthis->ineqconst) {
@@ -616,14 +599,9 @@ struct MyCheck< false > {
 template< nlopt::algorithm ALGO >
 class SAOptimizer : public GenericOptimizer {
  public:
-  SAOptimizer(int dim = 0) : GenericOptimizer(ALGO, dim), subopt(0) {
-    MyCheck< Info< ALGO >::SA >( );
-  }
+  SAOptimizer(int dim = 0) : GenericOptimizer(ALGO, dim), subopt(0) { MyCheck< Info< ALGO >::SA >( ); }
 
-  SAOptimizer(const ffcalfunc< R > &_ff, Rn &xstart)
-    : GenericOptimizer(ALGO, _ff, xstart), subopt(0) {
-    MyCheck< Info< ALGO >::SA >( );
-  }
+  SAOptimizer(const ffcalfunc< R > &_ff, Rn &xstart) : GenericOptimizer(ALGO, _ff, xstart), subopt(0) { MyCheck< Info< ALGO >::SA >( ); }
 
   ~SAOptimizer( ) {
     if (subopt) {
@@ -777,8 +755,7 @@ GenericOptimizer &SAOptimizer< ALGO >::SetSubOptimizer(const string &name, bool 
     } else if (name == "SLSQP") {
       subopt = new Optimizer< nlopt::LD_SLSQP >(x->n);
     } else {
-      cout << "Warning: unknown or unauthorized optimizer name passed as sub algorithm to "
-           << Info< ALGO >::name << endl;
+      cout << "Warning: unknown or unauthorized optimizer name passed as sub algorithm to " << Info< ALGO >::name << endl;
     }
   }
 
@@ -804,15 +781,11 @@ class OptimNLopt : public OneOperator {
     C_F0 inittheparam, theparam, closetheparam;
     Expression JJ;
     Expression GradJ, EIConst, EGradIConst, EEConst, EGradEConst;
-    long arg(int i, Stack stack, long a) const {
-      return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-    }
+    long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
     R arg(int i, Stack stack, R a) const { return nargs[i] ? GetAny< R >((*nargs[i])(stack)) : a; }
 
-    Rn_ arg(int i, Stack stack, Rn_ a) const {
-      return nargs[i] ? GetAny< Rn_ >((*nargs[2])(stack)) : a;
-    }
+    Rn_ arg(int i, Stack stack, Rn_ a) const { return nargs[i] ? GetAny< Rn_ >((*nargs[2])(stack)) : a; }
 
     template< typename T >
     T Arg(int i, Stack s) const {
@@ -826,8 +799,7 @@ class OptimNLopt : public OneOperator {
       X = to< Rn * >(args[nbj]);
       C_F0 X_n(args[nbj], "n");
       // the expression to init the theparam of all
-      inittheparam =
-        currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
+      inittheparam = currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
       theparam = currentblock->Find("the parameter");    // the expression for the parameter
       args.SetNameParam(n_name_param, name_param, nargs);
       const Polymorphic *opJ = 0;
@@ -837,10 +809,8 @@ class OptimNLopt : public OneOperator {
       }
 
       JJ = to< R >(C_F0(opJ, "(", theparam));
-      const Polymorphic *gradient = nargs[0] ? dynamic_cast< const Polymorphic * >(nargs[0]) : 0,
-                        *iconst = nargs[1] ? dynamic_cast< const Polymorphic * >(nargs[1]) : 0,
-                        *gradiconst = nargs[2] ? dynamic_cast< const Polymorphic * >(nargs[2]) : 0,
-                        *econst = nargs[3] ? dynamic_cast< const Polymorphic * >(nargs[3]) : 0,
+      const Polymorphic *gradient = nargs[0] ? dynamic_cast< const Polymorphic * >(nargs[0]) : 0, *iconst = nargs[1] ? dynamic_cast< const Polymorphic * >(nargs[1]) : 0,
+                        *gradiconst = nargs[2] ? dynamic_cast< const Polymorphic * >(nargs[2]) : 0, *econst = nargs[3] ? dynamic_cast< const Polymorphic * >(nargs[3]) : 0,
                         *gradeconst = nargs[4] ? dynamic_cast< const Polymorphic * >(nargs[4]) : 0;
       if (gradient) {
         GradJ = to< Rn_ >(C_F0(gradient, "(", theparam));
@@ -872,10 +842,8 @@ class OptimNLopt : public OneOperator {
       WhereStackOfPtr2Free(stack) = new StackOfPtr2Free(stack);    // FH mars 2005
       Rn &x = *GetAny< Rn * >((*X)(stack));
       long n = x.N( );
-      const bool gradient = nargs[0] ? dynamic_cast< const Polymorphic * >(nargs[0]) : 0,
-                 iconst = nargs[1] ? dynamic_cast< const Polymorphic * >(nargs[1]) : 0,
-                 gradiconst = nargs[2] ? dynamic_cast< const Polymorphic * >(nargs[2]) : 0,
-                 econst = nargs[3] ? dynamic_cast< const Polymorphic * >(nargs[3]) : 0,
+      const bool gradient = nargs[0] ? dynamic_cast< const Polymorphic * >(nargs[0]) : 0, iconst = nargs[1] ? dynamic_cast< const Polymorphic * >(nargs[1]) : 0,
+                 gradiconst = nargs[2] ? dynamic_cast< const Polymorphic * >(nargs[2]) : 0, econst = nargs[3] ? dynamic_cast< const Polymorphic * >(nargs[3]) : 0,
                  gradeconst = nargs[4] ? dynamic_cast< const Polymorphic * >(nargs[4]) : 0;
       long iprint = verbosity;
       ffcalfunc< double > ffJ(stack, JJ, theparam);
@@ -937,8 +905,7 @@ class OptimNLopt : public OneOperator {
                   "derivative free context)."
                << endl;
         } else if (ALGO == nlopt::LD_SLSQP || ALGO == nlopt::LD_MMA) {
-          cout << "Warning: nGradStored can't be used with " << optim.Name( )
-               << ", parameter will be ignored." << endl;
+          cout << "Warning: nGradStored can't be used with " << optim.Name( ) << ", parameter will be ignored." << endl;
         }
       }
 
@@ -952,10 +919,7 @@ class OptimNLopt : public OneOperator {
 
       if (optim.DF( )) {
         if (gradient) {
-          cout
-            << "Warning: in " << optim.Name( )
-            << " algorithm - derivative free algorithm will ignore the objective function gradient."
-            << endl;
+          cout << "Warning: in " << optim.Name( ) << " algorithm - derivative free algorithm will ignore the objective function gradient." << endl;
         }
 
         if (gradiconst) {
@@ -995,8 +959,7 @@ class OptimNLopt : public OneOperator {
           if (gradeconst) {
             optim.SetEqualityConstraintGradient(ffcalfunc< Rnm >(stack, EGradEConst, theparam));
           } else {
-            cout << "Warning: in " << optim.Name( )
-                 << " algorithm - no equality constraints gradients has been provided." << endl;
+            cout << "Warning: in " << optim.Name( ) << " algorithm - no equality constraints gradients has been provided." << endl;
           }
         } else if (gradeconst) {
           cout << "Warning: in " << optim.Name( )
@@ -1009,8 +972,7 @@ class OptimNLopt : public OneOperator {
           if (gradiconst) {
             optim.SetInequalityConstraintGradient(ffcalfunc< Rnm >(stack, EGradIConst, theparam));
           } else {
-            cout << "Warning: in " << optim.Name( )
-                 << " algorithm - no inequality constraints gradients has been provided." << endl;
+            cout << "Warning: in " << optim.Name( ) << " algorithm - no inequality constraints gradients has been provided." << endl;
           }
         } else if (gradiconst) {
           cout << "Warning: in " << optim.Name( )
@@ -1056,30 +1018,15 @@ class OptimNLopt : public OneOperator {
 
   E_F0 *code(const basicAC_F0 &args) const { return new E_NLopt(args, cas); }
 
-  OptimNLopt(int c)
-    : OneOperator(atype< double >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
+  OptimNLopt(int c) : OneOperator(atype< double >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
 };
 
 template< nlopt::algorithm ALGO, bool SA >
 basicAC_F0::name_and_type OptimNLopt< ALGO, SA >::E_NLopt::name_param[] = {
-  {"grad", &typeid(Polymorphic *)},
-  {"IConst", &typeid(Polymorphic *)},
-  {"gradIConst", &typeid(Polymorphic *)},
-  {"EConst", &typeid(Polymorphic *)},
-  {"gradEConst", &typeid(Polymorphic *)},
-  {"lb", &typeid(KN_< double >)},
-  {"ub", &typeid(KN_< double >)},
-  {"stopFuncValue", &typeid(double)},
-  {"tolEConst", &typeid(KN_< double >)},
-  {"stopRelXTol", &typeid(double)},
-  {"stopAbsXTol", &typeid(KN_< double >)},
-  {"stopRelFTol", &typeid(double)},
-  {"stopAbsFTol", &typeid(double)},
-  {"stopMaxFEval", &typeid(long)},
-  {"stopTime", &typeid(double)},
-  {"tolIConst", &typeid(KN_< double >)},
-  {"popSize", &typeid(long)},
-  {"nGradStored", &typeid(long)}};
+  {"grad", &typeid(Polymorphic *)},        {"IConst", &typeid(Polymorphic *)}, {"gradIConst", &typeid(Polymorphic *)}, {"EConst", &typeid(Polymorphic *)},    {"gradEConst", &typeid(Polymorphic *)},
+  {"lb", &typeid(KN_< double >)},          {"ub", &typeid(KN_< double >)},     {"stopFuncValue", &typeid(double)},     {"tolEConst", &typeid(KN_< double >)}, {"stopRelXTol", &typeid(double)},
+  {"stopAbsXTol", &typeid(KN_< double >)}, {"stopRelFTol", &typeid(double)},   {"stopAbsFTol", &typeid(double)},       {"stopMaxFEval", &typeid(long)},       {"stopTime", &typeid(double)},
+  {"tolIConst", &typeid(KN_< double >)},   {"popSize", &typeid(long)},         {"nGradStored", &typeid(long)}};
 
 template< nlopt::algorithm ALGO >
 class OptimNLopt< ALGO, true > : public OneOperator {
@@ -1096,15 +1043,11 @@ class OptimNLopt< ALGO, true > : public OneOperator {
     C_F0 inittheparam, theparam, closetheparam;
     Expression JJ;
     Expression GradJ, EIConst, EGradIConst, EEConst, EGradEConst;
-    long arg(int i, Stack stack, long a) const {
-      return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-    }
+    long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
     R arg(int i, Stack stack, R a) const { return nargs[i] ? GetAny< R >((*nargs[i])(stack)) : a; }
 
-    Rn_ arg(int i, Stack stack, Rn_ a) const {
-      return nargs[i] ? GetAny< Rn_ >((*nargs[2])(stack)) : a;
-    }
+    Rn_ arg(int i, Stack stack, Rn_ a) const { return nargs[i] ? GetAny< Rn_ >((*nargs[2])(stack)) : a; }
 
     template< typename T >
     T Arg(int i, Stack s) const {
@@ -1118,8 +1061,7 @@ class OptimNLopt< ALGO, true > : public OneOperator {
       X = to< Rn * >(args[nbj]);
       C_F0 X_n(args[nbj], "n");
       // the expression to init the theparam of all
-      inittheparam =
-        currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
+      inittheparam = currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
       theparam = currentblock->Find("the parameter");    // the expression for the parameter
       args.SetNameParam(n_name_param, name_param, nargs);
       const Polymorphic *opJ = 0;
@@ -1129,10 +1071,8 @@ class OptimNLopt< ALGO, true > : public OneOperator {
       }
 
       JJ = to< R >(C_F0(opJ, "(", theparam));
-      const Polymorphic *gradient = nargs[0] ? dynamic_cast< const Polymorphic * >(nargs[0]) : 0,
-                        *iconst = nargs[1] ? dynamic_cast< const Polymorphic * >(nargs[1]) : 0,
-                        *gradiconst = nargs[2] ? dynamic_cast< const Polymorphic * >(nargs[2]) : 0,
-                        *econst = nargs[3] ? dynamic_cast< const Polymorphic * >(nargs[3]) : 0,
+      const Polymorphic *gradient = nargs[0] ? dynamic_cast< const Polymorphic * >(nargs[0]) : 0, *iconst = nargs[1] ? dynamic_cast< const Polymorphic * >(nargs[1]) : 0,
+                        *gradiconst = nargs[2] ? dynamic_cast< const Polymorphic * >(nargs[2]) : 0, *econst = nargs[3] ? dynamic_cast< const Polymorphic * >(nargs[3]) : 0,
                         *gradeconst = nargs[4] ? dynamic_cast< const Polymorphic * >(nargs[4]) : 0;
       if (gradient) {
         GradJ = to< Rn_ >(C_F0(gradient, "(", theparam));
@@ -1163,10 +1103,8 @@ class OptimNLopt< ALGO, true > : public OneOperator {
       WhereStackOfPtr2Free(stack) = new StackOfPtr2Free(stack);    // FH mars 2005
       Rn &x = *GetAny< Rn * >((*X)(stack));
       long n = x.N( );
-      const bool gradient = nargs[0] ? dynamic_cast< const Polymorphic * >(nargs[0]) : 0,
-                 iconst = nargs[1] ? dynamic_cast< const Polymorphic * >(nargs[1]) : 0,
-                 gradiconst = nargs[2] ? dynamic_cast< const Polymorphic * >(nargs[2]) : 0,
-                 econst = nargs[3] ? dynamic_cast< const Polymorphic * >(nargs[3]) : 0,
+      const bool gradient = nargs[0] ? dynamic_cast< const Polymorphic * >(nargs[0]) : 0, iconst = nargs[1] ? dynamic_cast< const Polymorphic * >(nargs[1]) : 0,
+                 gradiconst = nargs[2] ? dynamic_cast< const Polymorphic * >(nargs[2]) : 0, econst = nargs[3] ? dynamic_cast< const Polymorphic * >(nargs[3]) : 0,
                  gradeconst = nargs[4] ? dynamic_cast< const Polymorphic * >(nargs[4]) : 0;
       long iprint = verbosity;
       ffcalfunc< double > ffJ(stack, JJ, theparam);
@@ -1268,10 +1206,8 @@ class OptimNLopt< ALGO, true > : public OneOperator {
                << " algorithm - using nGradStored is pointless (no gradient to store in a "
                   "derivative free context)."
                << endl;
-        } else if (optim.subopt->Tag( ) == nlopt::LD_SLSQP ||
-                   optim.subopt->Tag( ) == nlopt::LD_MMA) {
-          cout << "Warning: nGradStored can't be used with " << optim.Name( )
-               << ", parameter will be ignored." << endl;
+        } else if (optim.subopt->Tag( ) == nlopt::LD_SLSQP || optim.subopt->Tag( ) == nlopt::LD_MMA) {
+          cout << "Warning: nGradStored can't be used with " << optim.Name( ) << ", parameter will be ignored." << endl;
         }
       }
 
@@ -1331,8 +1267,7 @@ class OptimNLopt< ALGO, true > : public OneOperator {
             if (gradeconst) {
               optim.SetEqualityConstraintGradient(ffcalfunc< Rnm >(stack, EGradEConst, theparam));
             } else {
-              cout << "Warning: in " << optim.Name( )
-                   << " algorithm - no equality constraints gradients has been provided." << endl;
+              cout << "Warning: in " << optim.Name( ) << " algorithm - no equality constraints gradients has been provided." << endl;
             }
           } else if (gradeconst) {
             cout << "Warning: in " << optim.Name( )
@@ -1345,8 +1280,7 @@ class OptimNLopt< ALGO, true > : public OneOperator {
             if (gradiconst) {
               optim.SetInequalityConstraintGradient(ffcalfunc< Rnm >(stack, EGradIConst, theparam));
             } else {
-              cout << "Warning: in " << optim.Name( )
-                   << " algorithm - no inequality constraints gradients has been provided." << endl;
+              cout << "Warning: in " << optim.Name( ) << " algorithm - no inequality constraints gradients has been provided." << endl;
             }
           } else if (gradiconst) {
             cout << "Warning: in " << optim.Name( )
@@ -1393,39 +1327,37 @@ class OptimNLopt< ALGO, true > : public OneOperator {
 
   E_F0 *code(const basicAC_F0 &args) const { return new E_NLopt(args, cas); }
 
-  OptimNLopt(int c)
-    : OneOperator(atype< double >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
+  OptimNLopt(int c) : OneOperator(atype< double >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
 };
 
 template< nlopt::algorithm ALGO >
-basicAC_F0::name_and_type OptimNLopt< ALGO, true >::E_NLopt::name_param[] = {
-  {"grad", &typeid(Polymorphic *)},
-  {"IConst", &typeid(Polymorphic *)},
-  {"gradIConst", &typeid(Polymorphic *)},
-  {"EConst", &typeid(Polymorphic *)},
-  {"gradEConst", &typeid(Polymorphic *)},
-  {"lb", &typeid(KN_< double >)},
-  {"ub", &typeid(KN_< double >)},
-  {"stopFuncValue", &typeid(double)},
-  {"tolEConst", &typeid(KN_< double >)},
-  {"stopRelXTol", &typeid(double)},
-  {"stopAbsXTol", &typeid(KN_< double >)},
-  {"stopRelFTol", &typeid(double)},
-  {"stopAbsFTol", &typeid(double)},
-  {"stopMaxFEval", &typeid(long)},
-  {"stopTime", &typeid(double)},
-  {"tolIConst", &typeid(KN_< double >)},
-  {"popSize", &typeid(long)},    // 16
-  {"subOpt", &typeid(string *)},
-  {"SOStopFuncValue", &typeid(double)},
-  {"SOStopRelXTol", &typeid(double)},
-  {"SOStopAbsXTol", &typeid(KN_< double >)},
-  {"SOStopRelFTol", &typeid(double)},
-  {"SOStopAbsFTol", &typeid(double)},
-  {"SOStopMaxFEval", &typeid(long)},
-  {"SOStopTime", &typeid(double)},
-  {"SOPopSize", &typeid(long)},
-  {"nGradStored", &typeid(long)}};
+basicAC_F0::name_and_type OptimNLopt< ALGO, true >::E_NLopt::name_param[] = {{"grad", &typeid(Polymorphic *)},
+                                                                             {"IConst", &typeid(Polymorphic *)},
+                                                                             {"gradIConst", &typeid(Polymorphic *)},
+                                                                             {"EConst", &typeid(Polymorphic *)},
+                                                                             {"gradEConst", &typeid(Polymorphic *)},
+                                                                             {"lb", &typeid(KN_< double >)},
+                                                                             {"ub", &typeid(KN_< double >)},
+                                                                             {"stopFuncValue", &typeid(double)},
+                                                                             {"tolEConst", &typeid(KN_< double >)},
+                                                                             {"stopRelXTol", &typeid(double)},
+                                                                             {"stopAbsXTol", &typeid(KN_< double >)},
+                                                                             {"stopRelFTol", &typeid(double)},
+                                                                             {"stopAbsFTol", &typeid(double)},
+                                                                             {"stopMaxFEval", &typeid(long)},
+                                                                             {"stopTime", &typeid(double)},
+                                                                             {"tolIConst", &typeid(KN_< double >)},
+                                                                             {"popSize", &typeid(long)},    // 16
+                                                                             {"subOpt", &typeid(string *)},
+                                                                             {"SOStopFuncValue", &typeid(double)},
+                                                                             {"SOStopRelXTol", &typeid(double)},
+                                                                             {"SOStopAbsXTol", &typeid(KN_< double >)},
+                                                                             {"SOStopRelFTol", &typeid(double)},
+                                                                             {"SOStopAbsFTol", &typeid(double)},
+                                                                             {"SOStopMaxFEval", &typeid(long)},
+                                                                             {"SOStopTime", &typeid(double)},
+                                                                             {"SOPopSize", &typeid(long)},
+                                                                             {"nGradStored", &typeid(long)}};
 
 /*  class Init { public:
  * Init();
@@ -1454,8 +1386,7 @@ static void Load_Init( ) {
   Global.Add("nloptTNewton", "(", new OptimNLopt< nlopt::LD_TNEWTON >(1));
   Global.Add("nloptTNewtonRestart", "(", new OptimNLopt< nlopt::LD_TNEWTON_RESTART >(1));
   Global.Add("nloptTNewtonPrecond", "(", new OptimNLopt< nlopt::LD_TNEWTON_PRECOND >(1));
-  Global.Add("nloptTNewtonPrecondRestart", "(",
-             new OptimNLopt< nlopt::LD_TNEWTON_PRECOND_RESTART >(1));
+  Global.Add("nloptTNewtonPrecondRestart", "(", new OptimNLopt< nlopt::LD_TNEWTON_PRECOND_RESTART >(1));
   Global.Add("nloptCRS2", "(", new OptimNLopt< nlopt::GN_CRS2_LM >(1));
   Global.Add("nloptMMA", "(", new OptimNLopt< nlopt::LD_MMA >(1));
   Global.Add("nloptCOBYLA", "(", new OptimNLopt< nlopt::LN_COBYLA >(1));

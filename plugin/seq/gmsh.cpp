@@ -47,8 +47,7 @@
 using namespace Fem2D;
 
 // Table of number of vertex for an element type of gmsh
-static const int nvElemGmsh[30] = {2, 3, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-                                   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+static const int nvElemGmsh[30] = {2, 3, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 // we considerer only edges, triangles and tetrahedrons in Freefem++
 // 15 :: Vertex Corner
 // 1  :: Edge/line
@@ -88,16 +87,13 @@ class GMSH_LoadMesh_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type GMSH_LoadMesh_Op::name_param[] = {{"reftri", &typeid(long)},
-                                                            {"renum", &typeid(long)}};
+basicAC_F0::name_and_type GMSH_LoadMesh_Op::name_param[] = {{"reftri", &typeid(long)}, {"renum", &typeid(long)}};
 
 class GMSH_LoadMesh : public OneOperator {
  public:
   GMSH_LoadMesh( ) : OneOperator(atype< pmesh >( ), atype< string * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new GMSH_LoadMesh_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new GMSH_LoadMesh_Op(args, t[0]->CastTo(args[0])); }
 };
 
 Mesh *GMSH_Load(const string &filename) {
@@ -157,8 +153,7 @@ Mesh *GMSH_Load(const string &filename) {
         if (verbosity > 1) {
           cout << " PhysicalNames is not considered in freefem++ " << endl;
         }
-      } else if (!strncmp(&str[1], "NO", 2) || !strncmp(&str[1], "Nodes", 5) ||
-                 !strncmp(&str[1], "ParametricNodes", 15)) {
+      } else if (!strncmp(&str[1], "NO", 2) || !strncmp(&str[1], "Nodes", 5) || !strncmp(&str[1], "ParametricNodes", 15)) {
         const bool parametric = !strncmp(&str[1], "ParametricNodes", 15);
         if (parametric == true) {
           cerr << " ParametricNodes is not considered yet in freefem++" << endl;
@@ -249,7 +244,7 @@ Mesh *GMSH_Load(const string &filename) {
 
                 // ignore any other tags for now
               }
-	      if (verbosity > 99) cout << type << endl;
+              if (verbosity > 99) cout << type << endl;
               ffassert(type >= 1 && type <= 31);
               if ((numVertices = nvElemGmsh[type - 1]) == 0) {
                 cerr << "Element of type " << type << " is not considered in Freefem++" << endl;
@@ -281,7 +276,7 @@ Mesh *GMSH_Load(const string &filename) {
           int numElementsPartial = 0;
 
           while (numElementsPartial < numElements) {
-            int header[3] = {};
+            int header[3] = { };
             if (fread(header, sizeof(int), 3, fp) != 3) {
               exit(1);
             }
@@ -424,8 +419,7 @@ Mesh *GMSH_Load(const string &filename) {
               iv1 = mapnumv[indices[1]];
               iv2 = mapnumv[indices[2]];
               if (verbosity > 2) {
-                cout << "Triangles " << it + 1 << " " << iv0 + 1 << " " << iv1 + 1 << " " << iv2 + 1
-                     << endl;
+                cout << "Triangles " << it + 1 << " " << iv0 + 1 << " " << iv1 + 1 << " " << iv2 + 1 << endl;
               }
 
               (ttff++)->set(vff, iv0, iv1, iv2, physical);
@@ -556,15 +550,9 @@ class GMSH_LoadMesh3_Op : public E_F0mps {
   static const int n_name_param = 5;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
  public:
   GMSH_LoadMesh3_Op(const basicAC_F0 &args, Expression ffname) : filename(ffname) {
@@ -578,11 +566,8 @@ class GMSH_LoadMesh3_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type GMSH_LoadMesh3_Op::name_param[] = {{"reftet", &typeid(long)},
-                                                             {"renum", &typeid(long)},
-                                                             {"cleanmesh", &typeid(bool)},
-                                                             {"removeduplicate", &typeid(bool)},
-                                                             {"precisvertice", &typeid(double)}
+basicAC_F0::name_and_type GMSH_LoadMesh3_Op::name_param[] = {
+  {"reftet", &typeid(long)}, {"renum", &typeid(long)}, {"cleanmesh", &typeid(bool)}, {"removeduplicate", &typeid(bool)}, {"precisvertice", &typeid(double)}
 
 };
 
@@ -590,13 +575,10 @@ class GMSH_LoadMesh3 : public OneOperator {
  public:
   GMSH_LoadMesh3( ) : OneOperator(atype< pmesh3 >( ), atype< string * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new GMSH_LoadMesh3_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new GMSH_LoadMesh3_Op(args, t[0]->CastTo(args[0])); }
 };
 
-Mesh3 *GMSH_Load3(const string &filename, bool cleanmesh, bool removeduplicate,
-                  double precisvertice) {
+Mesh3 *GMSH_Load3(const string &filename, bool cleanmesh, bool removeduplicate, double precisvertice) {
   // variable freefem++
   int nv, nt = 0, nbe = 0, ret;
   Vertex3 *vff;
@@ -650,8 +632,7 @@ Mesh3 *GMSH_Load3(const string &filename, bool cleanmesh, bool removeduplicate,
         if (verbosity > 1) {
           cout << " PhysicalNames is not considered in freefem++ " << endl;
         }
-      } else if (!strncmp(&str[1], "NO", 2) || !strncmp(&str[1], "Nodes", 5) ||
-                 !strncmp(&str[1], "ParametricNodes", 15)) {
+      } else if (!strncmp(&str[1], "NO", 2) || !strncmp(&str[1], "Nodes", 5) || !strncmp(&str[1], "ParametricNodes", 15)) {
         const bool parametric = !strncmp(&str[1], "ParametricNodes", 15);
         if (parametric == true) {
           cerr << " ParametricNodes is not considered yet in FreeFem++" << endl;
@@ -751,8 +732,7 @@ Mesh3 *GMSH_Load3(const string &filename, bool cleanmesh, bool removeduplicate,
             if (type == 1) {
               if (i == 0) {
                 if (verbosity > 0) {
-                  cout << "edges in 3D mesh are not considered yet in freefem++, skeep data"
-                       << endl;
+                  cout << "edges in 3D mesh are not considered yet in freefem++, skeep data" << endl;
                 }
               }
             }
@@ -814,7 +794,7 @@ Mesh3 *GMSH_Load3(const string &filename, bool cleanmesh, bool removeduplicate,
               int *indices = &data[numTags + 1];
 
               if (type == 1 && i == 0) {
-                if (verbosity>0) cout << " Edges in 3D mesh are not used in FreeFem++; skip data" << endl;
+                if (verbosity > 0) cout << " Edges in 3D mesh are not used in FreeFem++; skip data" << endl;
                 // exit(1);
               }
 
@@ -946,7 +926,7 @@ Mesh3 *GMSH_Load3(const string &filename, bool cleanmesh, bool removeduplicate,
           int numElementsPartial = 0;
 
           while (numElementsPartial < numElements) {
-            int header[3] = {};
+            int header[3] = { };
             if (fread(header, sizeof(int), 3, fp) != 3) {
               exit(1);
             }
@@ -1030,9 +1010,9 @@ Mesh3 *GMSH_Load3(const string &filename, bool cleanmesh, bool removeduplicate,
   if (nt == 0) {
     cout << " Return type false. Your mesh is MeshS type; use gmshloadS function." << endl;
     ffassert(0);
-    
+
   } else {
-    Mesh3 *Th3 = new Mesh3(nv, nt, nbe, vff, tff, bff, cleanmesh|| (nbe==0), removeduplicate,(nbe==0), precisvertice);
+    Mesh3 *Th3 = new Mesh3(nv, nt, nbe, vff, tff, bff, cleanmesh || (nbe == 0), removeduplicate, (nbe == 0), precisvertice);
     return Th3;
   }
 }
@@ -1058,23 +1038,16 @@ AnyType GMSH_LoadMesh3_Op::operator( )(Stack stack) const {
   return Th3_t;
 }
 
-
-template <class MMesh>
+template< class MMesh >
 class GMSH_LoadMeshT_Op : public E_F0mps {
  public:
   Expression filename;
   static const int n_name_param = 6;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
  public:
   GMSH_LoadMeshT_Op(const basicAC_F0 &args, Expression ffname) : filename(ffname) {
@@ -1088,51 +1061,32 @@ class GMSH_LoadMeshT_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-template < >
-basicAC_F0::name_and_type GMSH_LoadMeshT_Op<MeshS>::name_param[] = {
-	{"reftri", &typeid(long)},
-    {"renum", &typeid(long)},
-	{"cleanmesh", &typeid(bool)},
-	{"removeduplicate", &typeid(bool)},
-	{"precisvertice", &typeid(double)},
-	{"ridgeangledetection", &typeid(double) }};
+template<>
+basicAC_F0::name_and_type GMSH_LoadMeshT_Op< MeshS >::name_param[] = {{"reftri", &typeid(long)},          {"renum", &typeid(long)},           {"cleanmesh", &typeid(bool)},
+                                                                      {"removeduplicate", &typeid(bool)}, {"precisvertice", &typeid(double)}, {"ridgeangledetection", &typeid(double)}};
 
-template < >
-basicAC_F0::name_and_type GMSH_LoadMeshT_Op<MeshL>::name_param[] = {
-	{"refedge", &typeid(long)},
-	{"renum", &typeid(long)},
-	{"cleanmesh", &typeid(bool)},
-	{"removeduplicate", &typeid(bool)},
-	{"precisvertice", &typeid(double)},
-	{"ridgeangledetection", &typeid(double) }};
+template<>
+basicAC_F0::name_and_type GMSH_LoadMeshT_Op< MeshL >::name_param[] = {{"refedge", &typeid(long)},         {"renum", &typeid(long)},           {"cleanmesh", &typeid(bool)},
+                                                                      {"removeduplicate", &typeid(bool)}, {"precisvertice", &typeid(double)}, {"ridgeangledetection", &typeid(double)}};
 
-
-
-template<class MMesh>
+template< class MMesh >
 class GMSH_LoadMeshT : public OneOperator {
  public:
   typedef const MMesh *ppmesh;
   GMSH_LoadMeshT( ) : OneOperator(atype< ppmesh >( ), atype< string * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new GMSH_LoadMeshT_Op<MMesh>(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new GMSH_LoadMeshT_Op< MMesh >(args, t[0]->CastTo(args[0])); }
 };
 
+template< class MMesh >
+MMesh *GMSH_LoadT(const string &filename, bool cleanmesh, bool removeduplicate, double precisvertice, double ridgeangledetection) {
 
-
-template<class MMesh>
-MMesh *GMSH_LoadT(const string &filename, bool cleanmesh, bool removeduplicate,
-                  double precisvertice, double ridgeangledetection) {
-  
-  
   typedef typename MMesh::Element T;
   typedef typename MMesh::BorderElement B;
   typedef typename MMesh::Vertex V;
   typedef typename MMesh::Element::RdHat TRdHat;
   typedef typename MMesh::BorderElement::RdHat BRdHat;
-					  
-					  
+
   int nv, nt = 0, nbe = 0;
   V *vff;
 
@@ -1183,8 +1137,7 @@ MMesh *GMSH_LoadT(const string &filename, bool cleanmesh, bool removeduplicate,
         if (verbosity > 1) {
           cout << " PhysicalNames is not considered in freefem++ " << endl;
         }
-      } else if (!strncmp(&str[1], "NO", 2) || !strncmp(&str[1], "Nodes", 5) ||
-                 !strncmp(&str[1], "ParametricNodes", 15)) {
+      } else if (!strncmp(&str[1], "NO", 2) || !strncmp(&str[1], "Nodes", 5) || !strncmp(&str[1], "ParametricNodes", 15)) {
         const bool parametric = !strncmp(&str[1], "ParametricNodes", 15);
         if (parametric == true) {
           cerr << " ParametricNodes is not considered yet in FreeFem++" << endl;
@@ -1280,9 +1233,11 @@ MMesh *GMSH_LoadT(const string &filename, bool cleanmesh, bool removeduplicate,
               }
             }
 
-            if(type == 1 && is_same< MMesh, MeshS >::value) nbe++;
-			else if(type == 1 && is_same< MMesh, MeshL >::value) nt++;
-            
+            if (type == 1 && is_same< MMesh, MeshS >::value)
+              nbe++;
+            else if (type == 1 && is_same< MMesh, MeshL >::value)
+              nt++;
+
             if (type == 2 && is_same< MMesh, MeshS >::value) nt++;
 
             if (type == 4) {
@@ -1337,9 +1292,11 @@ MMesh *GMSH_LoadT(const string &filename, bool cleanmesh, bool removeduplicate,
               int partition = (numTags > 2) ? data[4 - numTags + 2] : 0;
               int *indices = &data[numTags + 1];
 
-              if(type == 1 && is_same< MMesh, MeshS >::value) nbe++;
-  			  else if(type == 1 && is_same< MMesh, MeshL >::value) nt++;
-            
+              if (type == 1 && is_same< MMesh, MeshS >::value)
+                nbe++;
+              else if (type == 1 && is_same< MMesh, MeshL >::value)
+                nt++;
+
               if (type == 2 && is_same< MMesh, MeshS >::value) nt++;
 
               if (type == 4) {
@@ -1436,23 +1393,20 @@ MMesh *GMSH_LoadT(const string &filename, bool cleanmesh, bool removeduplicate,
                 cout << "Elem " << ie + 1 << " " << iv[0] + 1 << " " << iv[1] + 1 << endl;
               }
 
-              if(is_same< MMesh, MeshS >::value) {
-			  	(bbff++)->set(vff, iv, physical);
-              	ie++;
-			  }
-              else if(is_same< MMesh, MeshL >::value) {
-			  	(ttff++)->set(vff, iv, physical);
-              	it++;
-			  }
-			
+              if (is_same< MMesh, MeshS >::value) {
+                (bbff++)->set(vff, iv, physical);
+                ie++;
+              } else if (is_same< MMesh, MeshL >::value) {
+                (ttff++)->set(vff, iv, physical);
+                it++;
+              }
             }
 
             if (type == 2 && is_same< MMesh, MeshS >::value) {
               int iv[3];
               for (int i = 0; i < 3; i++) iv[i] = mapnumv[indices[i]];
               if (verbosity > 2) {
-                cout << "Triangles " << it + 1 << " " << iv[0] + 1 << " " << iv[1] + 1 << " "
-                     << iv[2] + 1 << endl;
+                cout << "Triangles " << it + 1 << " " << iv[0] + 1 << " " << iv[1] + 1 << " " << iv[2] + 1 << endl;
               }
 
               (ttff++)->set(vff, iv, physical);
@@ -1504,9 +1458,7 @@ MMesh *GMSH_LoadT(const string &filename, bool cleanmesh, bool removeduplicate,
                 exit(1);
               }
 
-              if (swap) 
-                SwapBytes((char *)data, sizeof(int), n);
-              
+              if (swap) SwapBytes((char *)data, sizeof(int), n);
 
               int num = data[0];
               int physical = (numTags > 0) ? data[4 - numTags] : 0;
@@ -1517,26 +1469,25 @@ MMesh *GMSH_LoadT(const string &filename, bool cleanmesh, bool removeduplicate,
               if (type == 1) {
                 int iv[2];
                 for (int i = 0; i < 2; i++) iv[i] = mapnumv[indices[i]];
-                if(is_same< MMesh, MeshS >::value) {
-					(bbff++)->set(vff, iv, physical);
-                    ie++;
-				}
-				else if(is_same< MMesh, MeshL >::value) {
-					double mes = -1;
-	                (ttff++)->set(vff, iv, physical, mes);
-					it++;	
-				}
+                if (is_same< MMesh, MeshS >::value) {
+                  (bbff++)->set(vff, iv, physical);
+                  ie++;
+                } else if (is_same< MMesh, MeshL >::value) {
+                  double mes = -1;
+                  (ttff++)->set(vff, iv, physical, mes);
+                  it++;
+                }
               }
 
               if (type == 2) {
                 double mes = -1;
                 int iv[3];
                 for (int i = 0; i < 3; i++) iv[i] = mapnumv[indices[i]];
-				if(is_same< MMesh, MeshS >::value) {
-                	(ttff++)->set(vff, iv, physical, mes);
-					it++;
-				}
-			}
+                if (is_same< MMesh, MeshS >::value) {
+                  (ttff++)->set(vff, iv, physical, mes);
+                  it++;
+                }
+              }
             }
 
             delete[] data;
@@ -1564,8 +1515,8 @@ MMesh *GMSH_LoadT(const string &filename, bool cleanmesh, bool removeduplicate,
   return Th;
 }
 
-template<class MMesh>
-AnyType GMSH_LoadMeshT_Op<MMesh>::operator( )(Stack stack) const {
+template< class MMesh >
+AnyType GMSH_LoadMeshT_Op< MMesh >::operator( )(Stack stack) const {
   string *pffname = GetAny< string * >((*filename)(stack));
   int renumsurf = 0;
 
@@ -1573,11 +1524,11 @@ AnyType GMSH_LoadMeshT_Op<MMesh>::operator( )(Stack stack) const {
   bool cleanmesh(arg(2, stack, false));
   bool removeduplicate(arg(3, stack, false));
   double precisvertice(arg(4, stack, 1e-6));
-  double ridgeangledetection(arg(5, stack, 8.*atan(1.)/9.));
+  double ridgeangledetection(arg(5, stack, 8. * atan(1.) / 9.));
 
   assert(renumsurf <= 1 && renumsurf >= 0);
 
-  MMesh *Th_t = GMSH_LoadT<MMesh>(*pffname, cleanmesh, removeduplicate, precisvertice, ridgeangledetection);
+  MMesh *Th_t = GMSH_LoadT< MMesh >(*pffname, cleanmesh, removeduplicate, precisvertice, ridgeangledetection);
 
   Th_t->BuildGTree( );
   Add2StackOfPtr2FreeRC(stack, Th_t);
@@ -1672,8 +1623,7 @@ bool SaveGMSH(pmesh3 pTh, string *filewoext) {
     // two tags: the label
     f1 << "2 " << msh.be(i).lab << " " << msh.be(i).lab << " ";
     // list of nodes
-    f1 << msh(msh.be(i)[0]) + 1 << " " << msh(msh.be(i)[1]) + 1 << " " << msh(msh.be(i)[2]) + 1
-       << endl;
+    f1 << msh(msh.be(i)[0]) + 1 << " " << msh(msh.be(i)[1]) + 1 << " " << msh(msh.be(i)[2]) + 1 << endl;
   }
 
   for (int i = 0; i < msh.nt; ++i) {
@@ -1682,8 +1632,7 @@ bool SaveGMSH(pmesh3 pTh, string *filewoext) {
     // two tags: the label
     f1 << "2 " << msh[i].lab << " " << msh[i].lab << " ";
     // list of nodes
-    f1 << msh(msh[i][0]) + 1 << " " << msh(msh[i][1]) + 1 << " " << msh(msh[i][2]) + 1 << " "
-       << msh(msh[i][3]) + 1 << endl;
+    f1 << msh(msh[i][0]) + 1 << " " << msh(msh[i][1]) + 1 << " " << msh(msh[i][2]) + 1 << " " << msh(msh[i][3]) + 1 << endl;
   }
 
   f1 << "$EndElements" << endl;
@@ -1696,8 +1645,8 @@ bool SaveGMSH(pmeshS pTh, string *filewoext) {
   ofstream f1(file.c_str( ));
 
   if (!f1) {
-      cout << " Error Opening file " << file << endl;
-      ExecError("Error Opening file");
+    cout << " Error Opening file " << file << endl;
+    ExecError("Error Opening file");
     return 1;
   }
 
@@ -1767,23 +1716,18 @@ bool SaveGMSH(pmeshL pTh, string *filewoext) {
   f1 << "$Elements" << endl;
   f1 << msh.nt << endl;
 
-
   for (int i = 0; i < msh.nt; ++i) {
     // 1 is an edge
     f1 << (i + 1) << " 1 ";
     // two tags: the label
     f1 << "1 " << msh[i].lab << " ";
     // list of nodes
-    f1 << msh(msh[i][0]) + 1 << " " << msh(msh[i][1]) + 1  << endl;
+    f1 << msh(msh[i][0]) + 1 << " " << msh(msh[i][1]) + 1 << endl;
   }
 
   f1 << "$EndElements" << endl;
   return 0;    // OK ..
 }
-
-
-
-
 
 static void Load_Init( ) {    // le constructeur qui ajoute la fonction "splitmesh3"  a freefem++
   // if (verbosity)
@@ -1792,13 +1736,12 @@ static void Load_Init( ) {    // le constructeur qui ajoute la fonction "splitme
   }
 
   Global.Add("gmshload3", "(", new GMSH_LoadMesh3);
-  Global.Add("gmshloadS", "(", new GMSH_LoadMeshT<MeshS>);
-  Global.Add("gmshloadL", "(", new GMSH_LoadMeshT<MeshL>);
+  Global.Add("gmshloadS", "(", new GMSH_LoadMeshT< MeshS >);
+  Global.Add("gmshloadL", "(", new GMSH_LoadMeshT< MeshL >);
   Global.Add("gmshload", "(", new GMSH_LoadMesh);
   Global.Add("savegmsh", "(", new OneOperator2< bool, pmesh3, string * >(SaveGMSH));
   Global.Add("savegmsh", "(", new OneOperator2< bool, pmeshS, string * >(SaveGMSH));
   Global.Add("savegmsh", "(", new OneOperator2< bool, pmeshL, string * >(SaveGMSH));
-  
 }
 
 LOADFUNC(Load_Init)

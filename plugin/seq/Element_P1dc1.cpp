@@ -60,10 +60,8 @@ namespace Fem2D {
       }
     }
 
-    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat,
-            RNMK_ &val) const;
-    virtual R operator( )(const FElement &K, const R2 &PHat, const KN_< R > &u, int componante,
-                          int op) const;
+    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat, RNMK_ &val) const;
+    virtual R operator( )(const FElement &K, const R2 &PHat, const KN_< R > &u, int componante, int op) const;
   };
 
   const R2 TypeOfFE_P1ttdc1_::G(1. / 3., 1. / 3.);
@@ -82,8 +80,7 @@ namespace Fem2D {
     static R2 Shrink1(const R2 &P) { return (P - G) * cshrink1 + G; }
 
     TypeOfFE_P2ttdc1_( ) : TypeOfFE(0, 0, 6, 1, Data, 3, 1, 6, 6, Pi_h_coef) {
-      const R2 Pt[] = {Shrink(R2(0, 0)),     Shrink(R2(1, 0)),   Shrink(R2(0, 1)),
-                       Shrink(R2(0.5, 0.5)), Shrink(R2(0, 0.5)), Shrink(R2(0.5, 0))};
+      const R2 Pt[] = {Shrink(R2(0, 0)), Shrink(R2(1, 0)), Shrink(R2(0, 1)), Shrink(R2(0.5, 0.5)), Shrink(R2(0, 0.5)), Shrink(R2(0.5, 0))};
 
       for (int i = 0; i < NbDoF; i++) {
         pij_alpha[i] = IPJ(i, i, 0);
@@ -91,21 +88,18 @@ namespace Fem2D {
       }
     }
 
-    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat,
-            RNMK_ &val) const;
+    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat, RNMK_ &val) const;
   };
 
   // on what   nu df on node  node of df
   int TypeOfFE_P1ttdc1_::Data[] = {6, 6, 6, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 3};
-  int TypeOfFE_P2ttdc1_::Data[] = {6, 6, 6, 6, 6, 6, 0, 1, 2, 3, 4, 5, 0, 0, 0, 0, 0,
-                                   0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 0, 0, 6};
+  int TypeOfFE_P2ttdc1_::Data[] = {6, 6, 6, 6, 6, 6, 0, 1, 2, 3, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 0, 0, 6};
   double TypeOfFE_P1ttdc1_::Pi_h_coef[] = {1., 1., 1.};
   double TypeOfFE_P2ttdc1_::Pi_h_coef[] = {1., 1., 1., 1., 1., 1.};
   const R2 TypeOfFE_P2ttdc1_::G(1. / 3., 1. / 3.);
   const R TypeOfFE_P2ttdc1_::cshrink = 1;
   const R TypeOfFE_P2ttdc1_::cshrink1 = 1. / TypeOfFE_P2ttdc1_::cshrink;
-  R TypeOfFE_P1ttdc1_::operator( )(const FElement &K, const R2 &P1Hat, const KN_< R > &u,
-                                   int componante, int op) const {
+  R TypeOfFE_P1ttdc1_::operator( )(const FElement &K, const R2 &P1Hat, const KN_< R > &u, int componante, int op) const {
     R2 PHat = Shrink1(P1Hat);
     R u0(u(K(0))), u1(u(K(1))), u2(u(K(2)));
     R r = 0;
@@ -126,8 +120,7 @@ namespace Fem2D {
     return r;
   }
 
-  void TypeOfFE_P1ttdc1_::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &PHat,
-                             RNMK_ &val) const {
+  void TypeOfFE_P1ttdc1_::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &PHat, RNMK_ &val) const {
     R2 P = Shrink1(PHat);
 
     // const Triangle & K(FE.T);
@@ -168,8 +161,7 @@ namespace Fem2D {
     }
   }
 
-  void TypeOfFE_P2ttdc1_::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &PHat,
-                             RNMK_ &val) const {
+  void TypeOfFE_P2ttdc1_::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &PHat, RNMK_ &val) const {
     R2 P = Shrink1(PHat);
 
     // const Triangle & K(FE.T);
@@ -251,14 +243,12 @@ namespace Fem2D {
   //
   // end ttdc1_
 
-
-
   // 3d
-  template<class MMesh> 
-   void SetPtPkDC(typename MMesh::Element::RdHat *Pt, int kk, int nn, R cc = 1) ;
-  //volume
+  template< class MMesh >
+  void SetPtPkDC(typename MMesh::Element::RdHat *Pt, int kk, int nn, R cc = 1);
+  // volume
   template<>
-   void SetPtPkDC<Mesh3>(R3 *Pt, int kk, int nn, R cc) {    // P0 P1 et P2 , P1b
+  void SetPtPkDC< Mesh3 >(R3 *Pt, int kk, int nn, R cc) {    // P0 P1 et P2 , P1b
     const int d = 3;
     int n = 0;
     double dK = kk;
@@ -280,56 +270,52 @@ namespace Fem2D {
       cout << " Pkdc = " << KN_< R3 >(Pt, nn) << "\n";
     }
   }
-  
-  //surface 
+
+  // surface
   template<>
-   void SetPtPkDC<MeshS>(R2 *Pt, int kk, int nn, R cc) {
+  void SetPtPkDC< MeshS >(R2 *Pt, int kk, int nn, R cc) {
     const int dHat = 2;
     int n = 0;
     double dK = kk;
-    double cc1 = 1 - cc;                 
+    double cc1 = 1 - cc;
     const R2 G = R2::diag(1. / (dHat + 1));    // barycenter
 
-    for (int i = 0; i <= kk; ++i) 
-      for (int j = 0; j <= kk - i; ++j)
-          Pt[n++] = R2(j / dK, i / dK) * cc + G * cc1;
+    for (int i = 0; i <= kk; ++i)
+      for (int j = 0; j <= kk - i; ++j) Pt[n++] = R2(j / dK, i / dK) * cc + G * cc1;
     ffassert(n == nn);
     if (verbosity > 9) {
       cout << " Pkdc = " << KN_< R2 >(Pt, nn) << "\n";
     }
   }
-  
- //curve
+
+  // curve
   template<>
-   void SetPtPkDC<MeshL>(R1 *Pt, int kk, int nn, R cc) {
+  void SetPtPkDC< MeshL >(R1 *Pt, int kk, int nn, R cc) {
     const int dHat = 2;
     int n = 0;
     double dK = kk;
-    double cc1 = 1 - cc;                 
-    const R G = R(1./2.);    // barycenter
+    double cc1 = 1 - cc;
+    const R G = R(1. / 2.);    // barycenter
 
-    for (int i = 0; i <= kk; ++i) 
-          Pt[n++] = R1(i / dK) * cc + G * cc1;
+    for (int i = 0; i <= kk; ++i) Pt[n++] = R1(i / dK) * cc + G * cc1;
     ffassert(n == nn);
     if (verbosity > 9) {
       cout << " Pkdc = " << KN_< R1 >(Pt, nn) << "\n";
     }
-  }  
-  
+  }
 
-  
   // 3d
-  template<class MMesh>
+  template< class MMesh >
   class TypeOfFE_LagrangeDC3d : public GTypeOfFE< MMesh > {
     // typedef typename  MMesh Mesh;
 
-   public: 
-	typedef GFElement<MMesh> FElement;
+   public:
+    typedef GFElement< MMesh > FElement;
     typedef typename MMesh::Element Element;
     typedef typename Element::Rd Rd;
     typedef typename Element::RdHat RdHat;
     static const int d = Rd::d;
-	static const int dHat = RdHat::d;
+    static const int dHat = RdHat::d;
     const R cshrink;
     const R cshrink1;
     static const RdHat G;
@@ -343,8 +329,7 @@ namespace Fem2D {
       int dfon[4];
 
       A4(int k) {
-        int ndf = (dHat == 3) ? ((k + 3) * (k + 2) * (k + 1) / 6)
-                           : ((dHat == 2) ? ((k + 2) * (k + 1) / 2) : k + 1);
+        int ndf = (dHat == 3) ? ((k + 3) * (k + 2) * (k + 1) / 6) : ((dHat == 2) ? ((k + 2) * (k + 1) / 2) : k + 1);
 
         dfon[0] = dfon[1] = dfon[2] = dfon[3] = 0;
         dfon[dHat] = ndf;
@@ -359,18 +344,15 @@ namespace Fem2D {
     RdHat *Pt;
     TypeOfFE_LagrangeDC3d(int kk, R cc)
       :    // dfon ,N,nsub(graphique) ,  const mat interpolation , discontinuous
-        GTypeOfFE< MMesh >(A4(kk), 1, Max(kk, 1), true, true), cshrink(cc), cshrink1(1. / cc),
-        k(kk) {
+        GTypeOfFE< MMesh >(A4(kk), 1, Max(kk, 1), true, true), cshrink(cc), cshrink1(1. / cc), k(kk) {
       int n = this->NbDoF;
 
       if (verbosity > 9) {
         cout << "\n +++ Pdc" << k << " : ndof : " << n << endl;
       }
 
-      SetPtPkDC<MMesh>(this->PtInterpolation, k, this->NbDoF, cc);
-      if (verbosity > 9) 
-         cout << " ppppp " << this->PtInterpolation << endl;
-      
+      SetPtPkDC< MMesh >(this->PtInterpolation, k, this->NbDoF, cc);
+      if (verbosity > 9) cout << " ppppp " << this->PtInterpolation << endl;
 
       {
         for (int i = 0; i < n; i++) {
@@ -384,21 +366,18 @@ namespace Fem2D {
 
     ~TypeOfFE_LagrangeDC3d( ) {}
 
+    void FB(const What_d whatd, const MMesh &Th, const Element &K, const RdHat &PHat, RNMK_ &val) const;
+    R operator( )(const FElement &K, const RdHat &PHat, const KN_< R > &u, int componante, int op) const;
 
-    void FB(const What_d whatd, const MMesh &Th, const Element &K, const RdHat &PHat,RNMK_ &val) const;
-    R operator( )(const FElement &K, const RdHat &PHat, const KN_< R > &u, int componante,int op) const;
-	
    private:
     TypeOfFE_LagrangeDC3d(const TypeOfFE_LagrangeDC3d &);
     void operator=(const TypeOfFE_LagrangeDC3d &);
   };
-  
-  
- 
+
   template<>
-  void TypeOfFE_LagrangeDC3d<Mesh3>::FB(const What_d whatd, const Mesh3 &Th, const Mesh3::Element &K,const RdHat &PHat, RNMK_ &val) const {
-    
-	R3 P = this->Shrink1(PHat);
+  void TypeOfFE_LagrangeDC3d< Mesh3 >::FB(const What_d whatd, const Mesh3 &Th, const Mesh3::Element &K, const RdHat &PHat, RNMK_ &val) const {
+
+    R3 P = this->Shrink1(PHat);
     R l[] = {1. - P.sum( ), P.x, P.y, P.z};
 
     assert(val.N( ) >= Element::nv);
@@ -448,10 +427,8 @@ namespace Fem2D {
     }
   }
 
-
-	  
   template<>
-  R TypeOfFE_LagrangeDC3d<Mesh3>::operator( )(const FElement &K, const R3 &PHat1, const KN_< R > &u,int componante, int op) const {
+  R TypeOfFE_LagrangeDC3d< Mesh3 >::operator( )(const FElement &K, const R3 &PHat1, const KN_< R > &u, int componante, int op) const {
     R3 PHat = Shrink1(PHat1);
     R r = 0;
 
@@ -486,12 +463,10 @@ namespace Fem2D {
   }
 
   template<>
-  const R3 TypeOfFE_LagrangeDC3d<Mesh3>::G(1. / 4., 1. / 4., 1. / 4.);    
-  
-  
+  const R3 TypeOfFE_LagrangeDC3d< Mesh3 >::G(1. / 4., 1. / 4., 1. / 4.);
 
   template<>
-  void TypeOfFE_LagrangeDC3d<MeshS>::FB(const What_d whatd, const MeshS &Th, const MeshS::Element &K,const RdHat &PHat, RNMK_ &val) const {
+  void TypeOfFE_LagrangeDC3d< MeshS >::FB(const What_d whatd, const MeshS &Th, const MeshS::Element &K, const RdHat &PHat, RNMK_ &val) const {
     R2 P = this->Shrink1(PHat);
     R l[] = {1. - P.sum( ), P.x, P.y};
 
@@ -539,7 +514,7 @@ namespace Fem2D {
   }
 
   template<>
-  R TypeOfFE_LagrangeDC3d<MeshS>::operator( )(const FElement &K, const R2 &PHat1, const KN_< R > &u,int componante, int op) const {
+  R TypeOfFE_LagrangeDC3d< MeshS >::operator( )(const FElement &K, const R2 &PHat1, const KN_< R > &u, int componante, int op) const {
     R2 PHat = Shrink1(PHat1);
     R r = 0;
 
@@ -549,7 +524,7 @@ namespace Fem2D {
       if (op == 0) {
         R l[3];
         PHat.toBary(l);
-        r = u0 * l[0] + u1 * l[1] + l[2] * u2 ;
+        r = u0 * l[0] + u1 * l[1] + l[2] * u2;
       } else if (op == op_dx || op == op_dy || op == op_dz) {
         const Element &T = K.T;
         R3 D[3];
@@ -560,11 +535,11 @@ namespace Fem2D {
         }
 
         if (op == op_dx) {
-          r = D[0].x * u0 + D[1].x * u1 + D[2].x * u2 ;
+          r = D[0].x * u0 + D[1].x * u1 + D[2].x * u2;
         } else if (op == op_dy) {
-          r = D[0].y * u0 + D[1].y * u1 + D[2].y * u2 ;
+          r = D[0].y * u0 + D[1].y * u1 + D[2].y * u2;
         } else {
-          r = D[0].z * u0 + D[1].z * u1 + D[2].z * u2 ;
+          r = D[0].z * u0 + D[1].z * u1 + D[2].z * u2;
         }
       }
     } else {
@@ -574,11 +549,10 @@ namespace Fem2D {
     return r;
   }
   template<>
-  const R2 TypeOfFE_LagrangeDC3d<MeshS>::G(1. / 3., 1. / 3.);
-  
-  
+  const R2 TypeOfFE_LagrangeDC3d< MeshS >::G(1. / 3., 1. / 3.);
+
   template<>
-  void TypeOfFE_LagrangeDC3d<MeshL>::FB(const What_d whatd, const MeshL &Th, const MeshL::Element &K,const RdHat &PHat, RNMK_ &val) const {
+  void TypeOfFE_LagrangeDC3d< MeshL >::FB(const What_d whatd, const MeshL &Th, const MeshL::Element &K, const RdHat &PHat, RNMK_ &val) const {
     R1 P = this->Shrink1(PHat);
     R l[] = {1. - P.x, P.x};
 
@@ -622,7 +596,7 @@ namespace Fem2D {
   }
 
   template<>
-  R TypeOfFE_LagrangeDC3d<MeshL>::operator( )(const FElement &K, const R1 &PHat1, const KN_< R > &u,int componante, int op) const {
+  R TypeOfFE_LagrangeDC3d< MeshL >::operator( )(const FElement &K, const R1 &PHat1, const KN_< R > &u, int componante, int op) const {
     R1 PHat = Shrink1(PHat1);
     R r = 0;
 
@@ -632,7 +606,7 @@ namespace Fem2D {
       if (op == 0) {
         R l[2];
         PHat.toBary(l);
-        r = u0 * l[0] + u1 * l[1] ;
+        r = u0 * l[0] + u1 * l[1];
       } else if (op == op_dx || op == op_dy || op == op_dz) {
         const Element &T = K.T;
         R3 D[2];
@@ -643,11 +617,11 @@ namespace Fem2D {
         }
 
         if (op == op_dx) {
-          r = D[0].x * u0 + D[1].x * u1 ;
+          r = D[0].x * u0 + D[1].x * u1;
         } else if (op == op_dy) {
-          r = D[0].y * u0 + D[1].y * u1 ;
+          r = D[0].y * u0 + D[1].y * u1;
         } else {
-          r = D[0].z * u0 + D[1].z * u1 ;
+          r = D[0].z * u0 + D[1].z * u1;
         }
       }
     } else {
@@ -656,40 +630,38 @@ namespace Fem2D {
 
     return r;
   }
-  
+
   template<>
-  const R1 TypeOfFE_LagrangeDC3d<MeshL>::G(1. / 2.);
-  
-  
+  const R1 TypeOfFE_LagrangeDC3d< MeshL >::G(1. / 2.);
+
 }    // namespace Fem2D
 
 static void finit( ) {
   // link with FreeFem++
   static TypeOfFE_P1ttdc1_ P1dc1LagrangeP1dc1;
   static TypeOfFE_P2ttdc1_ P2dc1LagrangeP2dc1;
-  
-  static TypeOfFE_LagrangeDC3d<Mesh3> TypeOfFE_LagrangeDC3dtt(1, 0.999);
-  static TypeOfFE_LagrangeDC3d<Mesh3> TypeOfFE_LagrangeDC3dtt1(1, 1.);
-  
-  static TypeOfFE_LagrangeDC3d<MeshS> TypeOfFE_LagrangeDC3dStt(1, 0.999);
-  static TypeOfFE_LagrangeDC3d<MeshS> TypeOfFE_LagrangeDC3dStt1(1, 1.);
- 
-  static TypeOfFE_LagrangeDC3d<MeshL> TypeOfFE_LagrangeDC3dLtt(1, 0.999);
-  static TypeOfFE_LagrangeDC3d<MeshL> TypeOfFE_LagrangeDC3dLtt1(1, 1.);
-  
+
+  static TypeOfFE_LagrangeDC3d< Mesh3 > TypeOfFE_LagrangeDC3dtt(1, 0.999);
+  static TypeOfFE_LagrangeDC3d< Mesh3 > TypeOfFE_LagrangeDC3dtt1(1, 1.);
+
+  static TypeOfFE_LagrangeDC3d< MeshS > TypeOfFE_LagrangeDC3dStt(1, 0.999);
+  static TypeOfFE_LagrangeDC3d< MeshS > TypeOfFE_LagrangeDC3dStt1(1, 1.);
+
+  static TypeOfFE_LagrangeDC3d< MeshL > TypeOfFE_LagrangeDC3dLtt(1, 0.999);
+  static TypeOfFE_LagrangeDC3d< MeshL > TypeOfFE_LagrangeDC3dLtt1(1, 1.);
+
   // a static variable to add the finite element to freefem++
   static AddNewFE P1dcLagrange("P1dc1", &P1dc1LagrangeP1dc1);
   static AddNewFE P2dcLagrange("P2dc1", &P2dc1LagrangeP2dc1);
-  
-  static AddNewFE3 P1dttLagrange3d("P1dc3d2", &TypeOfFE_LagrangeDC3dtt);// deja code 
+
+  static AddNewFE3 P1dttLagrange3d("P1dc3d2", &TypeOfFE_LagrangeDC3dtt);    // deja code
   static AddNewFE3 P1dttLagrange3d1("P1dc3d1", &TypeOfFE_LagrangeDC3dtt1);
-  
+
   static AddNewFES P1dttLagrange3dS("P1dcS2", &TypeOfFE_LagrangeDC3dStt);
   static AddNewFES P1dttLagrange3dS1("P1dcS1", &TypeOfFE_LagrangeDC3dStt1);
-  
+
   static AddNewFEL P1dttLagrange3dL("P1dcL2", &TypeOfFE_LagrangeDC3dLtt);
   static AddNewFEL P1dttLagrange3dL1("P1dcL1", &TypeOfFE_LagrangeDC3dLtt1);
-   
 }
 
 LOADFUNC(finit)

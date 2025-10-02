@@ -45,9 +45,8 @@ namespace mir {
   template<>
   const string Z2::name = "Z2";
   template<>
-  const R2 R2::NABiDim =
-    R2(DBL_MAX,
-       DBL_MAX);    // NAN could be a better alternative, but equality tests become problematic,
+  const R2 R2::NABiDim = R2(DBL_MAX,
+                            DBL_MAX);    // NAN could be a better alternative, but equality tests become problematic,
   template<>
   const Z2 Z2::NABiDim = Z2(INT_MAX, INT_MAX);    // and NAN does not exists for integers.
   template<>
@@ -57,8 +56,7 @@ namespace mir {
 
 #include "ExampleMetrics.h"
 
-  Edge *Edge::refine(Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator,
-                     const Metric2 &metric, refinement_priority priority) {
+  Edge *Edge::refine(Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric, refinement_priority priority) {
     Edge *const wf = which_first(priority);
 
     if (wf != this) {
@@ -74,12 +72,9 @@ namespace mir {
 
     Vertex const *w = next->v;
     Vertex *t = VertexAllocator.next( );
-    const int newGen =
-      1 + max(max(u->getGen( ), v->getGen( )),
-              max(next->v->getGen( ), sister == NULL ? -1 : sister->next->v->getGen( )));
+    const int newGen = 1 + max(max(u->getGen( ), v->getGen( )), max(next->v->getGen( ), sister == NULL ? -1 : sister->next->v->getGen( )));
     *t = Vertex((*u + *v) / 2, newGen, metric);
-    Edge *const wt = EdgeAllocator.next( ), *const tw = EdgeAllocator.next( ),
-                *const ut = EdgeAllocator.next( );
+    Edge *const wt = EdgeAllocator.next( ), *const tw = EdgeAllocator.next( ), *const ut = EdgeAllocator.next( );
     *wt = Edge(w, t, tw, this);
     *tw = Edge(t, w, wt, prev( ));
 
@@ -119,8 +114,7 @@ namespace mir {
     return ut;
   }
 
-  bool Edge::hRefine3(double h, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator,
-                      const Metric2 &metric, refinement_priority priority) {
+  bool Edge::hRefine3(double h, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric, refinement_priority priority) {
     Edge *const wf = which_first(priority);
 
     if (this != wf) {
@@ -142,16 +136,14 @@ namespace mir {
 
     // If the metric is not constant, it is sampled until resolution allows to make a sensible
     // choice. Smallest eigenvalue used only.
-    for (int pow = 1; h * (minSize - metric.lip * maxLen / (2 * pow)) < maxLen / 2;
-         pow *= 2) {    // !!! condition should be checked
+    for (int pow = 1; h * (minSize - metric.lip * maxLen / (2 * pow)) < maxLen / 2; pow *= 2) {    // !!! condition should be checked
       for (int i = 0; i <= pow; i++) {
         for (int j = 0; i + j <= pow; j++) {
           if (i % 2 == 0 && j % 2 == 0) {
             continue;
           }
 
-          minSize =
-            min(minSize, sqrt(metric((*u * i + *v * j + *w * (pow - i - j)) / pow).invNorm( )));
+          minSize = min(minSize, sqrt(metric((*u * i + *v * j + *w * (pow - i - j)) / pow).invNorm( )));
           if (h * minSize < maxLen) {
             refine(EdgeAllocator, VertexAllocator, metric, priority);
             return true;
@@ -163,8 +155,7 @@ namespace mir {
     return false;
   }
 
-  Edge *Edge::hRefine2(double h, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator,
-                       const Metric2 &metric, safe_vector< Edge * > *recursive, bool exaggerate) {
+  Edge *Edge::hRefine2(double h, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric, safe_vector< Edge * > *recursive, bool exaggerate) {
     // in the case recursive=!NULL of a recursive split, the safe_vector recursive contains all
     // newly created edges which are oriented like *this.
     const R2 Vec = vec( );
@@ -193,8 +184,7 @@ namespace mir {
 
     // If the metric is not constant, it is sampled until resolution allows to make a sensible
     // choice (based on lip constant). Smallest eigenvalue used only.
-    for (int pow = 1; h * (minSize - metric.lip / (2 * pow)) < 0.5;
-         pow *= 2) {    // !!! condition should be checked
+    for (int pow = 1; h * (minSize - metric.lip / (2 * pow)) < 0.5; pow *= 2) {    // !!! condition should be checked
       for (int i = 0; i <= pow; i++) {
         if (i % 2 == 0) {
           continue;
@@ -229,15 +219,12 @@ namespace mir {
       const int ugen = u->getGen( ), vgen = v->getGen( ), wgen = next->v->getGen( );
       return ugen > vgen ? (ugen > wgen ? next : this) : (vgen > wgen ? prev( ) : this);
     } else {    // euclidean_longest_edge_first
-      const double this_len = vec( ).norm( ), next_len = next->vec( ).norm( ),
-                   prev_len = prev( )->vec( ).norm( );
-      return next_len > prev_len ? (next_len > this_len ? next : this)
-                                 : (prev_len > this_len ? prev( ) : this);
+      const double this_len = vec( ).norm( ), next_len = next->vec( ).norm( ), prev_len = prev( )->vec( ).norm( );
+      return next_len > prev_len ? (next_len > this_len ? next : this) : (prev_len > this_len ? prev( ) : this);
     }
   }
 
-  bool Edge::cut(Vertex const *start, Vertex const *end, Tab< Edge > &EdgeAllocator,
-                 Tab< Vertex > &VertexAllocator, const Metric2 &metric, vector< Edge * > &aligned) {
+  bool Edge::cut(Vertex const *start, Vertex const *end, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric, vector< Edge * > &aligned) {
     // aligned collects created edges which are aligned with the cut
     if (start == v) {
       return next->cut(start, end, EdgeAllocator, VertexAllocator, metric,
@@ -258,8 +245,7 @@ namespace mir {
         currentDet = -prevDet;
         prevDet = det(currentEdge->prev( )->vec( ), se);
         if (currentDet > 0 && prevDet > 0) {
-          return currentEdge->cut(start, end, NULL, EdgeAllocator, VertexAllocator, metric,
-                                  aligned);
+          return currentEdge->cut(start, end, NULL, EdgeAllocator, VertexAllocator, metric, aligned);
         }
 
         currentEdge = currentEdge->prev( )->sister;
@@ -280,8 +266,7 @@ namespace mir {
         prevDet = -currentDet;
         currentDet = det(currentEdge->vec( ), se);
         if (currentDet > 0 && prevDet > 0) {
-          return currentEdge->cut(start, end, NULL, EdgeAllocator, VertexAllocator, metric,
-                                  aligned);
+          return currentEdge->cut(start, end, NULL, EdgeAllocator, VertexAllocator, metric, aligned);
         }
       }
     }
@@ -289,9 +274,7 @@ namespace mir {
     return false;    // not supposed to happen
   }
 
-  bool Edge::cut(Vertex const *start, Vertex const *end, Edge *oldSister,
-                 Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric,
-                 vector< Edge * > &aligned) {
+  bool Edge::cut(Vertex const *start, Vertex const *end, Edge *oldSister, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric, vector< Edge * > &aligned) {
     Vertex *t = next->intersect(start, end, VertexAllocator, metric);
 
     if (oldSister == NULL) {
@@ -398,8 +381,7 @@ namespace mir {
     return false;
   }
 
-  Vertex *Edge::intersect(Vertex const *start, Vertex const *end, Tab< Vertex > &VertexAllocator,
-                          const Metric2 &metric) {
+  Vertex *Edge::intersect(Vertex const *start, Vertex const *end, Tab< Vertex > &VertexAllocator, const Metric2 &metric) {
     if (start == end || start == u || start == v || end == u || end == v || u == v) {
       return NULL;
     }
@@ -415,8 +397,7 @@ namespace mir {
       return NULL;
     }
 
-    *VertexAllocator.next( ) = Vertex(*u * (1 - coef.x) / 2 + *v * (1 + coef.x) / 2,
-                                      1 + max(u->getGen( ), v->getGen( )), metric);
+    *VertexAllocator.next( ) = Vertex(*u * (1 - coef.x) / 2 + *v * (1 + coef.x) / 2, 1 + max(u->getGen( ), v->getGen( )), metric);
     return &VertexAllocator[VertexAllocator.max_accessed_pos];
   }
 
@@ -431,8 +412,7 @@ namespace mir {
   Triangulation::Triangulation(int N, const Metric2 &Metric) : metric(Metric) {
     for (int i = 0; i <= N; i++) {
       for (int j = 0; j <= N; j++) {
-        vertices[i + (N + 1) * j] =
-          Vertex(R2(i / double(N), j / double(N)), abs(N - i - j), metric);
+        vertices[i + (N + 1) * j] = Vertex(R2(i / double(N), j / double(N)), abs(N - i - j), metric);
       }
     }
 
@@ -440,44 +420,19 @@ namespace mir {
       for (int j = 0; j < N; j++) {
         const int index = i + N * j;
 #ifdef _FLAGGED_BOUNDARY_
-        edges[6 * index + 0] =
-          Edge(&vertices[i + (N + 1) * j], &vertices[i + 1 + (N + 1) * j],
-               j > 0 ? &edges[6 * (index - N) + 3] : NULL, &edges[6 * index + 1], j == 0 ? 1 : 0);
-        edges[6 * index + 1] =
-          Edge(&vertices[i + 1 + (N + 1) * j], &vertices[i + (N + 1) * (j + 1)],
-               &edges[6 * index + 4], &edges[6 * index + 2]);
-        edges[6 * index + 2] =
-          Edge(&vertices[i + (N + 1) * (j + 1)], &vertices[i + (N + 1) * j],
-               i > 0 ? &edges[6 * (index - 1) + 5] : NULL, &edges[6 * index + 0], i == 0 ? 4 : 0);
-        edges[6 * index + 3] = Edge(
-          &vertices[i + 1 + (N + 1) * (j + 1)], &vertices[i + (N + 1) * (j + 1)],
-          j + 1 < N ? &edges[6 * (index + N)] : NULL, &edges[6 * index + 4], j + 1 == N ? 3 : 0);
-        edges[6 * index + 4] =
-          Edge(&vertices[i + (N + 1) * (j + 1)], &vertices[i + 1 + (N + 1) * j],
-               &edges[6 * index + 1], &edges[6 * index + 5]);
-        edges[6 * index + 5] =
-          Edge(&vertices[i + 1 + (N + 1) * j], &vertices[i + 1 + (N + 1) * (j + 1)],
-               i + 1 < N ? &edges[6 * (index + 1) + 2] : NULL, &edges[6 * index + 3],
-               i + 1 == N ? 2 : 0);
+        edges[6 * index + 0] = Edge(&vertices[i + (N + 1) * j], &vertices[i + 1 + (N + 1) * j], j > 0 ? &edges[6 * (index - N) + 3] : NULL, &edges[6 * index + 1], j == 0 ? 1 : 0);
+        edges[6 * index + 1] = Edge(&vertices[i + 1 + (N + 1) * j], &vertices[i + (N + 1) * (j + 1)], &edges[6 * index + 4], &edges[6 * index + 2]);
+        edges[6 * index + 2] = Edge(&vertices[i + (N + 1) * (j + 1)], &vertices[i + (N + 1) * j], i > 0 ? &edges[6 * (index - 1) + 5] : NULL, &edges[6 * index + 0], i == 0 ? 4 : 0);
+        edges[6 * index + 3] = Edge(&vertices[i + 1 + (N + 1) * (j + 1)], &vertices[i + (N + 1) * (j + 1)], j + 1 < N ? &edges[6 * (index + N)] : NULL, &edges[6 * index + 4], j + 1 == N ? 3 : 0);
+        edges[6 * index + 4] = Edge(&vertices[i + (N + 1) * (j + 1)], &vertices[i + 1 + (N + 1) * j], &edges[6 * index + 1], &edges[6 * index + 5]);
+        edges[6 * index + 5] = Edge(&vertices[i + 1 + (N + 1) * j], &vertices[i + 1 + (N + 1) * (j + 1)], i + 1 < N ? &edges[6 * (index + 1) + 2] : NULL, &edges[6 * index + 3], i + 1 == N ? 2 : 0);
 #else
-        edges[6 * index + 0] =
-          Edge(&vertices[i + (N + 1) * j], &vertices[i + 1 + (N + 1) * j],
-               j > 0 ? &edges[6 * (index - N) + 3] : NULL, &edges[6 * index + 1]);
-        edges[6 * index + 1] =
-          Edge(&vertices[i + 1 + (N + 1) * j], &vertices[i + (N + 1) * (j + 1)],
-               &edges[6 * index + 4], &edges[6 * index + 2]);
-        edges[6 * index + 2] =
-          Edge(&vertices[i + (N + 1) * (j + 1)], &vertices[i + (N + 1) * j],
-               i > 0 ? &edges[6 * (index - 1) + 5] : NULL, &edges[6 * index + 0]);
-        edges[6 * index + 3] =
-          Edge(&vertices[i + 1 + (N + 1) * (j + 1)], &vertices[i + (N + 1) * (j + 1)],
-               j + 1 < N ? &edges[6 * (index + N)] : NULL, &edges[6 * index + 4]);
-        edges[6 * index + 4] =
-          Edge(&vertices[i + (N + 1) * (j + 1)], &vertices[i + 1 + (N + 1) * j],
-               &edges[6 * index + 1], &edges[6 * index + 5]);
-        edges[6 * index + 5] =
-          Edge(&vertices[i + 1 + (N + 1) * j], &vertices[i + 1 + (N + 1) * (j + 1)],
-               i + 1 < N ? &edges[6 * (index + 1) + 2] : NULL, &edges[6 * index + 3]);
+        edges[6 * index + 0] = Edge(&vertices[i + (N + 1) * j], &vertices[i + 1 + (N + 1) * j], j > 0 ? &edges[6 * (index - N) + 3] : NULL, &edges[6 * index + 1]);
+        edges[6 * index + 1] = Edge(&vertices[i + 1 + (N + 1) * j], &vertices[i + (N + 1) * (j + 1)], &edges[6 * index + 4], &edges[6 * index + 2]);
+        edges[6 * index + 2] = Edge(&vertices[i + (N + 1) * (j + 1)], &vertices[i + (N + 1) * j], i > 0 ? &edges[6 * (index - 1) + 5] : NULL, &edges[6 * index + 0]);
+        edges[6 * index + 3] = Edge(&vertices[i + 1 + (N + 1) * (j + 1)], &vertices[i + (N + 1) * (j + 1)], j + 1 < N ? &edges[6 * (index + N)] : NULL, &edges[6 * index + 4]);
+        edges[6 * index + 4] = Edge(&vertices[i + (N + 1) * (j + 1)], &vertices[i + 1 + (N + 1) * j], &edges[6 * index + 1], &edges[6 * index + 5]);
+        edges[6 * index + 5] = Edge(&vertices[i + 1 + (N + 1) * j], &vertices[i + 1 + (N + 1) * (j + 1)], i + 1 < N ? &edges[6 * (index + 1) + 2] : NULL, &edges[6 * index + 3]);
 #endif
       }
     }
@@ -551,8 +506,7 @@ namespace mir {
     // collecting the extremal edges associated to each vertex.
     const int nv_iso = nv( );
     const int ne_iso = ne_oriented( );
-    cout << "Triangulation::hRefineQA : Intermediate isotropic triangulation contains " << nt( )
-         << " triangles" << endl;
+    cout << "Triangulation::hRefineQA : Intermediate isotropic triangulation contains " << nt( ) << " triangles" << endl;
 
     double *minDet = new double[nv_iso]( );    // set to zero
     double *maxDet = new double[nv_iso]( );
@@ -594,8 +548,7 @@ namespace mir {
     // refining these edges
     Tab< Edge > halfEdges;
     Tab< int > endVertex;
-    safe_vector< Edge * >
-      toExcludePtr;    // these edges should be excluded from the flipping process
+    safe_vector< Edge * > toExcludePtr;    // these edges should be excluded from the flipping process
 
     for (int i = 0; i < ne_iso; i++) {
       Edge *e = &edges[i];
@@ -617,9 +570,7 @@ namespace mir {
         continue;
       }
 
-      const int indexw =
-        vertices
-          .max_accessed_pos;    // index of the mid point between u and v that was just created
+      const int indexw = vertices.max_accessed_pos;    // index of the mid point between u and v that was just created
 
       if (exportIntermediateData) {
         if (extru) {
@@ -633,8 +584,7 @@ namespace mir {
 
       if (finalRefine) {
         if (extru && !extrv) {
-          endVertex[indexw] =
-            indexv + 1;    // "+1" required to distinguish from values initialized to zero
+          endVertex[indexw] = indexv + 1;    // "+1" required to distinguish from values initialized to zero
         }
 
         if (extrv && !extru) {
@@ -664,14 +614,12 @@ namespace mir {
       edges.export_content("edgesBeforeDelaunay.txt");
     }
 
-    cout << "Triangulation::hRefineQA : Intermediate anisotropic triangulation contains " << nt( )
-         << " triangles." << endl;
+    cout << "Triangulation::hRefineQA : Intermediate anisotropic triangulation contains " << nt( ) << " triangles." << endl;
 
     vector< bool > toExclude;
     toExclude.resize(ne_oriented( ));
 
-    for (vector< Edge * >::const_iterator e = toExcludePtr.begin( ); e != toExcludePtr.end( );
-         ++e) {
+    for (vector< Edge * >::const_iterator e = toExcludePtr.begin( ); e != toExcludePtr.end( ); ++e) {
       if (!(*e)->onBoundary( )) {
         toExclude[edges.index(*e)] = true;
         toExclude[edges.index((*e)->getSister( ))] = true;
@@ -694,16 +642,13 @@ namespace mir {
         Edge *e = &edges[i];
         const int indexw = vertices.index(e->getu( ));
         if (endVertex[indexw] > 0) {
-          e->cut(e->getu( ), &vertices[endVertex[indexw] - 1], edges, vertices, metric,
-                 toExcludePtr);
+          e->cut(e->getu( ), &vertices[endVertex[indexw] - 1], edges, vertices, metric, toExcludePtr);
           endVertex[indexw] = 0;
           movie_frame( );
         }
       }
 
-      cout << "Triangulation::hRefineQA : Triangulation contains " << nt( )
-           << " triangles after optional refinement (which eliminates the remaining large angles.)"
-           << endl;
+      cout << "Triangulation::hRefineQA : Triangulation contains " << nt( ) << " triangles after optional refinement (which eliminates the remaining large angles.)" << endl;
     }
 
     // return;
@@ -718,8 +663,7 @@ namespace mir {
 
     toExclude.resize(ne_oriented( ));
 
-    for (vector< Edge * >::const_iterator e = toExcludePtr.begin( ); e != toExcludePtr.end( );
-         ++e) {
+    for (vector< Edge * >::const_iterator e = toExcludePtr.begin( ); e != toExcludePtr.end( ); ++e) {
       if (!(*e)->onBoundary( )) {
         toExclude[edges.index(*e)] = true;
         toExclude[edges.index((*e)->getSister( ))] = true;
@@ -727,8 +671,7 @@ namespace mir {
     }
 
     Delaunay_ordered(toExclude);
-    cout << "Triangulation::hRefineQA : Final triangulation contains " << nt( )
-         << " triangles after refinement of the boundary." << endl;
+    cout << "Triangulation::hRefineQA : Final triangulation contains " << nt( ) << " triangles after refinement of the boundary." << endl;
   }
 
   Fem2D::Mesh *Triangulation::export_to_Mesh( ) const {
@@ -840,8 +783,7 @@ namespace mir {
 
     for (int i = 0; i < ne_oriented( ); i++) {
       if (edges[i].isRepresentative3(triangle)) {
-        data_out << 1 + vertices.index(triangle[0]) << " " << 1 + vertices.index(triangle[1]) << " "
-                 << 1 + vertices.index(triangle[2]) << " " << 0 << endl;
+        data_out << 1 + vertices.index(triangle[0]) << " " << 1 + vertices.index(triangle[1]) << " " << 1 + vertices.index(triangle[2]) << " " << 0 << endl;
       }
     }
 
@@ -855,11 +797,9 @@ namespace mir {
       }
 
 #ifdef _FLAGGED_BOUNDARY_
-      data_out << 1 + vertices.index(e.getu( )) << " " << 1 + vertices.index(e.getv( )) << " "
-               << e.onBoundary( ) << endl;
+      data_out << 1 + vertices.index(e.getu( )) << " " << 1 + vertices.index(e.getv( )) << " " << e.onBoundary( ) << endl;
 #else
-      data_out << 1 + vertices.index(e.getu( )) << " " << 1 + vertices.index(e.getv( )) << " " << 1
-               << endl;
+      data_out << 1 + vertices.index(e.getu( )) << " " << 1 + vertices.index(e.getv( )) << " " << 1 << endl;
 #endif
     }
 
@@ -914,14 +854,11 @@ namespace mir {
 #ifdef _FLAGGED_BOUNDARY_
         Edge *const sister = (i == ip) ? NULL : &edges[3 * ip + jp];
         const int ui = Th(i, (j + 1) % 3), vi = Th(i, (j + 2) % 3);
-        const std::map< pair< int, int >, int >::iterator it =
-          BorderElementLabels.find(pair< int, int >(ui, vi));
+        const std::map< pair< int, int >, int >::iterator it = BorderElementLabels.find(pair< int, int >(ui, vi));
         const int label = (it == BorderElementLabels.end( )) ? 0 : it->second;
-        edges[3 * i + j] =
-          Edge(&vertices[ui], &vertices[vi], sister, &edges[3 * i + (j + 1) % 3], label);
+        edges[3 * i + j] = Edge(&vertices[ui], &vertices[vi], sister, &edges[3 * i + (j + 1) % 3], label);
 #else
-        edges[3 * i + j] = Edge(&vertices[Th(i, (j + 1) % 3)], &vertices[Th(i, (j + 2) % 3)],
-                                i == ip ? NULL : &edges[3 * ip + jp], &edges[3 * i + (j + 1) % 3]);
+        edges[3 * i + j] = Edge(&vertices[Th(i, (j + 1) % 3)], &vertices[Th(i, (j + 2) % 3)], i == ip ? NULL : &edges[3 * ip + jp], &edges[3 * i + (j + 1) % 3]);
 #endif
       }
     }

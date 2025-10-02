@@ -20,8 +20,7 @@
 #include "ff++.hpp"
 #include "AFunction_ext.hpp"
 
-void output_matrix_entries(ofstream &fout, const int N, const double *const ccs_val,
-                           const int nnzero, const double *const b) {
+void output_matrix_entries(ofstream &fout, const int N, const double *const ccs_val, const int nnzero, const double *const b) {
   for (int i = 0; i < nnzero; i++) {
 
     fout << setw(20) << setprecision(17) << setiosflags(ios::scientific) << ccs_val[i];
@@ -41,12 +40,10 @@ void output_matrix_entries(ofstream &fout, const int N, const double *const ccs_
   return;
 }
 
-void output_matrix_entries(ofstream &fout, const int N, const complex< double > *const ccs_val,
-                           const int nnzero, const complex< double > *const b) {
+void output_matrix_entries(ofstream &fout, const int N, const complex< double > *const ccs_val, const int nnzero, const complex< double > *const b) {
   for (int i = 0; i < nnzero; i++) {
 
-    fout << setw(20) << setprecision(17) << setiosflags(ios::scientific) << ccs_val[i].real( )
-         << setw(20) << setprecision(17) << setiosflags(ios::scientific) << ccs_val[i].imag( );
+    fout << setw(20) << setprecision(17) << setiosflags(ios::scientific) << ccs_val[i].real( ) << setw(20) << setprecision(17) << setiosflags(ios::scientific) << ccs_val[i].imag( );
 
     if ((i + 1) % 2 == 0) fout << std::endl;
   }
@@ -54,8 +51,7 @@ void output_matrix_entries(ofstream &fout, const int N, const complex< double > 
 
   for (int i = 0; i < N; i++) {
 
-    fout << setw(20) << setprecision(17) << setiosflags(ios::scientific) << b[i].real( ) << setw(20)
-         << setprecision(17) << setiosflags(ios::scientific) << b[i].imag( );
+    fout << setw(20) << setprecision(17) << setiosflags(ios::scientific) << b[i].real( ) << setw(20) << setprecision(17) << setiosflags(ios::scientific) << b[i].imag( );
 
     if ((i + 1) % 2 == 0) fout << std::endl;
   }
@@ -65,8 +61,7 @@ void output_matrix_entries(ofstream &fout, const int N, const complex< double > 
 }
 
 template< typename R >
-long SaveHB(std::string *const &hb_filename, Matrice_Creuse< R > *const &sparse_mat,
-            KN_< R > const &b, std::string *const &hb_title) {
+long SaveHB(std::string *const &hb_filename, Matrice_Creuse< R > *const &sparse_mat, KN_< R > const &b, std::string *const &hb_title) {
   MatriceMorse< R > *A = sparse_mat->pHM( );
 
   const bool isDouble = sizeof(R) == sizeof(double);    // std::is_floating_point<R>::value;
@@ -192,13 +187,8 @@ static void Load_Init( ) {    // le constructeur qui ajoute la fonction "splitme
     cout << " load: SaveHB  " << endl;
   }
 
-  Global.Add(
-    "SaveHB", "(",
-    new OneOperator4_< long, string *, Matrice_Creuse< double > *, KN_< double >, string * >(
-      SaveHB));
-  Global.Add("SaveHB", "(",
-             new OneOperator4_< long, string *, Matrice_Creuse< std::complex< double > > *,
-                                KN_< std::complex< double > >, string * >(SaveHB));
+  Global.Add("SaveHB", "(", new OneOperator4_< long, string *, Matrice_Creuse< double > *, KN_< double >, string * >(SaveHB));
+  Global.Add("SaveHB", "(", new OneOperator4_< long, string *, Matrice_Creuse< std::complex< double > > *, KN_< std::complex< double > >, string * >(SaveHB));
 }
 LOADFUNC(Load_Init)
 //----------------------------------------------------------------------

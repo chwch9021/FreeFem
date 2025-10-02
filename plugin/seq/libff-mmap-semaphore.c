@@ -209,19 +209,19 @@ void ffmmap_destroy(ff_Pmmap p) {
   }
 
   if (p->map) {
-#if defined( _WIN32 )
-      if (UnmapViewOfFile(p->map) == 0) {
+#if defined(_WIN32)
+    if (UnmapViewOfFile(p->map) == 0) {
 #else
-      if (munmap(p->map, p->len) == -1) {
+    if (munmap(p->map, p->len) == -1) {
 #endif
-          printf(" **Error munmap %s %zu\n", p->nm, p->len);
-          perror("munmap");
-          ffDoError("munmap", 1005);
-      }
+      printf(" **Error munmap %s %zu\n", p->nm, p->len);
+      perror("munmap");
+      ffDoError("munmap", 1005);
+    }
   }
 
   if (p->fd > 0) {
-#if defined ( _WIN32 )
+#if defined(_WIN32)
     CloseHandle(p->fd);
 #else
     close(p->fd);
@@ -258,16 +258,14 @@ long ffmmap_msync(ff_Pmmap p, long off, long ln) {
     ln = p->len - off;
   }
 
-#if defined ( _WIN32 )
+#if defined(_WIN32)
   return FlushViewOfFile((char *)p->map + off, ln);
 #else
   return msync((char *)p->map + off, ln, MS_SYNC);
 #endif
 }
 
-void ffmmap_msync_(long *p, int *off, int *ln, long *ret) {
-  *ret = ffmmap_msync(*(ff_Pmmap *)p, *off, *ln);
-}
+void ffmmap_msync_(long *p, int *off, int *ln, long *ret) { *ret = ffmmap_msync(*(ff_Pmmap *)p, *off, *ln); }
 
 void ffmmap_init(ff_Pmmap p, const char *nm, long len) {
   void *addr = 0;
@@ -275,14 +273,8 @@ void ffmmap_init(ff_Pmmap p, const char *nm, long len) {
   p->len = len;
   p->nm = newstringcpy(nm);    // shm_unlink
   p->map = 0;
-#if defined ( _WIN32 )
-  p->fd = CreateFileMapping(
-      INVALID_HANDLE_VALUE,
-      NULL,
-      PAGE_READWRITE,
-      0,
-      len,
-      nm );
+#if defined(_WIN32)
+  p->fd = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, len, nm);
   if (p->fd == NULL) {
 #else
   p->fd = open(p->nm, O_RDWR | O_CREAT, (mode_t)0666);
@@ -294,13 +286,8 @@ void ffmmap_init(ff_Pmmap p, const char *nm, long len) {
     ffDoError("opening mmap", 2001);
   }
 
-#if defined ( _WIN32 )
-  p->map = MapViewOfFile(
-      p->fd,
-      FILE_MAP_ALL_ACCESS,
-      0,
-      0,
-      p->len );
+#if defined(_WIN32)
+  p->map = MapViewOfFile(p->fd, FILE_MAP_ALL_ACCESS, 0, 0, p->len);
   if (p->map == NULL) {
 #else
   off_t size = lseek(p->fd, 0, SEEK_END);    // seek to end of file
@@ -335,8 +322,7 @@ void ffmmap_init_(long *pp, const char *nm, int *len, int lennm) {
 
 long ffmmap_read(ff_Pmmap p, void *pt, size_t ln, long off) {
   if (off < 0 || off + ln > p->len) {
-    printf("Fatal Error: ffmmap_read ff mmap out of bound len = %zu < %lu + %ld \n", p->len,
-           (unsigned long)ln, off);
+    printf("Fatal Error: ffmmap_read ff mmap out of bound len = %zu < %lu + %ld \n", p->len, (unsigned long)ln, off);
     ffDoError(" Error out of bound  ", 2004);
   }
 
@@ -357,8 +343,7 @@ void ffmmap_read_(long *p, void *pt, int *ln, int *off, long *ret) {
 
 long ffmmap_write(ff_Pmmap p, void *pt, size_t ln, long off) {
   if (off < 0 || off + ln > p->len) {
-    printf("Fatal Error: ffmmap_write ff mmap out of bound len = %zu < %lu + %ld \n", p->len,
-           (unsigned long)ln, off);
+    printf("Fatal Error: ffmmap_write ff mmap out of bound len = %zu < %lu + %ld \n", p->len, (unsigned long)ln, off);
     ffDoError(" Error out of bound  ", 2005);
   }
 

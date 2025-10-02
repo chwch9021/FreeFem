@@ -67,8 +67,7 @@ namespace Fem2D {
       ffassert(p == this->P_Pi_h.N( ));
     }
 
-    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat,
-            RNMK_ &val) const;
+    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat, RNMK_ &val) const;
     void Pi_h_alpha(const baseFElement &K, KN_< double > &v) const;
   };
 
@@ -80,10 +79,9 @@ namespace Fem2D {
                                 0, 0, 1, 1, 2, 2, 3,    // the node of the df
                                 0, 0, 0, 0, 0, 0, 0,    // the df come from which FE (generaly 0)
                                 0, 1, 2, 3, 4, 5, 6,    // which are de df on sub FE
-                                0,    // for each compontant $j=0,N-1$ it give the sub FE associated
+                                0,                      // for each compontant $j=0,N-1$ it give the sub FE associated
                                 0, 7};
-  void TypeOfFE_P2pnc::Pi_h_alpha(
-    const baseFElement &K, KN_< double > &v) const {    // compute the coef of interpolation ...
+  void TypeOfFE_P2pnc::Pi_h_alpha(const baseFElement &K, KN_< double > &v) const {    // compute the coef of interpolation ...
     const Triangle &T(K.T);
     int k = 0;
     R oe[3] = {T.EdgeOrientation(0), T.EdgeOrientation(1), T.EdgeOrientation(2)};
@@ -120,17 +118,13 @@ namespace Fem2D {
     ffassert(k == this->pij_alpha.N( ));
   }
 
-  void TypeOfFE_P2pnc::FB(const bool *whatd, const Mesh &TH, const Triangle &K, const RdHat &PHat,
-                          RNMK_ &val) const {
+  void TypeOfFE_P2pnc::FB(const bool *whatd, const Mesh &TH, const Triangle &K, const RdHat &PHat, RNMK_ &val) const {
     R2 A(K[0]), B(K[1]), C(K[2]);
     R l0 = 1 - PHat.x - PHat.y, l1 = PHat.x, l2 = PHat.y;
     R oe[3] = {K.EdgeOrientation(0), K.EdgeOrientation(1), K.EdgeOrientation(2)};
-    R l7[] = {
-      l0, l1, l2, l1 * l2, l0 * l2, l0 * l1, (l0 - l1) * (l1 - l2) * (l2 - l0)};    // 7 monome
-    double C1[][7] = {{1, 1, -1, 3, 3, -1, -2} /* 0 */,    {3, -1, 1, 1, -1, 3, -2} /* 1 */,
-                      {-1, 3, 3, -1, 1, 1, -2} /* 2 */,    {0, 0, -12, 0, 0, -12, 12} /* 3 */,
-                      {0, -12, 0, -0, -12, 0, 12} /* 4 */, {-12, 0, -0, -12, -0, 0, 12} /* 5 */,
-                      {-10, 10, -10, 10, -10, 10, 0} /* 6 */};
+    R l7[] = {l0, l1, l2, l1 * l2, l0 * l2, l0 * l1, (l0 - l1) * (l1 - l2) * (l2 - l0)};    // 7 monome
+    double C1[][7] = {{1, 1, -1, 3, 3, -1, -2} /* 0 */,    {3, -1, 1, 1, -1, 3, -2} /* 1 */,     {-1, 3, 3, -1, 1, 1, -2} /* 2 */, {0, 0, -12, 0, 0, -12, 12} /* 3 */,
+                      {0, -12, 0, -0, -12, 0, 12} /* 4 */, {-12, 0, -0, -12, -0, 0, 12} /* 5 */, {-10, 10, -10, 10, -10, 10, 0} /* 6 */};
 
     if (val.N( ) < 7) {
       throwassert(val.N( ) >= 7);
@@ -163,14 +157,7 @@ namespace Fem2D {
 
     if (whatd[op_dx] || whatd[op_dy]) {
       R2 D0 = K.H(0), D1 = K.H(1), D2 = K.H(2);
-      R2 D7[] = {D0,
-                 D1,
-                 D2,
-                 D1 * l2 + D2 * l1,
-                 D0 * l2 + D2 * l0,
-                 D0 * l1 + D1 * l0,
-                 ((D0 - D1) * (l1 - l2) * (l2 - l0) + (l0 - l1) * (D1 - D2) * (l2 - l0) +
-                  (l0 - l1) * (l1 - l2) * (D2 - D0))};
+      R2 D7[] = {D0, D1, D2, D1 * l2 + D2 * l1, D0 * l2 + D2 * l0, D0 * l1 + D1 * l0, ((D0 - D1) * (l1 - l2) * (l2 - l0) + (l0 - l1) * (D1 - D2) * (l2 - l0) + (l0 - l1) * (l1 - l2) * (D2 - D0))};
 
       if (whatd[op_dx]) {
         RN_ f0x(val('.', 0, op_dx));

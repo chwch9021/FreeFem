@@ -144,8 +144,7 @@ double timings_update(timings_t *timing);
 void timings_tic(timings_t *timing);
 double timings_toc(timings_t *timing);
 
-void readpara_init(readpara_t *, int dim, int seed, const double *xstart, const double *sigma,
-                   int lambda, const char *filename);
+void readpara_init(readpara_t *, int dim, int seed, const double *xstart, const double *sigma, int lambda, const char *filename);
 void readpara_exit(readpara_t *);
 void readpara_ReadFromFile(readpara_t *, const char *szFileName);
 void readpara_SupplementDefaults(readpara_t *);
@@ -204,8 +203,7 @@ char *cmaes_SayHello(cmaes_t *t) {
   sprintf(t->sOutString,
           "(%d,%d)-CMA-ES(mu_eff=%.1f), Ver=\"%s\", dimension=%d, diagonalIterations=%ld, "
           "randomSeed=%d (%s)",
-          t->sp.mu, t->sp.lambda, t->sp.mueff, t->version, t->sp.N, (long)t->sp.diagonalCov,
-          t->sp.seed, getTimeStr( ));
+          t->sp.mu, t->sp.lambda, t->sp.mueff, t->version, t->sp.N, (long)t->sp.diagonalCov, t->sp.seed, getTimeStr( ));
 
   return t->sOutString;
 }
@@ -245,8 +243,7 @@ double *cmaes_init(cmaes_t *t,                                          /* "this
     }
   }
 
-  t->dMaxSignifKond =
-    dtest / 1000.; /* not sure whether this is really save, 100 does not work well enough */
+  t->dMaxSignifKond = dtest / 1000.; /* not sure whether this is really save, 100 does not work well enough */
 
   t->gen = 0;
   t->countevals = 0;
@@ -569,8 +566,7 @@ double const *cmaes_SetMean(cmaes_t *t, const double *xmean) {
   int i, N = t->sp.N;
 
   if (t->state >= 1 && t->state < 3) {
-    FATAL("cmaes_SetMean: mean cannot be set inbetween the calls of ",
-          "SamplePopulation and UpdateDistribution", 0, 0);
+    FATAL("cmaes_SetMean: mean cannot be set inbetween the calls of ", "SamplePopulation and UpdateDistribution", 0, 0);
   }
 
   if (xmean != 0 && xmean != t->rgxmean) {
@@ -765,8 +761,7 @@ double *cmaes_UpdateDistribution(cmaes_t *t, const double *rgFunVal) {
   double psxps;
 
   if (t->state == 3) {
-    FATAL("cmaes_UpdateDistribution(): You need to call \n",
-          "SamplePopulation() before update can take place.", 0, 0);
+    FATAL("cmaes_UpdateDistribution(): You need to call \n", "SamplePopulation() before update can take place.", 0, 0);
   }
 
   if (rgFunVal == 0) {
@@ -790,13 +785,11 @@ double *cmaes_UpdateDistribution(cmaes_t *t, const double *rgFunVal) {
   /* Test if function values are identical, escape flat fitness */
   if (t->rgFuncValue[t->index[0]] == t->rgFuncValue[t->index[(int)t->sp.lambda / 2]]) {
     t->sigma *= exp(0.2 + t->sp.cs / t->sp.damps);
-    ERRORMESSAGE("Warning: sigma increased due to equal function values\n",
-                 "   Reconsider the formulation of the objective function", 0, 0);
+    ERRORMESSAGE("Warning: sigma increased due to equal function values\n", "   Reconsider the formulation of the objective function", 0, 0);
   }
 
   /* update function value history */
-  for (i = (int)*(t->arFuncValueHist - 1) - 1; i > 0;
-       --i) { /* for(i = t->arFuncValueHist[-1]-1; i > 0; --i) */
+  for (i = (int)*(t->arFuncValueHist - 1) - 1; i > 0; --i) { /* for(i = t->arFuncValueHist[-1]-1; i > 0; --i) */
     t->arFuncValueHist[i] = t->arFuncValueHist[i - 1];
   }
 
@@ -870,8 +863,7 @@ double *cmaes_UpdateDistribution(cmaes_t *t, const double *rgFunVal) {
   hsig = sqrt(psxps) / sqrt(1. - pow(1. - t->sp.cs, 2 * t->gen)) / t->chiN < 1.4 + 2. / (N + 1);
 
   for (i = 0; i < N; ++i) {
-    t->rgpc[i] = (1. - t->sp.ccumcov) * t->rgpc[i] +
-                 hsig * sqrt(t->sp.ccumcov * (2. - t->sp.ccumcov)) * t->rgBDz[i];
+    t->rgpc[i] = (1. - t->sp.ccumcov) * t->rgpc[i] + hsig * sqrt(t->sp.ccumcov * (2. - t->sp.ccumcov)) * t->rgBDz[i];
   }
 
   /* stop initial phase */
@@ -947,8 +939,7 @@ static void Adapt_C2(cmaes_t *t, int hsig) {
   if (t->sp.ccov != 0. && t->flgIniphase == 0) {
     /* definitions for speeding up inner-most loop */
     double ccov1 = douMin(t->sp.ccov * (1. / t->sp.mucov) * (flgdiag ? (N + 1.5) / 3. : 1.), 1.);
-    double ccovmu =
-      douMin(t->sp.ccov * (1 - 1. / t->sp.mucov) * (flgdiag ? (N + 1.5) / 3. : 1.), 1. - ccov1);
+    double ccovmu = douMin(t->sp.ccov * (1 - 1. / t->sp.mucov) * (flgdiag ? (N + 1.5) / 3. : 1.), 1. - ccov1);
     double sigmasquare = t->sigma * t->sigma;
 
     t->flgEigensysIsUptodate = 0;
@@ -956,13 +947,10 @@ static void Adapt_C2(cmaes_t *t, int hsig) {
     /* update covariance matrix */
     for (i = 0; i < N; ++i) {
       for (j = flgdiag ? i : 0; j <= i; ++j) {
-        t->C[i][j] = (1 - ccov1 - ccovmu) * t->C[i][j] +
-                     ccov1 * (t->rgpc[i] * t->rgpc[j] +
-                              (1 - hsig) * t->sp.ccumcov * (2. - t->sp.ccumcov) * t->C[i][j]);
+        t->C[i][j] = (1 - ccov1 - ccovmu) * t->C[i][j] + ccov1 * (t->rgpc[i] * t->rgpc[j] + (1 - hsig) * t->sp.ccumcov * (2. - t->sp.ccumcov) * t->C[i][j]);
 
         for (k = 0; k < t->sp.mu; ++k) { /* additional rank mu update */
-          t->C[i][j] += ccovmu * t->sp.weights[k] * (t->rgrgx[t->index[k]][i] - t->rgxold[i]) *
-                        (t->rgrgx[t->index[k]][j] - t->rgxold[j]) / sigmasquare;
+          t->C[i][j] += ccovmu * t->sp.weights[k] * (t->rgrgx[t->index[k]][i] - t->rgxold[i]) * (t->rgrgx[t->index[k]][j] - t->rgxold[j]) / sigmasquare;
         }
       }
     }
@@ -999,9 +987,7 @@ static void TestMinStdDevs(cmaes_t *t) {
 
 /* --------------------------------------------------------- */
 /* --------------------------------------------------------- */
-void cmaes_WriteToFile(cmaes_t *t, const char *key, const char *name) {
-  cmaes_WriteToFileAW(t, key, name, "a"); /* default is append */
-}
+void cmaes_WriteToFile(cmaes_t *t, const char *key, const char *name) { cmaes_WriteToFileAW(t, key, name, "a"); /* default is append */ }
 
 /* --------------------------------------------------------- */
 /* --------------------------------------------------------- */
@@ -1100,7 +1086,7 @@ void cmaes_WriteToFilePtr(cmaes_t *t, const char *key, FILE *fp) {
     if (strncmp(key, "B", 1) == 0) {
       /* int j, index[N]; */
       int j, *iindex = (int *)(new_void(N, sizeof(int))); /* MT */
-      Sorted_index(t->rgD, iindex, N); /* should not be necessary, see end of QLalgo2 */
+      Sorted_index(t->rgD, iindex, N);                    /* should not be necessary, see end of QLalgo2 */
 
       /* One eigenvector per row, sorted: largest eigenvalue first */
       for (i = 0; i < N; ++i) {
@@ -1150,8 +1136,7 @@ void cmaes_WriteToFilePtr(cmaes_t *t, const char *key, FILE *fp) {
     }
 
     /* standard deviations in coordinate directions (sigma*sqrt(C[i,i])) */
-    if (strncmp(key, "coorstddev", 10) == 0 ||
-        strncmp(key, "stddev", 6) == 0) { /* std dev in coordinate axes */
+    if (strncmp(key, "coorstddev", 10) == 0 || strncmp(key, "stddev", 6) == 0) { /* std dev in coordinate axes */
       for (i = 0; i < N; ++i) {
         fprintf(fp, "%s%g", (i == 0) ? "" : "\t", t->sigma * sqrt(t->C[i][i]));
       }
@@ -1232,8 +1217,7 @@ void cmaes_WriteToFilePtr(cmaes_t *t, const char *key, FILE *fp) {
       fprintf(fp, " %4.0f ", t->gen);
       fprintf(fp, " %5.0f ", t->countevals);
       fprintf(fp, "%.15e", t->rgFuncValue[t->index[0]]);
-      fprintf(fp, "  %.2e  %.2e %.2e", t->sigma, t->sigma * sqrt(t->maxdiagC),
-              t->sigma * sqrt(t->mindiagC));
+      fprintf(fp, "  %.2e  %.2e %.2e", t->sigma, t->sigma * sqrt(t->maxdiagC), t->sigma * sqrt(t->mindiagC));
       fprintf(fp, "  %.2e  %.2e", sqrt(t->maxEW / t->minEW), sqrt(t->minEW));
 
       while (*key != '+' && *key != '\0' && key < keyend) {
@@ -1439,8 +1423,7 @@ void cmaes_WriteToFilePtr(cmaes_t *t, const char *key, FILE *fp) {
       fprintf(fp, "minimal standard deviation %g\n", t->sigma * sqrt(t->mindiagC));
       fprintf(fp, "sigma %g\n", t->sigma);
       fprintf(fp, "axisratio %g\n", rgdouMax(t->rgD, N) / rgdouMin(t->rgD, N));
-      fprintf(fp, "xbestever found after %.0f evaluations, function value %g\n",
-              t->rgxbestever[N + 1], t->rgxbestever[N]);
+      fprintf(fp, "xbestever found after %.0f evaluations, function value %g\n", t->rgxbestever[N + 1], t->rgxbestever[N]);
 
       for (i = 0; i < N; ++i) {
         fprintf(fp, " %12g%c", t->rgxbestever[i], (i % 5 == 4 || i == N - 1) ? '\n' : ' ');
@@ -1461,8 +1444,7 @@ void cmaes_WriteToFilePtr(cmaes_t *t, const char *key, FILE *fp) {
       fprintf(fp, "Standard deviation of coordinate axes (sigma*sqrt(diag(C)))\n");
 
       for (i = 0; i < N; ++i) {
-        fprintf(fp, " %12g%c", t->sigma * sqrt(t->C[i][i]),
-                (i % 5 == 4 || i == N - 1) ? '\n' : ' ');
+        fprintf(fp, " %12g%c", t->sigma * sqrt(t->C[i][i]), (i % 5 == 4 || i == N - 1) ? '\n' : ' ');
       }
 
       fprintf(fp, "Main axis lengths of mutation ellipsoid (sigma*diag(D))\n");
@@ -1474,8 +1456,7 @@ void cmaes_WriteToFilePtr(cmaes_t *t, const char *key, FILE *fp) {
       qsort(t->rgdTmp, (unsigned)N, sizeof(double), &SignOfDiff);
 
       for (i = 0; i < N; ++i) {
-        fprintf(fp, " %12g%c", t->sigma * t->rgdTmp[N - 1 - i],
-                (i % 5 == 4 || i == N - 1) ? '\n' : ' ');
+        fprintf(fp, " %12g%c", t->sigma * t->rgdTmp[N - 1 - i], (i % 5 == 4 || i == N - 1) ? '\n' : ' ');
       }
 
       fprintf(fp, "Longest axis (b_i where d_ii=max(diag(D))\n");
@@ -1536,19 +1517,15 @@ double cmaes_Get(cmaes_t *t, char const *s) {
     return rgdouMax(t->rgD, N) / rgdouMin(t->rgD, N);
   } else if (strncmp(s, "eval", 4) == 0) { /* number of function evaluations */
     return t->countevals;
-  } else if (strncmp(s, "fctvalue", 6) == 0 || strncmp(s, "funcvalue", 6) == 0 ||
-             strncmp(s, "funvalue", 6) == 0 ||
-             strncmp(s, "fitness", 3) == 0) { /* recent best function value */
+  } else if (strncmp(s, "fctvalue", 6) == 0 || strncmp(s, "funcvalue", 6) == 0 || strncmp(s, "funvalue", 6) == 0 || strncmp(s, "fitness", 3) == 0) { /* recent best function value */
     return t->rgFuncValue[t->index[0]];
   } else if (strncmp(s, "fbestever", 7) == 0) { /* ever best function value */
     return t->rgxbestever[N];
   } else if (strncmp(s, "generation", 3) == 0 || strncmp(s, "iteration", 4) == 0) {
     return t->gen;
-  } else if (strncmp(s, "maxeval", 4) == 0 || strncmp(s, "MaxFunEvals", 8) == 0 ||
-             strncmp(s, "stopMaxFunEvals", 12) == 0) { /* maximal number of function evaluations */
+  } else if (strncmp(s, "maxeval", 4) == 0 || strncmp(s, "MaxFunEvals", 8) == 0 || strncmp(s, "stopMaxFunEvals", 12) == 0) { /* maximal number of function evaluations */
     return t->sp.stopMaxFunEvals;
-  } else if (strncmp(s, "maxgen", 4) == 0 || strncmp(s, "MaxIter", 7) == 0 ||
-             strncmp(s, "stopMaxIter", 11) == 0) { /* maximal number of generations */
+  } else if (strncmp(s, "maxgen", 4) == 0 || strncmp(s, "MaxIter", 7) == 0 || strncmp(s, "stopMaxIter", 11) == 0) { /* maximal number of generations */
     return ceil(t->sp.stopMaxIter);
   } else if (strncmp(s, "maxaxislength", 5) == 0) { /* sigma * max(diag(D)) */
     return t->sigma * sqrt(t->maxEW);
@@ -1560,8 +1537,7 @@ double cmaes_Get(cmaes_t *t, char const *s) {
     return t->sigma * sqrt(t->mindiagC);
   } else if (strncmp(s, "N", 1) == 0 || strcmp(s, "n") == 0 || strncmp(s, "dimension", 3) == 0) {
     return N;
-  } else if (strncmp(s, "lambda", 3) == 0 || strncmp(s, "samplesize", 8) == 0 ||
-             strncmp(s, "popsize", 7) == 0) { /* sample size, offspring population size */
+  } else if (strncmp(s, "lambda", 3) == 0 || strncmp(s, "samplesize", 8) == 0 || strncmp(s, "popsize", 7) == 0) { /* sample size, offspring population size */
     return t->sp.lambda;
   } else if (strncmp(s, "sigma", 3) == 0) {
     return t->sigma;
@@ -1646,30 +1622,23 @@ const char *cmaes_TestForTermination(cmaes_t *t) {
   cp[0] = '\0';
 
   /* function value reached */
-  if ((t->gen > 1 || t->state > 1) && t->sp.stStopFitness.flg &&
-      t->rgFuncValue[t->index[0]] <= t->sp.stStopFitness.val) {
-    cp += sprintf(cp, "Fitness: function value %7.2e <= stopFitness (%7.2e)\n",
-                  t->rgFuncValue[t->index[0]], t->sp.stStopFitness.val);
+  if ((t->gen > 1 || t->state > 1) && t->sp.stStopFitness.flg && t->rgFuncValue[t->index[0]] <= t->sp.stStopFitness.val) {
+    cp += sprintf(cp, "Fitness: function value %7.2e <= stopFitness (%7.2e)\n", t->rgFuncValue[t->index[0]], t->sp.stStopFitness.val);
   }
 
   /* TolFun */
-  range = douMax(rgdouMax(t->arFuncValueHist, (int)douMin(t->gen, *(t->arFuncValueHist - 1))),
-                 rgdouMax(t->rgFuncValue, t->sp.lambda)) -
-          douMin(rgdouMin(t->arFuncValueHist, (int)douMin(t->gen, *(t->arFuncValueHist - 1))),
-                 rgdouMin(t->rgFuncValue, t->sp.lambda));
+  range = douMax(rgdouMax(t->arFuncValueHist, (int)douMin(t->gen, *(t->arFuncValueHist - 1))), rgdouMax(t->rgFuncValue, t->sp.lambda)) -
+          douMin(rgdouMin(t->arFuncValueHist, (int)douMin(t->gen, *(t->arFuncValueHist - 1))), rgdouMin(t->rgFuncValue, t->sp.lambda));
 
   if (t->gen > 0 && range <= t->sp.stopTolFun) {
-    cp += sprintf(cp, "TolFun: function value differences %7.2e < stopTolFun=%7.2e\n", range,
-                  t->sp.stopTolFun);
+    cp += sprintf(cp, "TolFun: function value differences %7.2e < stopTolFun=%7.2e\n", range, t->sp.stopTolFun);
   }
 
   /* TolFunHist */
   if (t->gen > *(t->arFuncValueHist - 1)) {
-    range = rgdouMax(t->arFuncValueHist, (int)*(t->arFuncValueHist - 1)) -
-            rgdouMin(t->arFuncValueHist, (int)*(t->arFuncValueHist - 1));
+    range = rgdouMax(t->arFuncValueHist, (int)*(t->arFuncValueHist - 1)) - rgdouMin(t->arFuncValueHist, (int)*(t->arFuncValueHist - 1));
     if (range <= t->sp.stopTolFunHist) {
-      cp += sprintf(cp, "TolFunHist: history of function value changes %7.2e stopTolFunHist=%7.2e",
-                    range, t->sp.stopTolFunHist);
+      cp += sprintf(cp, "TolFunHist: history of function value changes %7.2e stopTolFunHist=%7.2e", range, t->sp.stopTolFunHist);
     }
   }
 
@@ -1718,20 +1687,16 @@ const char *cmaes_TestForTermination(cmaes_t *t) {
       }
 
       if (iKoo == N) {
-        cp += sprintf(
-          cp, "NoEffectAxis: standard deviation 0.1*%7.2e in principal axis %d without effect\n",
-          fac / 0.1, iAchse);
+        cp += sprintf(cp, "NoEffectAxis: standard deviation 0.1*%7.2e in principal axis %d without effect\n", fac / 0.1, iAchse);
         break;
       } /* if (iKoo == N) */
-    }   /* for iAchse             */
-  }     /* if flgdiag */
+    } /* for iAchse             */
+  } /* if flgdiag */
 
   /* Component of xmean is not changed anymore */
   for (iKoo = 0; iKoo < N; ++iKoo) {
     if (t->rgxmean[iKoo] == t->rgxmean[iKoo] + 0.2 * t->sigma * sqrt(t->C[iKoo][iKoo])) {
-      cp += sprintf(
-        cp, "NoEffectCoordinate: standard deviation 0.2*%7.2e in coordinate %d without effect\n",
-        t->sigma * sqrt(t->C[iKoo][iKoo]), iKoo);
+      cp += sprintf(cp, "NoEffectCoordinate: standard deviation 0.2*%7.2e in coordinate %d without effect\n", t->sigma * sqrt(t->C[iKoo][iKoo]), iKoo);
       break;
     }
   } /* for iKoo */
@@ -1739,8 +1704,7 @@ const char *cmaes_TestForTermination(cmaes_t *t) {
   /* if (flg) t->sigma *= exp(0.05+t->sp.cs/t->sp.damps); */
 
   if (t->countevals >= t->sp.stopMaxFunEvals) {
-    cp += sprintf(cp, "MaxFunEvals: conducted function evaluations %.0f >= %g\n", t->countevals,
-                  t->sp.stopMaxFunEvals);
+    cp += sprintf(cp, "MaxFunEvals: conducted function evaluations %.0f >= %g\n", t->countevals, t->sp.stopMaxFunEvals);
   }
 
   if (t->gen >= t->sp.stopMaxIter) {
@@ -1750,7 +1714,6 @@ const char *cmaes_TestForTermination(cmaes_t *t) {
   if (t->flgStop) {
     cp += sprintf(cp, "Manual: stop signal read\n");
   }
-
 
   if (cp - sTestOutString > 320) {
     ERRORMESSAGE("Bug in cmaes_t:Test(): sTestOutString too short", 0, 0, 0);
@@ -1795,10 +1758,9 @@ void cmaes_ReadFromFilePtr(cmaes_t *t, FILE *fp) {
   static long maxdiffitertowrite; /* to prevent long gaps at the beginning */
   int flgprinted = 0;
   int flgwritten = 0;
-  double deltaprinttime = time(0) - t->printtime; /* using clock instead might not be a good */
-  double deltawritetime = time(0) - t->writetime; /* idea as disc time is not CPU time? */
-  double deltaprinttimefirst =
-    t->firstprinttime ? time(0) - t->firstprinttime : 0; /* time is in seconds!? */
+  double deltaprinttime = time(0) - t->printtime;                                   /* using clock instead might not be a good */
+  double deltawritetime = time(0) - t->writetime;                                   /* idea as disc time is not CPU time? */
+  double deltaprinttimefirst = t->firstprinttime ? time(0) - t->firstprinttime : 0; /* time is in seconds!? */
   double deltawritetimefirst = t->firstwritetime ? time(0) - t->firstwritetime : 0;
 
   if (countiterlastwritten > t->gen) { /* probably restarted */
@@ -1932,9 +1894,9 @@ void cmaes_ReadFromFilePtr(cmaes_t *t, FILE *fp) {
         }
 
         break; /* for ikey */
-      }        /* if line contains keyword */
-    }          /* for each keyword */
-  }            /* while not EOF of signals.par */
+      } /* if line contains keyword */
+    } /* for each keyword */
+  } /* while not EOF of signals.par */
 
   if (t->writetime == 0) {
     t->firstwritetime = time(0);
@@ -1985,10 +1947,8 @@ static int Check_Eigen(int N, double **C, double *diag, double **Q) {
       }
 
       /* check here, is the normalization the right one? */
-      if (fabs(cc - C[i > j ? i : j][i > j ? j : i]) / sqrt(C[i][i] * C[j][j]) > 1e-10 &&
-          fabs(cc - C[i > j ? i : j][i > j ? j : i]) > 3e-14) {
-        sprintf(s, "%d %d: %.17e %.17e, %e", i, j, cc, C[i > j ? i : j][i > j ? j : i],
-                cc - C[i > j ? i : j][i > j ? j : i]);
+      if (fabs(cc - C[i > j ? i : j][i > j ? j : i]) / sqrt(C[i][i] * C[j][j]) > 1e-10 && fabs(cc - C[i > j ? i : j][i > j ? j : i]) > 3e-14) {
+        sprintf(s, "%d %d: %.17e %.17e, %e", i, j, cc, C[i > j ? i : j][i > j ? j : i], cc - C[i > j ? i : j][i > j ? j : i]);
         ERRORMESSAGE("cmaes_t:Eigen(): imprecise result detected ", s, 0, 0);
         ++res;
       }
@@ -2023,9 +1983,7 @@ void cmaes_UpdateEigensystem(cmaes_t *t, int flgforce) {
     }
 
     /* return on time percentage */
-    if (t->sp.updateCmode.maxtime < 1.00 &&
-        t->eigenTimings.tictoctime > t->sp.updateCmode.maxtime * t->eigenTimings.totaltime &&
-        t->eigenTimings.tictoctime > 0.0002) {
+    if (t->sp.updateCmode.maxtime < 1.00 && t->eigenTimings.tictoctime > t->sp.updateCmode.maxtime * t->eigenTimings.totaltime && t->eigenTimings.tictoctime > 0.0002) {
       return;
     }
   }
@@ -2648,8 +2606,7 @@ static char *szCat(const char *sz1, const char *sz2, const char *sz3, const char
 /* --------------------------------------------------------- */
 /* -------------- Functions: readpara_t -------------------- */
 /* --------------------------------------------------------- */
-void readpara_init(readpara_t *t, int dim, int inseed, const double *inxstart,
-                   const double *inrgsigma, int lambda, const char *filename) {
+void readpara_init(readpara_t *t, int dim, int inseed, const double *inxstart, const double *inrgsigma, int lambda, const char *filename) {
   int i, N;
 
   t->rgsformat = static_cast< const char ** >(new_void(55, sizeof(char *)));
@@ -2766,8 +2723,7 @@ void readpara_init(readpara_t *t, int dim, int inseed, const double *inxstart,
 
   N = t->N;
   if (N == 0) {
-    FATAL("readpara_readpara_t(): problem dimension N undefined.\n",
-          "  (no default value available).", 0, 0);
+    FATAL("readpara_readpara_t(): problem dimension N undefined.\n", "  (no default value available).", 0, 0);
   }
 
   if (t->xstart == 0 && inxstart == 0 && t->typicalX == 0) {
@@ -2906,8 +2862,7 @@ void readpara_ReadFromFile(readpara_t *t, const char *filename) {
 
           if (i < size && i < t->N) {
             ERRORMESSAGE("readpara_ReadFromFile ", filename, ": ", 0);
-            FATAL("'", t->rgskeyar[ipara], "' not enough values found.\n",
-                  "   Remove all comments between numbers.");
+            FATAL("'", t->rgskeyar[ipara], "' not enough values found.\n", "   Remove all comments between numbers.");
           }
 
           for (; i < t->N; ++i) { /* recycle */
@@ -3064,11 +3019,10 @@ void readpara_SupplementDefaults(readpara_t *t) {
     t->damps = 1; /* otherwise a factor was read */
   }
 
-  t->damps =
-    t->damps * (1 + 2 * douMax(0., sqrt((t->mueff - 1.) / (N + 1.)) - 1)) /* basic factor */
-      * douMax(0.3, 1. - /* modify for short runs */
-                      (double)N / (1e-6 + douMin(t->stopMaxIter, t->stopMaxFunEvals / t->lambda))) +
-    t->cs; /* minor increment */
+  t->damps = t->damps * (1 + 2 * douMax(0., sqrt((t->mueff - 1.) / (N + 1.)) - 1)) /* basic factor */
+               * douMax(0.3, 1. -                                                  /* modify for short runs */
+                               (double)N / (1e-6 + douMin(t->stopMaxIter, t->stopMaxFunEvals / t->lambda))) +
+             t->cs; /* minor increment */
 
   if (t->updateCmode.modulo < 0) {
     t->updateCmode.modulo = 1. / t->ccov / (double)(N) / 10.;
@@ -3121,8 +3075,7 @@ void readpara_SetWeights(readpara_t *t, const char *mode) {
     t->weights[i] /= s1;
   }
 
-  if (t->mu < 1 || t->mu > t->lambda ||
-      (t->mu == t->lambda && t->weights[0] == t->weights[t->mu - 1])) {
+  if (t->mu < 1 || t->mu > t->lambda || (t->mu == t->lambda && t->weights[0] == t->weights[t->mu - 1])) {
     FATAL("readpara_SetWeights(): invalid setting of mu or lambda", 0, 0, 0);
   }
 } /* readpara_SetWeights() */
@@ -3197,9 +3150,7 @@ static double myhypot(double a, double b) {
   return r;
 }
 
-static int SignOfDiff(const void *d1, const void *d2) {
-  return *((double *)d1) > *((double *)d2) ? 1 : -1;
-}
+static int SignOfDiff(const void *d1, const void *d2) { return *((double *)d1) > *((double *)d2) ? 1 : -1; }
 
 #if 1
 /* dirty index sort */
@@ -3263,9 +3214,7 @@ void cmaes_FATAL(char const *s1, char const *s2, char const *s3, char const *s4)
 }
 
 /* ========================================================= */
-static void FATAL(char const *s1, char const *s2, char const *s3, char const *s4) {
-  cmaes_FATAL(s1, s2, s3, s4);
-}
+static void FATAL(char const *s1, char const *s2, char const *s3, char const *s4) { cmaes_FATAL(s1, s2, s3, s4); }
 
 /* ========================================================= */
 void ERRORMESSAGE(char const *s1, char const *s2, char const *s3, char const *s4) {
@@ -3299,18 +3248,15 @@ char *szCat(const char *sz1, const char *sz2, const char *sz3, const char *sz4) 
   strncpy((char *)szBuf, sz1, (unsigned)intMin((int)strlen(sz1), 698));
   szBuf[intMin((int)strlen(sz1), 698)] = '\0';
   if (sz2) {
-    strncat((char *)szBuf, sz2,
-            (unsigned)intMin((int)strlen(sz2) + 1, 698 - (int)strlen((char const *)szBuf)));
+    strncat((char *)szBuf, sz2, (unsigned)intMin((int)strlen(sz2) + 1, 698 - (int)strlen((char const *)szBuf)));
   }
 
   if (sz3) {
-    strncat((char *)szBuf, sz3,
-            (unsigned)intMin((int)strlen(sz3) + 1, 698 - (int)strlen((char const *)szBuf)));
+    strncat((char *)szBuf, sz3, (unsigned)intMin((int)strlen(sz3) + 1, 698 - (int)strlen((char const *)szBuf)));
   }
 
   if (sz4) {
-    strncat((char *)szBuf, sz4,
-            (unsigned)intMin((int)strlen(sz4) + 1, 698 - (int)strlen((char const *)szBuf)));
+    strncat((char *)szBuf, sz4, (unsigned)intMin((int)strlen(sz4) + 1, 698 - (int)strlen((char const *)szBuf)));
   }
 
   return (char *)szBuf;

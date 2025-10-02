@@ -57,10 +57,8 @@ namespace Fem2D {
     static R2 Shrink1(const R2 &P) { return (P - G) * cshrink1 + G; }
 
     TypeOfFE_P3dcLagrange( ) : TypeOfFE(3 + 2 * 3 + 1, 1, Data, 4, 1, 10, 10, Pi_h_coef) {
-      static const R2 Pt[10] = {R2(0 / 3., 0 / 3.), R2(3 / 3., 0 / 3.), R2(0 / 3., 3 / 3.),
-                                R2(2 / 3., 1 / 3.), R2(1 / 3., 2 / 3.), R2(0 / 3., 2 / 3.),
-                                R2(0 / 3., 1 / 3.), R2(1 / 3., 0 / 3.), R2(2 / 3., 0 / 3.),
-                                R2(1 / 3., 1 / 3.)};
+      static const R2 Pt[10] = {R2(0 / 3., 0 / 3.), R2(3 / 3., 0 / 3.), R2(0 / 3., 3 / 3.), R2(2 / 3., 1 / 3.), R2(1 / 3., 2 / 3.),
+                                R2(0 / 3., 2 / 3.), R2(0 / 3., 1 / 3.), R2(1 / 3., 0 / 3.), R2(2 / 3., 0 / 3.), R2(1 / 3., 1 / 3.)};
 
       // 3,4,5,6,7,8
       for (int i = 0; i < NbDoF; i++) {
@@ -69,8 +67,7 @@ namespace Fem2D {
       }
     }
 
-    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &P1,
-            RNMK_ &val) const;
+    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &P1, RNMK_ &val) const;
   };
 
   const R2 TypeOfFE_P3dcLagrange::G(1. / 3., 1. / 3.);
@@ -78,17 +75,15 @@ namespace Fem2D {
   const R TypeOfFE_P3dcLagrange::cshrink1 = 1. / TypeOfFE_P3dcLagrange::cshrink;
 
   // on what     nu df on node node of df
-  int TypeOfFE_P3dcLagrange::Data[] = {
-    6, 6, 6, 6, 6, 6, 6, 6, 6, 6,    // the support number  of the node of the df
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9,    // the number of the df on  the node
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,    // the node of the df
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,    // the df come from which FE (generaly 0)
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9,    // which are de df on sub FE
-    0,                               // for each compontant $j=0,N-1$ it give the sub FE associated
-    0, 10};
+  int TypeOfFE_P3dcLagrange::Data[] = {6, 6, 6, 6, 6, 6, 6, 6, 6, 6,    // the support number  of the node of the df
+                                       0, 1, 2, 3, 4, 5, 6, 7, 8, 9,    // the number of the df on  the node
+                                       0, 0, 0, 0, 0, 0, 0, 0, 0, 0,    // the node of the df
+                                       0, 0, 0, 0, 0, 0, 0, 0, 0, 0,    // the df come from which FE (generaly 0)
+                                       0, 1, 2, 3, 4, 5, 6, 7, 8, 9,    // which are de df on sub FE
+                                       0,                               // for each compontant $j=0,N-1$ it give the sub FE associated
+                                       0, 10};
   double TypeOfFE_P3dcLagrange::Pi_h_coef[] = {1., 1., 1., 1., 1., 1., 1., 1., 1., 1.};
-  void TypeOfFE_P3dcLagrange::FB(const bool *whatd, const Mesh &, const Triangle &K,
-                                 const RdHat &P1, RNMK_ &val) const {
+  void TypeOfFE_P3dcLagrange::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &P1, RNMK_ &val) const {
     R2 P = Shrink1(P1);
     R2 A(K[0]), B(K[1]), C(K[2]);
     R l0 = 1 - P.x - P.y, l1 = P.x, l2 = P.y;

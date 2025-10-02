@@ -57,8 +57,7 @@ Marmousi22d *init_Marmousi22d(Marmousi22d *const &a, string *const &s) {
   int ix, iy, iz;
 
   for (iy = 0; iy < a->mo_file_ny; iy++)
-    for (ix = 0; ix < a->mo_file_nx; ix++)
-      (*a->tab)(ix, a->mo_file_ny - 1 - iy) = buff[a->mo_file_ny * ix + iy];
+    for (ix = 0; ix < a->mo_file_nx; ix++) (*a->tab)(ix, a->mo_file_ny - 1 - iy) = buff[a->mo_file_ny * ix + iy];
 
   delete[] buff;
 
@@ -79,9 +78,7 @@ static void Load_Init( ) {
 
   Dcl_Type< Marmousi22d * >(InitP< Marmousi22d >, Destroy< Marmousi22d >);
   zzzfff->Add("Marmousi2", atype< Marmousi22d * >( ));
-  TheOperators->Add("<-",
-                    new OneOperator2_< Marmousi22d *, Marmousi22d *, string * >(&init_Marmousi22d));
-  atype< Marmousi22d * >( )->Add(
-    "(", "", new OneOperator3_< double, Marmousi22d *, double, double >(Marmousi22d_eval));
+  TheOperators->Add("<-", new OneOperator2_< Marmousi22d *, Marmousi22d *, string * >(&init_Marmousi22d));
+  atype< Marmousi22d * >( )->Add("(", "", new OneOperator3_< double, Marmousi22d *, double, double >(Marmousi22d_eval));
 }
 LOADFUNC(Load_Init)

@@ -76,9 +76,7 @@ inline void clean(T *p) {
 }
 
 // Pair compare (certainly already implemented in the STL with KeyLess...)
-inline bool operator<=(const std::pair< int, int > &l, const std::pair< int, int > &r) {
-  return (l.first < r.first) || (l.first == r.first && l.second <= r.second);
-}
+inline bool operator<=(const std::pair< int, int > &l, const std::pair< int, int > &r) { return (l.first < r.first) || (l.first == r.first && l.second <= r.second); }
 
 // Some logical operators (exclussive or and its negation)
 inline bool XOR(bool a, bool b) { return (!a && b) || (a && !b); }
@@ -128,8 +126,7 @@ class GeneralFunc : public ffcalfunc< K > {
   Expression JJ, theparame;
   GeneralFunc(const GeneralFunc &f) : ffcalfunc< K >(f), JJ(f.JJ), theparame(f.theparame) {}
 
-  GeneralFunc(Stack s, Expression JJJ, Expression epar)
-    : ffcalfunc< K >(s), JJ(JJJ), theparame(epar) {}
+  GeneralFunc(Stack s, Expression JJJ, Expression epar) : ffcalfunc< K >(s), JJ(JJJ), theparame(epar) {}
 
   K J(Rn_ x) const {
     KN< double > *p = GetAny< KN< double > * >((*theparame)(this->stack));
@@ -157,8 +154,7 @@ class P2ScalarFunc : public ffcalfunc< R > {
   Expression M, b;    // Matrix of the quadratic part, vector of the linear part
   P2ScalarFunc(const P2ScalarFunc &f) : ffcalfunc< R >(f), M(f.M), b(f.b), vf(f.vf) {}
 
-  P2ScalarFunc(Stack s, Expression _M, Expression _b, bool _vf = false)
-    : ffcalfunc< R >(s), M(_M), b(_b), vf(_vf) {}
+  P2ScalarFunc(Stack s, Expression _M, Expression _b, bool _vf = false) : ffcalfunc< R >(s), M(_M), b(_b), vf(_vf) {}
 
   R J(Rn_ x) const {
     Rn tmp(x.N( ), 0.);
@@ -202,8 +198,7 @@ class P1VectorFunc : public ffcalfunc< Rn > {
   Expression M, b;
   P1VectorFunc(const P1VectorFunc &f) : ffcalfunc< Rn >(f), M(f.M), b(f.b), vf(f.vf) {}
 
-  P1VectorFunc(Stack s, Expression _M, Expression _b, bool _vf = false)
-    : ffcalfunc< Rn >(s), M(_M), b(_b), vf(_vf) {}
+  P1VectorFunc(Stack s, Expression _M, Expression _b, bool _vf = false) : ffcalfunc< Rn >(s), M(_M), b(_b), vf(_vf) {}
 
   Rn J(Rn_ x) const {
     Rn tmp(0);
@@ -266,11 +261,8 @@ class GeneralSparseMatFunc : public ffcalfunc< Matrice_Creuse< R > * > {
 
  public:
   Expression JJ, param, paramlm, paramof;
-  GeneralSparseMatFunc(const GeneralSparseMatFunc &f)
-    : FFF(f), JJ(f.JJ), param(f.param), paramlm(f.paramlm), paramof(f.paramof){};
-  GeneralSparseMatFunc(Stack s, Expression JJJ, Expression epar, Expression eparof = 0,
-                       Expression eparlm = 0)
-    : FFF(s), JJ(JJJ), param(epar), paramlm(eparlm), paramof(eparof) {
+  GeneralSparseMatFunc(const GeneralSparseMatFunc &f) : FFF(f), JJ(f.JJ), param(f.param), paramlm(f.paramlm), paramof(f.paramof) {};
+  GeneralSparseMatFunc(Stack s, Expression JJJ, Expression epar, Expression eparof = 0, Expression eparlm = 0) : FFF(s), JJ(JJJ), param(epar), paramlm(eparlm), paramof(eparof) {
     ffassert(NXOR(paramlm, paramof));
   }
 
@@ -363,14 +355,10 @@ class SparseMatStructure {
 
   SparseMatStructure(bool _sym = 0) : structure( ), sym(_sym), n(0), m(0), raws(0), cols(0) {}
 
-  SparseMatStructure(Matrice_Creuse< R > *M, bool _sym = 0)
-    : structure( ), sym(_sym), n(M->N( )), m(M->M( )), raws(0), cols(0) {
-    this->AddMatrix(M);
-  }
+  SparseMatStructure(Matrice_Creuse< R > *M, bool _sym = 0) : structure( ), sym(_sym), n(M->N( )), m(M->M( )), raws(0), cols(0) { this->AddMatrix(M); }
 
   template< class INT >
-  SparseMatStructure(const KN< INT > &I, const KN< INT > &J, bool _sym = 0)
-    : structure( ), sym(_sym), n(I.max( )), m(J.max( )), raws(0), cols(0) {
+  SparseMatStructure(const KN< INT > &I, const KN< INT > &J, bool _sym = 0) : structure( ), sym(_sym), n(I.max( )), m(J.max( )), raws(0), cols(0) {
     this->AddArrays(I, J);
   }
 
@@ -529,10 +517,8 @@ class ffNLP : public TNLP {
  public:
   ffNLP( ) : xstart(0) {}
 
-  ffNLP(Rn &, const Rn &, const Rn &, const Rn &, const Rn &, ScalarFunc *, VectorFunc *,
-        SparseMatFunc *, VectorFunc *, SparseMatFunc *);
-  ffNLP(Rn &, const Rn &, const Rn &, const Rn &, const Rn &, ScalarFunc *, VectorFunc *,
-        SparseMatFunc *, VectorFunc *, SparseMatFunc *, int, int, int);
+  ffNLP(Rn &, const Rn &, const Rn &, const Rn &, const Rn &, ScalarFunc *, VectorFunc *, SparseMatFunc *, VectorFunc *, SparseMatFunc *);
+  ffNLP(Rn &, const Rn &, const Rn &, const Rn &, const Rn &, ScalarFunc *, VectorFunc *, SparseMatFunc *, VectorFunc *, SparseMatFunc *, int, int, int);
   virtual ~ffNLP( );
 
   bool get_nlp_info(Index &, Index &, Index &, Index &, IndexStyleEnum &);    // the IPOPT methods
@@ -542,10 +528,8 @@ class ffNLP : public TNLP {
   bool eval_grad_f(Index, const Number *, bool, Number *);
   bool eval_g(Index, const Number *, bool, Index, Number *);
   bool eval_jac_g(Index, const Number *, bool, Index, Index, Index *, Index *, Number *);
-  bool eval_h(Index, const Number *, bool, Number, Index, const Number *, bool, Index, Index *,
-              Index *, Number *);
-  void finalize_solution(SolverReturn, Index, const Number *, const Number *, const Number *, Index,
-                         const Number *, const Number *, Number, const IpoptData *ip_data,
+  bool eval_h(Index, const Number *, bool, Number, Index, const Number *, bool, Index, Index *, Index *, Number *);
+  void finalize_solution(SolverReturn, Index, const Number *, const Number *, const Number *, Index, const Number *, const Number *, Number, const IpoptData *ip_data,
                          IpoptCalculatedQuantities *ip_cq);
 
   template< class INT >
@@ -594,27 +578,19 @@ class ffNLP : public TNLP {
     }
   }    // Fill a KN with a pointer <-- to avoid the use of const_cast
 
-  static int FindIndex(const KN< int > &irow, const KN< int > &jrow, int i, int j, int kmin,
-                       int kmax);
+  static int FindIndex(const KN< int > &irow, const KN< int > &jrow, int i, int j, int kmin, int kmax);
 };
 
-ffNLP::ffNLP(Rn &x, const Rn &_xl, const Rn &_xu, const Rn &_gl, const Rn &_gu,
-             ScalarFunc *_fitness, VectorFunc *_dfitness, SparseMatFunc *_hessian,
-             VectorFunc *_constraints, SparseMatFunc *_dconstraints)
-  : xstart(&x), xl(_xl), xu(_xu), gl(_gl), gu(_gu),
-    final_value(299792458.),    // sym(0),unsymind(),
-    fitness(_fitness), dfitness(_dfitness), constraints(_constraints), uz_start( ), lz_start( ),
-    hessian(_hessian), dconstraints(_dconstraints), mm(-1), nnz_jac(-1), nnz_h(-1), HesStruct(true),
+ffNLP::ffNLP(Rn &x, const Rn &_xl, const Rn &_xu, const Rn &_gl, const Rn &_gu, ScalarFunc *_fitness, VectorFunc *_dfitness, SparseMatFunc *_hessian, VectorFunc *_constraints,
+             SparseMatFunc *_dconstraints)
+  : xstart(&x), xl(_xl), xu(_xu), gl(_gl), gu(_gu), final_value(299792458.),    // sym(0),unsymind(),
+    fitness(_fitness), dfitness(_dfitness), constraints(_constraints), uz_start( ), lz_start( ), hessian(_hessian), dconstraints(_dconstraints), mm(-1), nnz_jac(-1), nnz_h(-1), HesStruct(true),
     JacStruct(false), sigma_start(1.), lambda_start( ), x_start(x), checkstruct(1) {}
 
-ffNLP::ffNLP(Rn &x, const Rn &_xl, const Rn &_xu, const Rn &_gl, const Rn &_gu,
-             ScalarFunc *_fitness, VectorFunc *_dfitness, SparseMatFunc *_hessian,
-             VectorFunc *_constraints, SparseMatFunc *_dconstraints, int _mm, int _nnz_jac,
-             int _nnz_h)
-  : xstart(&x), xl(_xl), xu(_xu), gl(_gl), gu(_gu), hessian(_hessian),
-    final_value(299792458.),    // sym(0),unsymind(),
-    fitness(_fitness), dfitness(_dfitness), constraints(_constraints), dconstraints(_dconstraints),
-    uz_start( ), lz_start( ), mm(_mm), nnz_jac(_nnz_jac), nnz_h(_nnz_h), HesStruct(true),
+ffNLP::ffNLP(Rn &x, const Rn &_xl, const Rn &_xu, const Rn &_gl, const Rn &_gu, ScalarFunc *_fitness, VectorFunc *_dfitness, SparseMatFunc *_hessian, VectorFunc *_constraints,
+             SparseMatFunc *_dconstraints, int _mm, int _nnz_jac, int _nnz_h)
+  : xstart(&x), xl(_xl), xu(_xu), gl(_gl), gu(_gu), hessian(_hessian), final_value(299792458.),    // sym(0),unsymind(),
+    fitness(_fitness), dfitness(_dfitness), constraints(_constraints), dconstraints(_dconstraints), uz_start( ), lz_start( ), mm(_mm), nnz_jac(_nnz_jac), nnz_h(_nnz_h), HesStruct(true),
     JacStruct(false), sigma_start(1.), lambda_start( ), x_start(x), checkstruct(1) {}
 
 ffNLP::~ffNLP( ) {
@@ -683,8 +659,7 @@ ffNLP &ffNLP::BuildMatrixStructures(Level hlvl, Level jlvl, int _mm) {
   return *this;
 }
 
-int ffNLP::FindIndex(const KN< int > &irow, const KN< int > &jcol, int i, int j, int kmin,
-                     int kmax) {
+int ffNLP::FindIndex(const KN< int > &irow, const KN< int > &jcol, int i, int j, int kmin, int kmax) {
   typedef std::pair< int, int > Z2;
   Z2 ij(i, j), ijmin(irow[kmin], jcol[kmin]), ijmax(irow[kmax], jcol[kmax]);
   if (abs(kmin - kmax) <= 1) {
@@ -706,8 +681,7 @@ int ffNLP::FindIndex(const KN< int > &irow, const KN< int > &jcol, int i, int j,
   }
 }
 
-bool ffNLP::get_nlp_info(Index &n, Index &m, Index &nnz_jac_g, Index &nnz_h_lag,
-                         IndexStyleEnum &index_style) {
+bool ffNLP::get_nlp_info(Index &n, Index &m, Index &nnz_jac_g, Index &nnz_h_lag, IndexStyleEnum &index_style) {
   bool ret = true;
 
   n = xstart ? xstart->N( ) : (ret = 0);
@@ -738,8 +712,7 @@ bool ffNLP::get_bounds_info(Index n, Number *x_l, Number *x_u, Index m, Number *
   return true;
 }
 
-bool ffNLP::get_starting_point(Index n, bool init_x, Number *x, bool init_z, Number *z_L,
-                               Number *z_U, Index m, bool init_lambda, Number *lambda) {
+bool ffNLP::get_starting_point(Index n, bool init_x, Number *x, bool init_z, Number *z_L, Number *z_U, Index m, bool init_lambda, Number *lambda) {
   assert(init_x == true);
   assert(xstart->N( ) == n);
   KnToPtr(*xstart, x);
@@ -832,8 +805,7 @@ bool ffNLP::eval_g(Index n, const Number *x, bool new_x, Index m, Number *g) {
   return true;
 }
 
-bool ffNLP::eval_jac_g(Index n, const Number *x, bool new_x, Index m, Index nele_jac, Index *iRow,
-                       Index *jCol, Number *values) {
+bool ffNLP::eval_jac_g(Index n, const Number *x, bool new_x, Index m, Index nele_jac, Index *iRow, Index *jCol, Number *values) {
   assert(n == xstart->N( ));
   Rn X(n);
   if (x) {
@@ -857,8 +829,7 @@ bool ffNLP::eval_jac_g(Index n, const Number *x, bool new_x, Index m, Index nele
     for (int i = 0; i < MM->N; ++i) {
       for (int k = MM->p[i]; k < MM->p[i + 1]; ++k) {
         if (checkstruct) {
-          int kipopt =
-            FindIndex(JacStruct.Raws( ), JacStruct.Cols( ), i, MM->j[k], 0, nele_jac - 1);
+          int kipopt = FindIndex(JacStruct.Raws( ), JacStruct.Cols( ), i, MM->j[k], 0, nele_jac - 1);
           if (kipopt >= 0) {
             values[kipopt] = MM->aij[k];
           }
@@ -872,9 +843,7 @@ bool ffNLP::eval_jac_g(Index n, const Number *x, bool new_x, Index m, Index nele
   return true;
 }
 
-bool ffNLP::eval_h(Index n, const Number *x, bool new_x, Number obj_factor, Index m,
-                   const Number *lambda, bool new_lambda, Index nele_hess, Index *iRow, Index *jCol,
-                   Number *values) {
+bool ffNLP::eval_h(Index n, const Number *x, bool new_x, Number obj_factor, Index m, const Number *lambda, bool new_lambda, Index nele_hess, Index *iRow, Index *jCol, Number *values) {
   Rn X(n), L(m);
 
   if (x) {
@@ -913,8 +882,7 @@ bool ffNLP::eval_h(Index n, const Number *x, bool new_x, Number obj_factor, Inde
       if (checkstruct) {
         for (int i = 0; i < MM->N; ++i) {
           for (int k = MM->p[i]; k < MM->p[i + 1]; ++k) {
-            int kipopt =
-              FindIndex(HesStruct.Raws( ), HesStruct.Cols( ), i, MM->j[k], 0, nele_hess - 1);
+            int kipopt = FindIndex(HesStruct.Raws( ), HesStruct.Cols( ), i, MM->j[k], 0, nele_hess - 1);
             if (kipopt >= 0) {
               values[kipopt] = _obj_factor * (MM->aij[k]);
             }
@@ -942,10 +910,8 @@ bool ffNLP::eval_h(Index n, const Number *x, bool new_x, Number obj_factor, Inde
   return true;
 }
 
-void ffNLP::finalize_solution(SolverReturn status, Index n, const Number *x, const Number *z_L,
-                              const Number *z_U, Index m, const Number *g, const Number *lambda,
-                              Number obj_value, const IpoptData *ip_data,
-                              IpoptCalculatedQuantities *ip_cq) {
+void ffNLP::finalize_solution(SolverReturn status, Index n, const Number *x, const Number *z_L, const Number *z_U, Index m, const Number *g, const Number *lambda, Number obj_value,
+                              const IpoptData *ip_data, IpoptCalculatedQuantities *ip_cq) {
   KnFromPtr(*xstart, x);
   KnFromPtr(lambda_start, lambda);
   KnFromPtr(lz_start, z_L);
@@ -984,15 +950,7 @@ void ffNLP::finalize_solution(SolverReturn status, Index n, const Number *x, con
  *IPOPT
  *****************************************************************************************************************************/
 
-enum AssumptionF {
-  undeff,
-  no_assumption_f,
-  P2_f,
-  unavailable_hessian,
-  mv_P2_f,
-  quadratic_f,
-  linear_f
-};
+enum AssumptionF { undeff, no_assumption_f, P2_f, unavailable_hessian, mv_P2_f, quadratic_f, linear_f };
 enum AssumptionG { undefg, without_constraints, no_assumption_g, P1_g, mv_P1_g, linear_g };
 
 template< AssumptionF AF, AssumptionG AG >
@@ -1034,39 +992,32 @@ bool CheckMatrixVectorPair(const E_Array *mv, bool &order) {
  *****************************************************************************************************************************/
 class GenericFitnessFunctionDatas {
  public:
-  static GenericFitnessFunctionDatas *New(AssumptionF, const basicAC_F0 &, Expression const *,
-                                          const C_F0 &, const C_F0 &, const C_F0 &);
+  static GenericFitnessFunctionDatas *New(AssumptionF, const basicAC_F0 &, Expression const *, const C_F0 &, const C_F0 &, const C_F0 &);
   bool CompletelyNonLinearConstraints;
   Expression JJ, GradJ, Hessian;
-  GenericFitnessFunctionDatas( )
-    : CompletelyNonLinearConstraints(true), JJ(0), GradJ(0), Hessian(0) {}
+  GenericFitnessFunctionDatas( ) : CompletelyNonLinearConstraints(true), JJ(0), GradJ(0), Hessian(0) {}
 
   virtual const AssumptionF A( ) const { return undeff; }
 
-  virtual void operator( )(Stack, const C_F0 &, const C_F0 &, const C_F0 &, Expression const *,
-                           ScalarFunc *&, VectorFunc *&, SparseMatFunc *&,
+  virtual void operator( )(Stack, const C_F0 &, const C_F0 &, const C_F0 &, Expression const *, ScalarFunc *&, VectorFunc *&, SparseMatFunc *&,
                            bool) const = 0;    // Build the functions
   virtual ~GenericFitnessFunctionDatas( ) {}
 };
 
 template< AssumptionF AF >
-class FitnessFunctionDatas
-  : public GenericFitnessFunctionDatas    // not really a template, since most of the methods of all
-                                          // cases have to be specialized
+class FitnessFunctionDatas : public GenericFitnessFunctionDatas    // not really a template, since most of the methods of all
+                                                                   // cases have to be specialized
 {
  public:
-  FitnessFunctionDatas(const basicAC_F0 &, Expression const *, const C_F0 &, const C_F0 &,
-                       const C_F0 &);
+  FitnessFunctionDatas(const basicAC_F0 &, Expression const *, const C_F0 &, const C_F0 &, const C_F0 &);
   const AssumptionF A( ) const { return AF; }
 
-  void operator( )(Stack, const C_F0 &, const C_F0 &, const C_F0 &, Expression const *,
-                   ScalarFunc *&, VectorFunc *&, SparseMatFunc *&, bool) const;
+  void operator( )(Stack, const C_F0 &, const C_F0 &, const C_F0 &, Expression const *, ScalarFunc *&, VectorFunc *&, SparseMatFunc *&, bool) const;
 };
 
 class GenericConstraintFunctionDatas {
  public:
-  static GenericConstraintFunctionDatas *New(AssumptionG, const basicAC_F0 &, Expression const *,
-                                             const C_F0 &);
+  static GenericConstraintFunctionDatas *New(AssumptionG, const basicAC_F0 &, Expression const *, const C_F0 &);
   Expression Constraints, GradConstraints;
   GenericConstraintFunctionDatas( ) : Constraints(0), GradConstraints(0) {}
 
@@ -1086,8 +1037,7 @@ class ConstraintFunctionDatas : public GenericConstraintFunctionDatas {
 
   const bool WC( ) const { return AG != without_constraints; }
 
-  void operator( )(Stack, const C_F0 &, Expression const *, VectorFunc *&, SparseMatFunc *&,
-                   bool) const;
+  void operator( )(Stack, const C_F0 &, Expression const *, VectorFunc *&, SparseMatFunc *&, bool) const;
 };
 
 /*****************************************************************************************************************************
@@ -1108,7 +1058,7 @@ class OptimIpopt : public OneOperator {
     const bool WC;
     std::set< unsigned short > unused_name_param;    // In some case, some parameter are usless,
                                                      // this is the list of their index in nargs
-    void InitUNP( );    // Initialize unusued_name_param at freefem compile time
+    void InitUNP( );                                 // Initialize unusued_name_param at freefem compile time
     static basicAC_F0::name_and_type name_param[];
     static const int n_name_param = 29;
     Expression nargs[n_name_param];
@@ -1119,19 +1069,13 @@ class OptimIpopt : public OneOperator {
     C_F0 initobjfact, objfact;
     GenericFitnessFunctionDatas *fitness_datas;
     GenericConstraintFunctionDatas *constraints_datas;
-    bool arg(int i, Stack stack, bool a) const {
-      return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-    }
+    bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
-    long arg(int i, Stack stack, long a) const {
-      return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-    }
+    long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
     R arg(int i, Stack stack, R a) const { return nargs[i] ? GetAny< R >((*nargs[i])(stack)) : a; }
 
-    Rn_ arg(int i, Stack stack, Rn_ a) const {
-      return nargs[i] ? GetAny< Rn_ >((*nargs[i])(stack)) : a;
-    }
+    Rn_ arg(int i, Stack stack, Rn_ a) const { return nargs[i] ? GetAny< Rn_ >((*nargs[i])(stack)) : a; }
 
     template< typename T >
     T Arg(int i, Stack s) const {
@@ -1139,26 +1083,21 @@ class OptimIpopt : public OneOperator {
     }
 
     E_Ipopt(const basicAC_F0 &args, AssumptionF af, AssumptionG ag)
-      : lm( ), L_m(CPValue(lm)), AF(af), AG(ag), WC(ag != without_constraints),
-        unused_name_param( ), spurious_cases(false), fitness_datas(0), constraints_datas(0) {
+      : lm( ), L_m(CPValue(lm)), AF(af), AG(ag), WC(ag != without_constraints), unused_name_param( ), spurious_cases(false), fitness_datas(0), constraints_datas(0) {
       InitUNP( );
       int nbj = args.size( ) - 1;
       Block::open(currentblock);    // make a new block to
       X = to< Rn * >(args[nbj]);
       C_F0 X_n(args[nbj], "n");
       // the expression to init the theparam of all
-      inittheparam =
-        currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
+      inittheparam = currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
       initobjfact = currentblock->NewVar< LocalVariable >("objective factor", atype< double * >( ));
       theparam = currentblock->Find("the parameter");    // the expression for the parameter
       objfact = currentblock->Find("objective factor");
       args.SetNameParam(n_name_param, name_param, nargs);
-      fitness_datas = GenericFitnessFunctionDatas::New(
-        AF, args, nargs, theparam, objfact, L_m);    // Creates links to the freefem objects
-      constraints_datas =
-        GenericConstraintFunctionDatas::New(AG, args, nargs, theparam);    // defining the functions
-      spurious_cases = AG == no_assumption_g &&
-                       (AF == P2_f || AF == mv_P2_f || AF == quadratic_f || AF == linear_f);
+      fitness_datas = GenericFitnessFunctionDatas::New(AF, args, nargs, theparam, objfact, L_m);    // Creates links to the freefem objects
+      constraints_datas = GenericConstraintFunctionDatas::New(AG, args, nargs, theparam);           // defining the functions
+      spurious_cases = AG == no_assumption_g && (AF == P2_f || AF == mv_P2_f || AF == quadratic_f || AF == linear_f);
       closetheparam = C_F0((Expression)Block::snewclose(currentblock), atype< void >( ));
     }
 
@@ -1178,8 +1117,8 @@ class OptimIpopt : public OneOperator {
       WhereStackOfPtr2Free(stack) = new StackOfPtr2Free(stack);    // FH mars 2005
       Rn &x = *GetAny< Rn * >((*X)(stack));
       {
-        Expression test(theparam);    // in some case the KN object associated to the param is never
-                                      // initialized, leading to failed assertion in KN::destroy
+        Expression test(theparam);                  // in some case the KN object associated to the param is never
+                                                    // initialized, leading to failed assertion in KN::destroy
         Rn *tt = GetAny< Rn * >((*test)(stack));    // this lines prevent this to happen
         *tt = x;
       }
@@ -1196,9 +1135,7 @@ class OptimIpopt : public OneOperator {
         cout << "  - if constraints have computable hessians, use function form for the fitness "
                 "function and all its derivatives"
              << endl;
-        cout
-          << "    and check the documentation to know how to express the whole lagrangian hessian."
-          << endl;
+        cout << "    and check the documentation to know how to express the whole lagrangian hessian." << endl;
         cout << "  - if constraints hessians are difficult to obtain, force the BFGS mode using "
                 "named parameter "
              << name_param[12].name << '.' << endl;
@@ -1217,15 +1154,13 @@ class OptimIpopt : public OneOperator {
       // Detection of mixed case dependant warnings or error
       for (int i = 0; i < n_name_param; ++i) {
         if (nargs[i] && unused_name_param.find(i) != unused_name_param.end( )) {
-          cout << "ff-IPOPT Warning: named parameter " << name_param[i].name
-               << " is useless for the problem you have set." << endl;
+          cout << "ff-IPOPT Warning: named parameter " << name_param[i].name << " is useless for the problem you have set." << endl;
           warned = true;
         }
       }
 
       if (nargs[4] && nargs[5] && nargs[7]) {
-        cout << "ff-IPOPT Warning: both " << name_param[4].name << " and " << name_param[5].name
-             << " has been defined, so " << name_param[7].name;
+        cout << "ff-IPOPT Warning: both " << name_param[4].name << " and " << name_param[5].name << " has been defined, so " << name_param[7].name;
         cout << " will be ignored." << endl;
       }
 
@@ -1240,36 +1175,27 @@ class OptimIpopt : public OneOperator {
                << endl;
         }
 
-        if (AF != no_assumption_f && AF != unavailable_hessian && AG != no_assumption_g &&
-            nargs[5]) {
+        if (AF != no_assumption_f && AF != unavailable_hessian && AG != no_assumption_g && nargs[5]) {
           cout << "  ==> your lagrangian hessian is a constant matrix, so there is no need to "
                   "specify its structure with "
                << name_param[5].name << endl;
           cout << "      since it is contained in the matrix object." << endl;
         }
 
-        if (AF != no_assumption_f && AF != unavailable_hessian && AG != no_assumption_g &&
-            nargs[7]) {
-          cout << "  ==> " << name_param[7].name
-               << " will be ignored since all matrices are constants and constraints do not"
-               << endl;
-          cout << "      contribute to the hessian, matrix structure determination is trivial."
-               << endl;
+        if (AF != no_assumption_f && AF != unavailable_hessian && AG != no_assumption_g && nargs[7]) {
+          cout << "  ==> " << name_param[7].name << " will be ignored since all matrices are constants and constraints do not" << endl;
+          cout << "      contribute to the hessian, matrix structure determination is trivial." << endl;
         }
 
         if (AF == unavailable_hessian && AG != no_assumption_g && (nargs[7] || nargs[8])) {
-          cout << "  ==> " << name_param[7].name << " or " << name_param[8].name
-               << " will be ignored since the only matrix you have passed is constant. " << endl;
+          cout << "  ==> " << name_param[7].name << " or " << name_param[8].name << " will be ignored since the only matrix you have passed is constant. " << endl;
           cout << "      Or maybe did you forget to pass a function (IPOPT will certainly crash if "
                   "so)."
                << endl;
         }
 
-        if (AF != no_assumption_f && AF != unavailable_hessian && AG != no_assumption_g &&
-            nargs[8]) {
-          cout << "  ==> no need to use " << name_param[8].name
-               << " since all matrices are constant, structures won't change through the algorithm,"
-               << endl;
+        if (AF != no_assumption_f && AF != unavailable_hessian && AG != no_assumption_g && nargs[8]) {
+          cout << "  ==> no need to use " << name_param[8].name << " since all matrices are constant, structures won't change through the algorithm," << endl;
           cout << "      it is automatically set to the default disabling value." << endl;
         }
       }
@@ -1283,8 +1209,7 @@ class OptimIpopt : public OneOperator {
                        warned);    // Fill the functions
       (*constraints_datas)(stack, theparam, nargs, ffC, ffdC, warned);
 
-      Rn xl(n), xu(n), gl(nargs[2] ? Arg< Rn_ >(2, stack).N( ) : 0),
-        gu(nargs[3] ? Arg< Rn_ >(3, stack).N( ) : 0);
+      Rn xl(n), xu(n), gl(nargs[2] ? Arg< Rn_ >(2, stack).N( ) : 0), gu(nargs[3] ? Arg< Rn_ >(3, stack).N( ) : 0);
       int mmm = 0;
       if (WC && (gl.N( ) + gu.N( )) == 0) {
         cout << "IPOPT Warning : constrained problem without constraints bounds." << endl;
@@ -1296,9 +1221,7 @@ class OptimIpopt : public OneOperator {
       Rn_ *lag_mul = 0, *l_z = 0, *u_z = 0;    // Rn(mmm,1.);
       // int niter=arg(6,stack,100L);
       int autostructmode = ffNLP::one_evaluation;
-      bool checkindex =
-             (AF != no_assumption_f && AG != no_assumption_g) ? false : arg(8, stack, true),
-           cberror = false;
+      bool checkindex = (AF != no_assumption_f && AG != no_assumption_g) ? false : arg(8, stack, true), cberror = false;
 
       if (nargs[0]) {
         xl = Arg< Rn_ >(0, stack);
@@ -1326,12 +1249,8 @@ class OptimIpopt : public OneOperator {
         gu = 1.e19;
       }
 
-      const E_Array *ejacstruct = (WC && AF == no_assumption_f && AG == no_assumption_g && nargs[4])
-                                    ? dynamic_cast< const E_Array * >(nargs[4])
-                                    : 0,
-                    *ehesstruct = (AF == no_assumption_f && nargs[5])
-                                    ? dynamic_cast< const E_Array * >(nargs[5])
-                                    : 0;
+      const E_Array *ejacstruct = (WC && AF == no_assumption_f && AG == no_assumption_g && nargs[4]) ? dynamic_cast< const E_Array * >(nargs[4]) : 0,
+                    *ehesstruct = (AF == no_assumption_f && nargs[5]) ? dynamic_cast< const E_Array * >(nargs[5]) : 0;
 
       if (nargs[6] && WC) {
         lag_mul = new Rn_(GetAny< Rn_ >((*nargs[6])(stack)));
@@ -1372,8 +1291,7 @@ class OptimIpopt : public OneOperator {
 
       if (ejacstruct) {
         if (ejacstruct->nbitem( ) != 2) {
-          ExecError(
-            "\nSorry, we were expecting an array with two componants in structjac=[iraw,jcol]");
+          ExecError("\nSorry, we were expecting an array with two componants in structjac=[iraw,jcol]");
         }
 
         if ((*ejacstruct)[0].left( ) != atype< KN< long > * >( )) {
@@ -1385,14 +1303,12 @@ class OptimIpopt : public OneOperator {
         }
 
         Expression raws = (*ejacstruct)[0], cols = (*ejacstruct)[1];
-        _optim->SetJacobianStructure(*GetAny< KN< long > * >((*raws)(stack)),
-                                     *GetAny< KN< long > * >((*cols)(stack)), true);
+        _optim->SetJacobianStructure(*GetAny< KN< long > * >((*raws)(stack)), *GetAny< KN< long > * >((*cols)(stack)), true);
       }
 
       if (ehesstruct) {
         if (ehesstruct->nbitem( ) != 2) {
-          ExecError(
-            "\nSorry, we were expecting an array with two componants in structhess=[iraw,jcol]");
+          ExecError("\nSorry, we were expecting an array with two componants in structhess=[iraw,jcol]");
         }
 
         if ((*ehesstruct)[0].left( ) != atype< KN< long > * >( )) {
@@ -1404,12 +1320,10 @@ class OptimIpopt : public OneOperator {
         }
 
         Expression raws = (*ehesstruct)[0], cols = (*ehesstruct)[1];
-        _optim->SetHessianStructure(*GetAny< KN< long > * >((*raws)(stack)),
-                                    *GetAny< KN< long > * >((*cols)(stack)), true);
+        _optim->SetHessianStructure(*GetAny< KN< long > * >((*raws)(stack)), *GetAny< KN< long > * >((*cols)(stack)), true);
       }
 
-      ffNLP::Level lh = ehesstruct ? ffNLP::user_defined : ffNLP::Level(autostructmode),
-                   lj = ejacstruct ? ffNLP::user_defined : ffNLP::Level(autostructmode);
+      ffNLP::Level lh = ehesstruct ? ffNLP::user_defined : ffNLP::Level(autostructmode), lj = ejacstruct ? ffNLP::user_defined : ffNLP::Level(autostructmode);
       if (AF == unavailable_hessian) {
         lh = ffNLP::do_nothing;
       }
@@ -1466,18 +1380,15 @@ class OptimIpopt : public OneOperator {
       }
 
       if (nargs[16]) {
-        app->Options( )->SetNumericValue("derivative_test_perturbation",
-                                         GetAny< double >((*nargs[16])(stack)));
+        app->Options( )->SetNumericValue("derivative_test_perturbation", GetAny< double >((*nargs[16])(stack)));
       }
 
       if (nargs[17]) {
-        app->Options( )->SetNumericValue("derivative_test_tol",
-                                         GetAny< double >((*nargs[17])(stack)));
+        app->Options( )->SetNumericValue("derivative_test_tol", GetAny< double >((*nargs[17])(stack)));
       }
 
       if (nargs[18]) {
-        app->Options( )->SetStringValue("fixed_variable_treatment",
-                                        GetAny< string * >((*nargs[18])(stack))->c_str( ));
+        app->Options( )->SetStringValue("fixed_variable_treatment", GetAny< string * >((*nargs[18])(stack))->c_str( ));
       }
 
       if (nargs[19]) {
@@ -1486,24 +1397,21 @@ class OptimIpopt : public OneOperator {
           cout << "ff-IPOPT Warning : warm start for constrained problem without initial "
                   "constraints dual variables ("
                << name_param[6].name << " parameter)." << endl;
-          cout << "                   ==> Starting with " << name_param[6].name << "=(1,1,...,1)."
-               << endl;
+          cout << "                   ==> Starting with " << name_param[6].name << "=(1,1,...,1)." << endl;
         }
 
         if (nargs[0] && !nargs[21]) {
           cout << "ff-IPOPT Warning : warm start with simple lower bounds without initial lower "
                   "bounds dual variables ("
                << name_param[21].name << " parameter)." << endl;
-          cout << "                   ==> Starting with " << name_param[21].name << "=(1,1,...,1)."
-               << endl;
+          cout << "                   ==> Starting with " << name_param[21].name << "=(1,1,...,1)." << endl;
         }
 
         if (nargs[1] && !nargs[20]) {
           cout << "ff-IPOPT Warning : warm start with simple upper bounds without initial upper "
                   "bounds dual variables ("
                << name_param[20].name << " parameter)." << endl;
-          cout << "                   ==> Starting with " << name_param[20].name << "=(1,1,...,1)."
-               << endl;
+          cout << "                   ==> Starting with " << name_param[20].name << "=(1,1,...,1)." << endl;
         }
 
         if (l_z) {
@@ -1530,13 +1438,11 @@ class OptimIpopt : public OneOperator {
       }
 
       if (nargs[24]) {
-        app->Options( )->SetNumericValue("bound_relax_factor",
-                                         GetAny< double >((*nargs[24])(stack)));
+        app->Options( )->SetNumericValue("bound_relax_factor", GetAny< double >((*nargs[24])(stack)));
       }
 
       if (nargs[25]) {
-        app->Options( )->SetStringValue("mu_strategy",
-                                        GetAny< string * >((*nargs[25])(stack))->c_str( ));
+        app->Options( )->SetStringValue("mu_strategy", GetAny< string * >((*nargs[25])(stack))->c_str( ));
       }
 
       if (nargs[27]) {
@@ -1605,10 +1511,9 @@ class OptimIpopt : public OneOperator {
         lm.destroy( );    // clean memory of LM
       }
 
-      closetheparam.eval(stack);                // clean memory
-      WhereStackOfPtr2Free(stack)->clean( );    // FH mars 2005
-      return SetAny< long >(static_cast< long >(
-        static_cast< int >(status)));    // SetAny<long>(0);  Modif FH  july 2005
+      closetheparam.eval(stack);                                                 // clean memory
+      WhereStackOfPtr2Free(stack)->clean( );                                     // FH mars 2005
+      return SetAny< long >(static_cast< long >(static_cast< int >(status)));    // SetAny<long>(0);  Modif FH  july 2005
     }
 
     operator aType( ) const { return atype< long >( ); }
@@ -1620,158 +1525,96 @@ class OptimIpopt : public OneOperator {
   // in freefem scripts
 
   OptimIpopt(Case< no_assumption_f, no_assumption_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< KN< R > * >( )),
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )),
       AF(no_assumption_f), AG(no_assumption_g) {}
 
   OptimIpopt(Case< no_assumption_f, without_constraints >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< KN< R > * >( )),
-      AF(no_assumption_f), AG(without_constraints) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), AF(no_assumption_f), AG(without_constraints) {}
 
   OptimIpopt(Case< no_assumption_f, P1_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )),
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ),
+                  atype< KN< R > * >( )),
       AF(no_assumption_f), AG(P1_g) {}
 
   OptimIpopt(Case< no_assumption_f, mv_P1_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< E_Array >( ), atype< KN< R > * >( )),
-      AF(no_assumption_f), AG(mv_P1_g) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< E_Array >( ), atype< KN< R > * >( )), AF(no_assumption_f), AG(mv_P1_g) {}
 
   OptimIpopt(Case< no_assumption_f, linear_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ),
-                  atype< KN< R > * >( )),
-      AF(no_assumption_f), AG(linear_g) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(no_assumption_f),
+      AG(linear_g) {}
 
   OptimIpopt(Case< P2_f, P1_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )),
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ),
+                  atype< KN< R > * >( )),
       AF(P2_f), AG(P1_g) {}
 
   OptimIpopt(Case< P2_f, without_constraints >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )),
-      AF(P2_f), AG(without_constraints) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(P2_f), AG(without_constraints) {}
 
   OptimIpopt(Case< P2_f, no_assumption_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< KN< R > * >( )),
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
+                  atype< KN< R > * >( )),
       AF(P2_f), AG(no_assumption_g) {}
 
   OptimIpopt(Case< P2_f, mv_P1_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< E_Array >( ), atype< KN< R > * >( )),
-      AF(P2_f), AG(mv_P1_g) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< E_Array >( ), atype< KN< R > * >( )), AF(P2_f), AG(mv_P1_g) {}
 
   OptimIpopt(Case< P2_f, linear_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< Matrice_Creuse< R > * >( ),
-                  atype< KN< R > * >( )),
-      AF(P2_f), AG(linear_g) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(P2_f),
+      AG(linear_g) {}
 
   OptimIpopt(Case< unavailable_hessian, no_assumption_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )),
-      AF(unavailable_hessian), AG(no_assumption_g) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), AF(unavailable_hessian),
+      AG(no_assumption_g) {}
 
   OptimIpopt(Case< unavailable_hessian, without_constraints >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< KN< R > * >( )),
-      AF(unavailable_hessian), AG(without_constraints) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), AF(unavailable_hessian), AG(without_constraints) {}
 
   OptimIpopt(Case< unavailable_hessian, P1_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ),
-                  atype< KN< R > * >( )),
-      AF(unavailable_hessian), AG(P1_g) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(unavailable_hessian),
+      AG(P1_g) {}
 
   OptimIpopt(Case< unavailable_hessian, mv_P1_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< E_Array >( ), atype< KN< R > * >( )),
-      AF(unavailable_hessian), AG(mv_P1_g) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< E_Array >( ), atype< KN< R > * >( )), AF(unavailable_hessian), AG(mv_P1_g) {}
 
   OptimIpopt(Case< unavailable_hessian, linear_g >)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )),
-      AF(unavailable_hessian), AG(linear_g) {}
+    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(unavailable_hessian), AG(linear_g) {}
 
   OptimIpopt(Case< mv_P2_f, no_assumption_g >)
-    : OneOperator(atype< long >( ), atype< E_Array >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< KN< R > * >( )),
-      AF(mv_P2_f), AG(no_assumption_g) {}
+    : OneOperator(atype< long >( ), atype< E_Array >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), AF(mv_P2_f), AG(no_assumption_g) {}
 
-  OptimIpopt(Case< mv_P2_f, without_constraints >)
-    : OneOperator(atype< long >( ), atype< E_Array >( ), atype< KN< R > * >( )), AF(mv_P2_f),
-      AG(without_constraints) {}
+  OptimIpopt(Case< mv_P2_f, without_constraints >) : OneOperator(atype< long >( ), atype< E_Array >( ), atype< KN< R > * >( )), AF(mv_P2_f), AG(without_constraints) {}
 
-  OptimIpopt(Case< mv_P2_f, P1_g >)
-    : OneOperator(atype< long >( ), atype< E_Array >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )),
-      AF(mv_P2_f), AG(P1_g) {}
+  OptimIpopt(Case< mv_P2_f, P1_g >) : OneOperator(atype< long >( ), atype< E_Array >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(mv_P2_f), AG(P1_g) {}
 
-  OptimIpopt(Case< mv_P2_f, mv_P1_g >)
-    : OneOperator(atype< long >( ), atype< E_Array >( ), atype< E_Array >( ),
-                  atype< KN< R > * >( )),
-      AF(mv_P2_f), AG(mv_P1_g) {}
+  OptimIpopt(Case< mv_P2_f, mv_P1_g >) : OneOperator(atype< long >( ), atype< E_Array >( ), atype< E_Array >( ), atype< KN< R > * >( )), AF(mv_P2_f), AG(mv_P1_g) {}
 
-  OptimIpopt(Case< mv_P2_f, linear_g >)
-    : OneOperator(atype< long >( ), atype< E_Array >( ), atype< Matrice_Creuse< R > * >( ),
-                  atype< KN< R > * >( )),
-      AF(mv_P2_f), AG(linear_g) {}
+  OptimIpopt(Case< mv_P2_f, linear_g >) : OneOperator(atype< long >( ), atype< E_Array >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(mv_P2_f), AG(linear_g) {}
 
   OptimIpopt(Case< quadratic_f, no_assumption_g >)
-    : OneOperator(atype< long >( ), atype< Matrice_Creuse< R > * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< KN< R > * >( )),
-      AF(quadratic_f), AG(no_assumption_g) {}
+    : OneOperator(atype< long >( ), atype< Matrice_Creuse< R > * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), AF(quadratic_f), AG(no_assumption_g) {}
 
-  OptimIpopt(Case< quadratic_f, without_constraints >)
-    : OneOperator(atype< long >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )),
-      AF(quadratic_f), AG(without_constraints) {}
+  OptimIpopt(Case< quadratic_f, without_constraints >) : OneOperator(atype< long >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(quadratic_f), AG(without_constraints) {}
 
   OptimIpopt(Case< quadratic_f, P1_g >)
-    : OneOperator(atype< long >( ), atype< Matrice_Creuse< R > * >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )),
-      AF(quadratic_f), AG(P1_g) {}
+    : OneOperator(atype< long >( ), atype< Matrice_Creuse< R > * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(quadratic_f), AG(P1_g) {}
 
-  OptimIpopt(Case< quadratic_f, mv_P1_g >)
-    : OneOperator(atype< long >( ), atype< Matrice_Creuse< R > * >( ), atype< E_Array >( ),
-                  atype< KN< R > * >( )),
-      AF(quadratic_f), AG(mv_P1_g) {}
+  OptimIpopt(Case< quadratic_f, mv_P1_g >) : OneOperator(atype< long >( ), atype< Matrice_Creuse< R > * >( ), atype< E_Array >( ), atype< KN< R > * >( )), AF(quadratic_f), AG(mv_P1_g) {}
 
   OptimIpopt(Case< quadratic_f, linear_g >)
-    : OneOperator(atype< long >( ), atype< Matrice_Creuse< R > * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )),
-      AF(quadratic_f), AG(linear_g) {}
+    : OneOperator(atype< long >( ), atype< Matrice_Creuse< R > * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(quadratic_f), AG(linear_g) {}
 
   OptimIpopt(Case< linear_f, no_assumption_g >)
-    : OneOperator(atype< long >( ), atype< KN< R > * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< KN< R > * >( )),
-      AF(linear_f), AG(no_assumption_g) {}
+    : OneOperator(atype< long >( ), atype< KN< R > * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), AF(linear_f), AG(no_assumption_g) {}
 
-  OptimIpopt(Case< linear_f, without_constraints >)
-    : OneOperator(atype< long >( ), atype< KN< R > * >( ), atype< KN< R > * >( )), AF(linear_f),
-      AG(without_constraints) {}
+  OptimIpopt(Case< linear_f, without_constraints >) : OneOperator(atype< long >( ), atype< KN< R > * >( ), atype< KN< R > * >( )), AF(linear_f), AG(without_constraints) {}
 
   OptimIpopt(Case< linear_f, P1_g >)
-    : OneOperator(atype< long >( ), atype< KN< R > * >( ), atype< Polymorphic * >( ),
-                  atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )),
-      AF(linear_f), AG(P1_g) {}
+    : OneOperator(atype< long >( ), atype< KN< R > * >( ), atype< Polymorphic * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(linear_f), AG(P1_g) {}
 
-  OptimIpopt(Case< linear_f, mv_P1_g >)
-    : OneOperator(atype< long >( ), atype< KN< R > * >( ), atype< E_Array >( ),
-                  atype< KN< R > * >( )),
-      AF(linear_f), AG(mv_P1_g) {}
+  OptimIpopt(Case< linear_f, mv_P1_g >) : OneOperator(atype< long >( ), atype< KN< R > * >( ), atype< E_Array >( ), atype< KN< R > * >( )), AF(linear_f), AG(mv_P1_g) {}
 
-  OptimIpopt(Case< linear_f, linear_g >)
-    : OneOperator(atype< long >( ), atype< KN< R > * >( ), atype< Matrice_Creuse< R > * >( ),
-                  atype< KN< R > * >( )),
-      AF(linear_f), AG(linear_g) {}
+  OptimIpopt(Case< linear_f, linear_g >) : OneOperator(atype< long >( ), atype< KN< R > * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< R > * >( )), AF(linear_f), AG(linear_g) {}
 };
 
 /*
@@ -1906,39 +1749,38 @@ void OptimIpopt::E_Ipopt::InitUNP( ) {
 basicAC_F0::name_and_type OptimIpopt::E_Ipopt::name_param[] = {
   // DONT CHANGE THE ORDER!!!! If some parameters need to be added, add them after the last one
   // otherwize warning message of this interface will be a mess
-  {"lb", &typeid(KN_< double >)},      // 0  -  lower bound on optimization parameter X
-  {"ub", &typeid(KN_< double >)},      // 1  -  upper bound on optimization parameter X
-  {"clb", &typeid(KN_< double >)},     // 2  -  constraints lower bounds
-  {"cub", &typeid(KN_< double >)},     // 3  -  constraints upper bounds
-  {"structjacc", &typeid(E_Array)},    // 4  -  constraints jacobian structure
-  {"structhess", &typeid(E_Array)},    // 5  -  lagrangian hessian structure
-  {"lm", &typeid(KN_< double >)},      // 6  -  lagrange multiplier (for autostruct or to get their
-                                       // value at the end of the algorithm)
-  {"autostruct", &typeid(long)},       // 7  -  automatic structure determination
-  {"checkindex", &typeid(bool)},       // 8  -  whether to use the FindIndex function or not
-  {"tol", &typeid(double)},            // 9  -  stopping criteria tol
-  {"maxiter", &typeid(long)},          // 10 -  stopping criteria : maximum number of iterations
-  {"maxcputime", &typeid(double)},     // 11 -  stopping criteria : maximum CPU time
-  {"bfgs", &typeid(bool)},             // 12 -  force the bfgs hessian approximation
+  {"lb", &typeid(KN_< double >)},           // 0  -  lower bound on optimization parameter X
+  {"ub", &typeid(KN_< double >)},           // 1  -  upper bound on optimization parameter X
+  {"clb", &typeid(KN_< double >)},          // 2  -  constraints lower bounds
+  {"cub", &typeid(KN_< double >)},          // 3  -  constraints upper bounds
+  {"structjacc", &typeid(E_Array)},         // 4  -  constraints jacobian structure
+  {"structhess", &typeid(E_Array)},         // 5  -  lagrangian hessian structure
+  {"lm", &typeid(KN_< double >)},           // 6  -  lagrange multiplier (for autostruct or to get their
+                                            // value at the end of the algorithm)
+  {"autostruct", &typeid(long)},            // 7  -  automatic structure determination
+  {"checkindex", &typeid(bool)},            // 8  -  whether to use the FindIndex function or not
+  {"tol", &typeid(double)},                 // 9  -  stopping criteria tol
+  {"maxiter", &typeid(long)},               // 10 -  stopping criteria : maximum number of iterations
+  {"maxcputime", &typeid(double)},          // 11 -  stopping criteria : maximum CPU time
+  {"bfgs", &typeid(bool)},                  // 12 -  force the bfgs hessian approximation
   {"derivativetest", &typeid(string *)},    // 13 -  call the derivative checker
-  {"optfile", &typeid(string *)},    // 14 -  set the ipopt option file name (default is ipopt.opt)
-  {"printlevel", &typeid(long)},     // 15 -  controls IPOPT print level output
-  {"dth", &typeid(double)},          // 16 -  perturbation for finite difference derivative test
-  {"dttol", &typeid(double)},    // 17 -  relative tolerence for the derivative test error detection
-  {"fixedvar", &typeid(string *)},      // 18 -  remove the equality simple bounds from problem
-  {"warmstart", &typeid(bool)},         // 19 -  do we initialize multipliers with given values
-  {"uz", &typeid(KN_< double >)},       // 20 -  simple upper bounds dual variable
-  {"lz", &typeid(KN_< double >)},       // 21 -  simple lower bounds dual variable
-  {"muinit", &typeid(double)},          // 22 -  barrier parameter initialization
-  {"pivtol", &typeid(double)},          // 23 -  pivot tolerance for the linear solver
-  {"brf", &typeid(double)},             // 24 -  bounds relax factor
-  {"mustrategy", &typeid(string *)},    // 25 -  strategy for barrier parameter update
-  {"objvalue", &typeid(double *)},      // 26 -  to get the last objective function value
-  {"mumin", &typeid(double)},           // 27 -  minimal value for the barrier parameter
-  {"linesearch",
-   &typeid(bool)}    // 28 -  use the line search or not (if no, the usual Newton step is kept)
-                     // {"osf",				&typeid(double) }
-                     // //26 -  objective function scalling factor
+  {"optfile", &typeid(string *)},           // 14 -  set the ipopt option file name (default is ipopt.opt)
+  {"printlevel", &typeid(long)},            // 15 -  controls IPOPT print level output
+  {"dth", &typeid(double)},                 // 16 -  perturbation for finite difference derivative test
+  {"dttol", &typeid(double)},               // 17 -  relative tolerence for the derivative test error detection
+  {"fixedvar", &typeid(string *)},          // 18 -  remove the equality simple bounds from problem
+  {"warmstart", &typeid(bool)},             // 19 -  do we initialize multipliers with given values
+  {"uz", &typeid(KN_< double >)},           // 20 -  simple upper bounds dual variable
+  {"lz", &typeid(KN_< double >)},           // 21 -  simple lower bounds dual variable
+  {"muinit", &typeid(double)},              // 22 -  barrier parameter initialization
+  {"pivtol", &typeid(double)},              // 23 -  pivot tolerance for the linear solver
+  {"brf", &typeid(double)},                 // 24 -  bounds relax factor
+  {"mustrategy", &typeid(string *)},        // 25 -  strategy for barrier parameter update
+  {"objvalue", &typeid(double *)},          // 26 -  to get the last objective function value
+  {"mumin", &typeid(double)},               // 27 -  minimal value for the barrier parameter
+  {"linesearch", &typeid(bool)}             // 28 -  use the line search or not (if no, the usual Newton step is kept)
+                                            // {"osf",				&typeid(double) }
+                                            // //26 -  objective function scalling factor
 };
 
 static void Load_Init( ) {
@@ -1969,16 +1811,11 @@ static void Load_Init( ) {
  *****************************************************************************************************************************/
 
 template<>
-FitnessFunctionDatas< no_assumption_f >::FitnessFunctionDatas(const basicAC_F0 &args,
-                                                              Expression const *nargs,
-                                                              const C_F0 &theparam,
-                                                              const C_F0 &objfact, const C_F0 &L_m)
+FitnessFunctionDatas< no_assumption_f >::FitnessFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m)
   : GenericFitnessFunctionDatas( ) {
-  const Polymorphic *opJ = dynamic_cast< const Polymorphic * >(args[0].LeftValue( )),
-                    *opdJ = dynamic_cast< const Polymorphic * >(args[1].LeftValue( )),
+  const Polymorphic *opJ = dynamic_cast< const Polymorphic * >(args[0].LeftValue( )), *opdJ = dynamic_cast< const Polymorphic * >(args[1].LeftValue( )),
                     *opH = dynamic_cast< const Polymorphic * >(args[2].LeftValue( ));
-  ArrayOfaType hprototype2(atype< KN< R > * >( ), atype< double >( ), atype< KN< R > * >( )),
-    hprototype1(atype< KN< R > * >( ));
+  ArrayOfaType hprototype2(atype< KN< R > * >( ), atype< double >( ), atype< KN< R > * >( )), hprototype1(atype< KN< R > * >( ));
 
   JJ = to< R >(C_F0(opJ, "(", theparam));
   GradJ = to< Rn_ >(C_F0(opdJ, "(", theparam));
@@ -1986,9 +1823,8 @@ FitnessFunctionDatas< no_assumption_f >::FitnessFunctionDatas(const basicAC_F0 &
     CompletelyNonLinearConstraints = true;
     Hessian = to< Matrice_Creuse< R > * >(C_F0(opH, "(", theparam, objfact, L_m));
   } else if (opH->Find("(", hprototype1)) {
-    CompletelyNonLinearConstraints =
-      false;    // When constraints are affine, lagrange multipliers are not used in the hessian,
-                // obj_factor is also hidden to the user
+    CompletelyNonLinearConstraints = false;    // When constraints are affine, lagrange multipliers are not used in the hessian,
+                                               // obj_factor is also hidden to the user
     Hessian = to< Matrice_Creuse< R > * >(C_F0(opH, "(", theparam));
   } else {
     CompileError(
@@ -1998,11 +1834,8 @@ FitnessFunctionDatas< no_assumption_f >::FitnessFunctionDatas(const basicAC_F0 &
 }
 
 template<>
-void FitnessFunctionDatas< no_assumption_f >::operator( )(Stack stack, const C_F0 &theparam,
-                                                          const C_F0 &objfact, const C_F0 &L_m,
-                                                          Expression const *nargs, ScalarFunc *&ffJ,
-                                                          VectorFunc *&ffdJ, SparseMatFunc *&ffH,
-                                                          bool warned) const {
+void FitnessFunctionDatas< no_assumption_f >::operator( )(Stack stack, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m, Expression const *nargs, ScalarFunc *&ffJ, VectorFunc *&ffdJ,
+                                                          SparseMatFunc *&ffH, bool warned) const {
   ffJ = new GeneralFunc< R >(stack, JJ, theparam);
   ffdJ = new GeneralFunc< Rn >(stack, GradJ, theparam);
   if (CompletelyNonLinearConstraints) {
@@ -2013,24 +1846,17 @@ void FitnessFunctionDatas< no_assumption_f >::operator( )(Stack stack, const C_F
 }
 
 template<>
-FitnessFunctionDatas< P2_f >::FitnessFunctionDatas(const basicAC_F0 &args, Expression const *nargs,
-                                                   const C_F0 &theparam, const C_F0 &objfact,
-                                                   const C_F0 &L_m)
-  : GenericFitnessFunctionDatas( ) {
+FitnessFunctionDatas< P2_f >::FitnessFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m) : GenericFitnessFunctionDatas( ) {
   CompletelyNonLinearConstraints = false;
-  const Polymorphic *opJ = dynamic_cast< const Polymorphic * >(args[0].LeftValue( )),
-                    *opdJ = dynamic_cast< const Polymorphic * >(args[1].LeftValue( ));
+  const Polymorphic *opJ = dynamic_cast< const Polymorphic * >(args[0].LeftValue( )), *opdJ = dynamic_cast< const Polymorphic * >(args[1].LeftValue( ));
   JJ = to< R >(C_F0(opJ, "(", theparam));
   GradJ = to< Rn_ >(C_F0(opdJ, "(", theparam));
   Hessian = to< Matrice_Creuse< R > * >(args[2]);
 }
 
 template<>
-void FitnessFunctionDatas< P2_f >::operator( )(Stack stack, const C_F0 &theparam,
-                                               const C_F0 &objfact, const C_F0 &L_m,
-                                               Expression const *nargs, ScalarFunc *&ffJ,
-                                               VectorFunc *&ffdJ, SparseMatFunc *&ffH,
-                                               bool warned) const {
+void FitnessFunctionDatas< P2_f >::operator( )(Stack stack, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m, Expression const *nargs, ScalarFunc *&ffJ, VectorFunc *&ffdJ,
+                                               SparseMatFunc *&ffH, bool warned) const {
   if (warned && nargs[5]) {
     cout << "  ==> your lagrangian hessian is a constant matrix, so there is no need to specify "
             "its structure with ";
@@ -2044,27 +1870,20 @@ void FitnessFunctionDatas< P2_f >::operator( )(Stack stack, const C_F0 &theparam
 }
 
 template<>
-FitnessFunctionDatas< unavailable_hessian >::FitnessFunctionDatas(const basicAC_F0 &args,
-                                                                  Expression const *nargs,
-                                                                  const C_F0 &theparam,
-                                                                  const C_F0 &objfact,
-                                                                  const C_F0 &L_m)
+FitnessFunctionDatas< unavailable_hessian >::FitnessFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m)
   : GenericFitnessFunctionDatas( ) {
   CompletelyNonLinearConstraints = false;
-  const Polymorphic *opJ = dynamic_cast< const Polymorphic * >(args[0].LeftValue( )),
-                    *opdJ = dynamic_cast< const Polymorphic * >(args[1].LeftValue( ));
+  const Polymorphic *opJ = dynamic_cast< const Polymorphic * >(args[0].LeftValue( )), *opdJ = dynamic_cast< const Polymorphic * >(args[1].LeftValue( ));
   JJ = to< R >(C_F0(opJ, "(", theparam));
   GradJ = to< Rn_ >(C_F0(opdJ, "(", theparam));
 }
 
 template<>
-void FitnessFunctionDatas< unavailable_hessian >::operator( )(
-  Stack stack, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m, Expression const *nargs,
-  ScalarFunc *&ffJ, VectorFunc *&ffdJ, SparseMatFunc *&ffH, bool warned) const {
+void FitnessFunctionDatas< unavailable_hessian >::operator( )(Stack stack, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m, Expression const *nargs, ScalarFunc *&ffJ, VectorFunc *&ffdJ,
+                                                              SparseMatFunc *&ffH, bool warned) const {
   if (warned && nargs[5]) {
     cout << "  ==> no hessian has been given, the LBFGS mode has been enabled, thus making ";
-    cout << OptimIpopt::E_Ipopt::name_param[5].name << " useless. You may also" << endl
-         << "      have forgoten a function (IPOPT will certainly crash if so)." << endl;
+    cout << OptimIpopt::E_Ipopt::name_param[5].name << " useless. You may also" << endl << "      have forgoten a function (IPOPT will certainly crash if so)." << endl;
   }
 
   ffJ = new GeneralFunc< R >(stack, JJ, theparam);
@@ -2073,10 +1892,7 @@ void FitnessFunctionDatas< unavailable_hessian >::operator( )(
 }
 
 template<>
-FitnessFunctionDatas< mv_P2_f >::FitnessFunctionDatas(const basicAC_F0 &args,
-                                                      Expression const *nargs, const C_F0 &theparam,
-                                                      const C_F0 &objfact, const C_F0 &L_m)
-  : GenericFitnessFunctionDatas( ) {
+FitnessFunctionDatas< mv_P2_f >::FitnessFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m) : GenericFitnessFunctionDatas( ) {
   const E_Array *M_b = dynamic_cast< const E_Array * >(args[0].LeftValue( ));
 
   if (M_b->nbitem( ) != 2) {
@@ -2093,11 +1909,8 @@ FitnessFunctionDatas< mv_P2_f >::FitnessFunctionDatas(const basicAC_F0 &args,
 }
 
 template<>
-void FitnessFunctionDatas< mv_P2_f >::operator( )(Stack stack, const C_F0 &theparam,
-                                                  const C_F0 &objfact, const C_F0 &L_m,
-                                                  Expression const *nargs, ScalarFunc *&ffJ,
-                                                  VectorFunc *&ffdJ, SparseMatFunc *&ffH,
-                                                  bool warned) const {
+void FitnessFunctionDatas< mv_P2_f >::operator( )(Stack stack, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m, Expression const *nargs, ScalarFunc *&ffJ, VectorFunc *&ffdJ,
+                                                  SparseMatFunc *&ffH, bool warned) const {
   if (warned && nargs[5]) {
     cout << "  ==> your lagrangian hessian is a constant matrix, so there is no need to specify "
             "its structure with ";
@@ -2111,20 +1924,14 @@ void FitnessFunctionDatas< mv_P2_f >::operator( )(Stack stack, const C_F0 &thepa
 }
 
 template<>
-FitnessFunctionDatas< quadratic_f >::FitnessFunctionDatas(const basicAC_F0 &args,
-                                                          Expression const *nargs,
-                                                          const C_F0 &theparam, const C_F0 &objfact,
-                                                          const C_F0 &L_m)
+FitnessFunctionDatas< quadratic_f >::FitnessFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m)
   : GenericFitnessFunctionDatas( ) {
   Hessian = to< Matrice_Creuse< R > * >(args[0]);
 }
 
 template<>
-void FitnessFunctionDatas< quadratic_f >::operator( )(Stack stack, const C_F0 &theparam,
-                                                      const C_F0 &objfact, const C_F0 &L_m,
-                                                      Expression const *nargs, ScalarFunc *&ffJ,
-                                                      VectorFunc *&ffdJ, SparseMatFunc *&ffH,
-                                                      bool warned) const {
+void FitnessFunctionDatas< quadratic_f >::operator( )(Stack stack, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m, Expression const *nargs, ScalarFunc *&ffJ, VectorFunc *&ffdJ,
+                                                      SparseMatFunc *&ffH, bool warned) const {
   if (warned && nargs[5]) {
     cout << "  ==> your lagrangian hessian is a constant matrix, so there is no need to specify "
             "its structure with ";
@@ -2138,20 +1945,13 @@ void FitnessFunctionDatas< quadratic_f >::operator( )(Stack stack, const C_F0 &t
 }
 
 template<>
-FitnessFunctionDatas< linear_f >::FitnessFunctionDatas(const basicAC_F0 &args,
-                                                       Expression const *nargs,
-                                                       const C_F0 &theparam, const C_F0 &objfact,
-                                                       const C_F0 &L_m)
-  : GenericFitnessFunctionDatas( ) {
+FitnessFunctionDatas< linear_f >::FitnessFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m) : GenericFitnessFunctionDatas( ) {
   GradJ = to< Rn * >(args[0]);
 }
 
 template<>
-void FitnessFunctionDatas< linear_f >::operator( )(Stack stack, const C_F0 &theparam,
-                                                   const C_F0 &objfact, const C_F0 &L_m,
-                                                   Expression const *nargs, ScalarFunc *&ffJ,
-                                                   VectorFunc *&ffdJ, SparseMatFunc *&ffH,
-                                                   bool warned) const {
+void FitnessFunctionDatas< linear_f >::operator( )(Stack stack, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &L_m, Expression const *nargs, ScalarFunc *&ffJ, VectorFunc *&ffdJ,
+                                                   SparseMatFunc *&ffH, bool warned) const {
   if (warned && nargs[5]) {
     cout << "  ==> your lagrangian hessian is a null matrix, so there is no need to specify its "
             "structure with ";
@@ -2165,17 +1965,10 @@ void FitnessFunctionDatas< linear_f >::operator( )(Stack stack, const C_F0 &thep
 }
 
 template<>
-ConstraintFunctionDatas< without_constraints >::ConstraintFunctionDatas(const basicAC_F0 &args,
-                                                                        Expression const *nargs,
-                                                                        const C_F0 &theparam)
-  : GenericConstraintFunctionDatas( ) {}
+ConstraintFunctionDatas< without_constraints >::ConstraintFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam) : GenericConstraintFunctionDatas( ) {}
 
 template<>
-void ConstraintFunctionDatas< without_constraints >::operator( )(Stack stack, const C_F0 &theparam,
-                                                                 Expression const *nargs,
-                                                                 VectorFunc *&ffC,
-                                                                 SparseMatFunc *&ffdC,
-                                                                 bool warned) const {
+void ConstraintFunctionDatas< without_constraints >::operator( )(Stack stack, const C_F0 &theparam, Expression const *nargs, VectorFunc *&ffC, SparseMatFunc *&ffdC, bool warned) const {
   if (warned) {
     if (nargs[2] || nargs[3]) {
       cout << "  ==> Some constraints bounds have been defined while no constraints function has "
@@ -2190,9 +1983,7 @@ void ConstraintFunctionDatas< without_constraints >::operator( )(Stack stack, co
     }
 
     if (nargs[6]) {
-      cout << "  ==> Unconstrained problem make the use of "
-           << OptimIpopt::E_Ipopt::name_param[6].name
-           << " pointless (see the documentation for more details)." << endl;
+      cout << "  ==> Unconstrained problem make the use of " << OptimIpopt::E_Ipopt::name_param[6].name << " pointless (see the documentation for more details)." << endl;
     }
   }
 
@@ -2201,32 +1992,22 @@ void ConstraintFunctionDatas< without_constraints >::operator( )(Stack stack, co
 }
 
 template<>
-ConstraintFunctionDatas< no_assumption_g >::ConstraintFunctionDatas(const basicAC_F0 &args,
-                                                                    Expression const *nargs,
-                                                                    const C_F0 &theparam)
-  : GenericConstraintFunctionDatas( ) {
+ConstraintFunctionDatas< no_assumption_g >::ConstraintFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam) : GenericConstraintFunctionDatas( ) {
   int nbj = args.size( ) - 1;
-  const Polymorphic *opG = dynamic_cast< const Polymorphic * >(args[nbj - 2].LeftValue( )),
-                    *opjG = dynamic_cast< const Polymorphic * >(args[nbj - 1].LeftValue( ));
+  const Polymorphic *opG = dynamic_cast< const Polymorphic * >(args[nbj - 2].LeftValue( )), *opjG = dynamic_cast< const Polymorphic * >(args[nbj - 1].LeftValue( ));
 
   Constraints = to< Rn_ >(C_F0(opG, "(", theparam));
   GradConstraints = to< Matrice_Creuse< R > * >(C_F0(opjG, "(", theparam));
 }
 
 template<>
-void ConstraintFunctionDatas< no_assumption_g >::operator( )(Stack stack, const C_F0 &theparam,
-                                                             Expression const *nargs,
-                                                             VectorFunc *&ffC, SparseMatFunc *&ffdC,
-                                                             bool) const {
+void ConstraintFunctionDatas< no_assumption_g >::operator( )(Stack stack, const C_F0 &theparam, Expression const *nargs, VectorFunc *&ffC, SparseMatFunc *&ffdC, bool) const {
   ffC = new GeneralFunc< Rn >(stack, Constraints, theparam);
   ffdC = new GeneralSparseMatFunc(stack, GradConstraints, theparam);
 }
 
 template<>
-ConstraintFunctionDatas< P1_g >::ConstraintFunctionDatas(const basicAC_F0 &args,
-                                                         Expression const *nargs,
-                                                         const C_F0 &theparam)
-  : GenericConstraintFunctionDatas( ) {
+ConstraintFunctionDatas< P1_g >::ConstraintFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam) : GenericConstraintFunctionDatas( ) {
   int nbj = args.size( ) - 1;
   const Polymorphic *opG = dynamic_cast< const Polymorphic * >(args[nbj - 2].LeftValue( ));
 
@@ -2235,9 +2016,7 @@ ConstraintFunctionDatas< P1_g >::ConstraintFunctionDatas(const basicAC_F0 &args,
 }
 
 template<>
-void ConstraintFunctionDatas< P1_g >::operator( )(Stack stack, const C_F0 &theparam,
-                                                  Expression const *nargs, VectorFunc *&ffC,
-                                                  SparseMatFunc *&ffdC, bool warned) const {
+void ConstraintFunctionDatas< P1_g >::operator( )(Stack stack, const C_F0 &theparam, Expression const *nargs, VectorFunc *&ffC, SparseMatFunc *&ffdC, bool warned) const {
   if (warned && nargs[4]) {
     cout << "  ==> your constraints jacobian is a constant matrix, there is no need to specify its "
             "structure with "
@@ -2250,10 +2029,7 @@ void ConstraintFunctionDatas< P1_g >::operator( )(Stack stack, const C_F0 &thepa
 }
 
 template<>
-ConstraintFunctionDatas< mv_P1_g >::ConstraintFunctionDatas(const basicAC_F0 &args,
-                                                            Expression const *nargs,
-                                                            const C_F0 &theparam)
-  : GenericConstraintFunctionDatas( ) {
+ConstraintFunctionDatas< mv_P1_g >::ConstraintFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam) : GenericConstraintFunctionDatas( ) {
   int nbj = args.size( ) - 1;
   const E_Array *M_b = dynamic_cast< const E_Array * >(args[nbj - 1].LeftValue( ));
 
@@ -2275,9 +2051,7 @@ ConstraintFunctionDatas< mv_P1_g >::ConstraintFunctionDatas(const basicAC_F0 &ar
 }
 
 template<>
-void ConstraintFunctionDatas< mv_P1_g >::operator( )(Stack stack, const C_F0 &theparam,
-                                                     Expression const *nargs, VectorFunc *&ffC,
-                                                     SparseMatFunc *&ffdC, bool warned) const {
+void ConstraintFunctionDatas< mv_P1_g >::operator( )(Stack stack, const C_F0 &theparam, Expression const *nargs, VectorFunc *&ffC, SparseMatFunc *&ffdC, bool warned) const {
   if (warned && nargs[4]) {
     cout << "  ==> your constraints jacobian is a constant matrix, there is no need to specify its "
             "structure with "
@@ -2290,19 +2064,14 @@ void ConstraintFunctionDatas< mv_P1_g >::operator( )(Stack stack, const C_F0 &th
 }
 
 template<>
-ConstraintFunctionDatas< linear_g >::ConstraintFunctionDatas(const basicAC_F0 &args,
-                                                             Expression const *nargs,
-                                                             const C_F0 &theparam)
-  : GenericConstraintFunctionDatas( ) {
+ConstraintFunctionDatas< linear_g >::ConstraintFunctionDatas(const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam) : GenericConstraintFunctionDatas( ) {
   int nbj = args.size( ) - 1;
 
   GradConstraints = to< Matrice_Creuse< R > * >(args[nbj - 1]);
 }
 
 template<>
-void ConstraintFunctionDatas< linear_g >::operator( )(Stack stack, const C_F0 &theparam,
-                                                      Expression const *nargs, VectorFunc *&ffC,
-                                                      SparseMatFunc *&ffdC, bool warned) const {
+void ConstraintFunctionDatas< linear_g >::operator( )(Stack stack, const C_F0 &theparam, Expression const *nargs, VectorFunc *&ffC, SparseMatFunc *&ffdC, bool warned) const {
   if (warned && nargs[4]) {
     cout << "  ==> your constraints jacobian is a constant matrix, there is no need to specify its "
             "structure with "
@@ -2314,11 +2083,7 @@ void ConstraintFunctionDatas< linear_g >::operator( )(Stack stack, const C_F0 &t
   ffdC = new ConstantSparseMatFunc(stack, GradConstraints);
 }
 
-GenericFitnessFunctionDatas *GenericFitnessFunctionDatas::New(AssumptionF AF,
-                                                              const basicAC_F0 &args,
-                                                              Expression const *nargs,
-                                                              const C_F0 &theparam,
-                                                              const C_F0 &objfact, const C_F0 &lm) {
+GenericFitnessFunctionDatas *GenericFitnessFunctionDatas::New(AssumptionF AF, const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam, const C_F0 &objfact, const C_F0 &lm) {
   switch (AF) {
     case no_assumption_f:
       return new FitnessFunctionDatas< no_assumption_f >(args, nargs, theparam, objfact, lm);
@@ -2344,10 +2109,7 @@ GenericFitnessFunctionDatas *GenericFitnessFunctionDatas::New(AssumptionF AF,
   }
 }
 
-GenericConstraintFunctionDatas *GenericConstraintFunctionDatas::New(AssumptionG AG,
-                                                                    const basicAC_F0 &args,
-                                                                    Expression const *nargs,
-                                                                    const C_F0 &theparam) {
+GenericConstraintFunctionDatas *GenericConstraintFunctionDatas::New(AssumptionG AG, const basicAC_F0 &args, Expression const *nargs, const C_F0 &theparam) {
   switch (AG) {
     case no_assumption_g:
       return new ConstraintFunctionDatas< no_assumption_g >(args, nargs, theparam);

@@ -48,15 +48,11 @@ class BijanMO {
   int typealgo;         // 1 CG
   string *histpath;     // 0 => no file
   string *histcpath;    // 0 => no file
-  BijanMO(int nndim, int wnbrestart = 1, int wnbext1 = 1, int wnbbvp = 5, int wnbgrad = 5,
-          double wepsfd = 1e-5, double wrho000 = 100, double wepsloc = 1e-4, double wepsij = 1e-6,
-          int nn100 = 100)
+  BijanMO(int nndim, int wnbrestart = 1, int wnbext1 = 1, int wnbbvp = 5, int wnbgrad = 5, double wepsfd = 1e-5, double wrho000 = 100, double wepsloc = 1e-4, double wepsij = 1e-6, int nn100 = 100)
     : debug(1), diagrand(1),    // choix of diag rand vector or not.
-      ndim(nndim), n100(nn100), nbsol(1000), cstr(n100), cstropt(n100), feval(nbsol), xoptg(ndim),
-      xopt1(ndim), xfeval(nbsol, ndim), xmin(ndim), xmax(ndim), nbrestart(wnbrestart),
-      nbext1(wnbext1), nbbvp(wnbbvp), nbgrad(wnbgrad),    // ifd(wifd),
-      epsfd(wepsfd), rho000(wrho000), epsloc(wepsloc), epsij(wepsij), typealgo(1), histpath(0),
-      histcpath(0) {
+      ndim(nndim), n100(nn100), nbsol(1000), cstr(n100), cstropt(n100), feval(nbsol), xoptg(ndim), xopt1(ndim), xfeval(nbsol, ndim), xmin(ndim), xmax(ndim), nbrestart(wnbrestart), nbext1(wnbext1),
+      nbbvp(wnbbvp), nbgrad(wnbgrad),    // ifd(wifd),
+      epsfd(wepsfd), rho000(wrho000), epsloc(wepsloc), epsij(wepsij), typealgo(1), histpath(0), histcpath(0) {
     cout << nbrestart << " == " << wnbrestart << endl;
   }
 
@@ -65,8 +61,7 @@ class BijanMO {
   void funcp(Vect &x, Vect &fpx, double f);
   double fun(Vect &x, Vect &temp, Vect &g, double ro);
   double ropt_dicho(Vect x, Vect temp, double &ro, Vect g, double ccout);
-  int gradopt(Vect &x1, Vect &fpx, Vect &temp, double &rho, double &f, double &gnorm, Vect &fpx0,
-              Vect &hgc);
+  int gradopt(Vect &x1, Vect &fpx, Vect &temp, double &rho, double &f, double &gnorm, Vect &fpx0, Vect &hgc);
   void tir(Vect &v, Vect &fpx);
   void rand(Vect &v);
 

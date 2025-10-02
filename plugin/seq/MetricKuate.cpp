@@ -216,14 +216,8 @@ void metrique(int nbpoints, R2 *Point, R &A, R &B, R &C, R epsilon) {
 
         // -----racines du polynome en b � minimiser----------------------------
 
-        R bb1 =
-          (1. / pow(detXY, 2)) *
-          (pow(X0 * Ri, 2) + pow(Xi * R0, 2) -
-           2. * abs(Xi * X0) * sqrt(pow(R0 * Ri, 2) - pow(detXY / (Rmax * (r0 - epsilon0)), 2)));
-        R bb2 =
-          (1. / pow(detXY, 2)) *
-          (pow(X0 * Ri, 2) + pow(Xi * R0, 2) +
-           2. * abs(Xi * X0) * sqrt(pow(R0 * Ri, 2) - pow(detXY / (Rmax * (r0 - epsilon0)), 2)));
+        R bb1 = (1. / pow(detXY, 2)) * (pow(X0 * Ri, 2) + pow(Xi * R0, 2) - 2. * abs(Xi * X0) * sqrt(pow(R0 * Ri, 2) - pow(detXY / (Rmax * (r0 - epsilon0)), 2)));
+        R bb2 = (1. / pow(detXY, 2)) * (pow(X0 * Ri, 2) + pow(Xi * R0, 2) + 2. * abs(Xi * X0) * sqrt(pow(R0 * Ri, 2) - pow(detXY / (Rmax * (r0 - epsilon0)), 2)));
 
         // --fin----racines du polynome en b � minimiser--------------------
 
@@ -237,8 +231,7 @@ void metrique(int nbpoints, R2 *Point, R &A, R &B, R &C, R epsilon) {
         // bornes de b-----------------------------------------------------------
 
         // cas:  majoration de c --------------------------------------------
-        R Li = X0 * Xi * (pow(Rmax / pow(r0 - epsilon0min, 2), 2) - 1. / pow(Rmax, 2)) +
-               (pow(Ri * X0, 2) - pow(R0 * Xi, 2)) / detXY;
+        R Li = X0 * Xi * (pow(Rmax / pow(r0 - epsilon0min, 2), 2) - 1. / pow(Rmax, 2)) + (pow(Ri * X0, 2) - pow(R0 * Xi, 2)) / detXY;
         R LiXY = Xi * Y0 + Yi * X0;
 
         if (abs(LiXY) >= precision) {
@@ -266,8 +259,7 @@ void metrique(int nbpoints, R2 *Point, R &A, R &B, R &C, R epsilon) {
         }
 
         // cas  minoration de c --------------------------------------------
-        Li = X0 * Xi * (-pow(Rmax / pow(r0 - epsilon0min, 2), 2) + 1. / pow(Rmax, 2)) +
-             (pow(Ri * X0, 2) - pow(R0 * Xi, 2)) / detXY;
+        Li = X0 * Xi * (-pow(Rmax / pow(r0 - epsilon0min, 2), 2) + 1. / pow(Rmax, 2)) + (pow(Ri * X0, 2) - pow(R0 * Xi, 2)) / detXY;
         LiXY = Xi * Y0 + Yi * X0;
 
         if (abs(LiXY) >= precision) {
@@ -298,8 +290,7 @@ void metrique(int nbpoints, R2 *Point, R &A, R &B, R &C, R epsilon) {
           int test = -1;
           // --cas : minoration de a-----------------------------------------------
 
-          R Gi =
-            ((Xi * Yi * R0 * R0 - X0 * Y0 * Ri * Ri) / detXY + Xi * X0 / (Rmax * Rmax)) / (Yi * Y0);
+          R Gi = ((Xi * Yi * R0 * R0 - X0 * Y0 * Ri * Ri) / detXY + Xi * X0 / (Rmax * Rmax)) / (Yi * Y0);
 
           if (Xi * X0 > 0) {
             if (Yi * Y0 > 0) {
@@ -317,9 +308,7 @@ void metrique(int nbpoints, R2 *Point, R &A, R &B, R &C, R epsilon) {
 
           // cas :majoration de a------------------------------------------------
 
-          R Hi = (Xi * X0 * Rmax * Rmax / pow((r0 - epsilon0min), 4) +
-                  (Xi * Yi * R0 * R0 - X0 * Y0 * Ri * Ri) / detXY) /
-                 (Yi * Y0);
+          R Hi = (Xi * X0 * Rmax * Rmax / pow((r0 - epsilon0min), 4) + (Xi * Yi * R0 * R0 - X0 * Y0 * Ri * Ri) / detXY) / (Yi * Y0);
           if (Xi * X0 > 0) {
             if (Yi * Y0 > 0) {
               bmax = Min(bmax, Hi);
@@ -342,9 +331,7 @@ void metrique(int nbpoints, R2 *Point, R &A, R &B, R &C, R epsilon) {
             Xk = Point[k].x;
             Yk = Point[k].y;
             Bk = (Yk * Yk * Xi * X0 + Xk * (Xk * Yi * Y0 - Yk * (Yi * X0 + Xi * Y0))) / (Xi * X0);
-            Ck = (X0 * Xi * detXY -
-                  Xk * (Xi * R0 * R0 * (Yk * Xi - Yi * Xk) + X0 * Ri * Ri * (-Yk * X0 + Y0 * Xk))) /
-                 (Xi * X0 * detXY);
+            Ck = (X0 * Xi * detXY - Xk * (Xi * R0 * R0 * (Yk * Xi - Yi * Xk) + X0 * Ri * Ri * (-Yk * X0 + Y0 * Xk))) / (Xi * X0 * detXY);
 
             assert(abs(Xi * X0 * Y0 * Yi * Xk * Yk) >= pow(precision, 5));
             if (abs(Bk) > precision) {    // non nul
@@ -380,14 +367,11 @@ void metrique(int nbpoints, R2 *Point, R &A, R &B, R &C, R epsilon) {
               bik = bmin;
             }
 
-            aik =
-              (Ri * Ri * Y0 * X0 - R0 * R0 * Yi * Xi + bik * Yi * Y0 * detXY) / (detXY * Xi * X0);
-            cik = (-Ri * Ri * X0 * X0 + R0 * R0 * Xi * Xi - bik * (Yi * X0 + Y0 * Xi) * detXY) /
-                  (detXY * Xi * X0);
+            aik = (Ri * Ri * Y0 * X0 - R0 * R0 * Yi * Xi + bik * Yi * Y0 * detXY) / (detXY * Xi * X0);
+            cik = (-Ri * Ri * X0 * X0 + R0 * R0 * Xi * Xi - bik * (Yi * X0 + Y0 * Xi) * detXY) / (detXY * Xi * X0);
 
-            assert((4. * aik * bik - cik * cik) >= 0.);    // aire positive
-            assert(abs((4. * aik * bik - cik * cik) - pow(2. / (Rmax * (r0 - epsilon0)), 2)) >
-                   0);    // aire positive
+            assert((4. * aik * bik - cik * cik) >= 0.);                                               // aire positive
+            assert(abs((4. * aik * bik - cik * cik) - pow(2. / (Rmax * (r0 - epsilon0)), 2)) > 0);    // aire positive
             if ((4. * aik * bik - cik * cik) <= (4. * A * B - C * C)) {
               A = aik;
               B = bik;
@@ -489,10 +473,7 @@ class MetricKuate : public E_F0mps {
 
   ~MetricKuate( ) {}
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< pmesh >( ), atype< long >( ), atype< double >( ), atype< double >( ),
-                        atype< double >( ), atype< E_Array >( ), atype< E_Array >( ));
-  }
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< pmesh >( ), atype< long >( ), atype< double >( ), atype< double >( ), atype< double >( ), atype< E_Array >( ), atype< E_Array >( )); }
 
   static E_F0 *f(const basicAC_F0 &args) { return new MetricKuate(args); }
 
@@ -517,8 +498,7 @@ AnyType MetricKuate::operator( )(Stack stack) const {
   ffassert(pTh);
   KN< R2 > Pt(np);
   const Mesh &Th(*pTh);
-  cout << " MetricKuate " << np << " hmin = " << hmin << " hmax = " << hmax << " nv = " << Th.nv
-       << endl;
+  cout << " MetricKuate " << np << " hmin = " << hmin << " hmax = " << hmax << " nv = " << Th.nv << endl;
 
   ffassert(pm11->N( ) == Th.nv);
   ffassert(pm12->N( ) == Th.nv);
@@ -545,9 +525,7 @@ AnyType MetricKuate::operator( )(Stack stack) const {
         Pt[i].x = *pxx * c / M_E;
         Pt[i].y = *pyy * c / M_E;
         if (iv == 0) {
-          cout << Pt[i] << "  ++++ " << i << " " << t << " " << p
-               << " c = " << R2(*pxx * c / M_E, *pyy * c / M_E) << "e=  " << ee << " " << eee << " "
-               << c << endl;
+          cout << Pt[i] << "  ++++ " << i << " " << t << " " << p << " c = " << R2(*pxx * c / M_E, *pyy * c / M_E) << "e=  " << ee << " " << eee << " " << c << endl;
         }
       }
 

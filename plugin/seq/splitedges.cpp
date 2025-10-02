@@ -160,8 +160,7 @@ const Mesh *Split_Edges(Stack stack, Fem2D::Mesh const *const &pTh, long *dK) {
         in[e2] = iee;
 
         if (v10) {
-          cout << k << " \t " << in[0] << " " << in[1] << " " << in[2] << "  nn " << tn - t << " "
-               << Le[e] << endl;
+          cout << k << " \t " << in[0] << " " << in[1] << " " << in[2] << "  nn " << tn - t << " " << Le[e] << endl;
         }
 
         (*td).set(v, id[0], id[1], id[2], Th[k].lab);
@@ -265,8 +264,7 @@ AnyType SplitEdges::operator( )(Stack stack) const {
       }
 
       if (v10) {
-        cout << k << " " << e << "   f " << P << " = " << de << " " << be << " " << dK[k] << " "
-             << (1 << e) << endl;
+        cout << k << " " << e << "   f " << P << " = " << de << " " << be << " " << dK[k] << " " << (1 << e) << endl;
       }
 
       int ee(e), kk;
@@ -274,8 +272,7 @@ AnyType SplitEdges::operator( )(Stack stack) const {
       if ((kk < k) && (kk >= 0)) {
         bool bee = dK[kk] & (1 << ee);
         if (bee != be) {
-          cout << " Bizarre edge right != compatible left " << k << " " << e << " P = " << P
-               << " kk " << kk << " " << ee << " " << dK[kk] << endl;
+          cout << " Bizarre edge right != compatible left " << k << " " << e << " P = " << P << " kk " << kk << " " << ee << " " << dK[kk] << endl;
           dK[k] = dK[k] | (1 << e);
           dK[kk] = dK[kk] | (1 << ee);
         }

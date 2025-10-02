@@ -78,8 +78,7 @@ namespace Fem2D {
    public:
     static double Pi_h_coef[];
 
-    TypeOfFE_PkEdge(int KK)
-      : InitTypeOfFE_PkEdge(KK), TypeOfFE(ndf, 1, Data, -k, 1, ndf * 2, ndf, 0) {
+    TypeOfFE_PkEdge(int KK) : InitTypeOfFE_PkEdge(KK), TypeOfFE(ndf, 1, Data, -k, 1, ndf * 2, ndf, 0) {
       int kkk = 0;
 
       for (int i = 0; i < NbDoF; i++) {
@@ -113,14 +112,12 @@ namespace Fem2D {
       }
     }
 
-    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat,
-            RNMK_ &val) const;
+    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat, RNMK_ &val) const;
   };
 
   // ENDOFCLASS TypeOfFE_PkEdge
 
-  void TypeOfFE_PkEdge::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &PHat,
-                           RNMK_ &val) const {
+  void TypeOfFE_PkEdge::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &PHat, RNMK_ &val) const {
     R2 A(K[0]), B(K[1]), C(K[2]);
     R l0 = 1 - PHat.x - PHat.y, l1 = PHat.x, l2 = PHat.y;
     R L[3] = {l0, l1, l2};
@@ -248,8 +245,7 @@ namespace Fem2D {
    public:
     static double Pi_h_coef[];
 
-    TypeOfFE_PkEdgedc(int KK)
-      : InitTypeOfFE_PkEdgedc(KK), TypeOfFE(ndf, 1, Data, -2, 1, ndf * 2, ndf, 0) {
+    TypeOfFE_PkEdgedc(int KK) : InitTypeOfFE_PkEdgedc(KK), TypeOfFE(ndf, 1, Data, -2, 1, ndf * 2, ndf, 0) {
       int kkk = 0;
 
       for (int i = 0; i < NbDoF; i++) {
@@ -283,14 +279,12 @@ namespace Fem2D {
       }
     }
 
-    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat,
-            RNMK_ &val) const;
+    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat, RNMK_ &val) const;
   };
 
   // ENDOFCLASS TypeOfFE_PkEdge
 
-  void TypeOfFE_PkEdgedc::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &PHat,
-                             RNMK_ &val) const {
+  void TypeOfFE_PkEdgedc::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &PHat, RNMK_ &val) const {
     R2 A(K[0]), B(K[1]), C(K[2]);
     R l0 = 1 - PHat.x - PHat.y, l1 = PHat.x, l2 = PHat.y;
     R L[3] = {l0, l1, l2};
@@ -344,8 +338,7 @@ namespace Fem2D {
   static TypeOfFE_PkEdgedc PkEdgeP2dc(2);
   static TypeOfFE_PkEdgedc PkEdgeP3dc(3);
   static TypeOfFE_PkEdgedc PkEdgeP4dc(4);
-  static TypeOfFE_PkEdgedc PkEdgeP5dc(
-    5);    // a static variable to add the finite element to freefem++
+  static TypeOfFE_PkEdgedc PkEdgeP5dc(5);    // a static variable to add the finite element to freefem++
   static AddNewFE P0Edgedc("P0edgedc", &PkEdgeP0dc);
   static AddNewFE P1Edgedc("P1edgedc", &PkEdgeP1dc);
   static AddNewFE P2Edgedc("P2edgedc", &PkEdgeP2dc);

@@ -13,212 +13,214 @@ typedef PETSc::DistributedCSR< HpSchur< PetscComplex > > DbddcC;
 #if defined(WITH_bemtool) && defined(WITH_htool) && defined(PETSC_HAVE_HTOOL)
 namespace PETSc {
 
-template<typename P, typename MeshBemtool>
-struct HtoolCtx {
-    htool::VirtualGenerator<PetscScalar>* generator;
-    bemtool::Dof<P>* dof;
+  template< typename P, typename MeshBemtool >
+  struct HtoolCtx {
+    htool::VirtualGenerator< PetscScalar >* generator;
+    bemtool::Dof< P >* dof;
     MeshBemtool* mesh;
     bemtool::Geometry* node;
-    HtoolCtx() : generator(), dof(), mesh(), node() { }
-    ~HtoolCtx() {
-        delete generator;
-        delete dof;
-        delete mesh;
-        delete node;
+    HtoolCtx( ) : generator( ), dof( ), mesh( ), node( ) {}
+    ~HtoolCtx( ) {
+      delete generator;
+      delete dof;
+      delete mesh;
+      delete node;
     }
-};
+  };
 
-template<typename P, typename MeshBemtool>
-static PetscErrorCode GenEntriesFromCtx(PetscInt sdim,PetscInt M,PetscInt N, const PetscInt *const J, const PetscInt *const K, PetscScalar* ptr,void *ctx) {
+  template< typename P, typename MeshBemtool >
+  static PetscErrorCode GenEntriesFromCtx(PetscInt sdim, PetscInt M, PetscInt N, const PetscInt* const J, const PetscInt* const K, PetscScalar* ptr, void* ctx) {
     PetscFunctionBeginUser;
-    HtoolCtx<P,MeshBemtool>* user = reinterpret_cast<HtoolCtx<P,MeshBemtool>*>(ctx);
-    user->generator->copy_submatrix(M,N,J,K,ptr);
+    HtoolCtx< P, MeshBemtool >* user = reinterpret_cast< HtoolCtx< P, MeshBemtool >* >(ctx);
+    user->generator->copy_submatrix(M, N, J, K, ptr);
     PetscFunctionReturn(PETSC_SUCCESS);
-}
+  }
 
-template<typename P, typename MeshBemtool>
+  template< typename P, typename MeshBemtool >
 #if PETSC_VERSION_GE(3, 23, 0)
-static PetscErrorCode DestroyHtoolCtx(void **ctx) {
-    HtoolCtx<P,MeshBemtool>* user = (HtoolCtx<P,MeshBemtool>*)*ctx;
+  static PetscErrorCode DestroyHtoolCtx(void** ctx) {
+    HtoolCtx< P, MeshBemtool >* user = (HtoolCtx< P, MeshBemtool >*)*ctx;
 #else
-static PetscErrorCode DestroyHtoolCtx(void *ctx) {
-    HtoolCtx<P,MeshBemtool>* user = (HtoolCtx<P,MeshBemtool>*)ctx;
+  static PetscErrorCode DestroyHtoolCtx(void* ctx) {
+    HtoolCtx< P, MeshBemtool >* user = (HtoolCtx< P, MeshBemtool >*)ctx;
 #endif
 
     PetscFunctionBeginUser;
     delete user;
     PetscFunctionReturn(PETSC_SUCCESS);
-}
+  }
 
-template<template<typename P, typename MeshBemtool> class Gen, typename P, typename MeshBemtool, typename std::enable_if< std::is_same< HtoolCtx<P, MeshBemtool>, Gen<P, MeshBemtool> >::value >::type* = nullptr>
-htool::VirtualGenerator<PetscScalar>* get_gen(Gen<P, MeshBemtool>* generator) {
+  template< template< typename P, typename MeshBemtool > class Gen, typename P, typename MeshBemtool,
+            typename std::enable_if< std::is_same< HtoolCtx< P, MeshBemtool >, Gen< P, MeshBemtool > >::value >::type* = nullptr >
+  htool::VirtualGenerator< PetscScalar >* get_gen(Gen< P, MeshBemtool >* generator) {
     return generator->generator;
-}
+  }
 
-template<template<typename P, typename MeshBemtool> class Gen, typename P, typename MeshBemtool, typename std::enable_if< !std::is_same< HtoolCtx<P, MeshBemtool>, Gen<P, MeshBemtool> >::value >::type* = nullptr>
-htool::VirtualGenerator<PetscScalar>* get_gen(Gen<P, MeshBemtool>* generator) {
+  template< template< typename P, typename MeshBemtool > class Gen, typename P, typename MeshBemtool,
+            typename std::enable_if< !std::is_same< HtoolCtx< P, MeshBemtool >, Gen< P, MeshBemtool > >::value >::type* = nullptr >
+  htool::VirtualGenerator< PetscScalar >* get_gen(Gen< P, MeshBemtool >* generator) {
     return generator;
-}
+  }
 
-template<class Matrix, template<typename P, typename MeshBemtool> class Gen, typename P, typename MeshBemtool, class R = PetscScalar, typename std::enable_if< std::is_same< Matrix, Dmat >::value >::type* = nullptr>
-void Assembly(Matrix* A, Gen<P, MeshBemtool>* generator, string compressor,vector<double> &p1,vector<double> &p2,MPI_Comm comm,int dim,bool sym = false) {
+  template< class Matrix, template< typename P, typename MeshBemtool > class Gen, typename P, typename MeshBemtool, class R = PetscScalar,
+            typename std::enable_if< std::is_same< Matrix, Dmat >::value >::type* = nullptr >
+  void Assembly(Matrix* A, Gen< P, MeshBemtool >* generator, string compressor, vector< double >& p1, vector< double >& p2, MPI_Comm comm, int dim, bool sym = false) {
     PetscInt m, M;
     KSPDestroy(&A->_ksp);
-    if(A->_vS) {
-        for(int i = 0; i < A->_vS->size(); ++i)
-            MatDestroy(&(*A->_vS)[i]);
-        delete A->_vS;
-        A->_vS = nullptr;
+    if (A->_vS) {
+      for (int i = 0; i < A->_vS->size( ); ++i) MatDestroy(&(*A->_vS)[i]);
+      delete A->_vS;
+      A->_vS = nullptr;
     }
-    if(!A->_petsc) {
-        MatCreateHtoolFromKernel(PETSC_COMM_SELF,p2.size()/3,p1.size()/3,p2.size()/3,p1.size()/3,3,p2.data(),p1.data(),nullptr,get_gen(generator),&A->_petsc);
+    if (!A->_petsc) {
+      MatCreateHtoolFromKernel(PETSC_COMM_SELF, p2.size( ) / 3, p1.size( ) / 3, p2.size( ) / 3, p1.size( ) / 3, 3, p2.data( ), p1.data( ), nullptr, get_gen(generator), &A->_petsc);
+    } else {
+      Mat B;
+      PetscInt m, n, M, N, rbegin, cbegin;
+      MatGetLocalSize(A->_petsc, &m, &n);
+      MatGetSize(A->_petsc, &M, &N);
+      MatGetOwnershipRange(A->_petsc, &rbegin, NULL);
+      MatGetOwnershipRangeColumn(A->_petsc, &cbegin, NULL);
+      ffassert(N == p1.size( ) / 3 && M == p2.size( ) / 3);
+      MatCreateHtoolFromKernel(PetscObjectComm((PetscObject)A->_petsc), m, n, M, N, 3, p2.data( ) + rbegin * 3, p1.data( ) + cbegin * 3, nullptr, get_gen(generator), &B);
+      MatHeaderReplace(A->_petsc, &B);
     }
-    else {
-        Mat B;
-        PetscInt m, n, M, N, rbegin, cbegin;
-        MatGetLocalSize(A->_petsc, &m, &n);
-        MatGetSize(A->_petsc, &M, &N);
-        MatGetOwnershipRange(A->_petsc, &rbegin, NULL);
-        MatGetOwnershipRangeColumn(A->_petsc, &cbegin, NULL);
-        ffassert(N == p1.size()/3 && M == p2.size()/3);
-        MatCreateHtoolFromKernel(PetscObjectComm((PetscObject)A->_petsc),m,n,M,N,3,p2.data()+rbegin*3,p1.data()+cbegin*3,nullptr,get_gen(generator),&B);
-        MatHeaderReplace(A->_petsc, &B);
+    if (compressor.size( )) {
+      PetscOptionsInsertString(NULL, compressor.c_str( ));
     }
-    if(compressor.size()) {
-        PetscOptionsInsertString(NULL, compressor.c_str());
-    }
-    if(sym) {
-        MatSetOption(A->_petsc, MAT_SYMMETRIC, PETSC_TRUE);
+    if (sym) {
+      MatSetOption(A->_petsc, MAT_SYMMETRIC, PETSC_TRUE);
     }
     MatSetFromOptions(A->_petsc);
     MatAssemblyBegin(A->_petsc, MAT_FINAL_ASSEMBLY);
     MatAssemblyEnd(A->_petsc, MAT_FINAL_ASSEMBLY);
-    if(std::is_same<HtoolCtx<P, MeshBemtool>, Gen<P, MeshBemtool>>::value) {
-        MatHtoolSetKernel(A->_petsc, GenEntriesFromCtx<P, MeshBemtool>, generator);
+    if (std::is_same< HtoolCtx< P, MeshBemtool >, Gen< P, MeshBemtool > >::value) {
+      MatHtoolSetKernel(A->_petsc, GenEntriesFromCtx< P, MeshBemtool >, generator);
     }
-}
+  }
 
-template<class fes1, class fes2, typename std::enable_if< (fes1::FESpace::Mesh::RdHat::d >= 3) || std::is_same<typename fes1::FESpace::Mesh, Mesh>::value >::type* = nullptr >
-void varfBem(const typename fes1::FESpace*& PUh, const typename fes2::FESpace*& PVh, bool same, int VFBEM, Stack stack, const list<C_F0>& bargs, const Data_Sparse_Solver& ds, Dmat* B) {
+  template< class fes1, class fes2, typename std::enable_if< (fes1::FESpace::Mesh::RdHat::d >= 3) || std::is_same< typename fes1::FESpace::Mesh, Mesh >::value >::type* = nullptr >
+  void varfBem(const typename fes1::FESpace*& PUh, const typename fes2::FESpace*& PVh, bool same, int VFBEM, Stack stack, const list< C_F0 >& bargs, const Data_Sparse_Solver& ds, Dmat* B) {
     ffassert(VFBEM == -1);
-}
+  }
 
-template<typename P, typename MeshBemtool, typename std::enable_if< std::is_same<P, bemtool::RT0_2D>::value || std::is_same<P, bemtool::P0_1D>::value || std::is_same<P, bemtool::P0_2D>::value >::type* = nullptr >
-bemtool::Dof<P>* new_dof(MeshBemtool *mesh) {
-    return new bemtool::Dof<P>(*mesh);
-}
+  template< typename P, typename MeshBemtool,
+            typename std::enable_if< std::is_same< P, bemtool::RT0_2D >::value || std::is_same< P, bemtool::P0_1D >::value || std::is_same< P, bemtool::P0_2D >::value >::type* = nullptr >
+  bemtool::Dof< P >* new_dof(MeshBemtool* mesh) {
+    return new bemtool::Dof< P >(*mesh);
+  }
 
-template<typename P, typename MeshBemtool, typename std::enable_if< !std::is_same<P, bemtool::RT0_2D>::value && !std::is_same<P, bemtool::P0_1D>::value && !std::is_same<P, bemtool::P0_2D>::value >::type* = nullptr >
-bemtool::Dof<P>* new_dof(MeshBemtool *mesh) {
-    return new bemtool::Dof<P>(*mesh, true);
-}
+  template< typename P, typename MeshBemtool,
+            typename std::enable_if< !std::is_same< P, bemtool::RT0_2D >::value && !std::is_same< P, bemtool::P0_1D >::value && !std::is_same< P, bemtool::P0_2D >::value >::type* = nullptr >
+  bemtool::Dof< P >* new_dof(MeshBemtool* mesh) {
+    return new bemtool::Dof< P >(*mesh, true);
+  }
 
-template<typename P, typename MeshBemtool, typename Mesh1, bool T, typename Mesh2, typename FESpace2, typename std::enable_if< !T >::type* = nullptr >
-void dispatch(MeshBemtool *mesh, bemtool::Geometry *node, int VFBEM, Stack stack, const list<C_F0>& bargs, const Data_Sparse_Solver& ds, Dmat* B, const Mesh2& ThV, std::vector<double>& p1, std::vector<double>& p2, bool same, const FESpace2& Vh) {
-    HtoolCtx<P,MeshBemtool>* ctx = new HtoolCtx<P,MeshBemtool>;
-    ctx->dof = new_dof<P>(mesh);
+  template< typename P, typename MeshBemtool, typename Mesh1, bool T, typename Mesh2, typename FESpace2, typename std::enable_if< !T >::type* = nullptr >
+  void dispatch(MeshBemtool* mesh, bemtool::Geometry* node, int VFBEM, Stack stack, const list< C_F0 >& bargs, const Data_Sparse_Solver& ds, Dmat* B, const Mesh2& ThV, std::vector< double >& p1,
+                std::vector< double >& p2, bool same, const FESpace2& Vh) {
+    HtoolCtx< P, MeshBemtool >* ctx = new HtoolCtx< P, MeshBemtool >;
+    ctx->dof = new_dof< P >(mesh);
     ctx->mesh = mesh;
     ctx->node = node;
     bemtool::Geometry node_output;
     if (VFBEM == 1) {
-        pair<BemKernel*, std::complex<double>> kernel = getBemKernel(stack, bargs);
-        BemKernel *Ker = kernel.first;
-        std::complex<double> alpha = kernel.second;
-        ff_BIO_Generator_Maxwell<PetscScalar>(ctx->generator,Ker,*ctx->dof,alpha);
-    }
-    else if (VFBEM == 2) {
-        BemPotential *Pot = getBemPotential(stack, bargs);
-        if (Vh.MaxNbNodePerElement == Mesh2::RdHat::d+1)
-            Mesh2Bemtool(ThV,node_output);
-        else if (Vh.MaxNbNodePerElement == 1) {
-            int m = Vh.NbOfDF;
-            typename Mesh2::RdHat pbt(1./(Mesh2::RdHat::d+1),1./(Mesh2::RdHat::d+1));
-            for (int i=0; i<m; i++) {
-                Fem2D::R3 p = ThV[i](pbt);
-                bemtool::R3 q;
-                q[0]=p.x; q[1]=p.y; q[2]=p.z;
-                node_output.setnodes(q);
-            }
+      pair< BemKernel*, std::complex< double > > kernel = getBemKernel(stack, bargs);
+      BemKernel* Ker = kernel.first;
+      std::complex< double > alpha = kernel.second;
+      ff_BIO_Generator_Maxwell< PetscScalar >(ctx->generator, Ker, *ctx->dof, alpha);
+    } else if (VFBEM == 2) {
+      BemPotential* Pot = getBemPotential(stack, bargs);
+      if (Vh.MaxNbNodePerElement == Mesh2::RdHat::d + 1)
+        Mesh2Bemtool(ThV, node_output);
+      else if (Vh.MaxNbNodePerElement == 1) {
+        int m = Vh.NbOfDF;
+        typename Mesh2::RdHat pbt(1. / (Mesh2::RdHat::d + 1), 1. / (Mesh2::RdHat::d + 1));
+        for (int i = 0; i < m; i++) {
+          Fem2D::R3 p = ThV[i](pbt);
+          bemtool::R3 q;
+          q[0] = p.x;
+          q[1] = p.y;
+          q[2] = p.z;
+          node_output.setnodes(q);
         }
-        else
-            ffassert(0);
-        ff_POT_Generator_Maxwell<PetscScalar,P>(ctx->generator,Pot,*ctx->dof,*mesh,node_output);
+      } else
+        ffassert(0);
+      ff_POT_Generator_Maxwell< PetscScalar, P >(ctx->generator, Pot, *ctx->dof, *mesh, node_output);
     }
     if (same) {
-        PetscContainer ptr;
-        PetscObjectQuery((PetscObject)B->_petsc, "HtoolCtx", (PetscObject*)&ptr);
-        PetscContainerDestroy(&ptr);
-        Assembly(B,ctx,ds.sparams,p1,p1,MPI_COMM_NULL,Mesh1::RdHat::d+1,ds.sym);
-        PetscContainerCreate(PetscObjectComm((PetscObject)B->_petsc), &ptr);
-        PetscContainerSetPointer(ptr, ctx);
+      PetscContainer ptr;
+      PetscObjectQuery((PetscObject)B->_petsc, "HtoolCtx", (PetscObject*)&ptr);
+      PetscContainerDestroy(&ptr);
+      Assembly(B, ctx, ds.sparams, p1, p1, MPI_COMM_NULL, Mesh1::RdHat::d + 1, ds.sym);
+      PetscContainerCreate(PetscObjectComm((PetscObject)B->_petsc), &ptr);
+      PetscContainerSetPointer(ptr, ctx);
 #if PETSC_VERSION_GE(3, 23, 0)
-        PetscContainerSetCtxDestroy(ptr, DestroyHtoolCtx<P,MeshBemtool>);
+      PetscContainerSetCtxDestroy(ptr, DestroyHtoolCtx< P, MeshBemtool >);
 #else
-        PetscContainerSetUserDestroy(ptr, DestroyHtoolCtx<P,MeshBemtool>);
+      PetscContainerSetUserDestroy(ptr, DestroyHtoolCtx< P, MeshBemtool >);
 #endif
-        PetscObjectCompose((PetscObject)B->_petsc, "HtoolCtx", (PetscObject)ptr);
+      PetscObjectCompose((PetscObject)B->_petsc, "HtoolCtx", (PetscObject)ptr);
+    } else {
+      Assembly(B, ctx, ds.sparams, p1, p2, MPI_COMM_NULL, Mesh1::RdHat::d + 1, ds.sym);
+      delete ctx;
     }
-    else {
-        Assembly(B,ctx,ds.sparams,p1,p2,MPI_COMM_NULL,Mesh1::RdHat::d+1,ds.sym);
-        delete ctx;
-    }
-}
+  }
 
-template<typename P, typename MeshBemtool, typename Mesh1, bool T, typename Mesh2, typename FESpace2, typename std::enable_if< T >::type* = nullptr >
-void dispatch(MeshBemtool *mesh, bemtool::Geometry *node, int VFBEM, Stack stack, const list<C_F0>& bargs, const Data_Sparse_Solver& ds, Dmat* B, const Mesh2& ThV, std::vector<double>& p1, std::vector<double>& p2, bool same, const FESpace2& Vh) {
-    HtoolCtx<P,MeshBemtool>* ctx = new HtoolCtx<P,MeshBemtool>;
-    ctx->dof = new_dof<P>(mesh);
+  template< typename P, typename MeshBemtool, typename Mesh1, bool T, typename Mesh2, typename FESpace2, typename std::enable_if< T >::type* = nullptr >
+  void dispatch(MeshBemtool* mesh, bemtool::Geometry* node, int VFBEM, Stack stack, const list< C_F0 >& bargs, const Data_Sparse_Solver& ds, Dmat* B, const Mesh2& ThV, std::vector< double >& p1,
+                std::vector< double >& p2, bool same, const FESpace2& Vh) {
+    HtoolCtx< P, MeshBemtool >* ctx = new HtoolCtx< P, MeshBemtool >;
+    ctx->dof = new_dof< P >(mesh);
     ctx->mesh = mesh;
     ctx->node = node;
     bemtool::Geometry node_output;
     if (VFBEM == 1) {
-        pair<BemKernel*, std::complex<double>> kernel = getBemKernel(stack, bargs);
-        BemKernel *Ker = kernel.first;
-        std::complex<double> alpha = kernel.second;
-        ff_BIO_Generator<PetscScalar,P,Mesh1>(ctx->generator,Ker,*ctx->dof,alpha);
-    }
-    else if (VFBEM == 2) {
-        BemPotential *Pot = getBemPotential(stack, bargs);
-        if (Vh.MaxNbNodePerElement == Mesh2::RdHat::d+1)
-            Mesh2Bemtool(ThV,node_output);
-        else if (Vh.MaxNbNodePerElement == 1) {
-            int m = Vh.NbOfDF;
-            typename Mesh2::RdHat pbt(1./(Mesh2::RdHat::d+1),1./(Mesh2::RdHat::d+1));
-            for (int i=0; i<m; i++) {
-                Fem2D::R3 p = ThV[i](pbt);
-                bemtool::R3 q;
-                q[0]=p.x; q[1]=p.y; q[2]=p.z;
-                node_output.setnodes(q);
-            }
+      pair< BemKernel*, std::complex< double > > kernel = getBemKernel(stack, bargs);
+      BemKernel* Ker = kernel.first;
+      std::complex< double > alpha = kernel.second;
+      ff_BIO_Generator< PetscScalar, P, Mesh1 >(ctx->generator, Ker, *ctx->dof, alpha);
+    } else if (VFBEM == 2) {
+      BemPotential* Pot = getBemPotential(stack, bargs);
+      if (Vh.MaxNbNodePerElement == Mesh2::RdHat::d + 1)
+        Mesh2Bemtool(ThV, node_output);
+      else if (Vh.MaxNbNodePerElement == 1) {
+        int m = Vh.NbOfDF;
+        typename Mesh2::RdHat pbt(1. / (Mesh2::RdHat::d + 1), 1. / (Mesh2::RdHat::d + 1));
+        for (int i = 0; i < m; i++) {
+          Fem2D::R3 p = ThV[i](pbt);
+          bemtool::R3 q;
+          q[0] = p.x;
+          q[1] = p.y;
+          q[2] = p.z;
+          node_output.setnodes(q);
         }
-        else
-            ffassert(0);
-        ff_POT_Generator<PetscScalar,P,MeshBemtool,Mesh1>(ctx->generator,Pot,*ctx->dof,*mesh,node_output);
+      } else
+        ffassert(0);
+      ff_POT_Generator< PetscScalar, P, MeshBemtool, Mesh1 >(ctx->generator, Pot, *ctx->dof, *mesh, node_output);
     }
     if (same) {
-        PetscContainer ptr;
-        PetscObjectQuery((PetscObject)B->_petsc, "HtoolCtx", (PetscObject*)&ptr);
-        PetscContainerDestroy(&ptr);
-        Assembly(B,ctx,ds.sparams,p1,p1,MPI_COMM_NULL,Mesh1::RdHat::d+1,ds.sym);
-        PetscContainerCreate(PetscObjectComm((PetscObject)B->_petsc), &ptr);
-        PetscContainerSetPointer(ptr, ctx);
+      PetscContainer ptr;
+      PetscObjectQuery((PetscObject)B->_petsc, "HtoolCtx", (PetscObject*)&ptr);
+      PetscContainerDestroy(&ptr);
+      Assembly(B, ctx, ds.sparams, p1, p1, MPI_COMM_NULL, Mesh1::RdHat::d + 1, ds.sym);
+      PetscContainerCreate(PetscObjectComm((PetscObject)B->_petsc), &ptr);
+      PetscContainerSetPointer(ptr, ctx);
 #if PETSC_VERSION_GE(3, 23, 0)
-        PetscContainerSetCtxDestroy(ptr, DestroyHtoolCtx<P,MeshBemtool>);
+      PetscContainerSetCtxDestroy(ptr, DestroyHtoolCtx< P, MeshBemtool >);
 #else
-        PetscContainerSetUserDestroy(ptr, DestroyHtoolCtx<P,MeshBemtool>);
+      PetscContainerSetUserDestroy(ptr, DestroyHtoolCtx< P, MeshBemtool >);
 #endif
-        PetscObjectCompose((PetscObject)B->_petsc, "HtoolCtx", (PetscObject)ptr);
+      PetscObjectCompose((PetscObject)B->_petsc, "HtoolCtx", (PetscObject)ptr);
+    } else {
+      Assembly(B, ctx, ds.sparams, p1, p2, MPI_COMM_NULL, Mesh1::RdHat::d + 1, ds.sym);
+      delete ctx;
     }
-    else {
-        Assembly(B,ctx,ds.sparams,p1,p2,MPI_COMM_NULL,Mesh1::RdHat::d+1,ds.sym);
-        delete ctx;
-    }
-}
+  }
 
-template<class fes1, class fes2, typename std::enable_if< (fes1::FESpace::Mesh::RdHat::d < 3) && !std::is_same<typename fes1::FESpace::Mesh, Mesh>::value >::type* = nullptr >
-void varfBem(const typename fes1::FESpace*& PUh, const typename fes2::FESpace*& PVh, bool same, int VFBEM, Stack stack, const list<C_F0>& bargs, const Data_Sparse_Solver& ds, Dmat* B) {
-    if (VFBEM == 1)
-        ffassert(same);
+  template< class fes1, class fes2, typename std::enable_if< (fes1::FESpace::Mesh::RdHat::d < 3) && !std::is_same< typename fes1::FESpace::Mesh, Mesh >::value >::type* = nullptr >
+  void varfBem(const typename fes1::FESpace*& PUh, const typename fes2::FESpace*& PVh, bool same, int VFBEM, Stack stack, const list< C_F0 >& bargs, const Data_Sparse_Solver& ds, Dmat* B) {
+    if (VFBEM == 1) ffassert(same);
     typedef typename fes1::pfes pfes1;
     typedef typename fes1::FESpace FESpace1;
     typedef typename FESpace1::Mesh Mesh1;
@@ -227,24 +229,24 @@ void varfBem(const typename fes1::FESpace*& PUh, const typename fes2::FESpace*& 
     typedef typename fes2::FESpace FESpace2;
     typedef typename FESpace2::Mesh Mesh2;
 
-    typedef typename std::conditional<Mesh1::RdHat::d==1, bemtool::Mesh1D, bemtool::Mesh2D>::type MeshBemtool;
-    typedef typename std::conditional<Mesh1::RdHat::d==1, bemtool::P0_1D, bemtool::P0_2D>::type P0;
-    typedef typename std::conditional<Mesh1::RdHat::d==1, bemtool::P1_1D, bemtool::P1_2D>::type P1;
-    typedef typename std::conditional<Mesh1::RdHat::d==1, bemtool::P2_1D, bemtool::P2_2D>::type P2;
+    typedef typename std::conditional< Mesh1::RdHat::d == 1, bemtool::Mesh1D, bemtool::Mesh2D >::type MeshBemtool;
+    typedef typename std::conditional< Mesh1::RdHat::d == 1, bemtool::P0_1D, bemtool::P0_2D >::type P0;
+    typedef typename std::conditional< Mesh1::RdHat::d == 1, bemtool::P1_1D, bemtool::P1_2D >::type P1;
+    typedef typename std::conditional< Mesh1::RdHat::d == 1, bemtool::P2_1D, bemtool::P2_2D >::type P2;
 
     const FESpace1& Uh = *PUh;
     const FESpace2& Vh = *PVh;
-    const Mesh1& ThU = Uh.Th; // line
-    const Mesh2& ThV = Vh.Th; // colunm
+    const Mesh1& ThU = Uh.Th;    // line
+    const Mesh2& ThV = Vh.Th;    // colunm
     int n = Uh.NbOfDF;
     int m = Vh.NbOfDF;
-    bemtool::Geometry *node = new bemtool::Geometry;
-    MeshBemtool *mesh = new MeshBemtool;
+    bemtool::Geometry* node = new bemtool::Geometry;
+    MeshBemtool* mesh = new MeshBemtool;
     Mesh2Bemtool(ThU, *node, *mesh);
-    vector<double> p1;
-    p1.reserve(3*n);
-    vector<double> p2;
-    typename Mesh1::RdHat pbs(1./(Mesh1::RdHat::d+1),1./(Mesh1::RdHat::d+1));
+    vector< double > p1;
+    p1.reserve(3 * n);
+    vector< double > p2;
+    typename Mesh1::RdHat pbs(1. / (Mesh1::RdHat::d + 1), 1. / (Mesh1::RdHat::d + 1));
     int Snbv = Uh.TFE[0]->ndfonVertex;
     int Snbe = Uh.TFE[0]->ndfonEdge;
     int Snbt = Uh.TFE[0]->ndfonFace;
@@ -253,136 +255,130 @@ void varfBem(const typename fes1::FESpace*& PUh, const typename fes2::FESpace*& 
     bool SP2 = (Snbv == 1) && (Snbe == 1) && (Snbt == 0);
     bool SRT0 = (Mesh1::RdHat::d == 2) && (Snbv == 0) && (Snbe == 1) && (Snbt == 0);
     if (SP2) {
-        bemtool::Dof<P2> dof(*mesh,true);
-        for (int i=0; i<n; i++) {
-            const std::vector<bemtool::N2>& j = dof.ToElt(i);
-            bemtool::R3 p = dof(j[0][0])[j[0][1]];
-            p1.emplace_back(p[0]);
-            p1.emplace_back(p[1]);
-            p1.emplace_back(p[2]);
+      bemtool::Dof< P2 > dof(*mesh, true);
+      for (int i = 0; i < n; i++) {
+        const std::vector< bemtool::N2 >& j = dof.ToElt(i);
+        bemtool::R3 p = dof(j[0][0])[j[0][1]];
+        p1.emplace_back(p[0]);
+        p1.emplace_back(p[1]);
+        p1.emplace_back(p[2]);
+      }
+    } else if (SRT0) {
+      bemtool::Dof< bemtool::RT0_2D > dof(*mesh);
+      for (int i = 0; i < n; i++) {
+        const std::vector< bemtool::N2 >& j = dof.ToElt(i);
+        bemtool::R3 p = dof(j[0][0])[j[0][1]];
+        p1.emplace_back(p[0]);
+        p1.emplace_back(p[1]);
+        p1.emplace_back(p[2]);
+      }
+    } else {
+      for (int i = 0; i < n; i++) {
+        Fem2D::R3 p;
+        if (SP1)
+          p = ThU.vertices[i];
+        else if (SP0)
+          p = ThU[i](pbs);
+        else {
+          if (mpirank == 0) std::cerr << "ff-BemTool error: only P0, P1 and P2 discretizations are available for now." << std::endl;
+          ffassert(0);
         }
-    }
-    else if (SRT0) {
-        bemtool::Dof<bemtool::RT0_2D> dof(*mesh);
-        for (int i=0; i<n; i++) {
-            const std::vector<bemtool::N2>& j = dof.ToElt(i);
-            bemtool::R3 p = dof(j[0][0])[j[0][1]];
-            p1.emplace_back(p[0]);
-            p1.emplace_back(p[1]);
-            p1.emplace_back(p[2]);
-        }
-    }
-    else {
-        for (int i=0; i<n; i++) {
-            Fem2D::R3 p;
-            if (SP1)
-                p = ThU.vertices[i];
-            else if (SP0)
-                p = ThU[i](pbs);
-            else {
-                if (mpirank == 0) std::cerr << "ff-BemTool error: only P0, P1 and P2 discretizations are available for now." << std::endl;
-                ffassert(0);
-            }
-            p1.emplace_back(p.x);
-            p1.emplace_back(p.y);
-            p1.emplace_back(p.z);
-        }
+        p1.emplace_back(p.x);
+        p1.emplace_back(p.y);
+        p1.emplace_back(p.z);
+      }
     }
     if (!same) {
-        if(Vh.TFE[0]->N == 1) {
-            typename Mesh2::RdHat pbt(1./(Mesh2::RdHat::d+1),1./(Mesh2::RdHat::d+1));
-            p2.reserve(3*m);
-            for (int i=0; i<m; i++) {
-                Fem2D::R3 p;
-                if (Vh.MaxNbNodePerElement == Mesh2::RdHat::d+1)
-                    p = ThV.vertices[i];
-                else if (Vh.MaxNbNodePerElement == 1)
-                    p = ThV[i](pbt);
-                else {
-                    if (mpirank == 0) std::cerr << "ff-BemTool error: only P0 and P1 FEspaces are available for reconstructions." << std::endl;
-                    ffassert(0);
-                }
-                p2.emplace_back(p.x);
-                p2.emplace_back(p.y);
-                p2.emplace_back(p.z);
-            }
+      if (Vh.TFE[0]->N == 1) {
+        typename Mesh2::RdHat pbt(1. / (Mesh2::RdHat::d + 1), 1. / (Mesh2::RdHat::d + 1));
+        p2.reserve(3 * m);
+        for (int i = 0; i < m; i++) {
+          Fem2D::R3 p;
+          if (Vh.MaxNbNodePerElement == Mesh2::RdHat::d + 1)
+            p = ThV.vertices[i];
+          else if (Vh.MaxNbNodePerElement == 1)
+            p = ThV[i](pbt);
+          else {
+            if (mpirank == 0) std::cerr << "ff-BemTool error: only P0 and P1 FEspaces are available for reconstructions." << std::endl;
+            ffassert(0);
+          }
+          p2.emplace_back(p.x);
+          p2.emplace_back(p.y);
+          p2.emplace_back(p.z);
         }
-        else {
-            ffassert(SRT0 && Mesh1::RdHat::d == 2 && VFBEM == 2);
-            int nnn = Vh.TFE[0]->N;
+      } else {
+        ffassert(SRT0 && Mesh1::RdHat::d == 2 && VFBEM == 2);
+        int nnn = Vh.TFE[0]->N;
 
-            typename Mesh2::RdHat pbt(1./(Mesh2::RdHat::d+1),1./(Mesh2::RdHat::d+1));
-            p2.reserve(3*m);
+        typename Mesh2::RdHat pbt(1. / (Mesh2::RdHat::d + 1), 1. / (Mesh2::RdHat::d + 1));
+        p2.reserve(3 * m);
 
-            int mDofScalar = m/nnn; // computation of the dof of one component
+        int mDofScalar = m / nnn;    // computation of the dof of one component
 
-            for (int i=0; i<mDofScalar; i++) {
-                Fem2D::R3 p;
-                if (Vh.MaxNbNodePerElement == Mesh2::RdHat::d + 1)
-                    p = ThV.vertices[i];
-                else if (Vh.MaxNbNodePerElement == 1)
-                    p = ThV[i](pbt);
-                else {
-                    if (mpirank == 0) std::cerr << "ff-BemTool error: only P0 and P1 FEspaces are available for reconstructions." << std::endl;
-                    ffassert(0);
-                }
-                for(int iii=0; iii<nnn; iii++){
-                    ffassert( nnn*3*i+3*iii+2 < nnn*3*m );
-                    p2.emplace_back(p.x);
-                    p2.emplace_back(p.y);
-                    p2.emplace_back(p.z);
-                }
-            }
+        for (int i = 0; i < mDofScalar; i++) {
+          Fem2D::R3 p;
+          if (Vh.MaxNbNodePerElement == Mesh2::RdHat::d + 1)
+            p = ThV.vertices[i];
+          else if (Vh.MaxNbNodePerElement == 1)
+            p = ThV[i](pbt);
+          else {
+            if (mpirank == 0) std::cerr << "ff-BemTool error: only P0 and P1 FEspaces are available for reconstructions." << std::endl;
+            ffassert(0);
+          }
+          for (int iii = 0; iii < nnn; iii++) {
+            ffassert(nnn * 3 * i + 3 * iii + 2 < nnn * 3 * m);
+            p2.emplace_back(p.x);
+            p2.emplace_back(p.y);
+            p2.emplace_back(p.z);
+          }
         }
+      }
     }
     if (SP1)
-        dispatch<P1,MeshBemtool,Mesh1,true>(mesh, node, VFBEM, stack, bargs, ds, B, ThV, p1, p2, same, Vh);
+      dispatch< P1, MeshBemtool, Mesh1, true >(mesh, node, VFBEM, stack, bargs, ds, B, ThV, p1, p2, same, Vh);
     else if (SP0)
-        dispatch<P0,MeshBemtool,Mesh1,true>(mesh, node, VFBEM, stack, bargs, ds, B, ThV, p1, p2, same, Vh);
+      dispatch< P0, MeshBemtool, Mesh1, true >(mesh, node, VFBEM, stack, bargs, ds, B, ThV, p1, p2, same, Vh);
     else if (SP2)
-        dispatch<P2,MeshBemtool,Mesh1,true>(mesh, node, VFBEM, stack, bargs, ds, B, ThV, p1, p2, same, Vh);
+      dispatch< P2, MeshBemtool, Mesh1, true >(mesh, node, VFBEM, stack, bargs, ds, B, ThV, p1, p2, same, Vh);
     else if (SRT0 && Mesh1::RdHat::d == 2) {
-        dispatch<bemtool::RT0_2D,MeshBemtool,Mesh1,false>(mesh, node, VFBEM, stack, bargs, ds, B, ThV, p1, p2, same, Vh);
-    }
-    else
-        ffassert(0);
-}
-} // namespace PETSc
+      dispatch< bemtool::RT0_2D, MeshBemtool, Mesh1, false >(mesh, node, VFBEM, stack, bargs, ds, B, ThV, p1, p2, same, Vh);
+    } else
+      ffassert(0);
+  }
+}    // namespace PETSc
 #endif
 
 namespace PETSc {
-  template<class K, class MMesh, class fes1, class fes2 >
+  template< class K, class MMesh, class fes1, class fes2 >
   struct varfToMat : public OneOperator {
     class Op : public E_F0mps {
-    public:
-      Call_FormBilinear<fes1, fes2>* b;
+     public:
+      Call_FormBilinear< fes1, fes2 >* b;
       Expression a;
-      AnyType operator()(Stack s) const;
+      AnyType operator( )(Stack s) const;
 
-      Op(Expression x, Expression y) : b(new Call_FormBilinear<fes1, fes2>(*dynamic_cast<const Call_FormBilinear<fes1, fes2>*>(y))), a(x) {
-          ffassert(b && b->nargs);
-          ffassert(FieldOfForm(b->largs, IsComplexType<upscaled_type<K>>::value) == IsComplexType<upscaled_type<K>>::value);
+      Op(Expression x, Expression y) : b(new Call_FormBilinear< fes1, fes2 >(*dynamic_cast< const Call_FormBilinear< fes1, fes2 >* >(y))), a(x) {
+        ffassert(b && b->nargs);
+        ffassert(FieldOfForm(b->largs, IsComplexType< upscaled_type< K > >::value) == IsComplexType< upscaled_type< K > >::value);
 
-          #if defined(WITH_bemtool) && defined(WITH_htool) && defined(PETSC_HAVE_HTOOL)
-          // Check the nbitem of inconnu and test in BemFormBilinear
-          checkNbItemFEspacesInconnuAndTest(b->largs,b->N,b->M);
-          #endif
+#if defined(WITH_bemtool) && defined(WITH_htool) && defined(PETSC_HAVE_HTOOL)
+        // Check the nbitem of inconnu and test in BemFormBilinear
+        checkNbItemFEspacesInconnuAndTest(b->largs, b->N, b->M);
+#endif
       }
-      operator aType () const { return atype<Dmat*>(); }
+      operator aType( ) const { return atype< Dmat* >( ); }
     };
-    E_F0* code(const basicAC_F0& args) const {
-        return new Op(to<Dmat*>(args[0]), args[1]);
-    }
-    varfToMat() : OneOperator(atype<Dmat*>(), atype<Dmat*>(), atype<const Call_FormBilinear<fes1, fes2>*>()) {}
+    E_F0* code(const basicAC_F0& args) const { return new Op(to< Dmat* >(args[0]), args[1]); }
+    varfToMat( ) : OneOperator(atype< Dmat* >( ), atype< Dmat* >( ), atype< const Call_FormBilinear< fes1, fes2 >* >( )) {}
   };
-  template<class fes1, class fes2, typename std::enable_if< std::is_same< fes1, fes2 >::value >::type* = nullptr >
+  template< class fes1, class fes2, typename std::enable_if< std::is_same< fes1, fes2 >::value >::type* = nullptr >
   void assert_ptr(fes1* pUh, fes2* pVh) {
     ffassert(pUh == pVh);
   }
-  template<class fes1, class fes2, typename std::enable_if< !std::is_same< fes1, fes2 >::value >::type* = nullptr >
-  void assert_ptr(fes1* pUh, fes2* pVh) { }
-  template<class K, class MMesh, class fes1, class fes2>
-  AnyType varfToMat<K, MMesh, fes1, fes2>::Op::operator()(Stack stack) const {
+  template< class fes1, class fes2, typename std::enable_if< !std::is_same< fes1, fes2 >::value >::type* = nullptr >
+  void assert_ptr(fes1* pUh, fes2* pVh) {}
+  template< class K, class MMesh, class fes1, class fes2 >
+  AnyType varfToMat< K, MMesh, fes1, fes2 >::Op::operator( )(Stack stack) const {
     typedef typename fes1::pfes pfes1;
     typedef typename fes1::FESpace FESpace1;
     typedef typename FESpace1::Mesh Mesh1;
@@ -392,8 +388,8 @@ namespace PETSc {
     typedef typename FESpace2::Mesh Mesh2;
 
     ffassert(b && b->nargs);
-    pfes1* pUh = GetAny<pfes1*>((*b->euh)(stack));
-    pfes2* pVh = GetAny<pfes2*>((*b->evh)(stack));
+    pfes1* pUh = GetAny< pfes1* >((*b->euh)(stack));
+    pfes2* pVh = GetAny< pfes2* >((*b->evh)(stack));
     const FESpace1* PUh = (FESpace1*)**pUh;
     const FESpace2* PVh = (FESpace2*)**pVh;
 
@@ -401,11 +397,11 @@ namespace PETSc {
     ds.factorize = 0;
     ds.initmat = true;
     int np = OpCall_FormBilinear_np::n_name_param - NB_NAME_PARM_HMAT;
-    SetEnd_Data_Sparse_Solver<upscaled_type<K>>(stack, ds, b->nargs, np);
+    SetEnd_Data_Sparse_Solver< upscaled_type< K > >(stack, ds, b->nargs, np);
 
     WhereStackOfPtr2Free(stack) = new StackOfPtr2Free(stack);
 
-    Dmat& B(*GetAny<Dmat*>((*a)(stack)));
+    Dmat& B(*GetAny< Dmat* >((*a)(stack)));
     const FESpace1& Uh = *PUh;
     const FESpace2& Vh = *PVh;
     bool same = isSameMesh(b->largs, PUh ? &Uh.Th : nullptr, PVh ? &Vh.Th : nullptr, stack);
@@ -415,93 +411,81 @@ namespace PETSc {
     int VFBEM = -1;
 #endif
     if (VFBEM == -1) {
-      Matrice_Creuse<upscaled_type<K>> A;
-      A.init();
-      if(same) {
-        if(PUh && PVh) {
-          if(A.Uh != Uh || A.Vh != Vh) {
+      Matrice_Creuse< upscaled_type< K > > A;
+      A.init( );
+      if (same) {
+        if (PUh && PVh) {
+          if (A.Uh != Uh || A.Vh != Vh) {
             A.Uh = Uh;
             A.Vh = Vh;
-            if(ds.sym) {
-              A.A.master(new MatriceMorse<upscaled_type<K>>(Vh.NbOfDF, Vh.NbOfDF, 0, ds.sym));
+            if (ds.sym) {
+              A.A.master(new MatriceMorse< upscaled_type< K > >(Vh.NbOfDF, Vh.NbOfDF, 0, ds.sym));
               assert_ptr(&Uh, &Vh);
-            }
-            else
-              A.A.master(new MatriceMorse<upscaled_type<K>>(Vh.NbOfDF, Uh.NbOfDF, 2 * Vh.NbOfDF, 0));
+            } else
+              A.A.master(new MatriceMorse< upscaled_type< K > >(Vh.NbOfDF, Uh.NbOfDF, 2 * Vh.NbOfDF, 0));
           }
-          if(AssembleVarForm<upscaled_type<K>, MatriceCreuse<upscaled_type<K>>, MMesh, FESpace1,FESpace2>(stack, *((MMesh*)&PUh->Th), Uh, Vh, ds.sym, A.A, 0, b->largs))
-            AssembleBC<upscaled_type<K>, MMesh,FESpace1, FESpace2>(stack, *((MMesh*)&PUh->Th), Uh, Vh, ds.sym, A.A, 0, 0, b->largs, ds.tgv);
-          }
-        else
-          A.A.master(new MatriceMorse<upscaled_type<K>>(PVh ? Vh.NbOfDF : 0, PUh ? Uh.NbOfDF : 0, 0, 0));
-      }
-      else {
-        MatriceMorse<upscaled_type<K>> *pMA = new MatriceMorse<upscaled_type<K>>(PVh ? Vh.NbOfDF : 0, PUh ? Uh.NbOfDF : 0, 0, ds.sym);
-        MatriceMap<upscaled_type<K>>& D = *pMA;
+          if (AssembleVarForm< upscaled_type< K >, MatriceCreuse< upscaled_type< K > >, MMesh, FESpace1, FESpace2 >(stack, *((MMesh*)&PUh->Th), Uh, Vh, ds.sym, A.A, 0, b->largs))
+            AssembleBC< upscaled_type< K >, MMesh, FESpace1, FESpace2 >(stack, *((MMesh*)&PUh->Th), Uh, Vh, ds.sym, A.A, 0, 0, b->largs, ds.tgv);
+        } else
+          A.A.master(new MatriceMorse< upscaled_type< K > >(PVh ? Vh.NbOfDF : 0, PUh ? Uh.NbOfDF : 0, 0, 0));
+      } else {
+        MatriceMorse< upscaled_type< K > >* pMA = new MatriceMorse< upscaled_type< K > >(PVh ? Vh.NbOfDF : 0, PUh ? Uh.NbOfDF : 0, 0, ds.sym);
+        MatriceMap< upscaled_type< K > >& D = *pMA;
         bool bc = false;
-        if (PUh && PVh)
-          bc = AssembleVarForm<upscaled_type<K>, MatriceMap<upscaled_type<K>>, MMesh, FESpace1,FESpace2>(stack, *((MMesh*)&PUh->Th), Uh, Vh, ds.sym, &D, 0, b->largs);
+        if (PUh && PVh) bc = AssembleVarForm< upscaled_type< K >, MatriceMap< upscaled_type< K > >, MMesh, FESpace1, FESpace2 >(stack, *((MMesh*)&PUh->Th), Uh, Vh, ds.sym, &D, 0, b->largs);
         A.A.master(pMA);
-        if(bc)
-          AssembleBC<upscaled_type<K>>(stack, *((MMesh*)&PUh->Th), Uh, Vh, ds.sym, A.A, 0, 0, b->largs, ds.tgv);
+        if (bc) AssembleBC< upscaled_type< K > >(stack, *((MMesh*)&PUh->Th), Uh, Vh, ds.sym, A.A, 0, 0, b->largs, ds.tgv);
       }
       changeOperatorSimple(&B, &A);
-      if(B._A)
-          B._A->setMatrix(nullptr);
+      if (B._A) B._A->setMatrix(nullptr);
     }
 #if defined(WITH_bemtool) && defined(WITH_htool) && defined(PETSC_HAVE_HTOOL)
     else {
-        varfBem<fes1, fes2>(PUh, PVh, same, VFBEM, stack, b->largs, ds, &B);
+      varfBem< fes1, fes2 >(PUh, PVh, same, VFBEM, stack, b->largs, ds, &B);
     }
 #endif
-    return SetAny<Dmat*>(&B);
+    return SetAny< Dmat* >(&B);
   }
-} // namespace PETSc
+}    // namespace PETSc
 
 namespace PETSc {
   template< class Type >
   struct _n_User;
   template< class Type >
   using User = _n_User< Type >*;
-  template< bool C, class HpddmType,
-            typename std::enable_if< std::is_same< HpddmType, Dmat >::value >::type* = nullptr >
-  void initPETScStructure(
-    HpddmType* ptA, PetscInt bs, PetscBool symmetric,
-    KN< typename std::conditional< std::is_same< HpddmType, Dmat >::value, double, long >::type >* ptD) {
+  template< bool C, class HpddmType, typename std::enable_if< std::is_same< HpddmType, Dmat >::value >::type* = nullptr >
+  void initPETScStructure(HpddmType* ptA, PetscInt bs, PetscBool symmetric, KN< typename std::conditional< std::is_same< HpddmType, Dmat >::value, double, long >::type >* ptD) {
     double timing = MPI_Wtime( );
     long long global;
     if (ptD) {
-      if(!ptA->_D) {
-        PetscReal* d = reinterpret_cast<PetscReal*>(ptD->operator double*());
-        if(!std::is_same<upscaled_type<PetscReal>, PetscReal>::value) {
-            for(int i = 0; i < ptD->n; ++i)
-                d[i] = ptD->operator[](i);
+      if (!ptA->_D) {
+        PetscReal* d = reinterpret_cast< PetscReal* >(ptD->operator double*( ));
+        if (!std::is_same< upscaled_type< PetscReal >, PetscReal >::value) {
+          for (int i = 0; i < ptD->n; ++i) d[i] = ptD->operator[](i);
         }
         ptA->_A->restriction(d);
-        if (!C) ptA->_A->initialize(d);
+        if (!C)
+          ptA->_A->initialize(d);
         else {
-          ptA->_D = new KN<PetscReal>(ptD->n);
-          for(int i = 0; i < ptD->n; ++i)
-              ptA->_D->operator[](i) = d[i];
+          ptA->_D = new KN< PetscReal >(ptD->n);
+          for (int i = 0; i < ptD->n; ++i) ptA->_D->operator[](i) = d[i];
           ptA->_A->initialize(*ptA->_D);
         }
-      }
-      else {
+      } else {
         ptA->_A->initialize(*ptA->_D);
       }
     }
-    if (!C && !ptD) global = PETSC_DECIDE;
-    else ptA->_A->distributedNumbering(ptA->_num, ptA->_first, ptA->_last, global);
-    if (verbosity > 0 && mpirank == 0)
-      cout << " --- global numbering created (in " << MPI_Wtime( ) - timing << ")" << endl;
+    if (!C && !ptD)
+      global = PETSC_DECIDE;
+    else
+      ptA->_A->distributedNumbering(ptA->_num, ptA->_first, ptA->_last, global);
+    if (verbosity > 0 && mpirank == 0) cout << " --- global numbering created (in " << MPI_Wtime( ) - timing << ")" << endl;
     timing = MPI_Wtime( );
     PetscInt* ia = nullptr;
     PetscInt* ja = nullptr;
     PetscScalar* c = nullptr;
-    bool free = ptA->_A->getMatrix( )->HPDDM_ia
-                  ? ptA->_A->distributedCSR(ptA->_num, ptA->_first, ptA->_last, ia, ja, c)
-                  : false;
-    MatCreate(ptA->_A->getCommunicator(), &ptA->_petsc);
+    bool free = ptA->_A->getMatrix( )->HPDDM_ia ? ptA->_A->distributedCSR(ptA->_num, ptA->_first, ptA->_last, ia, ja, c) : false;
+    MatCreate(ptA->_A->getCommunicator( ), &ptA->_petsc);
     if (bs > 1) MatSetBlockSize(ptA->_petsc, bs);
     MatSetSizes(ptA->_petsc, ptA->_last - ptA->_first, ptA->_last - ptA->_first, global, global);
     bool sym = ptA->_A->getMatrix( )->HPDDM_sym;
@@ -527,31 +511,24 @@ namespace PETSc {
       delete[] c;
     }
     ptA->_A->setBuffer( );
-    if (verbosity > 0 && mpirank == 0)
-      cout << " --- global CSR created (in " << MPI_Wtime( ) - timing << ")" << endl;
+    if (verbosity > 0 && mpirank == 0) cout << " --- global CSR created (in " << MPI_Wtime( ) - timing << ")" << endl;
   }
-  template< bool C, class HpddmType,
-            typename std::enable_if< !std::is_same< HpddmType, Dmat >::value >::type* = nullptr >
-  void initPETScStructure(
-    HpddmType* ptA, PetscInt& bs, PetscBool symmetric,
-    KN< typename std::conditional< std::is_same< HpddmType, Dmat >::value, double, long >::type >* ptD) {
+  template< bool C, class HpddmType, typename std::enable_if< !std::is_same< HpddmType, Dmat >::value >::type* = nullptr >
+  void initPETScStructure(HpddmType* ptA, PetscInt& bs, PetscBool symmetric, KN< typename std::conditional< std::is_same< HpddmType, Dmat >::value, double, long >::type >* ptD) {
     const HPDDM::MatrixCSR< PetscScalar >* M = ptA->_A->getMatrix( );
     if (!M->HPDDM_sym) cout << "Please assemble a symmetric CSR" << endl;
     double timing = MPI_Wtime( );
     ptA->_A->template renumber< false >(STL< long >(*ptD), nullptr);
     long long global;
     ptA->_A->distributedNumbering(ptA->_num, ptA->_first, ptA->_last, global);
-    if (verbosity > 0 && mpirank == 0)
-      cout << " --- global numbering created (in " << MPI_Wtime( ) - timing << ")" << endl;
+    if (verbosity > 0 && mpirank == 0) cout << " --- global numbering created (in " << MPI_Wtime( ) - timing << ")" << endl;
     timing = MPI_Wtime( );
     PetscInt* indices;
     PetscMalloc(sizeof(PetscInt) * M->HPDDM_n / bs, &indices);
     for (unsigned int i = 0; i < M->HPDDM_n; i += bs) indices[i / bs] = ptA->_num[i] / bs;
     ISLocalToGlobalMapping rmap;
-    ISLocalToGlobalMappingCreate(ptA->_A->getCommunicator(), bs, M->HPDDM_n / bs, indices, PETSC_OWN_POINTER,
-                                 &rmap);
-    MatCreateIS(ptA->_A->getCommunicator(), bs, PETSC_DECIDE, PETSC_DECIDE, global, global, rmap, NULL,
-                &ptA->_petsc);
+    ISLocalToGlobalMappingCreate(ptA->_A->getCommunicator( ), bs, M->HPDDM_n / bs, indices, PETSC_OWN_POINTER, &rmap);
+    MatCreateIS(ptA->_A->getCommunicator( ), bs, PETSC_DECIDE, PETSC_DECIDE, global, global, rmap, NULL, &ptA->_petsc);
     Mat local;
     MatISGetLocalMat(ptA->_petsc, &local);
     MatSetType(local, MATSEQSBAIJ);
@@ -560,14 +537,11 @@ namespace PETSc {
     for (int i = 0; i < transpose.size( ); ++i)
       for (int j = M->HPDDM_ia[i]; j < M->HPDDM_ia[i + 1]; ++j) {
         transpose[M->HPDDM_ja[j]].emplace_back(i, M->HPDDM_a[j]);
-        if (bs > 1 && (i - M->HPDDM_ja[j] <= (i % bs)) && M->HPDDM_ja[j] != i)
-          transpose[i].emplace_back(M->HPDDM_ja[j], M->HPDDM_a[j]);
+        if (bs > 1 && (i - M->HPDDM_ja[j] <= (i % bs)) && M->HPDDM_ja[j] != i) transpose[i].emplace_back(M->HPDDM_ja[j], M->HPDDM_a[j]);
       }
     int nnz = 0;
     for (int i = 0; i < transpose.size( ); ++i) {
-      std::sort(transpose[i].begin( ), transpose[i].end( ),
-                [](const std::pair< int, PetscScalar >& lhs,
-                   const std::pair< int, PetscScalar >& rhs) { return lhs.first < rhs.first; });
+      std::sort(transpose[i].begin( ), transpose[i].end( ), [](const std::pair< int, PetscScalar >& lhs, const std::pair< int, PetscScalar >& rhs) { return lhs.first < rhs.first; });
       nnz += transpose[i].size( );
     }
     PetscInt* ia = new PetscInt[M->HPDDM_n / bs + 1];
@@ -577,8 +551,7 @@ namespace PETSc {
     for (int i = 0; i < transpose.size( ); ++i) {
       for (int j = 0; j < transpose[i].size( ); ++j) {
         if (i % bs == 0 && j % bs == 0) ja[ia[i / bs] + j / bs] = transpose[i][j].first / bs;
-        a[ia[i / bs] * (bs * bs) + j % bs + (j / bs) * (bs * bs) + (i % bs) * bs] =
-          transpose[i][j].second;
+        a[ia[i / bs] * (bs * bs) + j % bs + (j / bs) * (bs * bs) + (i % bs) * bs] = transpose[i][j].second;
       }
       if (i % bs == 0) ia[i / bs + 1] = ia[i / bs] + transpose[i].size( ) / bs;
     }
@@ -608,8 +581,7 @@ namespace PETSc {
     ISDestroy(&to);
     // ISLocalToGlobalMappingView(rmap, PETSC_VIEWER_STDOUT_WORLD);
     ISLocalToGlobalMappingDestroy(&rmap);
-    if (verbosity > 0 && mpirank == 0)
-      cout << " --- global CSR created (in " << MPI_Wtime( ) - timing << ")" << endl;
+    if (verbosity > 0 && mpirank == 0) cout << " --- global CSR created (in " << MPI_Wtime( ) - timing << ")" << endl;
   }
   template< class Type, class K >
   long globalNumbering(Type* const& A, KN< K >* const& numbering) {
@@ -623,14 +595,10 @@ namespace PETSc {
   static Mat ff_to_PETSc(const HPDDM::MatrixCSR< PetscScalar >* const A) {
     Mat aux;
     if (A->HPDDM_sym) {
-      std::vector< std::pair< int, int > >* transpose =
-        new std::vector< std::pair< int, int > >[A->HPDDM_n]( );
+      std::vector< std::pair< int, int > >* transpose = new std::vector< std::pair< int, int > >[A->HPDDM_n]( );
       for (int i = 0; i < A->HPDDM_n; ++i)
-        for (int j = A->HPDDM_ia[i] - (HPDDM_NUMBERING == 'F');
-             j < A->HPDDM_ia[i + 1] - (HPDDM_NUMBERING == 'F'); ++j)
-          transpose[A->HPDDM_ja[j] - (HPDDM_NUMBERING == 'F')].emplace_back(i, j);
-      for (int i = 0; i < A->HPDDM_n; ++i)
-        std::sort(transpose[i].begin( ), transpose[i].end( ));
+        for (int j = A->HPDDM_ia[i] - (HPDDM_NUMBERING == 'F'); j < A->HPDDM_ia[i + 1] - (HPDDM_NUMBERING == 'F'); ++j) transpose[A->HPDDM_ja[j] - (HPDDM_NUMBERING == 'F')].emplace_back(i, j);
+      for (int i = 0; i < A->HPDDM_n; ++i) std::sort(transpose[i].begin( ), transpose[i].end( ));
       PetscInt* ia = new PetscInt[A->HPDDM_n + 1];
       PetscInt* ja = new PetscInt[A->HPDDM_nnz];
       PetscScalar* c = new PetscScalar[A->HPDDM_nnz];
@@ -651,8 +619,8 @@ namespace PETSc {
       delete[] c;
       delete[] ja;
       delete[] ia;
-    } else if(std::is_same<decltype(A->HPDDM_ia), PetscInt>::value)
-      MatCreateSeqAIJWithArrays(PETSC_COMM_SELF, A->HPDDM_n, A->HPDDM_m, reinterpret_cast<PetscInt*>(A->HPDDM_ia), reinterpret_cast<PetscInt*>(A->HPDDM_ja), A->HPDDM_a, &aux);
+    } else if (std::is_same< decltype(A->HPDDM_ia), PetscInt >::value)
+      MatCreateSeqAIJWithArrays(PETSC_COMM_SELF, A->HPDDM_n, A->HPDDM_m, reinterpret_cast< PetscInt* >(A->HPDDM_ia), reinterpret_cast< PetscInt* >(A->HPDDM_ja), A->HPDDM_a, &aux);
     else {
       MatCreate(PETSC_COMM_SELF, &aux);
       MatSetSizes(aux, A->HPDDM_n, A->HPDDM_n, A->HPDDM_n, A->HPDDM_n);
@@ -675,45 +643,45 @@ namespace PETSc {
     return aux;
   }
   template< class Type >
-  long ParMmgCommunicators(Type* const& A, KN< double >* const& gamma, KN< long >* const& rest, KN< KN< long >>* const& communicators) {
+  long ParMmgCommunicators(Type* const& A, KN< double >* const& gamma, KN< long >* const& rest, KN< KN< long > >* const& communicators) {
     if (A && A->_petsc && A->_A) {
-      std::unordered_map<int, std::pair<int, PetscInt>> map;
-      PetscScalar* val = new PetscScalar[A->_A->getDof()]();
-      for(int i = 0; i < rest->n; ++i) {
-        if(std::abs(gamma->operator[](i) - 1.0) < 1.0e-6) {
+      std::unordered_map< int, std::pair< int, PetscInt > > map;
+      PetscScalar* val = new PetscScalar[A->_A->getDof( )]( );
+      for (int i = 0; i < rest->n; ++i) {
+        if (std::abs(gamma->operator[](i) - 1.0) < 1.0e-6) {
           map[rest->operator[](i)] = std::make_pair(i, A->_num[rest->operator[](i)]);
-          val[rest->operator[](i)] = HPDDM::Wrapper<PetscScalar>::d__1;
+          val[rest->operator[](i)] = HPDDM::Wrapper< PetscScalar >::d__1;
         }
       }
       A->_A->recvBuffer(val);
-      delete [] val;
-      PetscScalar** const buffer = A->_A->getBuffer();
-      const HPDDM::vectorNeighbor& neighbors = A->_A->getMap();
-      communicators->resize(2 * neighbors.size() + 1);
-      communicators->operator[](0).resize(neighbors.size());
+      delete[] val;
+      PetscScalar** const buffer = A->_A->getBuffer( );
+      const HPDDM::vectorNeighbor& neighbors = A->_A->getMap( );
+      communicators->resize(2 * neighbors.size( ) + 1);
+      communicators->operator[](0).resize(neighbors.size( ));
       unsigned short k = 0;
-      for(unsigned short i = 0; i < neighbors.size(); ++i) {
-          communicators->operator[](0)[k] = neighbors[i].first;
-          communicators->operator[](2 * k + 1).resize(neighbors[i].second.size());
-          communicators->operator[](2 * k + 2).resize(neighbors[i].second.size());
-          int m = 0;
-          for(unsigned int j = 0; j < neighbors[i].second.size(); ++j) {
-              if(std::abs(buffer[i][j] - HPDDM::Wrapper<PetscScalar>::d__1) < 1.0e-6) {
-                  std::unordered_map<int, std::pair<int, PetscInt>>::const_iterator it = map.find(neighbors[i].second[j]);
-                  if(it != map.cend()) {
-                      communicators->operator[](2 * k + 1)[m] = it->second.first + 1;
-                      communicators->operator[](2 * k + 2)[m++] = it->second.second + 1;
-                  }
-              }
+      for (unsigned short i = 0; i < neighbors.size( ); ++i) {
+        communicators->operator[](0)[k] = neighbors[i].first;
+        communicators->operator[](2 * k + 1).resize(neighbors[i].second.size( ));
+        communicators->operator[](2 * k + 2).resize(neighbors[i].second.size( ));
+        int m = 0;
+        for (unsigned int j = 0; j < neighbors[i].second.size( ); ++j) {
+          if (std::abs(buffer[i][j] - HPDDM::Wrapper< PetscScalar >::d__1) < 1.0e-6) {
+            std::unordered_map< int, std::pair< int, PetscInt > >::const_iterator it = map.find(neighbors[i].second[j]);
+            if (it != map.cend( )) {
+              communicators->operator[](2 * k + 1)[m] = it->second.first + 1;
+              communicators->operator[](2 * k + 2)[m++] = it->second.second + 1;
+            }
           }
-          if(m > 0) {
-              communicators->operator[](2 * k + 1).resize(m);
-              communicators->operator[](2 * k + 2).resize(m);
-              ++k;
-          }
+        }
+        if (m > 0) {
+          communicators->operator[](2 * k + 1).resize(m);
+          communicators->operator[](2 * k + 2).resize(m);
+          ++k;
+        }
       }
       int size;
-      MPI_Comm_size(A->_A->getCommunicator(), &size);
+      MPI_Comm_size(A->_A->getCommunicator( ), &size);
       ffassert(size == 1 || k);
       communicators->operator[](0).resize(k);
       communicators->resize(2 * k + 1);
@@ -736,7 +704,7 @@ namespace PETSc {
         args.SetNameParam(n_name_param, name_param, nargs);
         A = to< Type* >(args[0]);
         if (c == 0)
-          B = to< Matrice_Creuse< upscaled_type<PetscScalar> >* >(args[1]);
+          B = to< Matrice_Creuse< upscaled_type< PetscScalar > >* >(args[1]);
         else
           B = to< Type* >(args[1]);
       }
@@ -745,23 +713,17 @@ namespace PETSc {
       operator aType( ) const { return atype< long >( ); }
     };
     E_F0* code(const basicAC_F0& args) const { return new changeOperator_Op(args, c); }
-    changeOperator( )
-      : OneOperator(atype< long >( ), atype< Type* >( ),
-                    atype< Matrice_Creuse< upscaled_type<PetscScalar> >* >( )),
-        c(0) {}
-    changeOperator(int)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< Type* >( )), c(1) {}
+    changeOperator( ) : OneOperator(atype< long >( ), atype< Type* >( ), atype< Matrice_Creuse< upscaled_type< PetscScalar > >* >( )), c(0) {}
+    changeOperator(int) : OneOperator(atype< long >( ), atype< Type* >( ), atype< Type* >( )), c(1) {}
   };
   template< class Type >
-  basicAC_F0::name_and_type changeOperator< Type >::changeOperator_Op::name_param[] = {
-    {"restriction", &typeid(Matrice_Creuse< double >*)}, {"parent", &typeid(Type*)}};
+  basicAC_F0::name_and_type changeOperator< Type >::changeOperator_Op::name_param[] = {{"restriction", &typeid(Matrice_Creuse< double >*)}, {"parent", &typeid(Type*)}};
   template< class Type >
-  void change(Type* const& ptA, Matrice_Creuse< upscaled_type<PetscScalar> >* const& mat, Type* const& ptB,
-              Type* const& ptParent, Matrice_Creuse< double >* const& pList = nullptr) {
+  void change(Type* const& ptA, Matrice_Creuse< upscaled_type< PetscScalar > >* const& mat, Type* const& ptB, Type* const& ptParent, Matrice_Creuse< double >* const& pList = nullptr) {
     if (mat) {
       if (ptA) {
-        MatriceMorse< upscaled_type<PetscScalar> >* mN = nullptr;
-        if (mat->A) mN = static_cast< MatriceMorse< upscaled_type<PetscScalar> >* >(&*(mat->A));
+        MatriceMorse< upscaled_type< PetscScalar > >* mN = nullptr;
+        if (mat->A) mN = static_cast< MatriceMorse< upscaled_type< PetscScalar > >* >(&*(mat->A));
         PetscBool assembled = PETSC_FALSE;
         if (ptA->_petsc) MatAssembled(ptA->_petsc, &assembled);
         if (mN) {
@@ -785,78 +747,74 @@ namespace PETSc {
             dM = nullptr;
           }
           if (ptA->_A) {
-              ptA->_A->setMatrix(dN);
+            ptA->_A->setMatrix(dN);
 #if defined(PCHPDDM) && defined(PETSC_USE_SHARED_LIBRARIES)
-              PC pc = nullptr;
-              if(ptParent) {
-                  PetscInt M, N;
-                  Mat** mat;
-                  MatNestGetSubMats(ptParent->_petsc, &M, &N, &mat);
-                  PetscInt i;
-                  for(i = 0; i < std::min(N, M); ++i) {
-                      if(mat[i][i] == ptA->_petsc)
-                          break;
-                  }
-                  if(i < std::min(N, M)) {
-                      PC parent;
-                      KSPGetPC(ptParent->_ksp, &parent);
-                      PetscBool isType;
-                      PetscObjectTypeCompare((PetscObject)parent, PCFIELDSPLIT, &isType);
-                      if(isType) {
-                          KSP *subksp;
-                          PetscInt nsplits;
-                          PCFieldSplitGetSubKSP(parent, &nsplits, &subksp);
-                          KSPGetPC(subksp[i], &pc);
-                          PetscFree(subksp);
-                      }
-                  }
+            PC pc = nullptr;
+            if (ptParent) {
+              PetscInt M, N;
+              Mat** mat;
+              MatNestGetSubMats(ptParent->_petsc, &M, &N, &mat);
+              PetscInt i;
+              for (i = 0; i < std::min(N, M); ++i) {
+                if (mat[i][i] == ptA->_petsc) break;
               }
-              else if(ptA->_ksp) {
-                  KSPGetPC(ptA->_ksp, &pc);
+              if (i < std::min(N, M)) {
+                PC parent;
+                KSPGetPC(ptParent->_ksp, &parent);
+                PetscBool isType;
+                PetscObjectTypeCompare((PetscObject)parent, PCFIELDSPLIT, &isType);
+                if (isType) {
+                  KSP* subksp;
+                  PetscInt nsplits;
+                  PCFieldSplitGetSubKSP(parent, &nsplits, &subksp);
+                  KSPGetPC(subksp[i], &pc);
+                  PetscFree(subksp);
+                }
               }
-              if(pc) {
-                  PCType type;
-                  PCGetType(pc, &type);
-                  PetscBool isType;
-                  PetscStrcmp(type, PCHPDDM, &isType);
-                  if(isType) {
-                      const HPDDM::MatrixCSR<PetscScalar>* const A = ptA->_A->getMatrix();
-                      Mat aux = ff_to_PETSc(A);
-                      Mat N;
-                      PetscObjectQuery((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject*)&N);
-                      if(!N) {
-                          PetscInt* idx;
-                          PetscMalloc1(dN->HPDDM_n, &idx);
-                          std::copy_n(ptA->_num, dN->HPDDM_n, idx);
-                          IS is;
-                          ISCreateGeneral(PETSC_COMM_SELF, ptA->_A->getMatrix()->HPDDM_n, idx, PETSC_OWN_POINTER, &is);
-                          PetscObjectCompose((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject)aux);
-                          if (!A->HPDDM_sym && ptA->_petsc) {
-                              PetscInt bs;
-                              MatGetBlockSize(ptA->_petsc, &bs);
-                              if (bs > 1) {
-                                  ISSetBlockSize(is, bs);
-                                  MatSetBlockSize(aux, bs);
-                              }
-                          }
-                          PCHPDDMSetAuxiliaryMat(pc, is, aux, NULL, NULL);
-                          PCSetFromOptions(pc);
-                          MatDestroy(&aux);
-                          ISDestroy(&is);
-                      }
-                      else {
-                          PetscObjectCompose((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject)aux);
-                          if (!A->HPDDM_sym && ptA->_petsc) {
-                              PetscInt bs;
-                              MatGetBlockSize(ptA->_petsc, &bs);
-                              if (bs > 1)
-                                  MatSetBlockSize(aux, bs);
-                          }
-                          PCHPDDMSetAuxiliaryMat(pc, NULL, aux, NULL, NULL);
-                          MatDestroy(&aux);
-                      }
+            } else if (ptA->_ksp) {
+              KSPGetPC(ptA->_ksp, &pc);
+            }
+            if (pc) {
+              PCType type;
+              PCGetType(pc, &type);
+              PetscBool isType;
+              PetscStrcmp(type, PCHPDDM, &isType);
+              if (isType) {
+                const HPDDM::MatrixCSR< PetscScalar >* const A = ptA->_A->getMatrix( );
+                Mat aux = ff_to_PETSc(A);
+                Mat N;
+                PetscObjectQuery((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject*)&N);
+                if (!N) {
+                  PetscInt* idx;
+                  PetscMalloc1(dN->HPDDM_n, &idx);
+                  std::copy_n(ptA->_num, dN->HPDDM_n, idx);
+                  IS is;
+                  ISCreateGeneral(PETSC_COMM_SELF, ptA->_A->getMatrix( )->HPDDM_n, idx, PETSC_OWN_POINTER, &is);
+                  PetscObjectCompose((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject)aux);
+                  if (!A->HPDDM_sym && ptA->_petsc) {
+                    PetscInt bs;
+                    MatGetBlockSize(ptA->_petsc, &bs);
+                    if (bs > 1) {
+                      ISSetBlockSize(is, bs);
+                      MatSetBlockSize(aux, bs);
+                    }
                   }
+                  PCHPDDMSetAuxiliaryMat(pc, is, aux, NULL, NULL);
+                  PCSetFromOptions(pc);
+                  MatDestroy(&aux);
+                  ISDestroy(&is);
+                } else {
+                  PetscObjectCompose((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject)aux);
+                  if (!A->HPDDM_sym && ptA->_petsc) {
+                    PetscInt bs;
+                    MatGetBlockSize(ptA->_petsc, &bs);
+                    if (bs > 1) MatSetBlockSize(aux, bs);
+                  }
+                  PCHPDDMSetAuxiliaryMat(pc, NULL, aux, NULL, NULL);
+                  MatDestroy(&aux);
+                }
               }
+            }
 #endif
           }
           ffassert(ptA->_num);
@@ -867,52 +825,45 @@ namespace PETSc {
           if (ptA->_cnum) {
             PetscInt* cnum = ptA->_num + dN->HPDDM_n;
             if (ptA->_petsc) {
-                int rank, size, N;
-                unsigned int flag = mN->nnz && mN->nnz == mN->n * mN->m ? 1 : 0;
-                MPI_Comm_size(PetscObjectComm((PetscObject)ptA->_petsc), &size);
-                if (size > 1) {
-                  PetscBool dense;
-                  const PetscInt* ranges;
-                  MatGetOwnershipRangesColumn(ptA->_petsc, &ranges);
-                  MPI_Comm_rank(PetscObjectComm((PetscObject)ptA->_petsc), &rank);
-                  MatGetSize(ptA->_petsc, NULL, &N);
-                  if (ranges[1] == N) {
-                      if (rank != 0)
-                          cnum = new PetscInt[N];
-                      MPI_Bcast(cnum, N, MPIU_INT, 0, PetscObjectComm((PetscObject)ptA->_petsc));
-                  }
-                  PetscObjectTypeCompareAny((PetscObject)ptA->_petsc, &dense, MATMPIDENSE, MATSEQDENSE, "");
-                  if (!dense)
-                      MPI_Allreduce(MPI_IN_PLACE, &flag, 1, MPI_UNSIGNED, MPI_MAX, PetscObjectComm((PetscObject)ptA->_petsc));
-                  else
-                      flag = true;
+              int rank, size, N;
+              unsigned int flag = mN->nnz && mN->nnz == mN->n * mN->m ? 1 : 0;
+              MPI_Comm_size(PetscObjectComm((PetscObject)ptA->_petsc), &size);
+              if (size > 1) {
+                PetscBool dense;
+                const PetscInt* ranges;
+                MatGetOwnershipRangesColumn(ptA->_petsc, &ranges);
+                MPI_Comm_rank(PetscObjectComm((PetscObject)ptA->_petsc), &rank);
+                MatGetSize(ptA->_petsc, NULL, &N);
+                if (ranges[1] == N) {
+                  if (rank != 0) cnum = new PetscInt[N];
+                  MPI_Bcast(cnum, N, MPIU_INT, 0, PetscObjectComm((PetscObject)ptA->_petsc));
                 }
-                if (flag) dense = true;
-                if (dense)
-                  MatSetType(ptA->_petsc, MATDENSE);
+                PetscObjectTypeCompareAny((PetscObject)ptA->_petsc, &dense, MATMPIDENSE, MATSEQDENSE, "");
+                if (!dense)
+                  MPI_Allreduce(MPI_IN_PLACE, &flag, 1, MPI_UNSIGNED, MPI_MAX, PetscObjectComm((PetscObject)ptA->_petsc));
+                else
+                  flag = true;
+              }
+              if (flag) dense = true;
+              if (dense) MatSetType(ptA->_petsc, MATDENSE);
             }
-            free = HPDDM::template Subdomain< PetscScalar >::distributedCSR(
-              ptA->_num, ptA->_first, ptA->_last, ia, ja, c, dN, cnum);
-            if (cnum != ptA->_num + dN->HPDDM_n)
-                delete [] cnum;
-          }
-          else
+            free = HPDDM::template Subdomain< PetscScalar >::distributedCSR(ptA->_num, ptA->_first, ptA->_last, ia, ja, c, dN, cnum);
+            if (cnum != ptA->_num + dN->HPDDM_n) delete[] cnum;
+          } else
             free = ptA->_A->distributedCSR(ptA->_num, ptA->_first, ptA->_last, ia, ja, c);
           if (assembled || dense) {
             MatSetOption(ptA->_petsc, MAT_NO_OFF_PROC_ENTRIES, PETSC_TRUE);
             MatZeroEntries(ptA->_petsc);
             for (PetscInt i = 0; i < ptA->_last - ptA->_first; ++i) {
               PetscInt row = ptA->_first + i;
-              MatSetValues(ptA->_petsc, 1, &row, ia[i + 1] - ia[i],
-                           ja + ia[i], c + ia[i], INSERT_VALUES);
+              MatSetValues(ptA->_petsc, 1, &row, ia[i + 1] - ia[i], ja + ia[i], c + ia[i], INSERT_VALUES);
             }
             MatAssemblyBegin(ptA->_petsc, MAT_FINAL_ASSEMBLY);
             MatAssemblyEnd(ptA->_petsc, MAT_FINAL_ASSEMBLY);
           } else {
             if (!ptA->_petsc) {
               MatCreate(PETSC_COMM_WORLD, &ptA->_petsc);
-              MatSetSizes(ptA->_petsc, ptA->_last - ptA->_first, ptA->_last - ptA->_first,
-                          PETSC_DECIDE, PETSC_DECIDE);
+              MatSetSizes(ptA->_petsc, ptA->_last - ptA->_first, ptA->_last - ptA->_first, PETSC_DECIDE, PETSC_DECIDE);
             }
             if (ptA->_A && ptA->_A->getMatrix( )->HPDDM_sym) {
               MatSetType(ptA->_petsc, MATSBAIJ);
@@ -930,8 +881,7 @@ namespace PETSc {
             delete[] ja;
             delete[] c;
           }
-          if (!ptA->_A)
-            delete dN;
+          if (!ptA->_A) delete dN;
         } else if (!assembled) {
           PetscInt m;
           MatGetLocalSize(ptA->_petsc, &m, NULL);
@@ -991,8 +941,7 @@ namespace PETSc {
                         MatCreateTranspose(C, &D);
                         MatNestSetSubMat(ptParent->_petsc, i, j, D);
                         MatDestroy(&D);
-                      }
-                      else if (norm > PETSC_MACHINE_EPSILON && isType[1]) {
+                      } else if (norm > PETSC_MACHINE_EPSILON && isType[1]) {
                         MatCreateHermitianTranspose(C, &D);
                         MatNestSetSubMat(ptParent->_petsc, i, j, D);
                         MatDestroy(&D);
@@ -1057,9 +1006,7 @@ namespace PETSc {
         ptA->dtor( );
         ptA->_petsc = backup;
         PetscMPIInt flag;
-        if (ptA->_petsc)
-          MPI_Comm_compare(PetscObjectComm((PetscObject)ptA->_petsc),
-                           PetscObjectComm((PetscObject)ptB->_petsc), &flag);
+        if (ptA->_petsc) MPI_Comm_compare(PetscObjectComm((PetscObject)ptA->_petsc), PetscObjectComm((PetscObject)ptB->_petsc), &flag);
         if (!ptA->_petsc || (flag != MPI_CONGRUENT && flag != MPI_IDENT)) {
           MatDestroy(&ptA->_petsc);
           if (ptB->_petsc) {
@@ -1094,11 +1041,9 @@ namespace PETSc {
   template< class Type >
   AnyType changeOperator< Type >::changeOperator_Op::operator( )(Stack stack) const {
     Type* ptA = GetAny< Type* >((*A)(stack));
-    Matrice_Creuse< upscaled_type<PetscScalar> >* mat =
-      c == 0 ? GetAny< Matrice_Creuse< upscaled_type<PetscScalar> >* >((*B)(stack)) : nullptr;
+    Matrice_Creuse< upscaled_type< PetscScalar > >* mat = c == 0 ? GetAny< Matrice_Creuse< upscaled_type< PetscScalar > >* >((*B)(stack)) : nullptr;
     Type* ptB = c != 0 ? GetAny< Type* >((*B)(stack)) : nullptr;
-    Matrice_Creuse< double >* pList =
-      nargs[0] ? GetAny< Matrice_Creuse< double >* >((*nargs[0])(stack)) : nullptr;
+    Matrice_Creuse< double >* pList = nargs[0] ? GetAny< Matrice_Creuse< double >* >((*nargs[0])(stack)) : nullptr;
     Type* ptParent = nargs[1] ? GetAny< Type* >((*nargs[1])(stack)) : nullptr;
     change(ptA, mat, ptB, ptParent, pList);
     return 0L;
@@ -1108,59 +1053,52 @@ namespace PETSc {
     change(dA, nullptr, A, null);
     return dA;
   }
-  Dmat* changeOperatorSimple(Dmat* const& dA, Matrice_Creuse< upscaled_type<PetscScalar> >* const& A) {
+  Dmat* changeOperatorSimple(Dmat* const& dA, Matrice_Creuse< upscaled_type< PetscScalar > >* const& A) {
     Dmat* const null = nullptr;
     change(dA, A, null, null);
     return dA;
   }
-  template<class A, class B>
+  template< class A, class B >
   struct scale {
-    using first_argument_type  = A;
+    using first_argument_type = A;
     using second_argument_type = B;
-    using result_type          = long;
+    using result_type = long;
     static long f(A const& a, const B& b) {
       MatScale(a->_petsc, PetscScalar(b));
       return 0L;
     }
   };
-  template<class A, class B>
+  template< class A, class B >
   struct AXPY {
-    using first_argument_type  = A;
+    using first_argument_type = A;
     using second_argument_type = B;
-    using result_type          = long;
+    using result_type = long;
     static long f(A const& a, const B& b) {
       MatAXPY(a->_petsc, 1.0, b->_petsc, DIFFERENT_NONZERO_PATTERN);
       return 0L;
     }
   };
-  std::pair<PetscScalar, Dmat*>* toP(Dmat* const& M) {
-    return new std::pair<PetscScalar, Dmat*>{1.0, M};
-  }
-  AnyType M2P(Stack, const AnyType& p) {
-    return toP(GetAny<Dmat*>(p));
-  }
-  template<class K>
+  std::pair< PetscScalar, Dmat* >* toP(Dmat* const& M) { return new std::pair< PetscScalar, Dmat* >{1.0, M}; }
+  AnyType M2P(Stack, const AnyType& p) { return toP(GetAny< Dmat* >(p)); }
+  template< class K >
   AnyType AddCombDmat(Stack stack, Expression emat, Expression combMat) {
-    Dmat* A = GetAny<Dmat*>((*emat)(stack));
+    Dmat* A = GetAny< Dmat* >((*emat)(stack));
     ffassert(A && A->_petsc);
-    std::pair<upscaled_type<PetscScalar>, Dmat*>* p = GetAny<std::pair<upscaled_type<PetscScalar>, Dmat*>*>((*combMat)(stack));
+    std::pair< upscaled_type< PetscScalar >, Dmat* >* p = GetAny< std::pair< upscaled_type< PetscScalar >, Dmat* >* >((*combMat)(stack));
     ffassert(p && p->second && p->second->_petsc);
     MatAXPY(A->_petsc, PetscScalar(p->first), p->second->_petsc, DIFFERENT_NONZERO_PATTERN);
     delete p;
     return A;
   }
-  template<class K>
+  template< class K >
   struct Op2 {
-    using first_argument_type  = K;
+    using first_argument_type = K;
     using second_argument_type = Dmat*;
-    using result_type          = std::pair<K, Dmat*>*;
-    typedef std::pair<K, Dmat*> P;
-    static P* f(K const& a,Dmat* const& b) {
-      return new P{a, b};
-    }
+    using result_type = std::pair< K, Dmat* >*;
+    typedef std::pair< K, Dmat* > P;
+    static P* f(K const& a, Dmat* const& b) { return new P{a, b}; }
   };
-  long changeSchur(Dmat* const& dA, KN< Matrice_Creuse< upscaled_type<PetscScalar> > >* const& schurPreconditioner,
-                   KN< double >* const& schurList) {
+  long changeSchur(Dmat* const& dA, KN< Matrice_Creuse< upscaled_type< PetscScalar > > >* const& schurPreconditioner, KN< double >* const& schurList) {
     setVectorSchur(dA, schurPreconditioner, schurList);
     return 0L;
   }
@@ -1174,11 +1112,9 @@ namespace PETSc {
     PetscInt low;
     out->resize(in->n);
     Vec x, y;
-    VecCreateMPIWithArray(PETSC_COMM_WORLD, 1, in->n, PETSC_DECIDE,
-                          in->operator PetscScalar*(), &x);
+    VecCreateMPIWithArray(PETSC_COMM_WORLD, 1, in->n, PETSC_DECIDE, in->operator PetscScalar*( ), &x);
     VecGetOwnershipRange(x, &low, NULL);
-    VecCreateMPIWithArray(PETSC_COMM_WORLD, 1, in->n, PETSC_DECIDE,
-                          out->operator PetscScalar*(), &y);
+    VecCreateMPIWithArray(PETSC_COMM_WORLD, 1, in->n, PETSC_DECIDE, out->operator PetscScalar*( ), &y);
 
     IS to;
     PetscInt* idx = new PetscInt[in->n];
@@ -1197,58 +1133,51 @@ namespace PETSc {
   }
   long stagePush(string* const& str) {
 #if defined(PETSC_USE_LOG)
-      PetscLogStage stage;
-      PetscLogStageGetId(str->c_str(), &stage);
-      if(stage == -1) {
-        PetscLogStageRegister(str->c_str(), &stage);
-      }
-      PetscLogStagePush(stage);
+    PetscLogStage stage;
+    PetscLogStageGetId(str->c_str( ), &stage);
+    if (stage == -1) {
+      PetscLogStageRegister(str->c_str( ), &stage);
+    }
+    PetscLogStagePush(stage);
 #endif
-      return 0L;
+    return 0L;
   }
-  long stagePop() {
+  long stagePop( ) {
 #if defined(PETSC_USE_LOG)
-      PetscLogStagePop();
+    PetscLogStagePop( );
 #endif
-      return 0L;
+    return 0L;
   }
-  double memoryGetCurrentUsage() {
-      PetscLogDouble mem;
-      PetscMemoryGetCurrentUsage(&mem);
-      return mem;
+  double memoryGetCurrentUsage( ) {
+    PetscLogDouble mem;
+    PetscMemoryGetCurrentUsage(&mem);
+    return mem;
   }
   long hasType(string* const& obj, string* const& type) {
-      if (obj->size() > 0 && type->size() > 0) {
-          std::string o(*obj);
-          std::transform(o.begin(), o.end(), o.begin(), ::toupper);
-          std::string t(*type);
-          std::transform(t.begin(), t.end(), t.begin(), ::tolower);
-          if (o.compare("PC") == 0) {
-              PetscErrorCode (*pc)(PC*);
-              PetscFunctionListFind(PCList, t.c_str(), &pc);
-              if(pc)
-                  return 1L;
-          }
-          else if (o.compare("KSP") == 0) {
-              PetscErrorCode (*ksp)(KSP*);
-              PetscFunctionListFind(KSPList, t.c_str(), &ksp);
-              if(ksp)
-                  return 1L;
-          }
-          else if (o.compare("MAT") == 0) {
-              PetscErrorCode (*mat)(Mat*);
-              PetscFunctionListFind(MatList, t.c_str(), &mat);
-              if(mat)
-                  return 1L;
-          }
-          else if (o.compare("MATSOLVER") == 0) {
-              PetscBool foundtype;
-              MatSolverTypeGet(t.c_str(), MATAIJ, MAT_FACTOR_LU, &foundtype, NULL, NULL);
-              if(foundtype)
-                  return 1L;
-          }
+    if (obj->size( ) > 0 && type->size( ) > 0) {
+      std::string o(*obj);
+      std::transform(o.begin( ), o.end( ), o.begin( ), ::toupper);
+      std::string t(*type);
+      std::transform(t.begin( ), t.end( ), t.begin( ), ::tolower);
+      if (o.compare("PC") == 0) {
+        PetscErrorCode (*pc)(PC*);
+        PetscFunctionListFind(PCList, t.c_str( ), &pc);
+        if (pc) return 1L;
+      } else if (o.compare("KSP") == 0) {
+        PetscErrorCode (*ksp)(KSP*);
+        PetscFunctionListFind(KSPList, t.c_str( ), &ksp);
+        if (ksp) return 1L;
+      } else if (o.compare("MAT") == 0) {
+        PetscErrorCode (*mat)(Mat*);
+        PetscFunctionListFind(MatList, t.c_str( ), &mat);
+        if (mat) return 1L;
+      } else if (o.compare("MATSOLVER") == 0) {
+        PetscBool foundtype;
+        MatSolverTypeGet(t.c_str( ), MATAIJ, MAT_FACTOR_LU, &foundtype, NULL, NULL);
+        if (foundtype) return 1L;
       }
-      return 0L;
+    }
+    return 0L;
   }
 
   template< class HpddmType, int C, bool D = false >
@@ -1260,47 +1189,37 @@ namespace PETSc {
       Expression A;
       Expression B;
       Expression K;
-      const OneOperator *codeA;
+      const OneOperator* codeA;
       const int c;
       static const int n_name_param = 3;
       static basicAC_F0::name_and_type name_param[];
       Expression nargs[n_name_param];
-      initCSRfromDMatrix_Op(const basicAC_F0& args, int d)
-        : A(0), B(0), K(0), codeA(nullptr), c(d) {
+      initCSRfromDMatrix_Op(const basicAC_F0& args, int d) : A(0), B(0), K(0), codeA(nullptr), c(d) {
         args.SetNameParam(n_name_param, name_param, nargs);
         A = to< DistributedCSR< HpddmType >* >(args[0]);
         B = to< DistributedCSR< HpddmType >* >(args[1]);
-        if (c == 0) K = to< Matrice_Creuse< upscaled_type<PetscScalar> >* >(args[2]);
+        if (c == 0)
+          K = to< Matrice_Creuse< upscaled_type< PetscScalar > >* >(args[2]);
         else if (c == 1) {
           const Polymorphic* op = dynamic_cast< const Polymorphic* >(args[2].LeftValue( ));
           ffassert(op);
-          codeA = op->Find("(", ArrayOfaType(atype< KN< upscaled_type<PetscScalar> >* >( ), false));
+          codeA = op->Find("(", ArrayOfaType(atype< KN< upscaled_type< PetscScalar > >* >( ), false));
         }
       }
 
       AnyType operator( )(Stack stack) const;
       operator aType( ) const { return atype< DistributedCSR< HpddmType >* >( ); }
     };
-    E_F0* code(const basicAC_F0& args) const {
-      return new initCSRfromDMatrix_Op(args, c);
-    }
+    E_F0* code(const basicAC_F0& args) const { return new initCSRfromDMatrix_Op(args, c); }
     initCSRfromDMatrix( )
-      : OneOperator(
-          atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
-          atype< DistributedCSR< HpddmType >* >( ), atype< typename std::conditional<C == 0, Matrice_Creuse< upscaled_type<PetscScalar> >*, Polymorphic*>::type >( )),
+      : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
+                    atype< typename std::conditional< C == 0, Matrice_Creuse< upscaled_type< PetscScalar > >*, Polymorphic* >::type >( )),
         c(C) {}
-    initCSRfromDMatrix(int)
-      : OneOperator(
-          atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
-          atype< DistributedCSR< HpddmType >* >( )),
-        c(2) {}
+    initCSRfromDMatrix(int) : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( )), c(2) {}
   };
   template< class HpddmType, int C, bool D >
-  basicAC_F0::name_and_type
-    initCSRfromDMatrix< HpddmType, C, D >::initCSRfromDMatrix_Op::name_param[] = {
-      {C == 1 ? "transpose" : "clean", C == 1 ? &typeid(Polymorphic*) : &typeid(bool)},
-      {"symmetric", &typeid(bool)},
-      {"restriction", &typeid(Matrice_Creuse< double >*)}};
+  basicAC_F0::name_and_type initCSRfromDMatrix< HpddmType, C, D >::initCSRfromDMatrix_Op::name_param[] = {
+    {C == 1 ? "transpose" : "clean", C == 1 ? &typeid(Polymorphic*) : &typeid(bool)}, {"symmetric", &typeid(bool)}, {"restriction", &typeid(Matrice_Creuse< double >*)}};
 
   template< class HpddmType, int D >
   class initRectangularCSRfromDMatrix : public OneOperator {
@@ -1312,54 +1231,42 @@ namespace PETSc {
       Expression B;
       Expression C;
       Expression K;
-      const OneOperator *codeA;
+      const OneOperator* codeA;
       const int c;
       static const int n_name_param = 2;
       static basicAC_F0::name_and_type name_param[];
       Expression nargs[n_name_param];
-      initRectangularCSRfromDMatrix_Op(const basicAC_F0& args, int d)
-        : A(0), B(0), C(0), K(0), codeA(nullptr), c(d) {
+      initRectangularCSRfromDMatrix_Op(const basicAC_F0& args, int d) : A(0), B(0), C(0), K(0), codeA(nullptr), c(d) {
         args.SetNameParam(n_name_param, name_param, nargs);
         A = to< DistributedCSR< HpddmType >* >(args[0]);
         B = to< DistributedCSR< HpddmType >* >(args[1]);
         C = to< DistributedCSR< HpddmType >* >(args[2]);
-        if (c == 0 || c == 3) K = to< Matrice_Creuse< upscaled_type<PetscScalar> >* >(args[3]);
+        if (c == 0 || c == 3) K = to< Matrice_Creuse< upscaled_type< PetscScalar > >* >(args[3]);
         if (c == 2) {
           const Polymorphic* op = dynamic_cast< const Polymorphic* >(args[3].LeftValue( ));
           ffassert(op);
-          codeA = op->Find("(", ArrayOfaType(atype< KN< upscaled_type<PetscScalar> >* >( ), false));
+          codeA = op->Find("(", ArrayOfaType(atype< KN< upscaled_type< PetscScalar > >* >( ), false));
         }
       }
 
       AnyType operator( )(Stack stack) const;
       operator aType( ) const { return c != 3 ? atype< DistributedCSR< HpddmType >* >( ) : atype< long >( ); }
     };
-    E_F0* code(const basicAC_F0& args) const {
-      return new initRectangularCSRfromDMatrix_Op(args, c);
-    }
+    E_F0* code(const basicAC_F0& args) const { return new initRectangularCSRfromDMatrix_Op(args, c); }
     initRectangularCSRfromDMatrix( )
-      : OneOperator(
-          atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
-          atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
-          atype< typename std::conditional<D == 0, Matrice_Creuse< upscaled_type<PetscScalar> >*, Polymorphic* >::type >( )),
+      : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
+                    atype< typename std::conditional< D == 0, Matrice_Creuse< upscaled_type< PetscScalar > >*, Polymorphic* >::type >( )),
         c(D ? 2 : 0) {}
     initRectangularCSRfromDMatrix(int)
-      : OneOperator(
-          atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
-          atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( )),
-        c(1) {}
+      : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( )), c(1) {}
     initRectangularCSRfromDMatrix(int, int)
-      : OneOperator(
-          atype< long >( ), atype< DistributedCSR< HpddmType >* >( ),
-          atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
-          atype< Matrice_Creuse< upscaled_type<PetscScalar> >* >( )),
+      : OneOperator(atype< long >( ), atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
+                    atype< Matrice_Creuse< upscaled_type< PetscScalar > >* >( )),
         c(3) {}
   };
   template< class HpddmType, int D >
-  basicAC_F0::name_and_type
-    initRectangularCSRfromDMatrix< HpddmType, D >::initRectangularCSRfromDMatrix_Op::name_param[] = {
-      {D == 1 ? "transpose" : "clean", D == 1 ? &typeid(Polymorphic*) : &typeid(bool)},
-      {"numbering", &typeid(KN<upscaled_type<PetscScalar>>*)}};
+  basicAC_F0::name_and_type initRectangularCSRfromDMatrix< HpddmType, D >::initRectangularCSRfromDMatrix_Op::name_param[] = {
+    {D == 1 ? "transpose" : "clean", D == 1 ? &typeid(Polymorphic*) : &typeid(bool)}, {"numbering", &typeid(KN< upscaled_type< PetscScalar > >*)}};
 
 #if !defined(PETSC_USE_REAL_SINGLE)
   template< class HpddmType >
@@ -1371,34 +1278,19 @@ namespace PETSc {
     static const int n_name_param = 6;
     static basicAC_F0::name_and_type name_param[];
     Expression nargs[n_name_param];
-    initCSRfromMatrix_Op(const basicAC_F0& args, Expression param1, Expression param2,
-                         Expression param3)
-      : A(param1), K(param2), size(param3) {
-      args.SetNameParam(n_name_param, name_param, nargs);
-    }
+    initCSRfromMatrix_Op(const basicAC_F0& args, Expression param1, Expression param2, Expression param3) : A(param1), K(param2), size(param3) { args.SetNameParam(n_name_param, name_param, nargs); }
 
     AnyType operator( )(Stack stack) const;
   };
   template< class HpddmType >
   basicAC_F0::name_and_type initCSRfromMatrix_Op< HpddmType >::name_param[] = {
-    {"communicator", &typeid(pcommworld)},
-    {"bs", &typeid(long)},
-    {"symmetric", &typeid(bool)},
-    {"clean", &typeid(bool)},
-    {"bsr", &typeid(bool)},
-    {"prune", &typeid(bool)}};
+    {"communicator", &typeid(pcommworld)}, {"bs", &typeid(long)}, {"symmetric", &typeid(bool)}, {"clean", &typeid(bool)}, {"bsr", &typeid(bool)}, {"prune", &typeid(bool)}};
   template< class HpddmType >
   class initCSRfromMatrix : public OneOperator {
    public:
-    initCSRfromMatrix( )
-      : OneOperator(atype< DistributedCSR< HpddmType >* >( ),
-                    atype< DistributedCSR< HpddmType >* >( ),
-                    atype< Matrice_Creuse< PetscScalar >* >( ), atype< KN< long >* >( )) {}
+    initCSRfromMatrix( ) : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< Matrice_Creuse< PetscScalar >* >( ), atype< KN< long >* >( )) {}
 
-    E_F0* code(const basicAC_F0& args) const {
-      return new initCSRfromMatrix_Op< HpddmType >(args, t[0]->CastTo(args[0]),
-                                                   t[1]->CastTo(args[1]), t[2]->CastTo(args[2]));
-    }
+    E_F0* code(const basicAC_F0& args) const { return new initCSRfromMatrix_Op< HpddmType >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2])); }
   };
   template< class HpddmType >
   AnyType initCSRfromMatrix_Op< HpddmType >::operator( )(Stack stack) const {
@@ -1418,8 +1310,7 @@ namespace PETSc {
       ffassert(ptSize->n >= 3 + mK->n);
       ptA->_first = ptSize->operator( )(0);
       ptA->_last = ptSize->operator( )(1);
-      MatSetSizes(ptA->_petsc, mK->n * (bsr ? bs : 1), mK->n * (bsr ? bs : 1),
-                  ptSize->operator( )(2) * (bsr ? bs : 1), ptSize->operator( )(2) * (bsr ? bs : 1));
+      MatSetSizes(ptA->_petsc, mK->n * (bsr ? bs : 1), mK->n * (bsr ? bs : 1), ptSize->operator( )(2) * (bsr ? bs : 1), ptSize->operator( )(2) * (bsr ? bs : 1));
       if (prune) {
         ffassert(0);
       }
@@ -1429,8 +1320,7 @@ namespace PETSc {
       ptA->_first = 0;
       ptA->_last = mK->n;
       ptA->_num = nullptr;
-      MatSetSizes(ptA->_petsc, mK->n * (bsr ? bs : 1), mK->n * (bsr ? bs : 1),
-                  mK->n * (bsr ? bs : 1), mK->n * (bsr ? bs : 1));
+      MatSetSizes(ptA->_petsc, mK->n * (bsr ? bs : 1), mK->n * (bsr ? bs : 1), mK->n * (bsr ? bs : 1), mK->n * (bsr ? bs : 1));
       if (prune) {
         ffassert(0);
       }
@@ -1440,23 +1330,16 @@ namespace PETSc {
     MatSetType(ptA->_petsc, bsr ? MATBAIJ : MATAIJ);
     mK->CSR( );
     if (bsr) {
-      MatSeqBAIJSetPreallocationCSR(ptA->_petsc, bs, reinterpret_cast< PetscInt* >(mK->p),
-                                    reinterpret_cast< PetscInt* >(mK->j), mK->aij);
-      MatMPIBAIJSetPreallocationCSR(ptA->_petsc, bs, reinterpret_cast< PetscInt* >(mK->p),
-                                    reinterpret_cast< PetscInt* >(mK->j), mK->aij);
-    }
-    else {
-      MatSeqAIJSetPreallocationCSR(ptA->_petsc, reinterpret_cast< PetscInt* >(mK->p),
-                                   reinterpret_cast< PetscInt* >(mK->j), mK->aij);
-      MatMPIAIJSetPreallocationCSR(ptA->_petsc, reinterpret_cast< PetscInt* >(mK->p),
-                                   reinterpret_cast< PetscInt* >(mK->j), mK->aij);
+      MatSeqBAIJSetPreallocationCSR(ptA->_petsc, bs, reinterpret_cast< PetscInt* >(mK->p), reinterpret_cast< PetscInt* >(mK->j), mK->aij);
+      MatMPIBAIJSetPreallocationCSR(ptA->_petsc, bs, reinterpret_cast< PetscInt* >(mK->p), reinterpret_cast< PetscInt* >(mK->j), mK->aij);
+    } else {
+      MatSeqAIJSetPreallocationCSR(ptA->_petsc, reinterpret_cast< PetscInt* >(mK->p), reinterpret_cast< PetscInt* >(mK->j), mK->aij);
+      MatMPIAIJSetPreallocationCSR(ptA->_petsc, reinterpret_cast< PetscInt* >(mK->p), reinterpret_cast< PetscInt* >(mK->j), mK->aij);
     }
     if (prune) {
       ffassert(0);
     }
-    MatSetOption(
-      ptA->_petsc, MAT_SYMMETRIC,
-      nargs[2] && GetAny< bool >((*nargs[2])(stack)) ? PETSC_TRUE : PETSC_FALSE);
+    MatSetOption(ptA->_petsc, MAT_SYMMETRIC, nargs[2] && GetAny< bool >((*nargs[2])(stack)) ? PETSC_TRUE : PETSC_FALSE);
     if (clean) ptK->destroy( );
     if (prune) {
       ffassert(0);
@@ -1471,32 +1354,19 @@ namespace PETSc {
     static const int n_name_param = 5;
     static basicAC_F0::name_and_type name_param[];
     Expression nargs[n_name_param];
-    initCSRfromArray_Op(const basicAC_F0& args, Expression param1, Expression param2)
-      : A(param1), K(param2) {
-      args.SetNameParam(n_name_param, name_param, nargs);
-    }
+    initCSRfromArray_Op(const basicAC_F0& args, Expression param1, Expression param2) : A(param1), K(param2) { args.SetNameParam(n_name_param, name_param, nargs); }
 
     AnyType operator( )(Stack stack) const;
   };
   template< class HpddmType >
   basicAC_F0::name_and_type initCSRfromArray_Op< HpddmType >::name_param[] = {
-    {"columns", &typeid(KN< long >*)},
-    {"communicator", &typeid(pcommworld)},
-    {"bs", &typeid(long)},
-    {"symmetric", &typeid(bool)},
-    {"clean", &typeid(bool)}};
+    {"columns", &typeid(KN< long >*)}, {"communicator", &typeid(pcommworld)}, {"bs", &typeid(long)}, {"symmetric", &typeid(bool)}, {"clean", &typeid(bool)}};
   template< class HpddmType >
   class initCSRfromArray : public OneOperator {
    public:
-    initCSRfromArray( )
-      : OneOperator(atype< DistributedCSR< HpddmType >* >( ),
-                    atype< DistributedCSR< HpddmType >* >( ),
-                    atype< KN< Matrice_Creuse< PetscScalar > >* >( )) {}
+    initCSRfromArray( ) : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< KN< Matrice_Creuse< PetscScalar > >* >( )) {}
 
-    E_F0* code(const basicAC_F0& args) const {
-      return new initCSRfromArray_Op< HpddmType >(args, t[0]->CastTo(args[0]),
-                                                  t[1]->CastTo(args[1]));
-    }
+    E_F0* code(const basicAC_F0& args) const { return new initCSRfromArray_Op< HpddmType >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1])); }
   };
   template< class HpddmType >
   AnyType initCSRfromArray_Op< HpddmType >::operator( )(Stack stack) const {
@@ -1504,8 +1374,7 @@ namespace PETSc {
     int size;
     MPI_Comm_size(comm, &size);
     DistributedCSR< HpddmType >* ptA = GetAny< DistributedCSR< HpddmType >* >((*A)(stack));
-    KN< Matrice_Creuse< PetscScalar > >* ptK =
-      GetAny< KN< Matrice_Creuse< PetscScalar > >* >((*K)(stack));
+    KN< Matrice_Creuse< PetscScalar > >* ptK = GetAny< KN< Matrice_Creuse< PetscScalar > >* >((*K)(stack));
     KN< long >* ptJ = nargs[0] ? GetAny< KN< long >* >((*nargs[0])(stack)) : nullptr;
     if (!ptJ || ptJ->n == ptK->n) {
       double timing = MPI_Wtime( );
@@ -1520,10 +1389,7 @@ namespace PETSc {
       MPI_Comm_rank(comm, &rank);
       int* dims = new int[size]( );
       std::vector< std::pair< int, int > >::const_iterator it =
-        std::lower_bound(v.cbegin( ), v.cend( ), std::make_pair(rank, 0),
-                         [](const std::pair< int, int >& lhs, const std::pair< int, int >& rhs) {
-                           return lhs.first < rhs.first;
-                         });
+        std::lower_bound(v.cbegin( ), v.cend( ), std::make_pair(rank, 0), [](const std::pair< int, int >& lhs, const std::pair< int, int >& rhs) { return lhs.first < rhs.first; });
       int n = 0;
       if (!ptJ) {
         dims[rank] = ptK->operator[](mpisize / ptK->n > 1 ? 0 : rank).M( );
@@ -1541,8 +1407,7 @@ namespace PETSc {
       for (int i = 0; i < n + 1; ++i) {
         ia[i] = 0;
         for (int k = 0; k < size; ++k) {
-          MatriceMorse< PetscScalar >* mA =
-            static_cast< MatriceMorse< PetscScalar >* >(&(*(ptK->operator[](k)).A));
+          MatriceMorse< PetscScalar >* mA = static_cast< MatriceMorse< PetscScalar >* >(&(*(ptK->operator[](k)).A));
           mA->CSR( );
           if (i < mA->n + 1) ia[i] += mA->p[i];
         }
@@ -1554,18 +1419,14 @@ namespace PETSc {
       for (int i = 0; i < n; ++i) {
         int backup = offset;
         for (int k = 0; k < size; ++k) {
-          MatriceMorse< PetscScalar >* mA = static_cast< MatriceMorse< PetscScalar >* >(
-            &(*(ptK->operator[](ptJ ? v[k].second : k)).A));
+          MatriceMorse< PetscScalar >* mA = static_cast< MatriceMorse< PetscScalar >* >(&(*(ptK->operator[](ptJ ? v[k].second : k)).A));
           mA->CSR( );
           if (i < mA->n) {
             int j = mA->p[i];
-            for (; j < mA->p[i + 1] && mA->j[j] < dims[ptJ ? v[k].first : k]; ++j)
-              ja[nnz + j - mA->p[i]] = mA->j[j] + offset;
+            for (; j < mA->p[i + 1] && mA->j[j] < dims[ptJ ? v[k].first : k]; ++j) ja[nnz + j - mA->p[i]] = mA->j[j] + offset;
             std::copy_n(mA->aij + mA->p[i], j - mA->p[i], c + nnz);
             nnz += j - mA->p[i];
-            if (k < (ptJ ? v.size( ) : size) - 1)
-              offset +=
-                (ptJ ? std::accumulate(dims + v[k].first, dims + v[k + 1].first, 0) : dims[k]);
+            if (k < (ptJ ? v.size( ) : size) - 1) offset += (ptJ ? std::accumulate(dims + v[k].first, dims + v[k + 1].first, 0) : dims[k]);
           }
         }
         offset = backup;
@@ -1579,8 +1440,7 @@ namespace PETSc {
         if (!ptJ && (size / ptK->n > 1))
           MatSetSizes(ptA->_petsc, n, n, PETSC_DECIDE, PETSC_DECIDE);
         else
-          MatSetSizes(ptA->_petsc, n, ptK->operator[](ptJ ? it->second : rank).M( ), PETSC_DECIDE,
-                      PETSC_DECIDE);
+          MatSetSizes(ptA->_petsc, n, ptK->operator[](ptJ ? it->second : rank).M( ), PETSC_DECIDE, PETSC_DECIDE);
       }
       ptA->_first = 0;
       ptA->_last = n;
@@ -1589,8 +1449,7 @@ namespace PETSc {
         int* lg = nullptr;
         PetscScalar* a = nullptr;
         for (int k = 0; k < size; ++k) {
-          MatriceMorse< PetscScalar >* mA = static_cast< MatriceMorse< PetscScalar >* >(
-            &(*(ptK->operator[](ptJ ? v[k].second : k)).A));
+          MatriceMorse< PetscScalar >* mA = static_cast< MatriceMorse< PetscScalar >* >(&(*(ptK->operator[](ptJ ? v[k].second : k)).A));
           if (k == 0) {
             mA->CSR( );
             cl = mA->j;
@@ -1607,14 +1466,11 @@ namespace PETSc {
       MatSetType(ptA->_petsc, MATAIJ);
       MatSeqAIJSetPreallocationCSR(ptA->_petsc, ia, ja, c);
       MatMPIAIJSetPreallocationCSR(ptA->_petsc, ia, ja, c);
-      MatSetOption(
-        ptA->_petsc, MAT_SYMMETRIC,
-        nargs[3] && GetAny< bool >((*nargs[3])(stack)) ? PETSC_TRUE : PETSC_FALSE);
+      MatSetOption(ptA->_petsc, MAT_SYMMETRIC, nargs[3] && GetAny< bool >((*nargs[3])(stack)) ? PETSC_TRUE : PETSC_FALSE);
       delete[] ia;
       delete[] ja;
       delete[] c;
-      if (verbosity > 0 && mpirank == 0)
-        cout << " --- global CSR created (in " << MPI_Wtime( ) - timing << ")" << endl;
+      if (verbosity > 0 && mpirank == 0) cout << " --- global CSR created (in " << MPI_Wtime( ) - timing << ")" << endl;
       timing = MPI_Wtime( );
     }
     return ptA;
@@ -1641,16 +1497,13 @@ namespace PETSc {
         if (c == 1 || c == 3 || c == 4)
           K = to< long >(args[1]);
         else if (c == 5)
-          K = to< KNM<Dmat>* >(args[1]);
+          K = to< KNM< Dmat >* >(args[1]);
         else
-          K = to< Matrice_Creuse< upscaled_type<PetscScalar> >* >(args[1]);
+          K = to< Matrice_Creuse< upscaled_type< PetscScalar > >* >(args[1]);
         if (c == 0 || c == 1) {
           R = to< KN< KN< long > >* >(args[2]);
-          D = to< KN< typename std::conditional<
-            std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value, double, long >::type >* >(
-            args[3]);
-        }
-        else if (c == 4)
+          D = to< KN< typename std::conditional< std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value, double, long >::type >* >(args[3]);
+        } else if (c == 4)
           R = to< long >(args[2]);
       }
 
@@ -1659,47 +1512,25 @@ namespace PETSc {
     };
     E_F0* code(const basicAC_F0& args) const { return new E_initCSR(args, c); }
     initCSR( )
-      : OneOperator(
-          atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
-          atype< Matrice_Creuse< upscaled_type<PetscScalar> >* >( ), atype< KN< KN< long > >* >( ),
-          atype< KN<
-            typename std::conditional< std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value,
-                                       double, long >::type >* >( )),
+      : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< Matrice_Creuse< upscaled_type< PetscScalar > >* >( ), atype< KN< KN< long > >* >( ),
+                    atype< KN< typename std::conditional< std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value, double, long >::type >* >( )),
         c(0) {}
     initCSR(int)
-      : OneOperator(
-          atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
-          atype< long >( ), atype< KN< KN< long > >* >( ),
-          atype< KN<
-            typename std::conditional< std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value,
-                                       double, long >::type >* >( )),
+      : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< long >( ), atype< KN< KN< long > >* >( ),
+                    atype< KN< typename std::conditional< std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value, double, long >::type >* >( )),
         c(1) {}
-    initCSR(int, int)
-      : OneOperator(atype< DistributedCSR< HpddmType >* >( ),
-                    atype< DistributedCSR< HpddmType >* >( ),
-                    atype< Matrice_Creuse< upscaled_type<PetscScalar> >* >( )),
-        c(2) {}
-    initCSR(int, int, int)
-      : OneOperator(atype< DistributedCSR< HpddmType >* >( ),
-                    atype< DistributedCSR< HpddmType >* >( ), atype< long >( )),
-        c(3) {}
-    initCSR(int, int, int, int)
-      : OneOperator(atype< DistributedCSR< HpddmType >* >( ),
-                    atype< DistributedCSR< HpddmType >* >( ), atype< long >( ), atype< long >( )),
-        c(4) {}
-    initCSR(int, int, int, int, int)
-      : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ),
-                    atype< KNM<DistributedCSR< HpddmType >>* >( )),
-        c(5) {}
+    initCSR(int, int) : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< Matrice_Creuse< upscaled_type< PetscScalar > >* >( )), c(2) {}
+    initCSR(int, int, int) : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< long >( )), c(3) {}
+    initCSR(int, int, int, int) : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< long >( ), atype< long >( )), c(4) {}
+    initCSR(int, int, int, int, int) : OneOperator(atype< DistributedCSR< HpddmType >* >( ), atype< DistributedCSR< HpddmType >* >( ), atype< KNM< DistributedCSR< HpddmType > >* >( )), c(5) {}
   };
   template< class HpddmType, bool C >
-  basicAC_F0::name_and_type initCSR< HpddmType, C >::E_initCSR::name_param[] = {
-    {"communicator", &typeid(pcommworld)},
-    {"bs", &typeid(long)},
-    {"clean", &typeid(bool)},
-    {"symmetric", &typeid(bool)},
-    {"restriction", &typeid(Matrice_Creuse< double >*)},
-    {"level", &typeid(long)}};
+  basicAC_F0::name_and_type initCSR< HpddmType, C >::E_initCSR::name_param[] = {{"communicator", &typeid(pcommworld)},
+                                                                                {"bs", &typeid(long)},
+                                                                                {"clean", &typeid(bool)},
+                                                                                {"symmetric", &typeid(bool)},
+                                                                                {"restriction", &typeid(Matrice_Creuse< double >*)},
+                                                                                {"level", &typeid(long)}};
   template< class HpddmType, bool C >
   AnyType initCSR< HpddmType, C >::E_initCSR::operator( )(Stack stack) const {
     DistributedCSR< HpddmType >* ptA = GetAny< DistributedCSR< HpddmType >* >((*A)(stack));
@@ -1707,12 +1538,12 @@ namespace PETSc {
       MPI_Comm comm1 = MPI_COMM_NULL, comm2 = MPI_COMM_NULL;
       KNM< Dmat >* pt = GetAny< KNM< Dmat >* >((*K)(stack));
       ffassert(pt);
-      Mat* array = new Mat[pt->N() * pt->M()]();
-      for (int i = 0; i < pt->N(); ++i) {
-        for (int j = 0; j < pt->M(); ++j) {
-          if (pt->operator()(i, j)._petsc) {
-            array[i * pt->M() + j] = pt->operator()(i, j)._petsc;
-            PetscObjectGetComm((PetscObject)array[i * pt->M() + j], &comm2);
+      Mat* array = new Mat[pt->N( ) * pt->M( )]( );
+      for (int i = 0; i < pt->N( ); ++i) {
+        for (int j = 0; j < pt->M( ); ++j) {
+          if (pt->operator( )(i, j)._petsc) {
+            array[i * pt->M( ) + j] = pt->operator( )(i, j)._petsc;
+            PetscObjectGetComm((PetscObject)array[i * pt->M( ) + j], &comm2);
           }
           if (comm1 != MPI_COMM_NULL) {
             int flag;
@@ -1722,27 +1553,20 @@ namespace PETSc {
           comm1 = comm2;
         }
       }
-      MatCreateNest(comm1, pt->N(), NULL, pt->M(), NULL, array, &ptA->_petsc);
-      delete [] array;
-    }
-    else {
+      MatCreateNest(comm1, pt->N( ), NULL, pt->M( ), NULL, array, &ptA->_petsc);
+      delete[] array;
+    } else {
       KN< KN< long > >* ptR = (c == 0 || c == 1 ? GetAny< KN< KN< long > >* >((*R)(stack)) : nullptr);
-      KN< typename std::conditional< std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value,
-                                     double, long >::type >* ptD =
-        (c == 0 || c == 1
-           ? GetAny< KN< typename std::conditional<
-               std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value, double, long >::type >* >(
-               (*D)(stack))
-           : nullptr), *empty = nullptr;
+      KN< typename std::conditional< std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value, double, long >::type >
+        *ptD = (c == 0 || c == 1 ? GetAny< KN< typename std::conditional< std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value, double, long >::type >* >((*D)(stack)) : nullptr),
+       *empty = nullptr;
       PetscInt bs = nargs[1] ? GetAny< long >((*nargs[1])(stack)) : 1;
       int dof = 0;
-      MatriceMorse< upscaled_type<PetscScalar> >* mA = nullptr;
+      MatriceMorse< upscaled_type< PetscScalar > >* mA = nullptr;
       if (c == 0 || c == 2) {
-        mA = static_cast< MatriceMorse< upscaled_type<PetscScalar> >* >(
-          &(*GetAny< Matrice_Creuse< upscaled_type<PetscScalar> >* >((*K)(stack))->A));
+        mA = static_cast< MatriceMorse< upscaled_type< PetscScalar > >* >(&(*GetAny< Matrice_Creuse< upscaled_type< PetscScalar > >* >((*K)(stack))->A));
         if (c == 2) ffassert(mA);
-      }
-      else
+      } else
         dof = GetAny< long >((*K)(stack));
       MPI_Comm* comm = nargs[0] ? (MPI_Comm*)GetAny< pcommworld >((*nargs[0])(stack)) : 0;
       if ((c == 2 && mA->n != mA->m) || c == 4) {
@@ -1751,8 +1575,7 @@ namespace PETSc {
         if (c != 4) {
           ptA->_last = mA->n;
           ptA->_clast = mA->m;
-        }
-        else {
+        } else {
           ptA->_last = dof;
           ptA->_clast = GetAny< long >((*R)(stack));
         }
@@ -1773,9 +1596,8 @@ namespace PETSc {
         ptA->_clast += cbegin;
         if (c != 4) {
           ff_HPDDM_MatrixCSR< PetscScalar > dA(mA);
-          if(cbegin)
-            for(int i = 0; i < dA.HPDDM_nnz; ++i)
-              dA.HPDDM_ja[i] += cbegin;
+          if (cbegin)
+            for (int i = 0; i < dA.HPDDM_nnz; ++i) dA.HPDDM_ja[i] += cbegin;
 #if defined(PETSC_USE_64BIT_INDICES)
           PetscInt* ia = new PetscInt[dA.HPDDM_n + 1];
           std::copy_n(dA.HPDDM_ia, dA.HPDDM_n + 1, ia);
@@ -1792,12 +1614,10 @@ namespace PETSc {
           MatSeqAIJSetPreallocationCSR(ptA->_petsc, dA.HPDDM_ia, dA.HPDDM_ja, dA.HPDDM_a);
           MatMPIAIJSetPreallocationCSR(ptA->_petsc, dA.HPDDM_ia, dA.HPDDM_ja, dA.HPDDM_a);
 #endif
-          if(cbegin)
-            for(int i = 0; i < dA.HPDDM_nnz; ++i)
-              dA.HPDDM_ja[i] -= cbegin;
+          if (cbegin)
+            for (int i = 0; i < dA.HPDDM_nnz; ++i) dA.HPDDM_ja[i] -= cbegin;
         }
-      }
-      else {
+      } else {
         ptA->_A = new HpddmType;
         if ((ptR || c == 2 || c == 3) && (mA || (c != 0 && c != 2))) {
           HPDDM::MatrixCSR< PetscScalar >* dA;
@@ -1805,22 +1625,16 @@ namespace PETSc {
             dA = new_HPDDM_MatrixCSR< PetscScalar >(mA);
           else
             dA = new HPDDM::MatrixCSR< PetscScalar >(dof, dof, 0, nullptr, nullptr, nullptr, false);
-          Matrice_Creuse< double >* pList =
-            nargs[4] ? GetAny< Matrice_Creuse< double >* >((*nargs[4])(stack)) : 0;
+          Matrice_Creuse< double >* pList = nargs[4] ? GetAny< Matrice_Creuse< double >* >((*nargs[4])(stack)) : 0;
           HPDDM::MatrixCSR< void >* dL = nullptr;
           int level = nargs[5] ? std::abs(GetAny< long >((*nargs[5])(stack))) : 0;
-          KN_< KN< long > > sub((c == 0 || c == 1) && ptR->n > 0 && ptR->operator[](0).n > 0
-                                  ? (*ptR)(FromTo(1 + level * ptR->operator[](0).n,
-                                                  1 + (level + 1) * ptR->operator[](0).n - 1))
-                                  : KN< KN< long > >( ));
-          if (std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value && pList &&
-              (mA || (c != 0 && c != 2))) {
+          KN_< KN< long > > sub((c == 0 || c == 1) && ptR->n > 0 && ptR->operator[](0).n > 0 ? (*ptR)(FromTo(1 + level * ptR->operator[](0).n, 1 + (level + 1) * ptR->operator[](0).n - 1))
+                                                                                             : KN< KN< long > >( ));
+          if (std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value && pList && (mA || (c != 0 && c != 2))) {
             int n = 0;
             ptA->_exchange = new HPDDM::template Subdomain< PetscScalar >*[2]( );
             ptA->_exchange[0] = new HPDDM::template Subdomain< PetscScalar >( );
-            ptA->_exchange[0]->initialize(
-              dA, STL< long >((c == 0 || c == 1) && ptR->n > 0 ? ptR->operator[](0) : KN< long >( )),
-              sub, comm);
+            ptA->_exchange[0]->initialize(dA, STL< long >((c == 0 || c == 1) && ptR->n > 0 ? ptR->operator[](0) : KN< long >( )), sub, comm);
             ptA->_exchange[0]->setBuffer( );
             if (pList->A) {
               MatriceMorse< double >* mList = static_cast< MatriceMorse< double >* >(&*(pList->A));
@@ -1829,25 +1643,21 @@ namespace PETSc {
               ffassert(mList->m == (mA ? mA->n : dof));
               n = mList->n;
               dL = new HPDDM::MatrixCSR< void >(n, mA ? mA->n : dof, n, mList->p, mList->j, false);
-              ptA->_D = new KN<PetscReal>(n);
+              ptA->_D = new KN< PetscReal >(n);
               for (int i = 0; i < n; ++i) ptA->_D->operator[](i) = ptD->operator[](mList->j[i]);
             } else {
               dL = new HPDDM::MatrixCSR< void >(0, mA ? mA->n : dof, 0, nullptr, nullptr, false);
-              empty = new KN< typename std::conditional< std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value,
-                                       double, long >::type >(0);
+              empty = new KN< typename std::conditional< std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value, double, long >::type >(0);
             }
           }
-          ptA->_A->HPDDM::template Subdomain< PetscScalar >::initialize(
-            dA, STL< long >((c == 0 || c == 1) && ptR->n > 0 ? ptR->operator[](0) : KN< long >( )), sub,
-            comm, dL);
+          ptA->_A->HPDDM::template Subdomain< PetscScalar >::initialize(dA, STL< long >((c == 0 || c == 1) && ptR->n > 0 ? ptR->operator[](0) : KN< long >( )), sub, comm, dL);
           delete dL;
           ptA->_num = new PetscInt[ptA->_A->getMatrix( )->HPDDM_n];
           if (!C && (c == 2 || c == 3)) {
-              long long global;
-              ptA->_A->distributedNumbering(ptA->_num, ptA->_first, ptA->_last, global);
+            long long global;
+            ptA->_A->distributedNumbering(ptA->_num, ptA->_first, ptA->_last, global);
           }
-          initPETScStructure<C>(ptA, bs,
-            nargs[3] && GetAny< bool >((*nargs[3])(stack)) ? PETSC_TRUE : PETSC_FALSE, empty ? empty : ptD);
+          initPETScStructure< C >(ptA, bs, nargs[3] && GetAny< bool >((*nargs[3])(stack)) ? PETSC_TRUE : PETSC_FALSE, empty ? empty : ptD);
           delete empty;
           if (!std::is_same< HpddmType, HpSchwarz< PetscScalar > >::value) {
             mA->p = ptA->_A->getMatrix( )->HPDDM_ia;
@@ -1932,8 +1742,8 @@ namespace PETSc {
           } else if (atype< PetscScalar >( )->CastingFrom(r)) {
             e_M[i][j] = to< PetscScalar >(c_M);
             t_M[i][j] = 7;
-          } else if (atype< std::pair<Dmat*, Dmat*>* >( )->CastingFrom(r)) {
-            e_M[i][j] = to< std::pair<Dmat*, Dmat*>* >(c_M);
+          } else if (atype< std::pair< Dmat*, Dmat* >* >( )->CastingFrom(r)) {
+            e_M[i][j] = to< std::pair< Dmat*, Dmat* >* >(c_M);
             t_M[i][j] = 8;
           } else
             CompileError("Unsupported type in submatrix");
@@ -1950,13 +1760,11 @@ namespace PETSc {
         delete[] t_M;
       }
     }
-    static ArrayOfaType typeargs( ) {
-      return ArrayOfaType(atype< Result >( ), atype< E_Array >( ));
-    }
+    static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< Result >( ), atype< E_Array >( )); }
     static E_F0* f(const basicAC_F0& args) { return new initCSRfromBlockMatrix(args, 0); }
     AnyType operator( )(Stack s) const {
-      Dmat** exchange = new Dmat*[N * M]();
-      Mat* a = new Mat[N * M]();
+      Dmat** exchange = new Dmat*[N * M]( );
+      Mat* a = new Mat[N * M]( );
       MPI_Comm comm1 = MPI_COMM_NULL, comm2 = MPI_COMM_NULL;
       for (int i = 0; i < N; ++i) {
         for (int j = 0; j < M; ++j) {
@@ -1999,14 +1807,16 @@ namespace PETSc {
             } else if (t == 9 || t == 10) {
               if (!a[i * M + j]) {
                 KNM< PetscScalar >* x;
-                if (t == 9) x = GetAny< KNM< PetscScalar >* >(e_ij);
-                else x = GetAny< Transpose< KNM< PetscScalar >* > >(e_ij);
+                if (t == 9)
+                  x = GetAny< KNM< PetscScalar >* >(e_ij);
+                else
+                  x = GetAny< Transpose< KNM< PetscScalar >* > >(e_ij);
                 PetscMPIInt rank;
                 MPI_Comm_rank(comm1 != MPI_COMM_NULL ? comm1 : PETSC_COMM_WORLD, &rank);
-                MatCreateDense(comm1 != MPI_COMM_NULL ? comm1 : PETSC_COMM_WORLD, x->N(), rank == 0 ? x->M() : 0, PETSC_DECIDE, x->M(), NULL, a + i * M + j);
+                MatCreateDense(comm1 != MPI_COMM_NULL ? comm1 : PETSC_COMM_WORLD, x->N( ), rank == 0 ? x->M( ) : 0, PETSC_DECIDE, x->M( ), NULL, a + i * M + j);
                 PetscScalar* array;
                 MatDenseGetArray(a[i * M + j], &array);
-                if (array) std::copy_n(static_cast< PetscScalar* >(*x), x->N() * x->M(), array);
+                if (array) std::copy_n(static_cast< PetscScalar* >(*x), x->N( ) * x->M( ), array);
                 MatDenseRestoreArray(a[i * M + j], &array);
                 if (t == 10) {
                   Mat C;
@@ -2020,14 +1830,15 @@ namespace PETSc {
                   if (e && ((t == 9 && u == 10) || (t == 10 && u == 9))) {
                     AnyType e_ji = (*e)(s);
                     KNM< PetscScalar >* y;
-                    if (u == 9) y = GetAny< KNM< PetscScalar >* >(e_ji);
-                    else y = GetAny< Transpose< KNM< PetscScalar >* > >(e_ji);
+                    if (u == 9)
+                      y = GetAny< KNM< PetscScalar >* >(e_ji);
+                    else
+                      y = GetAny< Transpose< KNM< PetscScalar >* > >(e_ji);
                     if (y == x) {
                       if (u == 9) {
                         MatHermitianTransposeGetMat(a[i * M + j], a + j * N + i);
                         PetscObjectReference((PetscObject)a[j * N + i]);
-                      }
-                      else
+                      } else
                         MatCreateHermitianTranspose(a[i * M + j], a + j * N + i);
                     }
                   }
@@ -2036,8 +1847,10 @@ namespace PETSc {
             } else if (t == 3 || t == 4) {
               if (!a[i * M + j]) {
                 KN< PetscScalar > x;
-                if (t == 3) x = GetAny< KN_< PetscScalar > >(e_ij);
-                else x = GetAny< Transpose< KN_< PetscScalar > > >(e_ij);
+                if (t == 3)
+                  x = GetAny< KN_< PetscScalar > >(e_ij);
+                else
+                  x = GetAny< Transpose< KN_< PetscScalar > > >(e_ij);
                 MatCreateDense(comm1 != MPI_COMM_NULL ? comm1 : PETSC_COMM_WORLD, x.n, PETSC_DECIDE, PETSC_DECIDE, 1, NULL, a + i * M + j);
                 PetscScalar* array;
                 MatDenseGetArray(a[i * M + j], &array);
@@ -2055,26 +1868,27 @@ namespace PETSc {
                   if (e && ((t == 3 && u == 4) || (t == 4 && u == 3))) {
                     AnyType e_ji = (*e)(s);
                     KN< PetscScalar > y;
-                    if (u == 3) y = GetAny< KN_< PetscScalar > >(e_ji);
-                    else y = GetAny< Transpose< KN_< PetscScalar > > >(e_ji);
+                    if (u == 3)
+                      y = GetAny< KN_< PetscScalar > >(e_ji);
+                    else
+                      y = GetAny< Transpose< KN_< PetscScalar > > >(e_ji);
                     y -= x;
-                    double norm = y.linfty();
+                    double norm = y.linfty( );
                     MPI_Allreduce(MPI_IN_PLACE, &norm, 1, MPI_DOUBLE, MPI_MAX, comm1 != MPI_COMM_NULL ? comm1 : PETSC_COMM_WORLD);
                     if (norm < 1.0E-14) {
                       if (u == 3) {
                         MatHermitianTransposeGetMat(a[i * M + j], a + j * N + i);
                         PetscObjectReference((PetscObject)a[j * N + i]);
-                      }
-                      else
+                      } else
                         MatCreateHermitianTranspose(a[i * M + j], a + j * N + i);
                     }
                   }
                 }
               }
             } else if (t == 8) {
-              std::pair<Dmat*, Dmat*>* p = GetAny<std::pair<Dmat*, Dmat*>*>(e_ij);
+              std::pair< Dmat*, Dmat* >* p = GetAny< std::pair< Dmat*, Dmat* >* >(e_ij);
               ffassert(p && p->first->_petsc && p->second->_petsc);
-              Mat mats[2] = { p->second->_petsc, p->first->_petsc };
+              Mat mats[2] = {p->second->_petsc, p->first->_petsc};
               MatCreateComposite(PetscObjectComm((PetscObject)p->first->_petsc), 2, mats, a + i * M + j);
               MatCompositeSetType(a[i * M + j], MAT_COMPOSITE_MULTIPLICATIVE);
               delete p;
@@ -2089,10 +1903,9 @@ namespace PETSc {
       MatCreateNest(comm1 != MPI_COMM_NULL ? comm1 : PETSC_COMM_WORLD, N, NULL, M, NULL, a, &sparse_mat->_petsc);
       for (int i = 0; i < N; ++i)
         for (int j = 0; j < M; ++j) {
-          if (a[i * M + j])
-            PetscObjectDereference((PetscObject)a[i * M + j]);
+          if (a[i * M + j]) PetscObjectDereference((PetscObject)a[i * M + j]);
         }
-      sparse_mat->_exchange = reinterpret_cast<HPDDM::Subdomain<PetscScalar>**>(exchange);
+      sparse_mat->_exchange = reinterpret_cast< HPDDM::Subdomain< PetscScalar >** >(exchange);
       delete[] a;
       return sparse_mat;
     }
@@ -2101,9 +1914,7 @@ namespace PETSc {
   class assignBlockMatrix : public initCSRfromBlockMatrix< HpddmType > {
    public:
     assignBlockMatrix(const basicAC_F0& args) : initCSRfromBlockMatrix< HpddmType >(args, 1) {}
-    static E_F0* f(const basicAC_F0& args) {
-      return new initCSRfromBlockMatrix< HpddmType >(args, 1);
-    }
+    static E_F0* f(const basicAC_F0& args) { return new initCSRfromBlockMatrix< HpddmType >(args, 1); }
   };
 
   template< class Type >
@@ -2138,38 +1949,33 @@ namespace PETSc {
     };
     E_F0* code(const basicAC_F0& args) const { return new setOptions_Op(args, c); }
     setOptions( ) : OneOperator(atype< long >( ), atype< Type* >( )), c(0) {}
-    setOptions(int)
-      : OneOperator(atype< long >( ), atype< KN< Dmat >* >( ),
-                    atype< KN< Matrice_Creuse< double > >* >( )),
-        c(1) {}
-    setOptions(int, int)
-      : OneOperator(atype< long >( ), atype< KN< Dmat >* >( ), atype< long >( )), c(2) {}
-    setOptions(int, int, int)
-      : OneOperator(atype< long >( ), atype< KN< Dmat >* >( ), atype< KN< Dmat >* >( )), c(3) {}
+    setOptions(int) : OneOperator(atype< long >( ), atype< KN< Dmat >* >( ), atype< KN< Matrice_Creuse< double > >* >( )), c(1) {}
+    setOptions(int, int) : OneOperator(atype< long >( ), atype< KN< Dmat >* >( ), atype< long >( )), c(2) {}
+    setOptions(int, int, int) : OneOperator(atype< long >( ), atype< KN< Dmat >* >( ), atype< KN< Dmat >* >( )), c(3) {}
   };
   template< class Type >
   basicAC_F0::name_and_type setOptions< Type >::setOptions_Op::name_param[] = {
-    {"sparams", &typeid(std::string*)},                                                           // 0
-    {"nearnullspace", &typeid(FEbaseArrayKn< upscaled_type<PetscScalar> >*)},                     // 1
-    {"fields", &typeid(KN< double >*)},                                                           // 2
-    {"names", &typeid(KN< String >*)},                                                            // 3
-    {"prefix", &typeid(std::string*)},                                                            // 4
-    {"schurPreconditioner", &typeid(KN< Matrice_Creuse< upscaled_type<PetscScalar> > >*)},        // 5
-    {"schurList", &typeid(KN< double >*)},                                                        // 6
-    {"parent", &typeid(Type*)},                                                                   // 7
-    {"nullspace", &typeid(KNM< upscaled_type<PetscScalar> >*)},                                   // 8
-    {"fieldsplit", &typeid(long)},                                                                // 9
-    {"schurComplement", &typeid(KNM< upscaled_type<PetscScalar> >*)},                             // 10
-    {"schur", &typeid(KN< Dmat >*)},                                                              // 11
-    {"aux", &typeid(Matrice_Creuse< upscaled_type<PetscScalar> >*)},                              // 12
-    {"coordinates", &typeid(KNM< double >*)},                                                     // 13
-    {"gradient", &typeid(Dmat*)},                                                                 // 14
-    {"O", &typeid(Matrice_Creuse< upscaled_type<PetscScalar> >*)},                                // 15
-    {"bs", &typeid(long)},                                                                        // 16
-    {"precon", &typeid(Polymorphic*)},                                                            // 17
-    {"setup", &typeid(bool)},                                                                     // 18
-    {"monitor", &typeid(Polymorphic*)},                                                           // 19
-    {"deflation", &typeid(FEbaseArrayKn<upscaled_type<PetscScalar>>*)}                            // 20
+    {"sparams", &typeid(std::string*)},                                                         // 0
+    {"nearnullspace", &typeid(FEbaseArrayKn< upscaled_type< PetscScalar > >*)},                 // 1
+    {"fields", &typeid(KN< double >*)},                                                         // 2
+    {"names", &typeid(KN< String >*)},                                                          // 3
+    {"prefix", &typeid(std::string*)},                                                          // 4
+    {"schurPreconditioner", &typeid(KN< Matrice_Creuse< upscaled_type< PetscScalar > > >*)},    // 5
+    {"schurList", &typeid(KN< double >*)},                                                      // 6
+    {"parent", &typeid(Type*)},                                                                 // 7
+    {"nullspace", &typeid(KNM< upscaled_type< PetscScalar > >*)},                               // 8
+    {"fieldsplit", &typeid(long)},                                                              // 9
+    {"schurComplement", &typeid(KNM< upscaled_type< PetscScalar > >*)},                         // 10
+    {"schur", &typeid(KN< Dmat >*)},                                                            // 11
+    {"aux", &typeid(Matrice_Creuse< upscaled_type< PetscScalar > >*)},                          // 12
+    {"coordinates", &typeid(KNM< double >*)},                                                   // 13
+    {"gradient", &typeid(Dmat*)},                                                               // 14
+    {"O", &typeid(Matrice_Creuse< upscaled_type< PetscScalar > >*)},                            // 15
+    {"bs", &typeid(long)},                                                                      // 16
+    {"precon", &typeid(Polymorphic*)},                                                          // 17
+    {"setup", &typeid(bool)},                                                                   // 18
+    {"monitor", &typeid(Polymorphic*)},                                                         // 19
+    {"deflation", &typeid(FEbaseArrayKn< upscaled_type< PetscScalar > >*)}                      // 20
   };
   class ShellInjection;
   template< class Type >
@@ -2215,98 +2021,86 @@ namespace PETSc {
     typename NonlinearSolver< Type >::VecF_O* ecJ;
   };
   static Mat* O;
-  PetscErrorCode CustomCreateSubMatrices(Mat,PetscInt,const IS*,const IS*,MatReuse scall,Mat *submat[]) {
+  PetscErrorCode CustomCreateSubMatrices(Mat, PetscInt, const IS*, const IS*, MatReuse scall, Mat* submat[]) {
     PetscErrorCode ierr;
 
     PetscFunctionBeginUser;
     if (scall == MAT_INITIAL_MATRIX) {
-      ierr = PetscCalloc1(1,submat);CHKERRQ(ierr);
+      ierr = PetscCalloc1(1, submat);
+      CHKERRQ(ierr);
     }
     (*submat)[0] = *O;
     PetscFunctionReturn(PETSC_SUCCESS);
   }
-  template< class T, typename std::enable_if< std::is_same< T, KN< PetscScalar > >::value || std::is_same< T, KN< long > >::value >::type* =
-                       nullptr >
+  template< class T, typename std::enable_if< std::is_same< T, KN< PetscScalar > >::value || std::is_same< T, KN< long > >::value >::type* = nullptr >
   void resize(T* v, int n, int m) {
     v->resize(n);
   }
-  template< class T, typename std::enable_if< std::is_same< T, KNM< PetscScalar > >::value || std::is_same< T, KNM< long > >::value >::type* =
-                       nullptr >
+  template< class T, typename std::enable_if< std::is_same< T, KNM< PetscScalar > >::value || std::is_same< T, KNM< long > >::value >::type* = nullptr >
   void resize(T* v, int n, int m) {
     v->resize(n, m);
   }
-  template< class T, typename std::enable_if<
-                       !std::is_same< T, KN< PetscScalar > >::value && !std::is_same< T, KNM< PetscScalar > >::value &&
-                       !std::is_same< T, KN< long > >::value && !std::is_same< T, KNM< long > >::value>::type* = nullptr >
+  template< class T, typename std::enable_if< !std::is_same< T, KN< PetscScalar > >::value && !std::is_same< T, KNM< PetscScalar > >::value && !std::is_same< T, KN< long > >::value &&
+                                              !std::is_same< T, KNM< long > >::value >::type* = nullptr >
   void resize(T* v, int n, int m) {}
-  template< class T, typename std::enable_if< std::is_same< T, KN< PetscScalar > >::value || std::is_same< T, KN< long > >::value >::type* =
-                       nullptr >
+  template< class T, typename std::enable_if< std::is_same< T, KN< PetscScalar > >::value || std::is_same< T, KN< long > >::value >::type* = nullptr >
   void init_KN_or_KNM(T* v, T* w) {
     v->init(w->n);
   }
-  template< class T, typename std::enable_if< std::is_same< T, KNM< PetscScalar > >::value || std::is_same< T, KNM< long > >::value >::type* =
-                       nullptr >
+  template< class T, typename std::enable_if< std::is_same< T, KNM< PetscScalar > >::value || std::is_same< T, KNM< long > >::value >::type* = nullptr >
   void init_KN_or_KNM(T* v, T* w) {
-    v->init(w->N(), w->M());
+    v->init(w->N( ), w->M( ));
   }
   template< class T, class U >
-  void changeNumbering_func(PetscInt* const num, PetscInt first, PetscInt last,
-                            PetscInt m, PetscInt n, PetscInt bs, T* ptIn, U* ptOut, bool inverse) {
+  void changeNumbering_func(PetscInt* const num, PetscInt first, PetscInt last, PetscInt m, PetscInt n, PetscInt bs, T* ptIn, U* ptOut, bool inverse) {
     PetscScalar* out;
     if (!inverse) {
-      resize(ptOut, m ? m : n, ptIn->M());
-      out = ptOut->operator PetscScalar*();
+      resize(ptOut, m ? m : n, ptIn->M( ));
+      out = ptOut->operator PetscScalar*( );
       if (last - first) {
-        for(int i = 0; i < ptIn->M(); ++i) {
-          HPDDM::Subdomain< PetscScalar >::template distributedVec< 0 >(
-            num, first, last, ptIn->operator PetscScalar*() + i * ptIn->N(), out, static_cast<PetscInt>(ptIn->N() / bs), bs);
+        for (int i = 0; i < ptIn->M( ); ++i) {
+          HPDDM::Subdomain< PetscScalar >::template distributedVec< 0 >(num, first, last, ptIn->operator PetscScalar*( ) + i * ptIn->N( ), out, static_cast< PetscInt >(ptIn->N( ) / bs), bs);
           out += last - first;
         }
-      }
-      else
-        std::copy_n(ptIn->operator PetscScalar*(), ptIn->N() * ptOut->M(), out);
+      } else
+        std::copy_n(ptIn->operator PetscScalar*( ), ptIn->N( ) * ptOut->M( ), out);
     } else {
-      resize(ptIn, n, ptOut->M());
-      if(ptIn->N())
-          *ptIn = PetscScalar( );
-      out = ptOut->operator PetscScalar*();
+      resize(ptIn, n, ptOut->M( ));
+      if (ptIn->N( )) *ptIn = PetscScalar( );
+      out = ptOut->operator PetscScalar*( );
       if (num) {
-        for(int i = 0; i < ptIn->M(); ++i) {
-          HPDDM::Subdomain< PetscScalar >::template distributedVec< 1 >(
-            num, first, last, ptIn->operator PetscScalar*() + i * ptIn->N(), out, static_cast<PetscInt>(ptIn->N() / bs), bs);
+        for (int i = 0; i < ptIn->M( ); ++i) {
+          HPDDM::Subdomain< PetscScalar >::template distributedVec< 1 >(num, first, last, ptIn->operator PetscScalar*( ) + i * ptIn->N( ), out, static_cast< PetscInt >(ptIn->N( ) / bs), bs);
           out += last - first;
         }
-      }
-      else
-        std::copy_n(out, ptIn->N() * ptOut->M(), ptIn->operator PetscScalar*());
+      } else
+        std::copy_n(out, ptIn->N( ) * ptOut->M( ), ptIn->operator PetscScalar*( ));
     }
   }
-  template< bool T, class K, class U, typename std::enable_if< std::is_same< K, upscaled_type<PetscScalar> >::value && std::is_same< U, upscaled_type<U>>::value >::type* = nullptr >
-  void MatMult(MatriceMorse<K>* const& A, KN_<U>& in, KN_<U>& out) {
+  template< bool T, class K, class U, typename std::enable_if< std::is_same< K, upscaled_type< PetscScalar > >::value && std::is_same< U, upscaled_type< U > >::value >::type* = nullptr >
+  void MatMult(MatriceMorse< K >* const& A, KN_< U >& in, KN_< U >& out) {
     A->addMatMul(in, out, T, in.step, out.step);
   }
-  template< bool T, class K, class U, typename std::enable_if< !std::is_same< K, upscaled_type<PetscScalar> >::value && std::is_same< U, upscaled_type<U>>::value >::type* = nullptr >
-  void MatMult(MatriceMorse<K>* const& A, KN_<U>& in, KN_<U>& out) {
-    upscaled_type<PetscScalar>* pc = in;
-    double* pr = reinterpret_cast<double*>(pc);
-    KN_< K > realIn(pr + 0, in.N(), 2 * in.step);
-    KN_< K > imagIn(pr + 1, in.N(), 2 * in.step);
+  template< bool T, class K, class U, typename std::enable_if< !std::is_same< K, upscaled_type< PetscScalar > >::value && std::is_same< U, upscaled_type< U > >::value >::type* = nullptr >
+  void MatMult(MatriceMorse< K >* const& A, KN_< U >& in, KN_< U >& out) {
+    upscaled_type< PetscScalar >* pc = in;
+    double* pr = reinterpret_cast< double* >(pc);
+    KN_< K > realIn(pr + 0, in.N( ), 2 * in.step);
+    KN_< K > imagIn(pr + 1, in.N( ), 2 * in.step);
     pc = out;
-    pr = reinterpret_cast<double*>(pc);
-    KN_< K > realOut(pr + 0, out.N(), 2 * out.step);
-    KN_< K > imagOut(pr + 1, out.N(), 2 * out.step);
+    pr = reinterpret_cast< double* >(pc);
+    KN_< K > realOut(pr + 0, out.N( ), 2 * out.step);
+    KN_< K > imagOut(pr + 1, out.N( ), 2 * out.step);
     A->addMatMul(realIn, realOut, T, 2 * in.step, 2 * out.step);
     A->addMatMul(imagIn, imagOut, T, 2 * in.step, 2 * out.step);
   }
-  template< bool T, class K, class U, typename std::enable_if< !std::is_same< U, upscaled_type<U>>::value >::type* = nullptr >
-  void MatMult(MatriceMorse<K>* const& A, KN_<U>& in, KN_<U>& out) {
-    KN< upscaled_type<PetscScalar> > inUp(in.N());
-    KN< upscaled_type<PetscScalar> > outUp(out.N());
-    for(int j = 0; j < in.N(); ++j)
-        inUp[j] = in[j];
-    MatMult<T>(A, inUp, outUp);
-    for(int j = 0; j < out.N(); ++j)
-        out[j] = outUp[j];
+  template< bool T, class K, class U, typename std::enable_if< !std::is_same< U, upscaled_type< U > >::value >::type* = nullptr >
+  void MatMult(MatriceMorse< K >* const& A, KN_< U >& in, KN_< U >& out) {
+    KN< upscaled_type< PetscScalar > > inUp(in.N( ));
+    KN< upscaled_type< PetscScalar > > outUp(out.N( ));
+    for (int j = 0; j < in.N( ); ++j) inUp[j] = in[j];
+    MatMult< T >(A, inUp, outUp);
+    for (int j = 0; j < out.N( ); ++j) out[j] = outUp[j];
   }
   template< bool T >
   static PetscErrorCode ShellInjectionOp(Mat A, Vec x, Vec y) {
@@ -2316,67 +2110,73 @@ namespace PETSc {
     PetscErrorCode ierr;
 
     PetscFunctionBeginUser;
-    ierr = MatShellGetContext(A, &user);CHKERRQ(ierr);
+    ierr = MatShellGetContext(A, &user);
+    CHKERRQ(ierr);
     MatriceMorse< double >* mP = user->P->A ? static_cast< MatriceMorse< double >* >(&(*user->P->A)) : nullptr;
     if (mP) {
-      ierr = VecGetArrayRead(x, &in);CHKERRQ(ierr);
-      ierr = VecGetArray(y, &out);CHKERRQ(ierr);
+      ierr = VecGetArrayRead(x, &in);
+      CHKERRQ(ierr);
+      ierr = VecGetArray(y, &out);
+      CHKERRQ(ierr);
       if (!T) {
         PetscInt mFine, nCoarse;
         MatGetLocalSize(A, &mFine, nullptr);
         MatGetLocalSize(A, nullptr, &nCoarse);
         KN< PetscScalar > coarse(user->C->_A->getDof( ));
         KN_< PetscScalar > coarseIn(const_cast< PetscScalar* >(in), nCoarse);
-        changeNumbering_func(user->C->_num, user->C->_first, user->C->_last, nCoarse,
-                             user->C->_A->getDof(), 1, &coarse, &coarseIn, true);
+        changeNumbering_func(user->C->_num, user->C->_first, user->C->_last, nCoarse, user->C->_A->getDof( ), 1, &coarse, &coarseIn, true);
         KN< PetscScalar > fine(user->f->_A->getDof( ));
         fine = PetscScalar( );
         user->C->_A->exchange(coarse);
-        MatMult<false>(mP, coarse, fine);
+        MatMult< false >(mP, coarse, fine);
         KN_< PetscScalar > fineOut(out, mFine);
         fineOut = PetscScalar( );
-        changeNumbering_func(user->f->_num, user->f->_first, user->f->_last, mFine,
-                             user->f->_A->getDof(), 1, &fine, &fineOut, false);
+        changeNumbering_func(user->f->_num, user->f->_first, user->f->_last, mFine, user->f->_A->getDof( ), 1, &fine, &fineOut, false);
       } else {
         PetscInt nFine, mCoarse;
         MatGetLocalSize(A, nullptr, &nFine);
         MatGetLocalSize(A, &mCoarse, nullptr);
         KN< PetscScalar > fine(user->f->_A->getDof( ));
         KN_< PetscScalar > fineIn(const_cast< PetscScalar* >(in), nFine);
-        changeNumbering_func(user->f->_num, user->f->_first, user->f->_last, nFine,
-                             user->f->_A->getDof(), 1, &fine, &fineIn, true);
+        changeNumbering_func(user->f->_num, user->f->_first, user->f->_last, nFine, user->f->_A->getDof( ), 1, &fine, &fineIn, true);
         KN< PetscScalar > coarse(user->C->_A->getDof( ));
         coarse = PetscScalar( );
         user->f->_A->exchange(fine);
-        MatMult<true>(mP, fine, coarse);
+        MatMult< true >(mP, fine, coarse);
         KN_< PetscScalar > coarseOut(out, mCoarse);
-        changeNumbering_func(user->C->_num, user->C->_first, user->C->_last, mCoarse,
-                             user->C->_A->getDof(), 1, &coarse, &coarseOut, false);
+        changeNumbering_func(user->C->_num, user->C->_first, user->C->_last, mCoarse, user->C->_A->getDof( ), 1, &coarse, &coarseOut, false);
       }
-      ierr = VecRestoreArray(y, &out);CHKERRQ(ierr);
-      ierr = VecRestoreArrayRead(x, &in);CHKERRQ(ierr);
-    } else VecCopy(x, y);
+      ierr = VecRestoreArray(y, &out);
+      CHKERRQ(ierr);
+      ierr = VecRestoreArrayRead(x, &in);
+      CHKERRQ(ierr);
+    } else
+      VecCopy(x, y);
     PetscFunctionReturn(PETSC_SUCCESS);
   }
-  template< class Type, typename std::enable_if<!std::is_same<Type, ShellInjection>::value>::type* = nullptr  >
+  template< class Type, typename std::enable_if< !std::is_same< Type, ShellInjection >::value >::type* = nullptr >
   static PetscErrorCode ShellDestroy(Mat A) {
     User< Type > user;
     PetscErrorCode ierr;
 
     PetscFunctionBeginUser;
-    ierr = MatShellGetContext(A, &user);CHKERRQ(ierr);
+    ierr = MatShellGetContext(A, &user);
+    CHKERRQ(ierr);
     delete user->op;
-    ierr = PetscFree(user);CHKERRQ(ierr);
+    ierr = PetscFree(user);
+    CHKERRQ(ierr);
     PetscFunctionReturn(PETSC_SUCCESS);
   }
-  template< class Type, typename std::enable_if<std::is_same<Type, ShellInjection>::value>::type* = nullptr  >
+  template< class Type, typename std::enable_if< std::is_same< Type, ShellInjection >::value >::type* = nullptr >
   static PetscErrorCode ShellDestroy(Mat A) {
     User< Type > user;
     PetscErrorCode ierr;
 
     PetscFunctionBeginUser;
-    ierr = MatShellGetContext(A, &user);CHKERRQ(ierr);
-    ierr = PetscFree(user);CHKERRQ(ierr);
+    ierr = MatShellGetContext(A, &user);
+    CHKERRQ(ierr);
+    ierr = PetscFree(user);
+    CHKERRQ(ierr);
     PetscFunctionReturn(PETSC_SUCCESS);
   }
   template< class Type >
@@ -2385,9 +2185,11 @@ namespace PETSc {
     PetscErrorCode ierr;
 
     PetscFunctionBeginUser;
-    ierr = PCShellGetContext(pc, (void**)&user);CHKERRQ(ierr);
+    ierr = PCShellGetContext(pc, (void**)&user);
+    CHKERRQ(ierr);
     delete user->op;
-    ierr = PetscFree(user);CHKERRQ(ierr);
+    ierr = PetscFree(user);
+    CHKERRQ(ierr);
     PetscFunctionReturn(PETSC_SUCCESS);
   }
   template< class Type >
@@ -2397,11 +2199,11 @@ namespace PETSc {
     PetscFunctionReturn(PETSC_SUCCESS);
   }
   struct WrapperSubKSP {
-    IS  is;
-    KSP *ksp;
+    IS is;
+    KSP* ksp;
   };
   static PetscErrorCode WrapperApply(PC pc, Vec in, Vec out) {
-    WrapperSubKSP *ctx;
+    WrapperSubKSP* ctx;
     PetscFunctionBeginUser;
     VecCopy(in, out);
     PCShellGetContext(pc, (void**)&ctx);
@@ -2411,7 +2213,7 @@ namespace PETSc {
     PetscFunctionReturn(PETSC_SUCCESS);
   }
   static PetscErrorCode WrapperDestroy(PC pc) {
-    WrapperSubKSP *ctx;
+    WrapperSubKSP* ctx;
     PetscFunctionBeginUser;
     PCShellGetContext(pc, (void**)&ctx);
     ISDestroy(&ctx->is);
@@ -2419,7 +2221,7 @@ namespace PETSc {
     PetscFunctionReturn(PETSC_SUCCESS);
   }
   static PetscErrorCode WrapperView(PC pc, PetscViewer viewer) {
-    WrapperSubKSP *ctx;
+    WrapperSubKSP* ctx;
     PetscFunctionBeginUser;
     PCShellGetContext(pc, (void**)&ctx);
     KSPView(*ctx->ksp, viewer);
@@ -2430,8 +2232,7 @@ namespace PETSc {
   template< class Type >
   PetscErrorCode Monitor(KSP ksp, PetscInt it, PetscReal rnorm, void* ctx) {
     PetscFunctionBeginUser;
-    typename LinearSolver< Type >::MonF_O* mat =
-      reinterpret_cast< typename LinearSolver< Type >::MonF_O* >(ctx);
+    typename LinearSolver< Type >::MonF_O* mat = reinterpret_cast< typename LinearSolver< Type >::MonF_O* >(ctx);
     mat->apply(it, rnorm);
     PetscFunctionReturn(PETSC_SUCCESS);
   }
@@ -2450,8 +2251,7 @@ namespace PETSc {
       }
       ptA = reinterpret_cast< Type* >(&tabA->operator[](level));
       level = tabA->N( ) - level - 1;
-    }
-    else
+    } else
       ptA = GetAny< Type* >((*A)(stack));
     ptParent = nargs[7] ? GetAny< Type* >((*nargs[7])(stack)) : 0;
     if (ptParent && ptParent->_ksp) {
@@ -2483,22 +2283,19 @@ namespace PETSc {
           PCShellSetView(subpc, WrapperView);
           KSPSetSkipPCSetFromOptions(subksp[0], PETSC_TRUE);
           PetscInt* idx;
-          PetscMalloc1(ptA->_A->getDof(), &idx);
-          std::map<int, int> map;
-          ffassert(ptA->_A->getDof() == ptParent->_A->getDof());
-          for(int i = 0; i < ptA->_A->getDof(); ++i)
-              map[ptParent->_num[i]] = i;
+          PetscMalloc1(ptA->_A->getDof( ), &idx);
+          std::map< int, int > map;
+          ffassert(ptA->_A->getDof( ) == ptParent->_A->getDof( ));
+          for (int i = 0; i < ptA->_A->getDof( ); ++i) map[ptParent->_num[i]] = i;
           int i = 0;
-          for(const std::pair<const int, int>& v : map)
-              idx[i++] = v.second;
+          for (const std::pair< const int, int >& v : map) idx[i++] = v.second;
           IS perm;
-          ISCreateGeneral(PETSC_COMM_SELF, ptA->_A->getDof(), idx, PETSC_OWN_POINTER, &perm);
+          ISCreateGeneral(PETSC_COMM_SELF, ptA->_A->getDof( ), idx, PETSC_OWN_POINTER, &perm);
           ISInvertPermutation(perm, PETSC_DECIDE, &wrapper->is);
           ISDestroy(&perm);
           wrapper->ksp = &ptA->_ksp;
           PetscBool assembled = PETSC_FALSE;
-          if (ptA->_petsc)
-            MatAssembled(ptA->_petsc, &assembled);
+          if (ptA->_petsc) MatAssembled(ptA->_petsc, &assembled);
           if (!assembled) {
             Mat A;
             MatType type;
@@ -2506,16 +2303,13 @@ namespace PETSc {
             MatGetType(A, &type);
             PetscBool convert;
             PetscStrcmp(type, MATSEQSBAIJ, &convert);
-            if(convert)
-                MatConvert(A, MATSEQAIJ, MAT_INPLACE_MATRIX, &A);
+            if (convert) MatConvert(A, MATSEQAIJ, MAT_INPLACE_MATRIX, &A);
             MatDestroy(&ptA->_petsc);
             MatPermute(A, wrapper->is, wrapper->is, &ptA->_petsc);
-            if(convert)
-                MatConvert(ptA->_petsc, MATSBAIJ, MAT_INPLACE_MATRIX, &ptA->_petsc);
+            if (convert) MatConvert(ptA->_petsc, MATSBAIJ, MAT_INPLACE_MATRIX, &ptA->_petsc);
           }
         }
-      }
-      else {
+      } else {
         PCFieldSplitGetSubKSP(pc, &n, &subksp);
         Mat** mat;
         PetscInt M, N;
@@ -2528,8 +2322,7 @@ namespace PETSc {
         if (type == PC_COMPOSITE_SCHUR) {
           PCFieldSplitSchurPreType type;
           PCFieldSplitGetSchurPre(pc, &type, NULL);
-          if (type == PC_FIELDSPLIT_SCHUR_PRE_SELF)
-            keep = true;
+          if (type == PC_FIELDSPLIT_SCHUR_PRE_SELF) keep = true;
         }
 #endif
         for (int i = 0; i < M; ++i) {
@@ -2537,8 +2330,7 @@ namespace PETSc {
             KSPDestroy(&ptA->_ksp);
             ptA->_ksp = subksp[i];
             PetscObjectReference((PetscObject)subksp[i]);
-            if (!keep)
-              KSPSetOperators(subksp[i], ptA->_petsc, ptA->_petsc);
+            if (!keep) KSPSetOperators(subksp[i], ptA->_petsc, ptA->_petsc);
             break;
           }
         }
@@ -2547,15 +2339,14 @@ namespace PETSc {
     }
     if (nargs[0]) {
       std::string* options = GetAny< std::string* >((*nargs[0])(stack));
-      PetscOptionsInsertString(NULL, options->c_str());
+      PetscOptionsInsertString(NULL, options->c_str( ));
     }
     long FS = nargs[9] ? GetAny< long >((*nargs[9])(stack)) : -1;
     KSP ksp = nullptr;
     if (ptA && ptA->_petsc) {
       {
         long bs = nargs[16] ? GetAny< long >((*nargs[16])(stack)) : -1;
-        if(bs >= 1)
-            MatSetBlockSize(ptA->_petsc, bs);
+        if (bs >= 1) MatSetBlockSize(ptA->_petsc, bs);
       }
       PetscBool assembled;
       MatAssembled(ptA->_petsc, &assembled);
@@ -2563,8 +2354,7 @@ namespace PETSc {
         KSPCreate(PetscObjectComm((PetscObject)ptA->_petsc), &ptA->_ksp);
         KSPSetOperators(ptA->_ksp, ptA->_petsc, ptA->_petsc);
       }
-      if (nargs[4] && c != 2)
-        KSPSetOptionsPrefix(ptA->_ksp, GetAny< std::string* >((*nargs[4])(stack))->c_str( ));
+      if (nargs[4] && c != 2) KSPSetOptionsPrefix(ptA->_ksp, GetAny< std::string* >((*nargs[4])(stack))->c_str( ));
       if (c == 1 || c == 3) {
         KN< Matrice_Creuse< double > >* mP = (c == 1 ? GetAny< KN< Matrice_Creuse< double > >* >((*P)(stack)) : nullptr);
         KN< Dmat >* mD = (c == 3 ? GetAny< KN< Dmat >* >((*P)(stack)) : nullptr);
@@ -2583,31 +2373,29 @@ namespace PETSc {
         for (int i = 0; i < level; ++i) {
           KSP smoother;
           PCMGGetSmoother(pc, level - i - 1, &smoother);
-          if (c != 3 || tabA->N( ) > 1)
-            KSPSetOperators(smoother, tabA->operator[](i)._petsc,
-                            tabA->operator[](i)._petsc);
+          if (c != 3 || tabA->N( ) > 1) KSPSetOperators(smoother, tabA->operator[](i)._petsc, tabA->operator[](i)._petsc);
           if (i < level - 1) {
             if (c == 1) {
-                User< ShellInjection > user = nullptr;
-                PetscNew(&user);
-                user->P = &mP->operator[](i);
-                user->f = &tabA->operator[](i);
-                user->C = &tabA->operator[](i + 1);
-                Mat P;
-                PetscInt mFine, MFine, mCoarse, MCoarse;
-                MatGetLocalSize(tabA->operator[](i)._petsc, &mFine, nullptr);
-                MatGetSize(tabA->operator[](i)._petsc, &MFine, nullptr);
-                MatGetLocalSize(tabA->operator[](i + 1)._petsc, &mCoarse, nullptr);
-                MatGetSize(tabA->operator[](i + 1)._petsc, &MCoarse, nullptr);
-                MatCreateShell(PetscObjectComm((PetscObject)tabA->operator[](i + 1)._petsc), mFine, mCoarse, MFine, MCoarse, user, &P);
-                MatShellSetOperation(P, MATOP_MULT, (PetscErrorCodeFn *)ShellInjectionOp< false >);
-                MatShellSetOperation(P, MATOP_MULT_TRANSPOSE, (PetscErrorCodeFn *)ShellInjectionOp< true >);
-                MatShellSetOperation(P, MATOP_DESTROY, (PetscErrorCodeFn *)ShellDestroy< ShellInjection >);
-                PCMGSetInterpolation(pc, level - i - 1, P);
-                MatDestroy(&P);
+              User< ShellInjection > user = nullptr;
+              PetscNew(&user);
+              user->P = &mP->operator[](i);
+              user->f = &tabA->operator[](i);
+              user->C = &tabA->operator[](i + 1);
+              Mat P;
+              PetscInt mFine, MFine, mCoarse, MCoarse;
+              MatGetLocalSize(tabA->operator[](i)._petsc, &mFine, nullptr);
+              MatGetSize(tabA->operator[](i)._petsc, &MFine, nullptr);
+              MatGetLocalSize(tabA->operator[](i + 1)._petsc, &mCoarse, nullptr);
+              MatGetSize(tabA->operator[](i + 1)._petsc, &MCoarse, nullptr);
+              MatCreateShell(PetscObjectComm((PetscObject)tabA->operator[](i + 1)._petsc), mFine, mCoarse, MFine, MCoarse, user, &P);
+              MatShellSetOperation(P, MATOP_MULT, (PetscErrorCodeFn*)ShellInjectionOp< false >);
+              MatShellSetOperation(P, MATOP_MULT_TRANSPOSE, (PetscErrorCodeFn*)ShellInjectionOp< true >);
+              MatShellSetOperation(P, MATOP_DESTROY, (PetscErrorCodeFn*)ShellDestroy< ShellInjection >);
+              PCMGSetInterpolation(pc, level - i - 1, P);
+              MatDestroy(&P);
             } else {
-                PCMGSetInterpolation(pc, level - i - 1, mD->operator[](i)._petsc);
-                MatDestroy(&(mD->operator[](i)._petsc));
+              PCMGSetInterpolation(pc, level - i - 1, mD->operator[](i)._petsc);
+              MatDestroy(&(mD->operator[](i)._petsc));
             }
           }
         }
@@ -2624,8 +2412,10 @@ namespace PETSc {
           PetscInt nsplits;
           KSP* subksp;
           PCFieldSplitGetSubKSP(pc, &nsplits, &subksp);
-          if (FS < nsplits) ksp = subksp[FS];
-          else ffassert(0);
+          if (FS < nsplits)
+            ksp = subksp[FS];
+          else
+            ffassert(0);
           PetscFree(subksp);
         }
         KSPGetPC(ksp, &pc);
@@ -2637,8 +2427,7 @@ namespace PETSc {
         if (isFieldSplit) {
           KN< double >* fields = nargs[2] ? GetAny< KN< double >* >((*nargs[2])(stack)) : 0;
           KN< String >* names = nargs[3] ? GetAny< KN< String >* >((*nargs[3])(stack)) : 0;
-          KN< Matrice_Creuse< upscaled_type<PetscScalar> > >* mS =
-            nargs[5] ? GetAny< KN< Matrice_Creuse< upscaled_type<PetscScalar> > >* >((*nargs[5])(stack)) : 0;
+          KN< Matrice_Creuse< upscaled_type< PetscScalar > > >* mS = nargs[5] ? GetAny< KN< Matrice_Creuse< upscaled_type< PetscScalar > > >* >((*nargs[5])(stack)) : 0;
           KN< double >* pL = nargs[6] ? GetAny< KN< double >* >((*nargs[6])(stack)) : 0;
           KN< Dmat >* mdS = nargs[11] ? GetAny< KN< Dmat >* >((*nargs[11])(stack)) : 0;
           if (mdS)
@@ -2646,15 +2435,13 @@ namespace PETSc {
           else
             setFieldSplitPC(ptA, ksp, fields, names, mS, pL);
         }
-      }
-      else ksp = ptA->_ksp;
+      } else
+        ksp = ptA->_ksp;
       KSPSetFromOptions(ksp);
       if (c != 1) {
         if (std::is_same< Type, Dmat >::value) {
-          FEbaseArrayKn< upscaled_type<PetscScalar> >* ptNS =
-            nargs[1] ? GetAny< FEbaseArrayKn< upscaled_type<PetscScalar> >* >((*nargs[1])(stack)) : 0;
-          KNM< upscaled_type<PetscScalar> >* ptPETScNS =
-            nargs[8] ? GetAny< KNM< upscaled_type<PetscScalar> >* >((*nargs[8])(stack)) : 0;
+          FEbaseArrayKn< upscaled_type< PetscScalar > >* ptNS = nargs[1] ? GetAny< FEbaseArrayKn< upscaled_type< PetscScalar > >* >((*nargs[1])(stack)) : 0;
+          KNM< upscaled_type< PetscScalar > >* ptPETScNS = nargs[8] ? GetAny< KNM< upscaled_type< PetscScalar > >* >((*nargs[8])(stack)) : 0;
           int dim = ptNS ? ptNS->N : 0;
           int dimPETSc = ptPETScNS ? ptPETScNS->M( ) : 0;
           if (dim || dimPETSc) {
@@ -2676,15 +2463,12 @@ namespace PETSc {
               for (unsigned short i = 0; i < dim; ++i) {
                 PetscScalar* x;
                 VecGetArray(ns[i], &x);
-                upscaled_type<PetscScalar>* get = *ptNS->get(i);
-                PetscScalar* base = reinterpret_cast<PetscScalar*>(get);
-                if(!std::is_same<upscaled_type<PetscReal>, PetscReal>::value) {
-                    for(int j = 0; j < ptNS->get(i)->n; ++j)
-                        base[j] = get[j];
+                upscaled_type< PetscScalar >* get = *ptNS->get(i);
+                PetscScalar* base = reinterpret_cast< PetscScalar* >(get);
+                if (!std::is_same< upscaled_type< PetscReal >, PetscReal >::value) {
+                  for (int j = 0; j < ptNS->get(i)->n; ++j) base[j] = get[j];
                 }
-                HPDDM::Subdomain< PetscScalar >::template distributedVec< 0 >(
-                  ptA->_num, ptA->_first, ptA->_last, base,
-                  x, static_cast<PetscInt>(ptNS->get(i)->n));
+                HPDDM::Subdomain< PetscScalar >::template distributedVec< 0 >(ptA->_num, ptA->_first, ptA->_last, base, x, static_cast< PetscInt >(ptNS->get(i)->n));
                 VecRestoreArray(ns[i], &x);
               }
             PetscScalar* dots = new PetscScalar[std::max(dim, dimPETSc)];
@@ -2699,8 +2483,10 @@ namespace PETSc {
             delete[] dots;
             MatNullSpace sp;
             MatNullSpaceCreate(PetscObjectComm((PetscObject)ptA->_petsc), PETSC_FALSE, std::max(dim, dimPETSc), ns, &sp);
-            if (dim) MatSetNearNullSpace(ptA->_petsc, sp);
-            else MatSetNullSpace(ptA->_petsc, sp);
+            if (dim)
+              MatSetNearNullSpace(ptA->_petsc, sp);
+            else
+              MatSetNullSpace(ptA->_petsc, sp);
             MatNullSpaceDestroy(&sp);
             VecDestroyVecs(std::max(dim, dimPETSc), &ns);
           }
@@ -2709,10 +2495,10 @@ namespace PETSc {
           PCType type;
           PCGetType(pc, &type);
           PetscBool isType;
-          KNM< upscaled_type<PetscReal> >* coordinates =
-            nargs[13] ? GetAny< KNM< upscaled_type<PetscReal> >* >((*nargs[13])(stack)) : nullptr;
+          KNM< upscaled_type< PetscReal > >* coordinates = nargs[13] ? GetAny< KNM< upscaled_type< PetscReal > >* >((*nargs[13])(stack)) : nullptr;
           Dmat* G = nargs[14] ? GetAny< Dmat* >((*nargs[14])(stack)) : nullptr;
-          if (coordinates && std::is_same<PetscReal, upscaled_type<PetscReal>>::value) PCSetCoordinates(pc, coordinates->N( ), coordinates->M( ), reinterpret_cast<PetscReal*>(coordinates->operator double*()));
+          if (coordinates && std::is_same< PetscReal, upscaled_type< PetscReal > >::value)
+            PCSetCoordinates(pc, coordinates->N( ), coordinates->M( ), reinterpret_cast< PetscReal* >(coordinates->operator double*( )));
 #if defined(PETSC_HAVE_HYPRE)
           if (G) {
             PetscStrcmp(type, PCHYPRE, &isType);
@@ -2721,99 +2507,86 @@ namespace PETSc {
 #endif
           if (assembled && ptA->_A && ptA->_num) {
             PetscInt* idx;
-            PetscMalloc1(ptA->_A->getDof(), &idx);
-            std::copy_n(ptA->_num, ptA->_A->getDof(), idx);
+            PetscMalloc1(ptA->_A->getDof( ), &idx);
+            std::copy_n(ptA->_num, ptA->_A->getDof( ), idx);
             IS is;
-            ISCreateGeneral(PETSC_COMM_SELF, ptA->_A->getDof(), idx, PETSC_OWN_POINTER,
-                            &is);
+            ISCreateGeneral(PETSC_COMM_SELF, ptA->_A->getDof( ), idx, PETSC_OWN_POINTER, &is);
 #if defined(PETSC_HAVE_HPDDM) && defined(PETSC_USE_SHARED_LIBRARIES)
             PetscStrcmp(type, PCHPDDM, &isType);
             const HPDDM::MatrixCSR< PetscScalar >* const A = ptA->_A->getMatrix( );
             if (isType) {
-              if(nargs[20]) {
-                  Mat Z;
-                  FEbaseArrayKn<upscaled_type<PetscScalar>>* deflation = GetAny<FEbaseArrayKn<upscaled_type<PetscScalar>>*>((*nargs[20])(stack));
-                  MatCreateSeqDense(PETSC_COMM_SELF, ptA->_A->getDof(), deflation->N, NULL, &Z);
-                  PetscScalar* data;
-                  MatDenseGetArrayWrite(Z, &data);
-                  for(int i = 0; i < deflation->N; ++i)
-                    std::copy_n(&(*deflation->get(i))[0], deflation->get(0)->n, data + i * deflation->get(0)->n);
-                  MatDenseRestoreArrayWrite(Z, &data);
-                  PCHPDDMSetDeflationMat(pc, is, Z);
-                  MatDestroy(&Z);
-              }
-              else if(A) {
+              if (nargs[20]) {
+                Mat Z;
+                FEbaseArrayKn< upscaled_type< PetscScalar > >* deflation = GetAny< FEbaseArrayKn< upscaled_type< PetscScalar > >* >((*nargs[20])(stack));
+                MatCreateSeqDense(PETSC_COMM_SELF, ptA->_A->getDof( ), deflation->N, NULL, &Z);
+                PetscScalar* data;
+                MatDenseGetArrayWrite(Z, &data);
+                for (int i = 0; i < deflation->N; ++i) std::copy_n(&(*deflation->get(i))[0], deflation->get(0)->n, data + i * deflation->get(0)->n);
+                MatDenseRestoreArrayWrite(Z, &data);
+                PCHPDDMSetDeflationMat(pc, is, Z);
+                MatDestroy(&Z);
+              } else if (A) {
                 if (!A->HPDDM_ia) {
-                  Matrice_Creuse< upscaled_type<PetscScalar> >* ptK =
-                    nargs[15] ? GetAny< Matrice_Creuse< upscaled_type<PetscScalar> >* >((*nargs[15])(stack)) : nullptr;
+                  Matrice_Creuse< upscaled_type< PetscScalar > >* ptK = nargs[15] ? GetAny< Matrice_Creuse< upscaled_type< PetscScalar > >* >((*nargs[15])(stack)) : nullptr;
                   Mat aux = nullptr;
                   HPDDM::MatrixCSR< PetscScalar >* B = nullptr;
                   if (ptK && ptK->A) {
-                    MatriceMorse< upscaled_type<PetscScalar> >* mA =
-                      static_cast< MatriceMorse< upscaled_type<PetscScalar> >* >(&(*ptK->A));
+                    MatriceMorse< upscaled_type< PetscScalar > >* mA = static_cast< MatriceMorse< upscaled_type< PetscScalar > >* >(&(*ptK->A));
                     B = new_HPDDM_MatrixCSR< PetscScalar >(mA);
                     aux = ff_to_PETSc(B);
-                  }
-                  else {
-                      MatCreate(PETSC_COMM_SELF, &aux);
-                      MatSetSizes(aux, 0, 0, 0, 0);
-                      MatSetType(aux, MATSEQAIJ);
-                      MatAssemblyBegin(aux, MAT_FINAL_ASSEMBLY);
-                      MatAssemblyEnd(aux, MAT_FINAL_ASSEMBLY);
+                  } else {
+                    MatCreate(PETSC_COMM_SELF, &aux);
+                    MatSetSizes(aux, 0, 0, 0, 0);
+                    MatSetType(aux, MATSEQAIJ);
+                    MatAssemblyBegin(aux, MAT_FINAL_ASSEMBLY);
+                    MatAssemblyEnd(aux, MAT_FINAL_ASSEMBLY);
                   }
                   if (aux) {
                     Mat N;
                     PetscObjectQuery((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject*)&N);
                     if (!A->HPDDM_sym && ptA->_petsc) {
-                        PetscInt bs;
-                        MatGetBlockSize(ptA->_petsc, &bs);
-                        if (bs > 1) {
-                            if (!N)
-                                ISSetBlockSize(is, bs);
-                            MatSetBlockSize(aux, bs);
-                        }
+                      PetscInt bs;
+                      MatGetBlockSize(ptA->_petsc, &bs);
+                      if (bs > 1) {
+                        if (!N) ISSetBlockSize(is, bs);
+                        MatSetBlockSize(aux, bs);
+                      }
                     }
-                    if(!N) {
-                        PCHPDDMSetAuxiliaryMat(pc, is, aux, NULL, NULL);
-                        PCSetFromOptions(pc);
-                        MatDestroy(&aux);
-                    }
-                    else {
-                        PetscObjectCompose((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject)aux);
-                        PCHPDDMSetAuxiliaryMat(pc, NULL, aux, NULL, NULL);
-                        MatDestroy(&aux);
+                    if (!N) {
+                      PCHPDDMSetAuxiliaryMat(pc, is, aux, NULL, NULL);
+                      PCSetFromOptions(pc);
+                      MatDestroy(&aux);
+                    } else {
+                      PetscObjectCompose((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject)aux);
+                      PCHPDDMSetAuxiliaryMat(pc, NULL, aux, NULL, NULL);
+                      MatDestroy(&aux);
                     }
                     delete B;
                   }
-                }
-                else {
+                } else {
                   Mat aux = ff_to_PETSc(A);
                   Mat N;
                   PetscObjectQuery((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject*)&N);
                   if (!A->HPDDM_sym && ptA->_petsc) {
-                      PetscInt bs;
-                      MatGetBlockSize(ptA->_petsc, &bs);
-                      if (bs > 1) {
-                          if (!N)
-                              ISSetBlockSize(is, bs);
-                          MatSetBlockSize(aux, bs);
-                      }
+                    PetscInt bs;
+                    MatGetBlockSize(ptA->_petsc, &bs);
+                    if (bs > 1) {
+                      if (!N) ISSetBlockSize(is, bs);
+                      MatSetBlockSize(aux, bs);
+                    }
                   }
-                  if(!N) {
-                      PCHPDDMSetAuxiliaryMat(pc, is, aux, NULL, NULL);
-                      PCSetFromOptions(pc);
-                      MatDestroy(&aux);
+                  if (!N) {
+                    PCHPDDMSetAuxiliaryMat(pc, is, aux, NULL, NULL);
+                    PCSetFromOptions(pc);
+                    MatDestroy(&aux);
+                  } else {
+                    PetscObjectCompose((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject)aux);
+                    PCHPDDMSetAuxiliaryMat(pc, NULL, aux, NULL, NULL);
+                    MatDestroy(&aux);
                   }
-                  else {
-                      PetscObjectCompose((PetscObject)pc, "_PCHPDDM_Neumann_Mat", (PetscObject)aux);
-                      PCHPDDMSetAuxiliaryMat(pc, NULL, aux, NULL, NULL);
-                      MatDestroy(&aux);
-                  }
-                  Matrice_Creuse< upscaled_type<PetscScalar> >* ptK =
-                    nargs[12] ? GetAny< Matrice_Creuse< upscaled_type<PetscScalar> >* >((*nargs[12])(stack)) : nullptr;
+                  Matrice_Creuse< upscaled_type< PetscScalar > >* ptK = nargs[12] ? GetAny< Matrice_Creuse< upscaled_type< PetscScalar > >* >((*nargs[12])(stack)) : nullptr;
                   if (ptK && ptK->A) {
-                    MatriceMorse< upscaled_type<PetscScalar> >* mA =
-                      static_cast< MatriceMorse< upscaled_type<PetscScalar> >* >(&(*ptK->A));
+                    MatriceMorse< upscaled_type< PetscScalar > >* mA = static_cast< MatriceMorse< upscaled_type< PetscScalar > >* >(&(*ptK->A));
                     HPDDM::MatrixCSR< PetscScalar >* B = new_HPDDM_MatrixCSR< PetscScalar >(mA);
                     aux = ff_to_PETSc(B);
                     PCHPDDMSetRHSMat(pc, aux);
@@ -2822,14 +2595,11 @@ namespace PETSc {
                   }
                 }
               }
-            }
-            else {
+            } else {
 #endif
-              Matrice_Creuse< upscaled_type<PetscScalar> >* ptO =
-                nargs[15] ? GetAny< Matrice_Creuse< upscaled_type<PetscScalar> >* >((*nargs[15])(stack)) : nullptr;
+              Matrice_Creuse< upscaled_type< PetscScalar > >* ptO = nargs[15] ? GetAny< Matrice_Creuse< upscaled_type< PetscScalar > >* >((*nargs[15])(stack)) : nullptr;
               if (ptO && ptO->A) {
-                MatriceMorse< upscaled_type<PetscScalar> >* mO =
-                  static_cast< MatriceMorse< upscaled_type<PetscScalar> >* >(&(*ptO->A));
+                MatriceMorse< upscaled_type< PetscScalar > >* mO = static_cast< MatriceMorse< upscaled_type< PetscScalar > >* >(&(*ptO->A));
                 ff_HPDDM_MatrixCSR< PetscScalar > dO(mO);
                 PCSetType(pc, PCASM);
                 IS loc;
@@ -2841,7 +2611,7 @@ namespace PETSc {
                 int nnz = dO.HPDDM_nnz;
                 MPI_Allreduce(MPI_IN_PLACE, &nnz, 1, MPI_INT, MPI_MAX, PetscObjectComm((PetscObject)ptA->_petsc));
                 if (nnz) {
-                  MatSetOperation(ptA->_petsc, MATOP_CREATE_SUBMATRICES, (PetscErrorCodeFn *)CustomCreateSubMatrices);
+                  MatSetOperation(ptA->_petsc, MATOP_CREATE_SUBMATRICES, (PetscErrorCodeFn*)CustomCreateSubMatrices);
                   Mat aux = ff_to_PETSc(&dO);
                   IS perm;
                   ISSortPermutation(is, PETSC_TRUE, &perm);
@@ -2853,7 +2623,7 @@ namespace PETSc {
                 PCSetUp(pc);
                 ISDestroy(&loc);
                 if (nnz) {
-                  MatSetOperation(ptA->_petsc, MATOP_CREATE_SUBMATRICES, (PetscErrorCodeFn *)MatCreateSubMatrices);
+                  MatSetOperation(ptA->_petsc, MATOP_CREATE_SUBMATRICES, (PetscErrorCodeFn*)MatCreateSubMatrices);
                   delete O;
                 }
                 O = nullptr;
@@ -2896,50 +2666,45 @@ namespace PETSc {
             pS->resize(m, n);
             PetscScalar* data;
             MatDenseGetArray(S, &data);
-            std::copy_n(data, m * n, pS->operator PetscScalar*());
+            std::copy_n(data, m * n, pS->operator PetscScalar*( ));
             MatDenseRestoreArray(S, &data);
             MatFactorRestoreSchurComplement(F, &S, status);
             ISDestroy(&is);
           }
         }
         if (std::is_same< Type, Dmat >::value && ptA->_petsc && nargs[17]) {
-            PC pc;
-            KSPGetPC(ksp, &pc);
-            PetscBool isType;
-            PetscObjectTypeCompare((PetscObject)pc, PCSHELL, &isType);
-            User< LinearSolver< Type > > userPC = nullptr;
-            if(isType) {
-                PCShellGetContext(pc, &userPC);
-                if(userPC)
-                    delete userPC->op;
-            }
-            else {
-                PCSetType(pc, PCSHELL);
-            }
-            if(!userPC)
-                PetscNew(&userPC);
-            const Polymorphic* op = dynamic_cast< const Polymorphic* >(nargs[17]);
-            ffassert(op);
-            const OneOperator* codeA = op->Find("(", ArrayOfaType(atype< KN< PetscScalar >* >( ), false));
-            PetscInt n;
-            MatGetLocalSize(ptA->_petsc, &n, NULL);
-            userPC->op = new typename LinearSolver< Type >::MatF_O(n, stack, codeA);
-            PCShellSetContext(pc, userPC);
-            PCShellSetApply(pc, Op_User< LinearSolver< Type >, PC >);
-            PCShellSetDestroy(pc, PCShellDestroy< LinearSolver< Dmat >  >);
+          PC pc;
+          KSPGetPC(ksp, &pc);
+          PetscBool isType;
+          PetscObjectTypeCompare((PetscObject)pc, PCSHELL, &isType);
+          User< LinearSolver< Type > > userPC = nullptr;
+          if (isType) {
+            PCShellGetContext(pc, &userPC);
+            if (userPC) delete userPC->op;
+          } else {
+            PCSetType(pc, PCSHELL);
+          }
+          if (!userPC) PetscNew(&userPC);
+          const Polymorphic* op = dynamic_cast< const Polymorphic* >(nargs[17]);
+          ffassert(op);
+          const OneOperator* codeA = op->Find("(", ArrayOfaType(atype< KN< PetscScalar >* >( ), false));
+          PetscInt n;
+          MatGetLocalSize(ptA->_petsc, &n, NULL);
+          userPC->op = new typename LinearSolver< Type >::MatF_O(n, stack, codeA);
+          PCShellSetContext(pc, userPC);
+          PCShellSetApply(pc, Op_User< LinearSolver< Type >, PC >);
+          PCShellSetDestroy(pc, PCShellDestroy< LinearSolver< Dmat > >);
         }
         const Polymorphic* op = nargs[19] ? dynamic_cast< const Polymorphic* >(nargs[19]) : nullptr;
         if (op) {
           ffassert(op);
-          const OneOperator* codeM = op->Find(
-            "(", ArrayOfaType(atype< long >( ), atype< double >( ), false));
+          const OneOperator* codeM = op->Find("(", ArrayOfaType(atype< long >( ), atype< double >( ), false));
           typename LinearSolver< Type >::MonF_O* mon = new typename LinearSolver< Type >::MonF_O(stack, codeM);
           KSPMonitorSet(ksp, Monitor< LinearSolver< Type > >, mon, MonitorDestroy< Type >);
         }
       }
     }
-    if(nargs[18] && GetAny< bool >((*nargs[18])(stack)))
-        KSPSetUp(ksp);
+    if (nargs[18] && GetAny< bool >((*nargs[18])(stack))) KSPSetUp(ksp);
     return 0L;
   }
 
@@ -2950,76 +2715,75 @@ namespace PETSc {
     static const int n_name_param = 3;
     static basicAC_F0::name_and_type name_param[];
     Expression nargs[n_name_param];
-    view_Op(const basicAC_F0& args, Expression param1) : A(param1) {
-      args.SetNameParam(n_name_param, name_param, nargs);
-    }
+    view_Op(const basicAC_F0& args, Expression param1) : A(param1) { args.SetNameParam(n_name_param, name_param, nargs); }
 
     AnyType operator( )(Stack stack) const;
   };
   template< class Type, unsigned short O >
   basicAC_F0::name_and_type view_Op< Type, O >::name_param[] = {
-    {!std::is_same<Type, KNM<PetscScalar>>::value && !O ? "object" : "communicator", !std::is_same<Type, KNM<PetscScalar>>::value && !O ? &typeid(std::string*) : &typeid(pcommworld)},
+    {!std::is_same< Type, KNM< PetscScalar > >::value && !O ? "object" : "communicator", !std::is_same< Type, KNM< PetscScalar > >::value && !O ? &typeid(std::string*) : &typeid(pcommworld)},
     {"format", &typeid(std::string*)},
-    {"name", &typeid(std::string*)}
-  };
+    {"name", &typeid(std::string*)}};
   template< class Type, unsigned short O >
   class view : public OneOperator {
    public:
     view( ) : OneOperator(atype< long >( ), atype< Type* >( )) {}
 
-    E_F0* code(const basicAC_F0& args) const {
-      return new view_Op< Type, O >(args, t[0]->CastTo(args[0]));
-    }
+    E_F0* code(const basicAC_F0& args) const { return new view_Op< Type, O >(args, t[0]->CastTo(args[0])); }
   };
-  template< class Type, unsigned short O, typename std::enable_if<!std::is_same<Type, KNM<PetscScalar>>::value>::type* = nullptr >
+  template< class Type, unsigned short O, typename std::enable_if< !std::is_same< Type, KNM< PetscScalar > >::value >::type* = nullptr >
   AnyType view_dispatched(Type* const& ptA, std::string const& o, std::string* const& type, std::string* const& name, MPI_Comm const& comm) {
     bool pop = false;
     PetscViewer viewer = NULL;
-    if(type && type->compare("info_detail") == 0) {
+    if (type && type->compare("info_detail") == 0) {
       ffassert(!O && (ptA->_petsc || ptA->_ksp));
-      if(name) PetscViewerASCIIOpen(!O ? PetscObjectComm(ptA->_petsc ? (PetscObject)ptA->_petsc : (PetscObject)ptA->_ksp) : comm, name->c_str(), &viewer);
-      else viewer = PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)viewer));
+      if (name)
+        PetscViewerASCIIOpen(!O ? PetscObjectComm(ptA->_petsc ? (PetscObject)ptA->_petsc : (PetscObject)ptA->_ksp) : comm, name->c_str( ), &viewer);
+      else
+        viewer = PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)viewer));
       PetscViewerPushFormat(viewer, PETSC_VIEWER_ASCII_INFO_DETAIL);
       pop = true;
     }
-    if (o.size() == 0 || o.compare("MAT") == 0) {
-      if(type) {
-          if(type->compare("matlab") == 0) {
-              if(name) PetscViewerASCIIOpen(!O ? PetscObjectComm((PetscObject)ptA->_petsc) : comm, name->c_str(), &viewer);
-              else viewer = PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)ptA->_petsc));
-              PetscViewerPushFormat(viewer, PETSC_VIEWER_ASCII_MATLAB);
-              pop = true;
-          }
-          else if(type->compare("info") == 0) {
-              ffassert(!O);
-              if(name) PetscViewerASCIIOpen(!O ? PetscObjectComm((PetscObject)ptA->_petsc) : comm, name->c_str(), &viewer);
-              else viewer = PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)ptA->_petsc));
-              PetscViewerPushFormat(viewer, PETSC_VIEWER_ASCII_INFO);
-              pop = true;
-          }
-          else if(type->compare("binary") == 0) {
-              if(name) PetscViewerBinaryOpen(!O ? PetscObjectComm((PetscObject)ptA->_petsc) : comm, name->c_str(), O ? FILE_MODE_READ : FILE_MODE_WRITE, &viewer);
-              else viewer = PETSC_VIEWER_BINARY_(PetscObjectComm((PetscObject)ptA->_petsc));
-              PetscViewerPushFormat(viewer, PETSC_VIEWER_NATIVE);
-              pop = true;
-          }
-          else if(type->compare("draw") == 0) {
-              ffassert(!O);
-              MatView(ptA->_petsc, PETSC_VIEWER_DRAW_WORLD);
-              return 0L;
-          }
+    if (o.size( ) == 0 || o.compare("MAT") == 0) {
+      if (type) {
+        if (type->compare("matlab") == 0) {
+          if (name)
+            PetscViewerASCIIOpen(!O ? PetscObjectComm((PetscObject)ptA->_petsc) : comm, name->c_str( ), &viewer);
+          else
+            viewer = PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)ptA->_petsc));
+          PetscViewerPushFormat(viewer, PETSC_VIEWER_ASCII_MATLAB);
+          pop = true;
+        } else if (type->compare("info") == 0) {
+          ffassert(!O);
+          if (name)
+            PetscViewerASCIIOpen(!O ? PetscObjectComm((PetscObject)ptA->_petsc) : comm, name->c_str( ), &viewer);
+          else
+            viewer = PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)ptA->_petsc));
+          PetscViewerPushFormat(viewer, PETSC_VIEWER_ASCII_INFO);
+          pop = true;
+        } else if (type->compare("binary") == 0) {
+          if (name)
+            PetscViewerBinaryOpen(!O ? PetscObjectComm((PetscObject)ptA->_petsc) : comm, name->c_str( ), O ? FILE_MODE_READ : FILE_MODE_WRITE, &viewer);
+          else
+            viewer = PETSC_VIEWER_BINARY_(PetscObjectComm((PetscObject)ptA->_petsc));
+          PetscViewerPushFormat(viewer, PETSC_VIEWER_NATIVE);
+          pop = true;
+        } else if (type->compare("draw") == 0) {
+          ffassert(!O);
+          MatView(ptA->_petsc, PETSC_VIEWER_DRAW_WORLD);
+          return 0L;
+        }
       }
-      if(!viewer && name) PetscViewerASCIIOpen(PetscObjectComm((PetscObject)ptA->_petsc), name->c_str(), &viewer);
-      if(!O)
-          MatView(ptA->_petsc, viewer ? viewer : PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)ptA->_petsc)));
+      if (!viewer && name) PetscViewerASCIIOpen(PetscObjectComm((PetscObject)ptA->_petsc), name->c_str( ), &viewer);
+      if (!O)
+        MatView(ptA->_petsc, viewer ? viewer : PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)ptA->_petsc)));
       else {
-          ffassert(viewer);
-          ptA->dtor( );
-          MatCreate(comm, &ptA->_petsc);
-          MatLoad(ptA->_petsc, viewer);
+        ffassert(viewer);
+        ptA->dtor( );
+        MatCreate(comm, &ptA->_petsc);
+        MatLoad(ptA->_petsc, viewer);
       }
-    }
-    else {
+    } else {
       ffassert(!O);
       if (ptA->_ksp) {
         if (o.compare("KSP") == 0)
@@ -3031,84 +2795,83 @@ namespace PETSc {
         }
       }
     }
-    if(pop)
-      PetscViewerPopFormat(PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)ptA->_petsc)));
-    if(name)
-      PetscViewerDestroy(&viewer);
+    if (pop) PetscViewerPopFormat(PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)ptA->_petsc)));
+    if (name) PetscViewerDestroy(&viewer);
     return 0L;
   }
-  template< class Type, unsigned short O, typename std::enable_if<std::is_same<Type, KNM<PetscScalar>>::value>::type* = nullptr >
+  template< class Type, unsigned short O, typename std::enable_if< std::is_same< Type, KNM< PetscScalar > >::value >::type* = nullptr >
   AnyType view_dispatched(Type* const& ptA, std::string const& o, std::string* const& type, std::string* const& name, MPI_Comm const& comm) {
     bool pop = false;
     PetscViewer viewer = NULL;
     Mat A;
-    if(!O)
-        MatCreateDense(comm, ptA->N( ), PETSC_DECIDE, PETSC_DECIDE, ptA->M(), &ptA->operator( )(0, 0), &A);
+    if (!O)
+      MatCreateDense(comm, ptA->N( ), PETSC_DECIDE, PETSC_DECIDE, ptA->M( ), &ptA->operator( )(0, 0), &A);
     else
-        MatCreate(comm, &A);
-    if(type) {
-        if(type->compare("matlab") == 0) {
-            if(name) PetscViewerASCIIOpen(PetscObjectComm((PetscObject)A), name->c_str(), &viewer);
-            else viewer = PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)A));
-            PetscViewerPushFormat(viewer, PETSC_VIEWER_ASCII_MATLAB);
-            pop = true;
-        }
-        else if(type->compare("info") == 0) {
-            ffassert(!O);
-            if(name) PetscViewerASCIIOpen(PetscObjectComm((PetscObject)A), name->c_str(), &viewer);
-            else viewer = PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)A));
-            PetscViewerPushFormat(viewer, PETSC_VIEWER_ASCII_INFO);
-            pop = true;
-        }
-        else if(type->compare("binary") == 0) {
-            if(name) PetscViewerBinaryOpen(PetscObjectComm((PetscObject)A), name->c_str(), O ? FILE_MODE_READ : FILE_MODE_WRITE, &viewer);
-            else viewer = PETSC_VIEWER_BINARY_(PetscObjectComm((PetscObject)A));
-            PetscViewerPushFormat(viewer, PETSC_VIEWER_NATIVE);
-            pop = true;
-        }
-        else if(type->compare("draw") == 0) {
-            ffassert(!O);
-            MatView(A, PETSC_VIEWER_DRAW_WORLD);
-            MatDestroy(&A);
-            return 0L;
-        }
+      MatCreate(comm, &A);
+    if (type) {
+      if (type->compare("matlab") == 0) {
+        if (name)
+          PetscViewerASCIIOpen(PetscObjectComm((PetscObject)A), name->c_str( ), &viewer);
+        else
+          viewer = PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)A));
+        PetscViewerPushFormat(viewer, PETSC_VIEWER_ASCII_MATLAB);
+        pop = true;
+      } else if (type->compare("info") == 0) {
+        ffassert(!O);
+        if (name)
+          PetscViewerASCIIOpen(PetscObjectComm((PetscObject)A), name->c_str( ), &viewer);
+        else
+          viewer = PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)A));
+        PetscViewerPushFormat(viewer, PETSC_VIEWER_ASCII_INFO);
+        pop = true;
+      } else if (type->compare("binary") == 0) {
+        if (name)
+          PetscViewerBinaryOpen(PetscObjectComm((PetscObject)A), name->c_str( ), O ? FILE_MODE_READ : FILE_MODE_WRITE, &viewer);
+        else
+          viewer = PETSC_VIEWER_BINARY_(PetscObjectComm((PetscObject)A));
+        PetscViewerPushFormat(viewer, PETSC_VIEWER_NATIVE);
+        pop = true;
+      } else if (type->compare("draw") == 0) {
+        ffassert(!O);
+        MatView(A, PETSC_VIEWER_DRAW_WORLD);
+        MatDestroy(&A);
+        return 0L;
+      }
     }
-    if(!viewer && name) PetscViewerASCIIOpen(PetscObjectComm((PetscObject)A), name->c_str(), &viewer);
-    if(!O)
-        MatView(A, viewer ? viewer : PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)A)));
+    if (!viewer && name) PetscViewerASCIIOpen(PetscObjectComm((PetscObject)A), name->c_str( ), &viewer);
+    if (!O)
+      MatView(A, viewer ? viewer : PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)A)));
     else {
-        ffassert(viewer);
-        MatSetType(A, MATDENSE);
-        MatLoad(A, viewer);
-        PetscInt m, N;
-        MatGetLocalSize(A, &m, NULL);
-        MatGetSize(A, NULL, &N);
-        ptA->resize(m, N);
-        PetscScalar* array;
-        MatDenseGetArray(A, &array);
-        if (array) std::copy_n(array, m * N, &(ptA->operator( )(0, 0)));
-        MatDenseRestoreArray(A, &array);
+      ffassert(viewer);
+      MatSetType(A, MATDENSE);
+      MatLoad(A, viewer);
+      PetscInt m, N;
+      MatGetLocalSize(A, &m, NULL);
+      MatGetSize(A, NULL, &N);
+      ptA->resize(m, N);
+      PetscScalar* array;
+      MatDenseGetArray(A, &array);
+      if (array) std::copy_n(array, m * N, &(ptA->operator( )(0, 0)));
+      MatDenseRestoreArray(A, &array);
     }
-    if(pop)
-        PetscViewerPopFormat(PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)A)));
-    if(name)
-        PetscViewerDestroy(&viewer);
+    if (pop) PetscViewerPopFormat(PETSC_VIEWER_STDOUT_(PetscObjectComm((PetscObject)A)));
+    if (name) PetscViewerDestroy(&viewer);
     MatDestroy(&A);
     return 0L;
   }
   template< class Type, unsigned short O >
   AnyType view_Op< Type, O >::operator( )(Stack stack) const {
     Type* ptA = GetAny< Type* >((*A)(stack));
-    std::string* object = !std::is_same<Type, KNM<PetscScalar>>::value && !O && nargs[0] ? GetAny< std::string* >((*nargs[0])(stack)) : NULL;
-    MPI_Comm comm = (std::is_same<Type, KNM<PetscScalar>>::value || O) && nargs[0] ? *static_cast< MPI_Comm* >(GetAny< pcommworld >((*nargs[0])(stack))) : PETSC_COMM_WORLD;
+    std::string* object = !std::is_same< Type, KNM< PetscScalar > >::value && !O && nargs[0] ? GetAny< std::string* >((*nargs[0])(stack)) : NULL;
+    MPI_Comm comm = (std::is_same< Type, KNM< PetscScalar > >::value || O) && nargs[0] ? *static_cast< MPI_Comm* >(GetAny< pcommworld >((*nargs[0])(stack))) : PETSC_COMM_WORLD;
     std::string o(object ? *object : "");
-    std::transform(o.begin(), o.end(), o.begin(), ::toupper);
+    std::transform(o.begin( ), o.end( ), o.begin( ), ::toupper);
     std::string* type = nargs[1] ? GetAny< std::string* >((*nargs[1])(stack)) : NULL;
     std::string* name = nargs[2] ? GetAny< std::string* >((*nargs[2])(stack)) : NULL;
-    return view_dispatched<Type, O>(ptA, o, type, name, comm);
+    return view_dispatched< Type, O >(ptA, o, type, name, comm);
   }
 
-  template< class Type, template<class> class Storage >
+  template< class Type, template< class > class Storage >
   class changeNumbering : public OneOperator {
    public:
     const int c;
@@ -3147,51 +2910,34 @@ namespace PETSc {
             v.emplace_back(CastTo< KN_< PetscScalar > >((*Ex)[i]));
           }
         }
-        if(c == 3)
-            out = to< Storage< long >* >(args[2]);
+        if (c == 3)
+          out = to< Storage< long >* >(args[2]);
         else
-            out = to< Storage< PetscScalar >* >(args[2]);
+          out = to< Storage< PetscScalar >* >(args[2]);
       }
 
       AnyType operator( )(Stack stack) const;
       operator aType( ) const { return atype< long >( ); }
     };
     E_F0* code(const basicAC_F0& args) const { return new changeNumbering_Op(args, c); }
-    changeNumbering( )
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< Storage< PetscScalar >* >( ),
-                    atype< Storage< PetscScalar >* >( )),
-        c(0) {}
-    changeNumbering(int)
-      : OneOperator(atype< long >( ), atype< KN< long >* >( ), atype< Storage< PetscScalar >* >( ),
-                    atype< Storage< PetscScalar >* >( )),
-        c(1) {}
-    changeNumbering(int, int)
-      : OneOperator(atype< long >( ), atype< E_Array >( ), atype< E_Array >( ),
-                    atype< Storage< PetscScalar >* >( )),
-        c(2) {}
-    changeNumbering(int, int, int)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< Storage< PetscScalar >* >( ),
-                    atype< Storage< long >* >( )),
-        c(3) {}
-    changeNumbering(int, int, int, int)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< FEbaseArrayKn< PetscScalar >* >( ),
-                    atype< Storage< PetscScalar >* >( )),
-        c(4) {}
+    changeNumbering( ) : OneOperator(atype< long >( ), atype< Type* >( ), atype< Storage< PetscScalar >* >( ), atype< Storage< PetscScalar >* >( )), c(0) {}
+    changeNumbering(int) : OneOperator(atype< long >( ), atype< KN< long >* >( ), atype< Storage< PetscScalar >* >( ), atype< Storage< PetscScalar >* >( )), c(1) {}
+    changeNumbering(int, int) : OneOperator(atype< long >( ), atype< E_Array >( ), atype< E_Array >( ), atype< Storage< PetscScalar >* >( )), c(2) {}
+    changeNumbering(int, int, int) : OneOperator(atype< long >( ), atype< Type* >( ), atype< Storage< PetscScalar >* >( ), atype< Storage< long >* >( )), c(3) {}
+    changeNumbering(int, int, int, int) : OneOperator(atype< long >( ), atype< Type* >( ), atype< FEbaseArrayKn< PetscScalar >* >( ), atype< Storage< PetscScalar >* >( )), c(4) {}
   };
-  template< class Type, template<class> class Storage >
-  basicAC_F0::name_and_type changeNumbering< Type, Storage >::changeNumbering_Op::name_param[] = {
-    {"inverse", &typeid(bool)}, {"exchange", &typeid(bool)}};
-  template< class Type, template<class> class Storage >
+  template< class Type, template< class > class Storage >
+  basicAC_F0::name_and_type changeNumbering< Type, Storage >::changeNumbering_Op::name_param[] = {{"inverse", &typeid(bool)}, {"exchange", &typeid(bool)}};
+  template< class Type, template< class > class Storage >
   AnyType changeNumbering< Type, Storage >::changeNumbering_Op::operator( )(Stack stack) const {
     Storage< long >* ptOutCast = (c == 3 ? GetAny< Storage< long >* >((*out)(stack)) : nullptr);
     Storage< PetscScalar >* ptOut = (c != 3 ? GetAny< Storage< PetscScalar >* >((*out)(stack)) : nullptr);
-    if(c == 3) {
-        ptOut = new Storage< PetscScalar >;
-        PETSc::resize(ptOut, ptOutCast->N(), 1);
+    if (c == 3) {
+      ptOut = new Storage< PetscScalar >;
+      PETSc::resize(ptOut, ptOutCast->N( ), 1);
     }
     bool inverse = nargs[0] && GetAny< bool >((*nargs[0])(stack));
-    if(inverse)
-        ffassert(ptOut->operator PetscScalar*());
+    if (inverse) ffassert(ptOut->operator PetscScalar*( ));
     int sum = 0;
     if (c == 0 || c == 2 || c == 3 || c == 4) {
       PetscScalar* pt = *ptOut;
@@ -3204,76 +2950,64 @@ namespace PETSc {
           if (c != 4) {
             Storage< PetscScalar >* ptIn = GetAny< Storage< PetscScalar >* >((*(E[j].second))(stack));
             if (!inverse) {
-              ffassert(ptIn->N() == ptA->_A->getDof());
-              if (j == 0 && ptIn->M() != ptOut->M())
-                PETSc::resize(ptOut, ptOut->N(), ptIn->M());
+              ffassert(ptIn->N( ) == ptA->_A->getDof( ));
+              if (j == 0 && ptIn->M( ) != ptOut->M( )) PETSc::resize(ptOut, ptOut->N( ), ptIn->M( ));
             }
-            ffassert(ptIn->M() == ptOut->M());
+            ffassert(ptIn->M( ) == ptOut->M( ));
             if (c != 2) {
-              if (inverse) ffassert(ptOut->N() == m);
-              changeNumbering_func(ptA->_num, ptA->_first, ptA->_last, m, ptA->_A->getDof(),
-                                   1, ptIn, ptOut, inverse);
+              if (inverse) ffassert(ptOut->N( ) == m);
+              changeNumbering_func(ptA->_num, ptA->_first, ptA->_last, m, ptA->_A->getDof( ), 1, ptIn, ptOut, inverse);
             } else {
               sum += m;
-              if (ptOut->N() < sum && !inverse) {
-                PETSc::resize(ptOut, sum, ptIn->M());
+              if (ptOut->N( ) < sum && !inverse) {
+                PETSc::resize(ptOut, sum, ptIn->M( ));
                 pt = *ptOut + sum - m;
-              }
-              else if (inverse && ptIn->N() != ptA->_A->getDof())
-                  PETSc::resize(ptIn, ptA->_A->getDof(), ptIn->M());
-              for (int i = 0; i < ptIn->M(); ++i) {
-                KN_< PetscScalar > ptOutShift(pt + i * ptOut->N(), m);
-                KN_< PetscScalar > ptInShift(*ptIn + i * ptIn->N(), ptA->_A->getDof());
-                changeNumbering_func(ptA->_num, ptA->_first, ptA->_last, m, ptA->_A->getDof(),
-                                     1, &ptInShift, &ptOutShift, inverse);
+              } else if (inverse && ptIn->N( ) != ptA->_A->getDof( ))
+                PETSc::resize(ptIn, ptA->_A->getDof( ), ptIn->M( ));
+              for (int i = 0; i < ptIn->M( ); ++i) {
+                KN_< PetscScalar > ptOutShift(pt + i * ptOut->N( ), m);
+                KN_< PetscScalar > ptInShift(*ptIn + i * ptIn->N( ), ptA->_A->getDof( ));
+                changeNumbering_func(ptA->_num, ptA->_first, ptA->_last, m, ptA->_A->getDof( ), 1, &ptInShift, &ptOutShift, inverse);
               }
             }
             if (inverse && nargs[1] && GetAny< bool >((*nargs[1])(stack))) {
-              for(int i = 0; i < ptIn->M(); ++i)
-                ptA->_A->exchange(*ptIn + i * ptIn->N());
+              for (int i = 0; i < ptIn->M( ); ++i) ptA->_A->exchange(*ptIn + i * ptIn->N( ));
             }
             if (c == 2) {
               pt += m;
-              if (j == E.size( ) - 1)
-                ffassert(ptOut->N() == std::distance(static_cast< PetscScalar* >(*ptOut), pt) ||
-                         (!inverse && ptOut->N() == sum));
-              KN_<PetscScalar> view = GetAny<KN_<PetscScalar>>((*(v[j]))(stack));
-              if(view.operator PetscScalar*() != ptIn->operator PetscScalar*())
-                view = *ptIn;
+              if (j == E.size( ) - 1) ffassert(ptOut->N( ) == std::distance(static_cast< PetscScalar* >(*ptOut), pt) || (!inverse && ptOut->N( ) == sum));
+              KN_< PetscScalar > view = GetAny< KN_< PetscScalar > >((*(v[j]))(stack));
+              if (view.operator PetscScalar*( ) != ptIn->operator PetscScalar*( )) view = *ptIn;
             }
           } else {
             FEbaseArrayKn< PetscScalar >* ptIn = GetAny< FEbaseArrayKn< PetscScalar >* >((*(E[j].second))(stack));
-            ffassert(ptIn && ptIn->N == ptOut->M());
-            ffassert(ptIn->get(0) && ptIn->get(0)->n == ptA->_A->getDof());
-            ffassert(ptOut->N() == m);
-            for(int i = 0; i < ptIn->N; ++i) {
-                KN_< PetscScalar > out(pt + i * m, m);
-                changeNumbering_func(ptA->_num, ptA->_first, ptA->_last, m, ptA->_A->getDof(),
-                                     1, ptIn->get(i), &out, inverse);
+            ffassert(ptIn && ptIn->N == ptOut->M( ));
+            ffassert(ptIn->get(0) && ptIn->get(0)->n == ptA->_A->getDof( ));
+            ffassert(ptOut->N( ) == m);
+            for (int i = 0; i < ptIn->N; ++i) {
+              KN_< PetscScalar > out(pt + i * m, m);
+              changeNumbering_func(ptA->_num, ptA->_first, ptA->_last, m, ptA->_A->getDof( ), 1, ptIn->get(i), &out, inverse);
             }
             if (inverse && nargs[1] && GetAny< bool >((*nargs[1])(stack))) {
-              for(int i = 0; i < ptIn->N; ++i)
-                ptA->_A->exchange(&(*ptIn->get(i))[0]);
+              for (int i = 0; i < ptIn->N; ++i) ptA->_A->exchange(&(*ptIn->get(i))[0]);
             }
           }
         }
       }
-      if(c == 3) {
-          PETSc::resize(ptOutCast, ptOut->N(), 1);
-          PetscScalar* pt = *ptOut;
-          long* ptCast = *ptOutCast;
-          for(int i = 0; i < ptOut->N(); ++i)
-              ptCast[i] = std::lround(std::real(pt[i]));
-          delete ptOut;
+      if (c == 3) {
+        PETSc::resize(ptOutCast, ptOut->N( ), 1);
+        PetscScalar* pt = *ptOut;
+        long* ptCast = *ptOutCast;
+        for (int i = 0; i < ptOut->N( ); ++i) ptCast[i] = std::lround(std::real(pt[i]));
+        delete ptOut;
       }
     } else {
       Storage< PetscScalar >* ptIn = GetAny< Storage< PetscScalar >* >((*in)(stack));
-      ffassert(ptIn->M() == 1);
-      ffassert(ptOut->M() == 1);
+      ffassert(ptIn->M( ) == 1);
+      ffassert(ptOut->M( ) == 1);
       KN< long >* ptA = GetAny< KN< long >* >((*A)(stack));
-      PetscInt* num = reinterpret_cast< PetscInt* >(ptA->operator long*());
-      changeNumbering_func(num + 2, num[0], num[1], num[1] - num[0], ptA->n - 2, 1, ptIn, ptOut,
-                           inverse);
+      PetscInt* num = reinterpret_cast< PetscInt* >(ptA->operator long*( ));
+      changeNumbering_func(num + 2, num[0], num[1], num[1] - num[0], ptA->n - 2, 1, ptIn, ptOut, inverse);
     }
     return 0L;
   }
@@ -3312,15 +3046,14 @@ namespace PETSc {
     }
     return 0L;
   }
-  template< char P, class Type, class Storage, typename std::enable_if< std::is_same< Storage, KNM< PetscScalar > >::value >::type* = nullptr  >
+  template< char P, class Type, class Storage, typename std::enable_if< std::is_same< Storage, KNM< PetscScalar > >::value >::type* = nullptr >
   long MatMatMult(Type* const& A, Storage* const& in, Storage* const& out) {
     if (A->_petsc) {
       Mat x, y;
       PetscInt n, m, N, M;
       MatGetLocalSize(A->_petsc, &n, &m);
       MatGetSize(A->_petsc, &N, &M);
-      MatCreateDense(PetscObjectComm((PetscObject)A->_petsc), P == 'T' || P == 'H' ? n : m, PETSC_DECIDE,
-                     P == 'T' || P == 'H' ? N : M, in->M( ), &(in->operator( )(0, 0)), &x);
+      MatCreateDense(PetscObjectComm((PetscObject)A->_petsc), P == 'T' || P == 'H' ? n : m, PETSC_DECIDE, P == 'T' || P == 'H' ? N : M, in->M( ), &(in->operator( )(0, 0)), &x);
       if (P == 'T' || P == 'H') {
         ffassert(in->N( ) == n);
         out->resize(m, in->M( ));
@@ -3341,8 +3074,7 @@ namespace PETSc {
       } else {
         ffassert(in->N( ) == m);
         out->resize(n, in->M( ));
-        MatCreateDense(PetscObjectComm((PetscObject)A->_petsc), P == 'T' || P == 'H' ? m : n, PETSC_DECIDE,
-                       P == 'T' || P == 'H' ? M : N, in->M( ), &(out->operator( )(0, 0)), &y);
+        MatCreateDense(PetscObjectComm((PetscObject)A->_petsc), P == 'T' || P == 'H' ? m : n, PETSC_DECIDE, P == 'T' || P == 'H' ? M : N, in->M( ), &(out->operator( )(0, 0)), &y);
         MatMatMult(A->_petsc, x, MAT_REUSE_MATRIX, PETSC_DEFAULT, &y);
       }
       MatDestroy(&y);
@@ -3350,22 +3082,21 @@ namespace PETSc {
     }
     return 0L;
   }
-  template< char P, class Type, class Storage, typename std::enable_if< std::is_same< Storage, Dmat >::value >::type* = nullptr  >
+  template< char P, class Type, class Storage, typename std::enable_if< std::is_same< Storage, Dmat >::value >::type* = nullptr >
   long MatMatMult(Type* const& A, Storage* const& in, Storage* const& out) {
     ffassert(out != in && out != A);
     if (out->_petsc) out->dtor( );
     PetscBool isDense;
     PetscObjectTypeCompareAny((PetscObject)in->_petsc, &isDense, MATMPIDENSE, MATSEQDENSE, "");
     if (isDense) {
-        PetscInt m, M, n;
-        MatGetLocalSize(A->_petsc, &m, NULL);
-        MatGetSize(A->_petsc, &M, NULL);
-        MatGetLocalSize(in->_petsc, &n, NULL);
-        MatCreateDense(PetscObjectComm((PetscObject)A->_petsc), m, n, M, PETSC_DETERMINE, NULL, &out->_petsc);
-        MatMatMult(A->_petsc, in->_petsc, MAT_REUSE_MATRIX, PETSC_DEFAULT, &out->_petsc);
-    }
-    else
-        MatMatMult(A->_petsc, in->_petsc, MAT_INITIAL_MATRIX, PETSC_DEFAULT, &out->_petsc);
+      PetscInt m, M, n;
+      MatGetLocalSize(A->_petsc, &m, NULL);
+      MatGetSize(A->_petsc, &M, NULL);
+      MatGetLocalSize(in->_petsc, &n, NULL);
+      MatCreateDense(PetscObjectComm((PetscObject)A->_petsc), m, n, M, PETSC_DETERMINE, NULL, &out->_petsc);
+      MatMatMult(A->_petsc, in->_petsc, MAT_REUSE_MATRIX, PETSC_DEFAULT, &out->_petsc);
+    } else
+      MatMatMult(A->_petsc, in->_petsc, MAT_INITIAL_MATRIX, PETSC_DEFAULT, &out->_petsc);
     return 0L;
   }
   template< class Type >
@@ -3400,12 +3131,11 @@ namespace PETSc {
             if (isType[0]) {
               MatHermitianTransposeGetMat(D, &b.back( ).second);
               MatHermitianTranspose(b.back( ).second, MAT_INITIAL_MATRIX, &C);
-            }
-            else {
+            } else {
               MatTransposeGetMat(D, &b.back( ).second);
               MatTranspose(b.back( ).second, MAT_INITIAL_MATRIX, &C);
             }
-            PetscObjectReference((PetscObject)b.back().second);
+            PetscObjectReference((PetscObject)b.back( ).second);
             MatNestSetSubMat(A, i, j, C);
             MatDestroy(&C);
           }
@@ -3429,31 +3159,25 @@ namespace PETSc {
     static const int n_name_param = 1;
     static basicAC_F0::name_and_type name_param[];
     Expression nargs[n_name_param];
-    convert_Op(const basicAC_F0& args, Expression param1, Expression param2) : A(param1), B(param2) {
-      args.SetNameParam(n_name_param, name_param, nargs);
-    }
+    convert_Op(const basicAC_F0& args, Expression param1, Expression param2) : A(param1), B(param2) { args.SetNameParam(n_name_param, name_param, nargs); }
 
     AnyType operator( )(Stack stack) const;
   };
   template< class Type >
-  basicAC_F0::name_and_type convert_Op< Type >::name_param[] = {
-    {"type", &typeid(std::string*)}
-  };
+  basicAC_F0::name_and_type convert_Op< Type >::name_param[] = {{"type", &typeid(std::string*)}};
   template< class Type >
   class convert : public OneOperator {
    public:
     convert( ) : OneOperator(atype< long >( ), atype< Type* >( ), atype< Type* >( )) {}
 
-    E_F0* code(const basicAC_F0& args) const {
-      return new convert_Op< Type >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]));
-    }
+    E_F0* code(const basicAC_F0& args) const { return new convert_Op< Type >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1])); }
   };
   template< class Type >
   AnyType convert_Op< Type >::operator( )(Stack stack) const {
     Type* ptA = GetAny< Type* >((*A)(stack));
     Type* ptB = GetAny< Type* >((*B)(stack));
     std::string stype = nargs[0] ? *GetAny< std::string* >((*nargs[0])(stack)) : "aij";
-    if (nargs[0]) std::transform(stype.begin(), stype.end(), stype.begin(), ::tolower);
+    if (nargs[0]) std::transform(stype.begin( ), stype.end( ), stype.begin( ), ::tolower);
     if (ptA->_petsc) {
       if (ptB->_petsc) ptB->dtor( );
       MatType type;
@@ -3462,8 +3186,7 @@ namespace PETSc {
       PetscStrcmp(type, MATNEST, &isType);
       if (isType) {
         prepareConvert(ptA->_petsc, &ptB->_petsc);
-      }
-      else {
+      } else {
         Mat C = ptA->_petsc;
 #if defined(PETSC_HAVE_HTOOL)
         PetscStrcmp(type, MATHTOOL, &isType);
@@ -3476,10 +3199,9 @@ namespace PETSc {
         }
 #endif
         if (!isType) {
-          MatType mtype(stype.c_str());
+          MatType mtype(stype.c_str( ));
           MatConvert(C, mtype, MAT_INITIAL_MATRIX, &ptB->_petsc);
-          if (C != ptA->_petsc)
-              MatDestroy(&C);
+          if (C != ptA->_petsc) MatDestroy(&C);
         }
       }
     }
@@ -3490,7 +3212,7 @@ namespace PETSc {
     if (A->_ksp) {
       KSPConvergedReason reason;
       KSPGetConvergedReason(A->_ksp, &reason);
-      return static_cast<long>(reason);
+      return static_cast< long >(reason);
     }
     return 0L;
   }
@@ -3499,14 +3221,14 @@ namespace PETSc {
     if (A->_ksp) {
       PetscInt its;
       KSPGetIterationNumber(A->_ksp, &its);
-      return static_cast<long>(its);
+      return static_cast< long >(its);
     }
     return 0L;
   }
   template< class Type >
   long SetResidualHistory(Type* const& A, KN< double >* const& hist) {
     if (A->_ksp) {
-      KSPSetResidualHistory(A->_ksp, hist->operator double*(), hist->n, PETSC_TRUE);
+      KSPSetResidualHistory(A->_ksp, hist->operator double*( ), hist->n, PETSC_TRUE);
     }
     return 0L;
   }
@@ -3541,8 +3263,8 @@ namespace PETSc {
       C_F0 c_x;
       Expression mat, matT;
       MatF_O(int n, Stack stk, const OneOperator* op, int m = -1, const OneOperator* opT = nullptr)
-        : RNM_VirtualMatrix< PetscScalar >(n, m), stack(stk), x(n), c_x(CPValue(x)),
-          mat(op ? CastTo< Kn_ >(C_F0(op->code(basicAC_F0_wa(c_x)), (aType)*op)) : 0), matT(opT ? CastTo< Kn_ >(C_F0(opT->code(basicAC_F0_wa(c_x)), (aType)*opT)) : 0) {}
+        : RNM_VirtualMatrix< PetscScalar >(n, m), stack(stk), x(n), c_x(CPValue(x)), mat(op ? CastTo< Kn_ >(C_F0(op->code(basicAC_F0_wa(c_x)), (aType)*op)) : 0),
+          matT(opT ? CastTo< Kn_ >(C_F0(opT->code(basicAC_F0_wa(c_x)), (aType)*opT)) : 0) {}
       ~MatF_O( ) {
         delete matT;
         delete mat;
@@ -3550,16 +3272,14 @@ namespace PETSc {
         delete zzz;
       }
       void addMatMul(const Kn_& xx, Kn_& Ax) const {
-        if(x.N( ) != xx.N( ))
-            x.resize(xx.N( ));
+        if (x.N( ) != xx.N( )) x.resize(xx.N( ));
         x = xx;
         ffassert(mat);
         Ax += GetAny< Kn_ >((*mat)(stack));
         WhereStackOfPtr2Free(stack)->clean( );
       }
       void addMatTransMul(const Kn_& xx, Kn_& Ax) const {
-        if(x.N( ) != xx.N( ))
-            x.resize(xx.N( ));
+        if (x.N( ) != xx.N( )) x.resize(xx.N( ));
         x = xx;
         ffassert(matT);
         Ax += GetAny< Kn_ >((*matT)(stack));
@@ -3574,10 +3294,7 @@ namespace PETSc {
       mutable double t;
       C_F0 c_t;
       Expression mat;
-      MonF_O(Stack stk, const OneOperator* op)
-        : stack(stk), s(0), c_s(CPValue(s)), t(0), c_t(CPValue(t)),
-          mat(op ? CastTo< long >(C_F0(op->code(basicAC_F0_wa({c_s, c_t})), (aType)*op)) : 0) {
-      }
+      MonF_O(Stack stk, const OneOperator* op) : stack(stk), s(0), c_s(CPValue(s)), t(0), c_t(CPValue(t)), mat(op ? CastTo< long >(C_F0(op->code(basicAC_F0_wa({c_s, c_t})), (aType)*op)) : 0) {}
       ~MonF_O( ) {
         delete mat;
         Expression zzz = c_s;
@@ -3638,42 +3355,20 @@ namespace PETSc {
       operator aType( ) const { return atype< long >( ); }
     };
     E_F0* code(const basicAC_F0& args) const { return new E_LinearSolver(args, c); }
-    LinearSolver( )
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< KN< PetscScalar >* >( ),
-                    atype< KN< PetscScalar >* >( )),
-        c(0) {}
-    LinearSolver(int)
-      : OneOperator(atype< long >( ), atype< Polymorphic* >( ), atype< KN< PetscScalar >* >( ),
-                    atype< KN< PetscScalar >* >( )),
-        c(1) {}
-    LinearSolver(int, int)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< KNM< PetscScalar >* >( ),
-                    atype< KNM< PetscScalar >* >( )),
-        c(2) {}
-    LinearSolver(int, int, int)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< KN< PetscScalar >* >( ),
-                    atype< KN< PetscScalar >* >( )),
-        c(3) {}
-    LinearSolver(int, int, int, int)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< Type* >( ),
-                    atype< Type* >( )),
-        c(4) {}
-    LinearSolver(int, int, int, int, int)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< KN< PetscScalar >* >( ),
-                    atype< KN< PetscScalar >* >( )),
-        c(5) {}
-    LinearSolver(int, int, int, int, int, int)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< KNM< PetscScalar >* >( ),
-                    atype< KNM< PetscScalar >* >( )),
-        c(6) {}
+    LinearSolver( ) : OneOperator(atype< long >( ), atype< Type* >( ), atype< KN< PetscScalar >* >( ), atype< KN< PetscScalar >* >( )), c(0) {}
+    LinearSolver(int) : OneOperator(atype< long >( ), atype< Polymorphic* >( ), atype< KN< PetscScalar >* >( ), atype< KN< PetscScalar >* >( )), c(1) {}
+    LinearSolver(int, int) : OneOperator(atype< long >( ), atype< Type* >( ), atype< KNM< PetscScalar >* >( ), atype< KNM< PetscScalar >* >( )), c(2) {}
+    LinearSolver(int, int, int) : OneOperator(atype< long >( ), atype< Type* >( ), atype< KN< PetscScalar >* >( ), atype< KN< PetscScalar >* >( )), c(3) {}
+    LinearSolver(int, int, int, int) : OneOperator(atype< long >( ), atype< Type* >( ), atype< Type* >( ), atype< Type* >( )), c(4) {}
+    LinearSolver(int, int, int, int, int) : OneOperator(atype< long >( ), atype< Type* >( ), atype< KN< PetscScalar >* >( ), atype< KN< PetscScalar >* >( )), c(5) {}
+    LinearSolver(int, int, int, int, int, int) : OneOperator(atype< long >( ), atype< Type* >( ), atype< KNM< PetscScalar >* >( ), atype< KNM< PetscScalar >* >( )), c(6) {}
   };
   template< class Type >
-  basicAC_F0::name_and_type LinearSolver< Type >::E_LinearSolver::name_param[] = {
-    {"precon", &typeid(Polymorphic*)}, {"sparams", &typeid(std::string*)}};
+  basicAC_F0::name_and_type LinearSolver< Type >::E_LinearSolver::name_param[] = {{"precon", &typeid(Polymorphic*)}, {"sparams", &typeid(std::string*)}};
   template< class Type >
   AnyType LinearSolver< Type >::E_LinearSolver::operator( )(Stack stack) const {
     if (c != 2 && c != 6) {
-      KN< PetscScalar >* in, *out;
+      KN< PetscScalar >*in, *out;
       if (c != 4) {
         in = GetAny< KN< PetscScalar >* >((*x)(stack));
         out = GetAny< KN< PetscScalar >* >((*y)(stack));
@@ -3694,8 +3389,7 @@ namespace PETSc {
             ffassert(in->n == size);
           }
           VecGetLocalSize(y, &size);
-          if (!x)
-            ffassert(in->n == size);
+          if (!x) ffassert(in->n == size);
           if (out->n != size) {
             out->resize(size);
             *out = PetscScalar( );
@@ -3708,7 +3402,7 @@ namespace PETSc {
           }
           VecPlaceArray(y, *out);
           PetscInt N, rbegin;
-          PetscScalar* tmpIn, *tmpOut;
+          PetscScalar *tmpIn, *tmpOut;
           if (c != 3 && c != 5)
             KSPSolve(ptA->_ksp, x, y);
           else {
@@ -3733,7 +3427,8 @@ namespace PETSc {
           Mat XD;
           if (!isDense) {
             MatConvert(X->_petsc, MATDENSE, MAT_INITIAL_MATRIX, &XD);
-          } else XD = X->_petsc;
+          } else
+            XD = X->_petsc;
           if (!Y->_petsc) MatDuplicate(XD, MAT_DO_NOT_COPY_VALUES, &Y->_petsc);
           KSPMatSolve(ptA->_ksp, XD, Y->_petsc);
           if (!isDense) MatDestroy(&XD);
@@ -3744,8 +3439,7 @@ namespace PETSc {
         user->op = new LinearSolver< Type >::MatF_O(in->n, stack, codeA);
         Mat S;
         MatCreateShell(PETSC_COMM_WORLD, in->n, in->n, PETSC_DECIDE, PETSC_DECIDE, user, &S);
-        MatShellSetOperation(S, MATOP_MULT,
-                             (PetscErrorCodeFn *)Op_User< LinearSolver< Type >, Mat >);
+        MatShellSetOperation(S, MATOP_MULT, (PetscErrorCodeFn*)Op_User< LinearSolver< Type >, Mat >);
         Vec x, y;
         MatCreateVecs(S, &x, &y);
         if (out->n != in->n) {
@@ -3759,7 +3453,7 @@ namespace PETSc {
         KSPSetOperators(ksp, S, S);
         if (nargs[1]) {
           std::string* options = GetAny< std::string* >((*nargs[1])(stack));
-          PetscOptionsInsertString(NULL, options->c_str());
+          PetscOptionsInsertString(NULL, options->c_str( ));
         }
         PC pc;
         KSPGetPC(ksp, &pc);
@@ -3800,8 +3494,7 @@ namespace PETSc {
           KSPCreate(PetscObjectComm((PetscObject)ptA->_petsc), &ptA->_ksp);
           KSPSetOperators(ptA->_ksp, ptA->_petsc, ptA->_petsc);
           isType = PETSC_FALSE;
-        }
-        else {
+        } else {
           KSPType type;
           KSPGetType(ptA->_ksp, &type);
 #if defined(KSPHPDDM)
@@ -3812,18 +3505,19 @@ namespace PETSc {
         }
         isType = PETSC_TRUE;
 #if defined(PETSC_HAVE_HPDDM)
-        if(isType) {
+        if (isType) {
           MatGetSize(ptA->_petsc, &M, NULL);
           Mat B, C;
-          MatCreateDense(PetscObjectComm((PetscObject)ptA->_ksp), in->N( ), PETSC_DECIDE, M, in->M(), &in->operator( )(0, 0), &B);
-          MatCreateDense(PetscObjectComm((PetscObject)ptA->_ksp), out->N( ), PETSC_DECIDE, M, out->M(), &out->operator( )(0, 0), &C);
-          if (c == 2) KSPMatSolve(ptA->_ksp, B, C);
-          else KSPMatSolveTranspose(ptA->_ksp, B, C);
+          MatCreateDense(PetscObjectComm((PetscObject)ptA->_ksp), in->N( ), PETSC_DECIDE, M, in->M( ), &in->operator( )(0, 0), &B);
+          MatCreateDense(PetscObjectComm((PetscObject)ptA->_ksp), out->N( ), PETSC_DECIDE, M, out->M( ), &out->operator( )(0, 0), &C);
+          if (c == 2)
+            KSPMatSolve(ptA->_ksp, B, C);
+          else
+            KSPMatSolveTranspose(ptA->_ksp, B, C);
           MatDestroy(&C);
           MatDestroy(&B);
-        }
-        else
-            ffassert(0);
+        } else
+          ffassert(0);
 #else
         HPDDM::PETScOperator op(ptA->_ksp, m);
         op.apply(&in->operator( )(0, 0), &out->operator( )(0, 0), in->M( ));
@@ -3833,29 +3527,27 @@ namespace PETSc {
     return 0L;
   }
   template< class HpddmType, int C, bool D >
-  AnyType initCSRfromDMatrix< HpddmType, C, D >::initCSRfromDMatrix_Op::operator( )(
-    Stack stack) const {
+  AnyType initCSRfromDMatrix< HpddmType, C, D >::initCSRfromDMatrix_Op::operator( )(Stack stack) const {
     ffassert((C == 0 && (c == 0 || c == 2)) || (C == c && C == 1));
     DistributedCSR< HpddmType >* ptA = GetAny< DistributedCSR< HpddmType >* >((*A)(stack));
     DistributedCSR< HpddmType >* ptB = GetAny< DistributedCSR< HpddmType >* >((*B)(stack));
-    Matrice_Creuse< upscaled_type<PetscScalar> >* ptK = (c == 0 ? GetAny< Matrice_Creuse< upscaled_type<PetscScalar> >* >((*K)(stack)) : nullptr);
+    Matrice_Creuse< upscaled_type< PetscScalar > >* ptK = (c == 0 ? GetAny< Matrice_Creuse< upscaled_type< PetscScalar > >* >((*K)(stack)) : nullptr);
     if (ptB->_A) {
       HPDDM::MatrixCSR< PetscScalar >* dA;
       if (c == 0 && ptK->A) {
-        MatriceMorse< upscaled_type<PetscScalar> >* mA = static_cast< MatriceMorse< upscaled_type<PetscScalar> >* >(&(*ptK->A));
+        MatriceMorse< upscaled_type< PetscScalar > >* mA = static_cast< MatriceMorse< upscaled_type< PetscScalar > >* >(&(*ptK->A));
         dA = new_HPDDM_MatrixCSR< PetscScalar >(mA);
       } else {
         if (c == 0) {
           int* ia = new int[1]( );
           dA = new HPDDM::MatrixCSR< PetscScalar >(0, 0, 0, nullptr, ia, nullptr, false, true);
         } else {
-          int m = ptB->_A->getDof();
+          int m = ptB->_A->getDof( );
           int* ia = (c == 1 ? new int[m + 1]( ) : nullptr);
           dA = new HPDDM::MatrixCSR< PetscScalar >(m, m, 0, nullptr, ia, nullptr, false, true);
         }
       }
-      Matrice_Creuse< double >* pList =
-        nargs[2] && c != 1 ? GetAny< Matrice_Creuse< double >* >((*nargs[2])(stack)) : nullptr;
+      Matrice_Creuse< double >* pList = nargs[2] && c != 1 ? GetAny< Matrice_Creuse< double >* >((*nargs[2])(stack)) : nullptr;
       PetscInt bs;
       MatGetBlockSize(ptB->_petsc, &bs);
       KN< double >* empty = nullptr;
@@ -3866,24 +3558,22 @@ namespace PETSc {
         std::copy_n(ptB->_num, dA->HPDDM_n, ptA->_num);
         ptA->_first = ptB->_first;
         ptA->_last = ptB->_last;
-        if (ptB->_A->getScaling()) {
-            ptA->_D = new KN<PetscReal>(dA->HPDDM_n);
-            for (int i = 0; i < dA->HPDDM_n; ++i) ptA->_D->operator[](i) = ptB->_A->getScaling()[i];
+        if (ptB->_A->getScaling( )) {
+          ptA->_D = new KN< PetscReal >(dA->HPDDM_n);
+          for (int i = 0; i < dA->HPDDM_n; ++i) ptA->_D->operator[](i) = ptB->_A->getScaling( )[i];
 #if !defined(PETSC_USE_REAL_DOUBLE)
-            empty = new KN<double>(dA->HPDDM_n);
-            for (int i = 0; i < dA->HPDDM_n; ++i) empty->operator[](i) = ptB->_A->getScaling()[i];
+          empty = new KN< double >(dA->HPDDM_n);
+          for (int i = 0; i < dA->HPDDM_n; ++i) empty->operator[](i) = ptB->_A->getScaling( )[i];
 #else
-            empty = ptA->_D;
+          empty = ptA->_D;
 #endif
         }
-        initPETScStructure<D>(ptA, bs,
-          nargs[1] && GetAny< bool >((*nargs[1])(stack)) ? PETSC_TRUE : PETSC_FALSE,
-          empty);
+        initPETScStructure< D >(ptA, bs, nargs[1] && GetAny< bool >((*nargs[1])(stack)) ? PETSC_TRUE : PETSC_FALSE, empty);
 #if defined(PETSC_USE_REAL_DOUBLE)
         empty = nullptr;
 #endif
       } else {
-        int n = ptB->_A->getDof();
+        int n = ptB->_A->getDof( );
         ffassert(dA->HPDDM_n == n);
         HPDDM::MatrixCSR< void >* L;
         if (pList->A) {
@@ -3892,32 +3582,29 @@ namespace PETSc {
           ffassert(mList->n == mList->nnz);
           ffassert(mList->m == n);
           L = new HPDDM::MatrixCSR< void >(mList->n, n, mList->n, mList->p, mList->j, false);
-          ptA->_D = new KN<PetscReal>(mList->n);
-          for (int i = 0; i < mList->n; ++i) ptA->_D->operator[](i) = ptB->_A->getScaling()[mList->j[i]];
-          empty = new KN< double >(n, (double*)(ptB->_A->getScaling()));
+          ptA->_D = new KN< PetscReal >(mList->n);
+          for (int i = 0; i < mList->n; ++i) ptA->_D->operator[](i) = ptB->_A->getScaling( )[mList->j[i]];
+          empty = new KN< double >(n, (double*)(ptB->_A->getScaling( )));
         } else {
           L = new HPDDM::MatrixCSR< void >(0, n, 0, nullptr, nullptr, false);
           empty = new KN< double >(0);
         }
-        const HPDDM::vectorNeighbor& map = ptB->_A->getMap();
-        std::vector<int> o;
-        std::vector<std::vector<int>> r;
-        o.reserve(map.size());
-        r.reserve(map.size());
-        for(const auto& i : map) {
-            o.emplace_back(i.first);
-            r.emplace_back(i.second);
+        const HPDDM::vectorNeighbor& map = ptB->_A->getMap( );
+        std::vector< int > o;
+        std::vector< std::vector< int > > r;
+        o.reserve(map.size( ));
+        r.reserve(map.size( ));
+        for (const auto& i : map) {
+          o.emplace_back(i.first);
+          r.emplace_back(i.second);
         }
-        const MPI_Comm& comm = ptB->_A->getCommunicator();
+        const MPI_Comm& comm = ptB->_A->getCommunicator( );
         ptA->_A = new HpddmType;
-        ptA->_A->HPDDM::template Subdomain< PetscScalar >::initialize(
-          dA, o, r, const_cast<MPI_Comm*>(&comm), L);
+        ptA->_A->HPDDM::template Subdomain< PetscScalar >::initialize(dA, o, r, const_cast< MPI_Comm* >(&comm), L);
         delete L;
-        ptA->_num = new PetscInt[ptA->_A->getDof()];
-        initPETScStructure<D>(ptA, bs,
-          nargs[1] && GetAny< bool >((*nargs[1])(stack)) ? PETSC_TRUE : PETSC_FALSE, empty);
-        if (c != 0 || !ptK->A)
-            delete dA;
+        ptA->_num = new PetscInt[ptA->_A->getDof( )];
+        initPETScStructure< D >(ptA, bs, nargs[1] && GetAny< bool >((*nargs[1])(stack)) ? PETSC_TRUE : PETSC_FALSE, empty);
+        if (c != 0 || !ptK->A) delete dA;
       }
       delete empty;
       if (c == 1) {
@@ -3926,36 +3613,32 @@ namespace PETSc {
         PetscNew(&user);
         user->op = nullptr;
         const Polymorphic* op = nargs[0] ? dynamic_cast< const Polymorphic* >(nargs[0]) : nullptr;
-        if(op) {
-            const OneOperator* codeAt = op->Find("(", ArrayOfaType(atype< KN< PetscScalar >* >( ), false));
-            if (codeAt) {
-              user->op = new LinearSolver< Dmat >::MatF_O(ptB->_last - ptB->_first, stack, codeA, -1, codeAt);
-              MatShellSetOperation(ptA->_petsc, MATOP_MULT_TRANSPOSE,
-                      (PetscErrorCodeFn *)Op_User< LinearSolver< Mat >, Mat, 'T' >);
-            }
+        if (op) {
+          const OneOperator* codeAt = op->Find("(", ArrayOfaType(atype< KN< PetscScalar >* >( ), false));
+          if (codeAt) {
+            user->op = new LinearSolver< Dmat >::MatF_O(ptB->_last - ptB->_first, stack, codeA, -1, codeAt);
+            MatShellSetOperation(ptA->_petsc, MATOP_MULT_TRANSPOSE, (PetscErrorCodeFn*)Op_User< LinearSolver< Mat >, Mat, 'T' >);
+          }
         }
-        if(!user->op) user->op = new LinearSolver< Dmat >::MatF_O(ptB->_last - ptB->_first, stack, codeA);
+        if (!user->op) user->op = new LinearSolver< Dmat >::MatF_O(ptB->_last - ptB->_first, stack, codeA);
         MatShellSetContext(ptA->_petsc, user);
-        MatShellSetOperation(ptA->_petsc, MATOP_MULT,
-                             (PetscErrorCodeFn *)Op_User< LinearSolver< Mat >, Mat >);
-        MatShellSetOperation(ptA->_petsc, MATOP_DESTROY, (PetscErrorCodeFn *)ShellDestroy< LinearSolver< Dmat >  >);
+        MatShellSetOperation(ptA->_petsc, MATOP_MULT, (PetscErrorCodeFn*)Op_User< LinearSolver< Mat >, Mat >);
+        MatShellSetOperation(ptA->_petsc, MATOP_DESTROY, (PetscErrorCodeFn*)ShellDestroy< LinearSolver< Dmat > >);
         MatSetUp(ptA->_petsc);
       }
-    } else if(ptB->_petsc) {
+    } else if (ptB->_petsc) {
       MatDuplicate(ptB->_petsc, MAT_COPY_VALUES, &ptA->_petsc);
     }
     if (c == 0 && nargs[0] && GetAny< bool >((*nargs[0])(stack))) ptK->destroy( );
     return ptA;
   }
   template< class HpddmType, int D >
-  AnyType initRectangularCSRfromDMatrix< HpddmType, D >::initRectangularCSRfromDMatrix_Op::operator( )(
-    Stack stack) const {
+  AnyType initRectangularCSRfromDMatrix< HpddmType, D >::initRectangularCSRfromDMatrix_Op::operator( )(Stack stack) const {
     ffassert((D == 0 && (c == 0 || c == 1 || c == 3)) || (c == 2 && D == 1));
     DistributedCSR< HpddmType >* ptA = GetAny< DistributedCSR< HpddmType >* >((*A)(stack));
     DistributedCSR< HpddmType >* ptB = GetAny< DistributedCSR< HpddmType >* >((*B)(stack));
     DistributedCSR< HpddmType >* ptC = GetAny< DistributedCSR< HpddmType >* >((*C)(stack));
-    Matrice_Creuse< upscaled_type<PetscScalar> >* ptK =
-      (c == 0 || c == 3 ? GetAny< Matrice_Creuse< upscaled_type<PetscScalar> >* >((*K)(stack)) : nullptr);
+    Matrice_Creuse< upscaled_type< PetscScalar > >* ptK = (c == 0 || c == 3 ? GetAny< Matrice_Creuse< upscaled_type< PetscScalar > >* >((*K)(stack)) : nullptr);
     if (ptB->_petsc && ptC->_petsc) {
       ptA->_first = ptB->_first;
       ptA->_last = ptB->_last;
@@ -3974,23 +3657,20 @@ namespace PETSc {
         PetscScalar* a = nullptr;
         bool free = true;
         if (ptK && ptK->A) {
-          MatriceMorse< upscaled_type<PetscScalar> >* mA = static_cast< MatriceMorse< upscaled_type<PetscScalar> >* >(&(*ptK->A));
+          MatriceMorse< upscaled_type< PetscScalar > >* mA = static_cast< MatriceMorse< upscaled_type< PetscScalar > >* >(&(*ptK->A));
           ff_HPDDM_MatrixCSR< PetscScalar > dA(mA);
-          ptA->_num = new PetscInt[mA->n + (ptC->_A && ptC->_A->getMatrix() ? ptC->_A->getMatrix()->HPDDM_m : mA->m)];
+          ptA->_num = new PetscInt[mA->n + (ptC->_A && ptC->_A->getMatrix( ) ? ptC->_A->getMatrix( )->HPDDM_m : mA->m)];
           ptA->_cnum = ptA->_num + mA->n;
           std::copy_n(ptB->_num, mA->n, ptA->_num);
-          std::copy_n(ptC->_num, (ptC->_A && ptC->_A->getMatrix() ? ptC->_A->getMatrix()->HPDDM_m : mA->m), ptA->_cnum);
-          KN<PetscScalar>* numbering = nargs[1] ? GetAny< KN<PetscScalar>* >((*nargs[1])(stack)) : NULL;
+          std::copy_n(ptC->_num, (ptC->_A && ptC->_A->getMatrix( ) ? ptC->_A->getMatrix( )->HPDDM_m : mA->m), ptA->_cnum);
+          KN< PetscScalar >* numbering = nargs[1] ? GetAny< KN< PetscScalar >* >((*nargs[1])(stack)) : NULL;
           if (c == 0 || !numbering)
-            free = HPDDM::template Subdomain< PetscScalar >::distributedCSR(
-              ptA->_num, ptA->_first, ptA->_last, ia, ja, a, &dA, ptA->_num + mA->n);
+            free = HPDDM::template Subdomain< PetscScalar >::distributedCSR(ptA->_num, ptA->_first, ptA->_last, ia, ja, a, &dA, ptA->_num + mA->n);
           else {
-              KN<PetscInt> col(mA->m);
-              ffassert(mA->m == numbering->N());
-              for(int i = 0; i < col.N(); ++i)
-                  col[i] = std::lround(std::real(numbering->operator[](i)));
-              free = HPDDM::template Subdomain< PetscScalar >::distributedCSR(
-                ptA->_num, ptA->_first, ptA->_last, ia, ja, a, &dA, col.operator PetscInt*());
+            KN< PetscInt > col(mA->m);
+            ffassert(mA->m == numbering->N( ));
+            for (int i = 0; i < col.N( ); ++i) col[i] = std::lround(std::real(numbering->operator[](i)));
+            free = HPDDM::template Subdomain< PetscScalar >::distributedCSR(ptA->_num, ptA->_first, ptA->_last, ia, ja, a, &dA, col.operator PetscInt*( ));
           }
         } else
           ia = new PetscInt[ptB->_last - ptB->_first + 1]( );
@@ -4008,33 +3688,31 @@ namespace PETSc {
           PetscNew(&user);
           user->op = nullptr;
           const Polymorphic* op = nargs[0] ? dynamic_cast< const Polymorphic* >(nargs[0]) : nullptr;
-          if(op) {
-              const OneOperator* codeAt = op->Find("(", ArrayOfaType(atype< KN< PetscScalar >* >( ), false));
-              if (codeAt) {
-                  user->op = new LinearSolver< Dmat >::MatF_O(ptC->_last - ptC->_first, stack, codeA, ptB->_last - ptB->_first, codeAt);
-                  MatShellSetOperation(ptA->_petsc, MATOP_MULT_TRANSPOSE,
-                          (PetscErrorCodeFn *)Op_User< LinearSolver< Mat >, Mat, 'T' >);
-              }
+          if (op) {
+            const OneOperator* codeAt = op->Find("(", ArrayOfaType(atype< KN< PetscScalar >* >( ), false));
+            if (codeAt) {
+              user->op = new LinearSolver< Dmat >::MatF_O(ptC->_last - ptC->_first, stack, codeA, ptB->_last - ptB->_first, codeAt);
+              MatShellSetOperation(ptA->_petsc, MATOP_MULT_TRANSPOSE, (PetscErrorCodeFn*)Op_User< LinearSolver< Mat >, Mat, 'T' >);
+            }
           }
-          if(!user->op) user->op = new LinearSolver< Dmat >::MatF_O(ptC->_last - ptC->_first, stack, codeA, ptB->_last - ptB->_first);
+          if (!user->op) user->op = new LinearSolver< Dmat >::MatF_O(ptC->_last - ptC->_first, stack, codeA, ptB->_last - ptB->_first);
           MatShellSetContext(ptA->_petsc, user);
-          MatShellSetOperation(ptA->_petsc, MATOP_MULT,
-                               (PetscErrorCodeFn *)Op_User< LinearSolver< Mat >, Mat >);
-          MatShellSetOperation(ptA->_petsc, MATOP_DESTROY, (PetscErrorCodeFn *)ShellDestroy< LinearSolver< Dmat >  >);
+          MatShellSetOperation(ptA->_petsc, MATOP_MULT, (PetscErrorCodeFn*)Op_User< LinearSolver< Mat >, Mat >);
+          MatShellSetOperation(ptA->_petsc, MATOP_DESTROY, (PetscErrorCodeFn*)ShellDestroy< LinearSolver< Dmat > >);
         }
         MatSetUp(ptA->_petsc);
-        if(ptB->_A && ptC->_A) {
+        if (ptB->_A && ptC->_A) {
           MatSetOption(ptA->_petsc, MAT_NO_OFF_PROC_ENTRIES, PETSC_TRUE);
-          if(ptB->_A->getMatrix() && ptC->_A->getMatrix()) {
+          if (ptB->_A->getMatrix( ) && ptC->_A->getMatrix( )) {
             ptA->_num = new PetscInt[ptB->_A->getMatrix( )->HPDDM_n + ptC->_A->getMatrix( )->HPDDM_m];
             ptA->_cnum = ptA->_num + ptB->_A->getMatrix( )->HPDDM_n;
             std::copy_n(ptB->_num, ptB->_A->getMatrix( )->HPDDM_n, ptA->_num);
             std::copy_n(ptC->_num, ptC->_A->getMatrix( )->HPDDM_m, ptA->_cnum);
           } else {
-            ptA->_num = new PetscInt[ptB->_A->getDof() + ptC->_A->getDof()];
-            ptA->_cnum = ptA->_num + ptB->_A->getDof();
-            std::copy_n(ptB->_num, ptB->_A->getDof(), ptA->_num);
-            std::copy_n(ptC->_num, ptC->_A->getDof(), ptA->_cnum);
+            ptA->_num = new PetscInt[ptB->_A->getDof( ) + ptC->_A->getDof( )];
+            ptA->_cnum = ptA->_num + ptB->_A->getDof( );
+            std::copy_n(ptB->_num, ptB->_A->getDof( ), ptA->_num);
+            std::copy_n(ptC->_num, ptC->_A->getDof( ), ptA->_cnum);
           }
         } else {
           ptA->_num = new PetscInt[ptB->_last - ptB->_first + ptC->_last - ptC->_first];
@@ -4043,19 +3721,20 @@ namespace PETSc {
           std::copy_n(ptC->_num, ptC->_last - ptC->_first, ptA->_cnum);
         }
       }
-      if(ptB->_A && ptC->_A) {
+      if (ptB->_A && ptC->_A) {
         ptA->_exchange = new HPDDM::template Subdomain< PetscScalar >*[2];
         ptA->_exchange[0] = new HPDDM::template Subdomain< PetscScalar >(*ptB->_A);
         ptA->_exchange[0]->setBuffer( );
         ptA->_exchange[1] = new HPDDM::template Subdomain< PetscScalar >(*ptC->_A);
         ptA->_exchange[1]->setBuffer( );
-      } else ptA->_exchange = nullptr;
+      } else
+        ptA->_exchange = nullptr;
     }
     if (c == 0 && nargs[0] && GetAny< bool >((*nargs[0])(stack))) ptK->destroy( );
     if (c != 3)
-        return ptA;
+      return ptA;
     else
-        return 0L;
+      return 0L;
   }
   template< class Type >
   class NonlinearSolver : public OneOperator {
@@ -4072,15 +3751,9 @@ namespace PETSc {
       mutable Kn x_i;
       C_F0 c_x_i;
       Expression mat;
-      VecF_O(int n, Stack stk, const OneOperator* op)
-        : stack(stk), x(n), c_x(CPValue(x)),
-          mat(op ? CastTo< long >(C_F0(op->code(basicAC_F0_wa(c_x)), (aType)*op)) : 0) {}
-      VecF_O(int n, Stack stk, const OneOperator* op, int)
-        : stack(stk), x(n), c_x(CPValue(x)),
-          mat(op ? CastTo< PetscReal >(C_F0(op->code(basicAC_F0_wa(c_x)), (aType)*op)) : 0) {}
-      VecF_O(int n, Stack stk, const OneOperator* op, int, int ni, int ne)
-        : stack(stk), x(n), c_x(CPValue(x)), x_e(std::max(0, ne)), c_x_e( ), x_i(std::max(0, ni)),
-          c_x_i( ), mat( ) {
+      VecF_O(int n, Stack stk, const OneOperator* op) : stack(stk), x(n), c_x(CPValue(x)), mat(op ? CastTo< long >(C_F0(op->code(basicAC_F0_wa(c_x)), (aType)*op)) : 0) {}
+      VecF_O(int n, Stack stk, const OneOperator* op, int) : stack(stk), x(n), c_x(CPValue(x)), mat(op ? CastTo< PetscReal >(C_F0(op->code(basicAC_F0_wa(c_x)), (aType)*op)) : 0) {}
+      VecF_O(int n, Stack stk, const OneOperator* op, int, int ni, int ne) : stack(stk), x(n), c_x(CPValue(x)), x_e(std::max(0, ne)), c_x_e( ), x_i(std::max(0, ni)), c_x_i( ), mat( ) {
         if (ne >= 0) c_x_e = CPValue(x_e);
         if (ni >= 0) c_x_i = CPValue(x_i);
         if (op) {
@@ -4151,10 +3824,8 @@ namespace PETSc {
       C_F0 c_a;
       Expression mat;
       IVecF_O(int n, Stack stk, const OneOperator* op)
-        : stack(stk), t(0), c_t(CPValue(t)), x(n), c_x(CPValue(x)), x_t(n), c_x_t(CPValue(x_t)),
-          a(0), c_a(CPValue(a)),
-          mat(op ? CastTo< long >(C_F0(op->code(basicAC_F0_wa({c_t, c_x, c_x_t, c_a})), (aType)*op))
-                 : 0) {}
+        : stack(stk), t(0), c_t(CPValue(t)), x(n), c_x(CPValue(x)), x_t(n), c_x_t(CPValue(x_t)), a(0), c_a(CPValue(a)),
+          mat(op ? CastTo< long >(C_F0(op->code(basicAC_F0_wa({c_t, c_x, c_x_t, c_a})), (aType)*op)) : 0) {}
       ~IVecF_O( ) {
         delete mat;
         Expression zzz = c_t;
@@ -4187,12 +3858,9 @@ namespace PETSc {
       C_F0 c_x_t;
       Expression mat;
       IMatF_O(int n, Stack stk, const OneOperator* op)
-        : stack(stk), t(0), c_t(CPValue(t)), x(n), c_x(CPValue(x)), x_t(n), c_x_t(CPValue(x_t)),
-          mat(op ? CastTo< Kn_ >(C_F0(op->code(basicAC_F0_wa({c_t, c_x, c_x_t})), (aType)*op))
-                 : 0) {}
+        : stack(stk), t(0), c_t(CPValue(t)), x(n), c_x(CPValue(x)), x_t(n), c_x_t(CPValue(x_t)), mat(op ? CastTo< Kn_ >(C_F0(op->code(basicAC_F0_wa({c_t, c_x, c_x_t})), (aType)*op)) : 0) {}
       IMatF_O(int n, Stack stk, const OneOperator* op, int)
-        : stack(stk), t(0), c_t(CPValue(t)), x(n), c_x(CPValue(x)),
-          mat(op ? CastTo< Kn_ >(C_F0(op->code(basicAC_F0_wa({c_t, c_x})), (aType)*op)) : 0) {}
+        : stack(stk), t(0), c_t(CPValue(t)), x(n), c_x(CPValue(x)), mat(op ? CastTo< Kn_ >(C_F0(op->code(basicAC_F0_wa({c_t, c_x})), (aType)*op)) : 0) {}
       ~IMatF_O( ) {
         delete mat;
         Expression zzz = c_t;
@@ -4229,9 +3897,7 @@ namespace PETSc {
       C_F0 c_x;
       Expression mat;
       IMonF_O(int n, Stack stk, const OneOperator* op)
-        : stack(stk), s(0), c_s(CPValue(s)), t(0), c_t(CPValue(t)), x(n), c_x(CPValue(x)),
-          mat(op ? CastTo< long >(C_F0(op->code(basicAC_F0_wa({c_s, c_t, c_x})), (aType)*op)) : 0) {
-      }
+        : stack(stk), s(0), c_s(CPValue(s)), t(0), c_t(CPValue(t)), x(n), c_x(CPValue(x)), mat(op ? CastTo< long >(C_F0(op->code(basicAC_F0_wa({c_s, c_t, c_x})), (aType)*op)) : 0) {}
       ~IMonF_O( ) {
         delete mat;
         Expression zzz = c_s;
@@ -4268,12 +3934,8 @@ namespace PETSc {
       C_F0 c_dx;
       Expression mat;
       IConvF_O(int n, Stack stk, const OneOperator* op)
-        : stack(stk), it(0), c_it(CPValue(it)), xnorm(0), c_xnorm(CPValue(xnorm)), gnorm(0),
-          c_gnorm(CPValue(gnorm)), f(0), c_f(CPValue(f)), x(n), c_x(CPValue(x)), dx(n),
-          c_dx(CPValue(dx)),
-          mat(op ? CastTo< long >(C_F0(
-                     op->code(basicAC_F0_wa({c_it, c_xnorm, c_gnorm, c_f, c_x, c_dx})), (aType)*op))
-                 : 0) {}
+        : stack(stk), it(0), c_it(CPValue(it)), xnorm(0), c_xnorm(CPValue(xnorm)), gnorm(0), c_gnorm(CPValue(gnorm)), f(0), c_f(CPValue(f)), x(n), c_x(CPValue(x)), dx(n), c_dx(CPValue(dx)),
+          mat(op ? CastTo< long >(C_F0(op->code(basicAC_F0_wa({c_it, c_xnorm, c_gnorm, c_f, c_x, c_dx})), (aType)*op)) : 0) {}
       ~IConvF_O( ) {
         delete mat;
         Expression zzz = c_it;
@@ -4289,8 +3951,7 @@ namespace PETSc {
         zzz = c_dx;
         delete zzz;
       }
-      long apply(const long& iit, const double& ixnorm, const double& ignorm, const double& iff,
-                 const Kn_& ix, const Kn_& idx) const {
+      long apply(const long& iit, const double& ixnorm, const double& ignorm, const double& iff, const Kn_& ix, const Kn_& idx) const {
         it = iit;
         xnorm = ixnorm;
         gnorm = ignorm;
@@ -4316,8 +3977,7 @@ namespace PETSc {
       static const int n_name_param = 13;
       static basicAC_F0::name_and_type name_param[];
       Expression nargs[n_name_param];
-      E_NonlinearSolver(const basicAC_F0& args, int d)
-        : A(0), J(0), r(0), x(0), codeJ(0), codeR(0), codeRHS(0), c(d) {
+      E_NonlinearSolver(const basicAC_F0& args, int d) : A(0), J(0), r(0), x(0), codeJ(0), codeR(0), codeRHS(0), c(d) {
         args.SetNameParam(n_name_param, name_param, nargs);
         A = to< Type* >(args[0]);
         const Polymorphic* op = dynamic_cast< const Polymorphic* >(args[1].LeftValue( ));
@@ -4328,16 +3988,11 @@ namespace PETSc {
           ffassert(op);
           codeR = op->Find("(", ArrayOfaType(atype< KN< PetscScalar >* >( ), false));
         } else {
-          codeJ =
-            op->Find("(", ArrayOfaType(atype< double >( ), atype< KN< PetscScalar >* >( ),
-                                       atype< KN< PetscScalar >* >( ), atype< double >( ), false));
+          codeJ = op->Find("(", ArrayOfaType(atype< double >( ), atype< KN< PetscScalar >* >( ), atype< KN< PetscScalar >* >( ), atype< double >( ), false));
           op = dynamic_cast< const Polymorphic* >(args[2].LeftValue( ));
           ffassert(op);
-          codeR = op->Find("(", ArrayOfaType(atype< double >( ), atype< KN< PetscScalar >* >( ),
-                                             atype< KN< PetscScalar >* >( ), false));
-          if (!codeR)
-            codeRHS = op->Find(
-              "(", ArrayOfaType(atype< double >( ), atype< KN< PetscScalar >* >( ), false));
+          codeR = op->Find("(", ArrayOfaType(atype< double >( ), atype< KN< PetscScalar >* >( ), atype< KN< PetscScalar >* >( ), false));
+          if (!codeR) codeRHS = op->Find("(", ArrayOfaType(atype< double >( ), atype< KN< PetscScalar >* >( ), false));
         }
         if (c == 0 || c == 2 || c == 4)
           x = to< KN< PetscScalar >* >(args[3]);
@@ -4347,8 +4002,7 @@ namespace PETSc {
           else {
             op = dynamic_cast< const Polymorphic* >(args[3].LeftValue( ));
             ffassert(op);
-            codeRHS = op->Find(
-              "(", ArrayOfaType(atype< double >( ), atype< KN< PetscScalar >* >( ), false));
+            codeRHS = op->Find("(", ArrayOfaType(atype< double >( ), atype< KN< PetscScalar >* >( ), false));
           }
           x = to< KN< PetscScalar >* >(args[4]);
         }
@@ -4358,41 +4012,26 @@ namespace PETSc {
       operator aType( ) const { return atype< long >( ); }
     };
     E_F0* code(const basicAC_F0& args) const { return new E_NonlinearSolver(args, c); }
-    NonlinearSolver(int I)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< Polymorphic* >( ),
-                    atype< Polymorphic* >( ), atype< KN< PetscScalar >* >( )),
-        c(I == 1 ? 0 : 4) {}
-    NonlinearSolver( )
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< Polymorphic* >( ),
-                    atype< Polymorphic* >( ), atype< KN< PetscScalar >* >( ),
-                    atype< KN< PetscScalar >* >( )),
-        c(1) {}
-    NonlinearSolver(int, int)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< Polymorphic* >( ),
-                    atype< Polymorphic* >( ), atype< KN< PetscScalar >* >( )),
-        c(2) {}
+    NonlinearSolver(int I) : OneOperator(atype< long >( ), atype< Type* >( ), atype< Polymorphic* >( ), atype< Polymorphic* >( ), atype< KN< PetscScalar >* >( )), c(I == 1 ? 0 : 4) {}
+    NonlinearSolver( ) : OneOperator(atype< long >( ), atype< Type* >( ), atype< Polymorphic* >( ), atype< Polymorphic* >( ), atype< KN< PetscScalar >* >( ), atype< KN< PetscScalar >* >( )), c(1) {}
+    NonlinearSolver(int, int) : OneOperator(atype< long >( ), atype< Type* >( ), atype< Polymorphic* >( ), atype< Polymorphic* >( ), atype< KN< PetscScalar >* >( )), c(2) {}
     NonlinearSolver(int, int, int)
-      : OneOperator(atype< long >( ), atype< Type* >( ), atype< Polymorphic* >( ),
-                    atype< Polymorphic* >( ), atype< Polymorphic* >( ),
-                    atype< KN< PetscScalar >* >( )),
-        c(3) {}
+      : OneOperator(atype< long >( ), atype< Type* >( ), atype< Polymorphic* >( ), atype< Polymorphic* >( ), atype< Polymorphic* >( ), atype< KN< PetscScalar >* >( )), c(3) {}
   };
   template< class Type >
-  basicAC_F0::name_and_type NonlinearSolver< Type >::E_NonlinearSolver::name_param[] = {
-    {"sparams", &typeid(std::string*)},
-    {"xl", &typeid(KN< PetscScalar >*)},
-    {"xu", &typeid(KN< PetscScalar >*)},
-    {"monitor", &typeid(Polymorphic*)},
-    {"HessianRoutine", &typeid(Polymorphic*)},
-    {"InequalityConstraints", &typeid(Polymorphic*)},
-    {"EqualityConstraints", &typeid(Polymorphic*)},
-    {"JacobianInequality", &typeid(Polymorphic*)},
-    {"JacobianEquality", &typeid(Polymorphic*)},
-    {"JI", &typeid(Type*)},
-    {"JE", &typeid(Type*)},
-    {"reason", &typeid(long*)},
-    {"convergence", &typeid(Polymorphic*)}
-  };
+  basicAC_F0::name_and_type NonlinearSolver< Type >::E_NonlinearSolver::name_param[] = {{"sparams", &typeid(std::string*)},
+                                                                                        {"xl", &typeid(KN< PetscScalar >*)},
+                                                                                        {"xu", &typeid(KN< PetscScalar >*)},
+                                                                                        {"monitor", &typeid(Polymorphic*)},
+                                                                                        {"HessianRoutine", &typeid(Polymorphic*)},
+                                                                                        {"InequalityConstraints", &typeid(Polymorphic*)},
+                                                                                        {"EqualityConstraints", &typeid(Polymorphic*)},
+                                                                                        {"JacobianInequality", &typeid(Polymorphic*)},
+                                                                                        {"JacobianEquality", &typeid(Polymorphic*)},
+                                                                                        {"JI", &typeid(Type*)},
+                                                                                        {"JE", &typeid(Type*)},
+                                                                                        {"reason", &typeid(long*)},
+                                                                                        {"convergence", &typeid(Polymorphic*)}};
   template< class Type >
   PetscErrorCode FormJacobian(SNES snes, Vec x, Mat J, Mat B, void* ctx) {
     User< Type >* user;
@@ -4400,24 +4039,22 @@ namespace PETSc {
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename NonlinearSolver< Type >::VecF_O* mat =
-      reinterpret_cast< typename NonlinearSolver< Type >::VecF_O* >((*user)->op);
+    typename NonlinearSolver< Type >::VecF_O* mat = reinterpret_cast< typename NonlinearSolver< Type >::VecF_O* >((*user)->op);
     VecGetArrayRead(x, &in);
     KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->x.n);
     long ret = mat->apply(xx);
     VecRestoreArrayRead(x, &in);
     PetscFunctionReturn(PetscErrorCode(ret));
   }
-  template<class Type>
+  template< class Type >
   PetscErrorCode Monitor(SNES snes, PetscInt it, PetscReal norm, void* ctx) {
-    User<Type>* user;
+    User< Type >* user;
     const PetscScalar* in;
     Vec u;
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename NonlinearSolver< Type >::IMonF_O* mat =
-        reinterpret_cast<typename NonlinearSolver< Type >::IMonF_O* >((*user)->mon);
+    typename NonlinearSolver< Type >::IMonF_O* mat = reinterpret_cast< typename NonlinearSolver< Type >::IMonF_O* >((*user)->mon);
     SNESGetSolution(snes, &u);
     VecGetArrayRead(u, &in);
     KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->x.n);
@@ -4426,8 +4063,7 @@ namespace PETSc {
     PetscFunctionReturn(PETSC_SUCCESS);
   }
   template< class Type >
-  PetscErrorCode Convergence(SNES snes, PetscInt it, PetscReal xnorm, PetscReal gnorm, PetscReal f,
-                             SNESConvergedReason* reason, void* ctx) {
+  PetscErrorCode Convergence(SNES snes, PetscInt it, PetscReal xnorm, PetscReal gnorm, PetscReal f, SNESConvergedReason* reason, void* ctx) {
     User< Type >* user;
     const PetscScalar* in;
     const PetscScalar* din;
@@ -4435,8 +4071,7 @@ namespace PETSc {
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename NonlinearSolver< Type >::IConvF_O* mat =
-      reinterpret_cast< typename NonlinearSolver< Type >::IConvF_O* >((*user)->conv);
+    typename NonlinearSolver< Type >::IConvF_O* mat = reinterpret_cast< typename NonlinearSolver< Type >::IConvF_O* >((*user)->conv);
     SNESGetSolution(snes, &u);
     SNESGetSolutionUpdate(snes, &du);
     VecGetArrayRead(u, &in);
@@ -4448,8 +4083,7 @@ namespace PETSc {
       *reason = SNESConvergedReason(mat->apply(it, xnorm, gnorm, f, xx, ww));
     else if (*reason > 0) {
       PetscInt userreason = mat->apply(it, xnorm, gnorm, f, xx, ww);
-      if (userreason < 0)
-        *reason = SNESConvergedReason(userreason);
+      if (userreason < 0) *reason = SNESConvergedReason(userreason);
     }
     VecRestoreArrayRead(du, &din);
     VecRestoreArrayRead(u, &in);
@@ -4462,9 +4096,7 @@ namespace PETSc {
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename NonlinearSolver< Type >::VecF_O* mat =
-      reinterpret_cast< typename NonlinearSolver< Type >::VecF_O* >(
-        I == 0 ? (*user)->icJ : (I == 1 ? (*user)->ecJ : (*user)->op));
+    typename NonlinearSolver< Type >::VecF_O* mat = reinterpret_cast< typename NonlinearSolver< Type >::VecF_O* >(I == 0 ? (*user)->icJ : (I == 1 ? (*user)->ecJ : (*user)->op));
     VecGetArrayRead(x, &in);
     KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->x.n);
     long ret;
@@ -4503,9 +4135,7 @@ namespace PETSc {
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename LinearSolver< Type >::MatF_O* mat =
-      reinterpret_cast< typename LinearSolver< Type >::MatF_O* >(I == 0 ? (*user)->ic
-                                                                             : (*user)->ec);
+    typename LinearSolver< Type >::MatF_O* mat = reinterpret_cast< typename LinearSolver< Type >::MatF_O* >(I == 0 ? (*user)->ic : (*user)->ec);
     VecGetArrayRead(x, &in);
     VecGetArray(c, &out);
     KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->N);
@@ -4523,8 +4153,7 @@ namespace PETSc {
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename LinearSolver< Type >::MatF_O* mat =
-      reinterpret_cast< typename LinearSolver< Type >::MatF_O* >((*user)->r);
+    typename LinearSolver< Type >::MatF_O* mat = reinterpret_cast< typename LinearSolver< Type >::MatF_O* >((*user)->r);
     VecGetArrayRead(x, &in);
     VecGetArray(f, &out);
     KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->N);
@@ -4541,8 +4170,7 @@ namespace PETSc {
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename NonlinearSolver< Type >::VecF_O* J =
-      reinterpret_cast< typename NonlinearSolver< Type >::VecF_O* >((*user)->J);
+    typename NonlinearSolver< Type >::VecF_O* J = reinterpret_cast< typename NonlinearSolver< Type >::VecF_O* >((*user)->J);
     VecGetArrayRead(x, &in);
     KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), J->x.n);
     J->apply(xx, f);
@@ -4550,15 +4178,13 @@ namespace PETSc {
     PetscFunctionReturn(PETSC_SUCCESS);
   }
   template< class Type >
-  PetscErrorCode FormIJacobian(TS ts, PetscReal t, Vec u, Vec u_t, PetscReal a, Mat J, Mat B,
-                               void* ctx) {
+  PetscErrorCode FormIJacobian(TS ts, PetscReal t, Vec u, Vec u_t, PetscReal a, Mat J, Mat B, void* ctx) {
     User< Type >* user;
     const PetscScalar *in, *in_t;
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename NonlinearSolver< Type >::IVecF_O* mat =
-      reinterpret_cast< typename NonlinearSolver< Type >::IVecF_O* >((*user)->op);
+    typename NonlinearSolver< Type >::IVecF_O* mat = reinterpret_cast< typename NonlinearSolver< Type >::IVecF_O* >((*user)->op);
     VecGetArrayRead(u, &in);
     VecGetArrayRead(u_t, &in_t);
     KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->x.n);
@@ -4576,8 +4202,7 @@ namespace PETSc {
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename NonlinearSolver< Type >::IMatF_O* mat =
-      reinterpret_cast< typename NonlinearSolver< Type >::IMatF_O* >((*user)->r);
+    typename NonlinearSolver< Type >::IMatF_O* mat = reinterpret_cast< typename NonlinearSolver< Type >::IMatF_O* >((*user)->r);
     VecGetArrayRead(u, &in);
     VecGetArrayRead(u_t, &in_t);
     VecGetArray(F, &out);
@@ -4598,8 +4223,7 @@ namespace PETSc {
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename NonlinearSolver< Type >::IMatF_O* mat =
-      reinterpret_cast< typename NonlinearSolver< Type >::IMatF_O* >((*user)->rhs);
+    typename NonlinearSolver< Type >::IMatF_O* mat = reinterpret_cast< typename NonlinearSolver< Type >::IMatF_O* >((*user)->rhs);
     VecGetArrayRead(u, &in);
     VecGetArray(F, &out);
     KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->x.n);
@@ -4616,8 +4240,7 @@ namespace PETSc {
 
     PetscFunctionBeginUser;
     user = reinterpret_cast< User< Type >* >(ctx);
-    typename NonlinearSolver< Type >::IMonF_O* mat =
-      reinterpret_cast< typename NonlinearSolver< Type >::IMonF_O* >((*user)->mon);
+    typename NonlinearSolver< Type >::IMonF_O* mat = reinterpret_cast< typename NonlinearSolver< Type >::IMonF_O* >((*user)->mon);
     VecGetArrayRead(u, &in);
     KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->x.n);
     mat->apply(step, time, xx);
@@ -4634,9 +4257,9 @@ namespace PETSc {
       if (!ptA->_num) MatGetOwnershipRange(ptA->_petsc, &first, &last);
       ffassert(in->n == 0 || in->n == last - first);
       if (in->n == 0) in->resize(last - first);
-      if(nargs[0]) {
+      if (nargs[0]) {
         std::string* options = GetAny< std::string* >((*nargs[0])(stack));
-        PetscOptionsInsertString(NULL, options->c_str());
+        PetscOptionsInsertString(NULL, options->c_str( ));
       }
       Vec r, x;
       MatCreateVecs(ptA->_petsc, &r, NULL);
@@ -4647,11 +4270,9 @@ namespace PETSc {
       }
       KSP ksp;
       if (c < 2 || c == 4) {
-        KN< PetscScalar >* fl =
-          nargs[1] ? GetAny< KN< PetscScalar >* >((*nargs[1])(stack)) : nullptr;
+        KN< PetscScalar >* fl = nargs[1] ? GetAny< KN< PetscScalar >* >((*nargs[1])(stack)) : nullptr;
         bool setXl = (fl && fl->n == in->n);
-        KN< PetscScalar >* fu =
-          nargs[2] ? GetAny< KN< PetscScalar >* >((*nargs[2])(stack)) : nullptr;
+        KN< PetscScalar >* fu = nargs[2] ? GetAny< KN< PetscScalar >* >((*nargs[2])(stack)) : nullptr;
         bool setXu = (fu && fu->n == in->n);
         Vec xu, xl = nullptr;
         if (setXl || setXu) {
@@ -4691,16 +4312,14 @@ namespace PETSc {
               const OneOperator* code = op->Find("(", ArrayOfaType(atype< Kn* >( ), false));
               user->ic = new typename LinearSolver< Type >::MatF_O(in->n, stack, code, sizeI);
               VecCreateMPI(PETSC_COMM_WORLD, sizeI, PETSC_DECIDE, &ci);
-              TaoSetInequalityConstraintsRoutine(tao, ci,
-                                                 FormConstraintsTao< TaoSolver< Type >, 0 >, &user);
+              TaoSetInequalityConstraintsRoutine(tao, ci, FormConstraintsTao< TaoSolver< Type >, 0 >, &user);
             }
             if (user->ic) {
               op = nargs[7] ? dynamic_cast< const Polymorphic* >(nargs[7]) : nullptr;
               if (op && pt && pt->_petsc) {
                 const OneOperator* code = op->Find("(", ArrayOfaType(atype< Kn* >( ), false));
                 user->icJ = new NonlinearSolver< Type >::VecF_O(in->n, stack, code);
-                TaoSetJacobianInequalityRoutine(tao, pt->_petsc, pt->_petsc,
-                                                FormJacobianTao< TaoSolver< Type >, 0 >, &user);
+                TaoSetJacobianInequalityRoutine(tao, pt->_petsc, pt->_petsc, FormJacobianTao< TaoSolver< Type >, 0 >, &user);
               }
             }
           }
@@ -4712,44 +4331,35 @@ namespace PETSc {
               const OneOperator* code = op->Find("(", ArrayOfaType(atype< Kn* >( ), false));
               user->ec = new typename LinearSolver< Type >::MatF_O(in->n, stack, code, sizeE);
               VecCreateMPI(PETSC_COMM_WORLD, sizeE, PETSC_DECIDE, &ce);
-              TaoSetEqualityConstraintsRoutine(tao, ce, FormConstraintsTao< TaoSolver< Type >, 1 >,
-                                               &user);
+              TaoSetEqualityConstraintsRoutine(tao, ce, FormConstraintsTao< TaoSolver< Type >, 1 >, &user);
             }
             if (user->ec) {
               op = nargs[8] ? dynamic_cast< const Polymorphic* >(nargs[8]) : nullptr;
               if (op) {
                 const OneOperator* code = op->Find("(", ArrayOfaType(atype< Kn* >( ), false));
                 user->ecJ = new NonlinearSolver< Type >::VecF_O(in->n, stack, code);
-                TaoSetJacobianEqualityRoutine(tao, pt->_petsc, pt->_petsc,
-                                              FormJacobianTao< TaoSolver< Type >, 1 >, &user);
+                TaoSetJacobianEqualityRoutine(tao, pt->_petsc, pt->_petsc, FormJacobianTao< TaoSolver< Type >, 1 >, &user);
               }
             }
           }
           op = nargs[4] ? dynamic_cast< const Polymorphic* >(nargs[4]) : nullptr;
           if (op) {
             if (user->icJ && user->ecJ) {
-              const OneOperator* codeH = op->Find(
-                "(", ArrayOfaType(atype< Kn* >( ), atype< Kn* >( ), atype< Kn* >( ), false));
+              const OneOperator* codeH = op->Find("(", ArrayOfaType(atype< Kn* >( ), atype< Kn* >( ), atype< Kn* >( ), false));
               user->op = new NonlinearSolver< Type >::VecF_O(in->n, stack, codeH, 2, sizeI, sizeE);
-              TaoSetHessian(tao, ptA->_petsc, ptA->_petsc,
-                            FormJacobianTao< TaoSolver< Type >, 5 >, &user);
+              TaoSetHessian(tao, ptA->_petsc, ptA->_petsc, FormJacobianTao< TaoSolver< Type >, 5 >, &user);
             } else if (user->icJ) {
-              const OneOperator* codeH =
-                op->Find("(", ArrayOfaType(atype< Kn* >( ), atype< Kn* >( ), false));
+              const OneOperator* codeH = op->Find("(", ArrayOfaType(atype< Kn* >( ), atype< Kn* >( ), false));
               user->op = new NonlinearSolver< Type >::VecF_O(in->n, stack, codeH, 2, sizeI, -1);
-              TaoSetHessian(tao, ptA->_petsc, ptA->_petsc,
-                            FormJacobianTao< TaoSolver< Type >, 3 >, &user);
+              TaoSetHessian(tao, ptA->_petsc, ptA->_petsc, FormJacobianTao< TaoSolver< Type >, 3 >, &user);
             } else if (user->ecJ) {
-              const OneOperator* codeH =
-                op->Find("(", ArrayOfaType(atype< Kn* >( ), atype< Kn* >( ), false));
+              const OneOperator* codeH = op->Find("(", ArrayOfaType(atype< Kn* >( ), atype< Kn* >( ), false));
               user->op = new NonlinearSolver< Type >::VecF_O(in->n, stack, codeH, 2, -1, sizeE);
-              TaoSetHessian(tao, ptA->_petsc, ptA->_petsc,
-                            FormJacobianTao< TaoSolver< Type >, 4 >, &user);
+              TaoSetHessian(tao, ptA->_petsc, ptA->_petsc, FormJacobianTao< TaoSolver< Type >, 4 >, &user);
             } else {
               const OneOperator* codeH = op->Find("(", ArrayOfaType(atype< Kn* >( ), false));
               user->op = new NonlinearSolver< Type >::VecF_O(in->n, stack, codeH);
-              TaoSetHessian(tao, ptA->_petsc, ptA->_petsc,
-                            FormJacobianTao< TaoSolver< Type >, 2 >, &user);
+              TaoSetHessian(tao, ptA->_petsc, ptA->_petsc, FormJacobianTao< TaoSolver< Type >, 2 >, &user);
             }
           }
           TaoSetFromOptions(tao);
@@ -4776,8 +4386,7 @@ namespace PETSc {
           SNESCreate(PETSC_COMM_WORLD, &snes);
           Vec f;
           SNESSetFunction(snes, r, FormFunction< SNES, NonlinearSolver< Type > >, &user);
-          SNESSetJacobian(snes, ptA->_petsc, ptA->_petsc, FormJacobian< NonlinearSolver< Type > >,
-                          &user);
+          SNESSetJacobian(snes, ptA->_petsc, ptA->_petsc, FormJacobian< NonlinearSolver< Type > >, &user);
           if (setXl || setXu) SNESVISetVariableBounds(snes, xl, xu);
           SNESSetFromOptions(snes);
           if (ptA->_ksp) {
@@ -4790,15 +4399,12 @@ namespace PETSc {
             VecGetSize(r, &n);
             KN< PetscScalar >* fb = GetAny< KN< PetscScalar >* >((*b)(stack));
             ffassert(fb->n == last - first);
-            VecCreateMPIWithArray(PETSC_COMM_WORLD, 1, fb->n, n, static_cast< PetscScalar* >(*fb),
-                                  &f);
+            VecCreateMPIWithArray(PETSC_COMM_WORLD, 1, fb->n, n, static_cast< PetscScalar* >(*fb), &f);
           }
           const Polymorphic* op = nargs[3] ? dynamic_cast< const Polymorphic* >(nargs[3]) : nullptr;
           if (op) {
             ffassert(op);
-            const OneOperator* codeM =
-              op->Find("(", ArrayOfaType(atype< long >( ), atype< double >( ),
-                                          atype< KN< PetscScalar >* >( ), false));
+            const OneOperator* codeM = op->Find("(", ArrayOfaType(atype< long >( ), atype< double >( ), atype< KN< PetscScalar >* >( ), false));
             user->mon = new NonlinearSolver< Type >::IMonF_O(in->n, stack, codeM);
             SNESMonitorSet(snes, Monitor< NonlinearSolver< Type > >, &user, NULL);
           }
@@ -4806,9 +4412,7 @@ namespace PETSc {
           if (op) {
             ffassert(op);
             const OneOperator* codeC =
-              op->Find("(", ArrayOfaType(atype< long >( ), atype< double >( ), atype< double >( ),
-                                         atype< double >( ), atype< KN< PetscScalar >* >( ),
-                                         atype< KN< PetscScalar >* >( ), false));
+              op->Find("(", ArrayOfaType(atype< long >( ), atype< double >( ), atype< double >( ), atype< double >( ), atype< KN< PetscScalar >* >( ), atype< KN< PetscScalar >* >( ), false));
             user->conv = new NonlinearSolver< Type >::IConvF_O(in->n, stack, codeC);
             SNESSetConvergenceTest(snes, Convergence< NonlinearSolver< Type > >, &user, NULL);
           }
@@ -4818,11 +4422,11 @@ namespace PETSc {
             SNESSetKSP(snes, ksp);
             KSPDestroy(&ksp);
           }
-          if(nargs[11]) {
+          if (nargs[11]) {
             SNESConvergedReason reason;
             SNESGetConvergedReason(snes, &reason);
             long* ret = GetAny< long* >((*nargs[11])(stack));
-            *ret = static_cast<long>(reason);
+            *ret = static_cast< long >(reason);
           }
           SNESDestroy(&snes);
           delete user->conv;
@@ -4840,9 +4444,7 @@ namespace PETSc {
         PetscNew(&user);
         user->op = new NonlinearSolver< Type >::IVecF_O(in->n, stack, codeJ);
         user->r = (codeR ? new NonlinearSolver< Type >::IMatF_O(in->n, stack, codeR) : nullptr);
-        user->rhs =
-          (c == 3 || !codeR ? new NonlinearSolver< Type >::IMatF_O(in->n, stack, codeRHS, 1)
-                            : nullptr);
+        user->rhs = (c == 3 || !codeR ? new NonlinearSolver< Type >::IMatF_O(in->n, stack, codeRHS, 1) : nullptr);
         user->mon = nullptr;
         TS ts;
         TSCreate(PetscObjectComm((PetscObject)ptA->_petsc), &ts);
@@ -4860,8 +4462,7 @@ namespace PETSc {
         const Polymorphic* op = nargs[3] ? dynamic_cast< const Polymorphic* >(nargs[3]) : nullptr;
         if (op) {
           ffassert(op);
-          const OneOperator* codeM = op->Find(
-            "(", ArrayOfaType(atype< long >( ), atype< double >( ), atype< Kn* >( ), false));
+          const OneOperator* codeM = op->Find("(", ArrayOfaType(atype< long >( ), atype< double >( ), atype< Kn* >( ), false));
           user->mon = new NonlinearSolver< Type >::IMonF_O(in->n, stack, codeM);
           TSMonitorSet(ts, Monitor< TimeStepper< Type > >, &user, NULL);
         }
@@ -4871,11 +4472,11 @@ namespace PETSc {
           SNESSetKSP(snes, ksp);
           KSPDestroy(&ksp);
         }
-        if(nargs[11]) {
+        if (nargs[11]) {
           TSConvergedReason reason;
           TSGetConvergedReason(ts, &reason);
           long* ret = GetAny< long* >((*nargs[11])(stack));
-          *ret = static_cast<long>(reason);
+          *ret = static_cast< long >(reason);
         }
         TSDestroy(&ts);
         delete user->mon;
@@ -4888,39 +4489,37 @@ namespace PETSc {
     }
     return 0L;
   }
-  template< class Type, class Container,
-            typename std::enable_if< std::is_same< Container, Mat >::value >::type* = nullptr >
+  template< class Type, class Container, typename std::enable_if< std::is_same< Container, Mat >::value >::type* = nullptr >
   static PetscErrorCode ContainerGetContext(Container A, Type& user) {
     return MatShellGetContext(A, &user);
   }
-  template< class Type, class Container,
-            typename std::enable_if< std::is_same< Container, PC >::value >::type* = nullptr >
+  template< class Type, class Container, typename std::enable_if< std::is_same< Container, PC >::value >::type* = nullptr >
   static PetscErrorCode ContainerGetContext(Container A, Type& user) {
     return PCShellGetContext(A, (void**)&user);
   }
   template< class Type, class Container, char N >
   static PetscErrorCode Op_User(Container A, Vec x, Vec y) {
-    static_assert(std::is_same<Container, Mat>::value || N == 'N', "Wrong types");
+    static_assert(std::is_same< Container, Mat >::value || N == 'N', "Wrong types");
     User< Type > user;
     const PetscScalar* in;
     PetscScalar* out;
     PetscErrorCode ierr;
 
     PetscFunctionBeginUser;
-    ierr = ContainerGetContext(A, user);CHKERRQ(ierr);
-    typename LinearSolver< Type >::MatF_O* mat =
-      reinterpret_cast< typename LinearSolver< Type >::MatF_O* >(user->op);
+    ierr = ContainerGetContext(A, user);
+    CHKERRQ(ierr);
+    typename LinearSolver< Type >::MatF_O* mat = reinterpret_cast< typename LinearSolver< Type >::MatF_O* >(user->op);
     VecGetArrayRead(x, &in);
     VecGetArray(y, &out);
-    if(N == 'N') {
-        KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->N);
-        KN_< PetscScalar > yy(out, mat->M);
-        yy = *mat * xx;
+    if (N == 'N') {
+      KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->N);
+      KN_< PetscScalar > yy(out, mat->M);
+      yy = *mat * xx;
     } else {
-        KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->M);
-        KN_< PetscScalar > yy(out, mat->N);
-        typename LinearSolver< Type >::MatF_O::plusAtx Atxx(mat, xx);
-        yy = Atxx;
+      KN_< PetscScalar > xx(const_cast< PetscScalar* >(in), mat->M);
+      KN_< PetscScalar > yy(out, mat->N);
+      typename LinearSolver< Type >::MatF_O::plusAtx Atxx(mat, xx);
+      yy = Atxx;
     }
     VecRestoreArray(y, &out);
     VecRestoreArrayRead(x, &in);
@@ -4928,91 +4527,86 @@ namespace PETSc {
   }
 
   template< bool U, char T, class K >
-  void loopDistributedVec(Mat nest, HPDDM::Subdomain<PetscScalar>** exchange, KN_<upscaled_type<K>>* const& in, K* out) {
-      Mat** mat;
-      PetscInt M, N;
-      MatNestGetSubMats(nest, &M, &N, &mat);
-      Dmat** cast = reinterpret_cast<Dmat**>(exchange);
-      PetscScalar* ptr = reinterpret_cast<PetscScalar*>(in->operator upscaled_type<PetscScalar>*());
-      MatType type;
-      PetscBool isType;
-      if(T == 'N') {
-          for(PetscInt i = 0; i < M; ++i) {
-              for(PetscInt j = 0; j < N; ++j) {
-                  if(mat[i][j]) {
-                      MatGetType(mat[i][j], &type);
-                      PetscObjectTypeCompareAny((PetscObject)mat[i][j], &isType, MATMPIDENSE, MATSEQDENSE, "");
-                      PetscInt n = 0, m = 0;
-                      if(!isType) {
-                          Mat C = NULL;
-                          PetscStrcmp(type, MATHERMITIANTRANSPOSEVIRTUAL, &isType);
-                          if(isType)
-                              MatHermitianTransposeGetMat(mat[i][j], &C);
-                          else if(PetscDefined(USE_COMPLEX)) {
-                              PetscStrcmp(type, MATTRANSPOSEVIRTUAL, &isType);
-                              if(isType)
-                                  MatTransposeGetMat(mat[i][j], &C);
-                          }
-                          if(C) {
-                              PetscObjectTypeCompareAny((PetscObject)C, &isType, MATMPIDENSE, MATSEQDENSE, "");
-                              if(isType) MatGetSize(C, &m, &n);
-                              type = MATHERMITIANTRANSPOSEVIRTUAL;
-                          }
-                      } else MatGetSize(mat[i][j], &n, &m);
-                      if(isType && m >= n && !(cast[i * N + j] && cast[i * N + j]->_num)) {
-                          PetscMPIInt rank;
-                          MPI_Comm_rank(PetscObjectComm((PetscObject)mat[i][j]), &rank);
-                          if(rank == 0) {
-                              for(int m = 0; m < n; ++m) {
-                                  if(U)
-                                      *ptr++ = *out++;
-                                  else
-                                      *out++ = *ptr++;
-                              }
-                          }
-                          break;
-                      }
-                      else if(cast[i * N + j]) {
-                          PetscStrcmp(type, MATHERMITIANTRANSPOSEVIRTUAL, &isType);
-                          PetscInt* num = nullptr, first, last, n;
-                          const HPDDM::Subdomain<PetscScalar>* A = nullptr;
-                          if(cast[i * N + j]->_cnum) {
-                              if(isType) {
-                                  num = cast[i * N + j]->_cnum;
-                                  first = cast[i * N + j]->_cfirst;
-                                  last = cast[i * N + j]->_clast;
-                              }
-                              else {
-                                  num = cast[i * N + j]->_num;
-                                  first = cast[i * N + j]->_first;
-                                  last = cast[i * N + j]->_last;
-                              }
-                              if(cast[i * N + j]->_exchange) A = cast[i * N + j]->_exchange[isType ? 1 : 0];
-                              n = A ? A->getDof() : 0;
-                          }
-                          else {
-                              num = cast[i * N + j]->_num;
-                              first = cast[i * N + j]->_first;
-                              last = cast[i * N + j]->_last;
-                              A = cast[i * N + j]->_A;
-                              n = A ? A->getDof() : 0;
-                          }
-                          if(num) {
-                              HPDDM::Subdomain< K >::template distributedVec< U >(num, first, last, ptr, out, n, 1);
-                              if (U && A)
-                                  A->exchange(ptr);
-                              ptr += n;
-                              out += last - first;
-                              break;
-                          }
-                      }
-                  }
+  void loopDistributedVec(Mat nest, HPDDM::Subdomain< PetscScalar >** exchange, KN_< upscaled_type< K > >* const& in, K* out) {
+    Mat** mat;
+    PetscInt M, N;
+    MatNestGetSubMats(nest, &M, &N, &mat);
+    Dmat** cast = reinterpret_cast< Dmat** >(exchange);
+    PetscScalar* ptr = reinterpret_cast< PetscScalar* >(in->operator upscaled_type< PetscScalar >*( ));
+    MatType type;
+    PetscBool isType;
+    if (T == 'N') {
+      for (PetscInt i = 0; i < M; ++i) {
+        for (PetscInt j = 0; j < N; ++j) {
+          if (mat[i][j]) {
+            MatGetType(mat[i][j], &type);
+            PetscObjectTypeCompareAny((PetscObject)mat[i][j], &isType, MATMPIDENSE, MATSEQDENSE, "");
+            PetscInt n = 0, m = 0;
+            if (!isType) {
+              Mat C = NULL;
+              PetscStrcmp(type, MATHERMITIANTRANSPOSEVIRTUAL, &isType);
+              if (isType)
+                MatHermitianTransposeGetMat(mat[i][j], &C);
+              else if (PetscDefined(USE_COMPLEX)) {
+                PetscStrcmp(type, MATTRANSPOSEVIRTUAL, &isType);
+                if (isType) MatTransposeGetMat(mat[i][j], &C);
               }
+              if (C) {
+                PetscObjectTypeCompareAny((PetscObject)C, &isType, MATMPIDENSE, MATSEQDENSE, "");
+                if (isType) MatGetSize(C, &m, &n);
+                type = MATHERMITIANTRANSPOSEVIRTUAL;
+              }
+            } else
+              MatGetSize(mat[i][j], &n, &m);
+            if (isType && m >= n && !(cast[i * N + j] && cast[i * N + j]->_num)) {
+              PetscMPIInt rank;
+              MPI_Comm_rank(PetscObjectComm((PetscObject)mat[i][j]), &rank);
+              if (rank == 0) {
+                for (int m = 0; m < n; ++m) {
+                  if (U)
+                    *ptr++ = *out++;
+                  else
+                    *out++ = *ptr++;
+                }
+              }
+              break;
+            } else if (cast[i * N + j]) {
+              PetscStrcmp(type, MATHERMITIANTRANSPOSEVIRTUAL, &isType);
+              PetscInt *num = nullptr, first, last, n;
+              const HPDDM::Subdomain< PetscScalar >* A = nullptr;
+              if (cast[i * N + j]->_cnum) {
+                if (isType) {
+                  num = cast[i * N + j]->_cnum;
+                  first = cast[i * N + j]->_cfirst;
+                  last = cast[i * N + j]->_clast;
+                } else {
+                  num = cast[i * N + j]->_num;
+                  first = cast[i * N + j]->_first;
+                  last = cast[i * N + j]->_last;
+                }
+                if (cast[i * N + j]->_exchange) A = cast[i * N + j]->_exchange[isType ? 1 : 0];
+                n = A ? A->getDof( ) : 0;
+              } else {
+                num = cast[i * N + j]->_num;
+                first = cast[i * N + j]->_first;
+                last = cast[i * N + j]->_last;
+                A = cast[i * N + j]->_A;
+                n = A ? A->getDof( ) : 0;
+              }
+              if (num) {
+                HPDDM::Subdomain< K >::template distributedVec< U >(num, first, last, ptr, out, n, 1);
+                if (U && A) A->exchange(ptr);
+                ptr += n;
+                out += last - first;
+                break;
+              }
+            }
           }
+        }
       }
-      else {
-          ffassert(0);
-      }
+    } else {
+      ffassert(0);
+    }
   }
 
   template< class T, class U, class K, char trans >
@@ -5029,30 +4623,29 @@ namespace PETSc {
         Vec x, y;
         double timing = MPI_Wtime( );
         MatCreateVecs((*t)._petsc, &x, &y);
-        ffassert(out->N() == u->N() && out->M() == u->M());
+        ffassert(out->N( ) == u->N( ) && out->M( ) == u->M( ));
         PetscScalar* ptr;
         MatType type;
         PetscBool isType;
         MatGetType((*t)._petsc, &type);
         PetscStrcmp(type, MATNEST, &isType);
-        PetscScalar* p = reinterpret_cast<PetscScalar*>(u->operator upscaled_type<PetscScalar>*());
+        PetscScalar* p = reinterpret_cast< PetscScalar* >(u->operator upscaled_type< PetscScalar >*( ));
         if ((*t)._vector_global) {
-          ffassert(out->M() == 1);
-          for(int i = 0; i < u->n; ++i)
-              p[i] = u->operator[](i);
-          MPI_Allreduce(MPI_IN_PLACE, p, u->n, HPDDM::Wrapper<K>::mpi_type(), MPI_SUM, PetscObjectComm((PetscObject)(*t)._petsc));
+          ffassert(out->M( ) == 1);
+          for (int i = 0; i < u->n; ++i) p[i] = u->operator[](i);
+          MPI_Allreduce(MPI_IN_PLACE, p, u->n, HPDDM::Wrapper< K >::mpi_type( ), MPI_SUM, PetscObjectComm((PetscObject)(*t)._petsc));
           VecGetArray(x, &ptr);
-          if(isType) { // case nested matrix
+          if (isType) {    // case nested matrix
             Mat** mat;
             PetscInt M, N;
             PetscInt Mi = 0, Ni = 0;
             MatNestGetSubMats((*t)._petsc, &M, &N, &mat);
             PetscInt offset_cols = 0;
             PetscInt offset_local_cols = 0;
-            for(PetscInt j = 0; j < N; ++j) { // cols
-              for(PetscInt i = 0; i < M; ++i) { // rows
+            for (PetscInt j = 0; j < N; ++j) {      // cols
+              for (PetscInt i = 0; i < M; ++i) {    // rows
                 Ni = 0, Mi = 0;
-                if(mat[i][j]) {
+                if (mat[i][j]) {
                   MatGetSize(mat[i][j], &Mi, &Ni);
 
                   PetscInt cbegin;
@@ -5060,61 +4653,50 @@ namespace PETSc {
                   MatGetLocalSize(mat[i][j], &mi, &ni);
                   MatGetOwnershipRangeColumn(mat[i][j], &cbegin, NULL);
 
-                  for(PetscInt i = 0; i < ni; ++i)
-                    ptr[i + offset_local_cols] = p[i + cbegin + offset_cols];
+                  for (PetscInt i = 0; i < ni; ++i) ptr[i + offset_local_cols] = p[i + cbegin + offset_cols];
 
                   offset_cols += Ni;
                   offset_local_cols += ni;
                   break;
-                } // if mat[i][j]
-              } // loop rows
-            } // loop cols
-          } // if nested matrix
+                }    // if mat[i][j]
+              }    // loop rows
+            }    // loop cols
+          }    // if nested matrix
           else {
             // case not nested matrix
             PetscInt cbegin, n, m, N, M;
-            MatGetLocalSize( (*t)._petsc, &m, &n);
-            MatGetOwnershipRangeColumn( (*t)._petsc, &cbegin, NULL);
-            for(PetscInt i = 0; i < n; ++i)
-              ptr[i] = p[i + cbegin];
+            MatGetLocalSize((*t)._petsc, &m, &n);
+            MatGetOwnershipRangeColumn((*t)._petsc, &cbegin, NULL);
+            for (PetscInt i = 0; i < n; ++i) ptr[i] = p[i + cbegin];
           }
           VecRestoreArray(x, &ptr);
-        }
-        else if (std::is_same< typename std::remove_reference< decltype(*t.A->_A) >::type,
-                          HpSchwarz< PetscScalar > >::value) {
+        } else if (std::is_same< typename std::remove_reference< decltype(*t.A->_A) >::type, HpSchwarz< PetscScalar > >::value) {
 #if !defined(PETSC_USE_REAL_DOUBLE)
-          for(int j = 0; j < out->M(); ++j)
-              for(int i = 0; i < u->N(); ++i)
-                  p[i + j * u->N()] = u->operator[](i, j);
+          for (int j = 0; j < out->M( ); ++j)
+            for (int i = 0; i < u->N( ); ++i) p[i + j * u->N( )] = u->operator[](i, j);
 #else
-          static_assert(std::is_same<PetscReal, upscaled_type<PetscReal>>::value, "Wrong types");
+          static_assert(std::is_same< PetscReal, upscaled_type< PetscReal > >::value, "Wrong types");
 #endif
-          if (out->M() == 1) {
+          if (out->M( ) == 1) {
             VecGetArray(x, &ptr);
-            if(isType) {
-              ffassert((std::is_same<PetscReal, upscaled_type<PetscReal>>::value));
-              loopDistributedVec<0, 'N'>((*t)._petsc, (*t)._exchange, u, ptr);
-            }
-            else
-              HPDDM::Subdomain< K >::template distributedVec< 0 >((*t)._num, (*t)._first, (*t)._last,
-                                                                  p, ptr,
-                                                                  static_cast<PetscInt>(u->N()), 1);
+            if (isType) {
+              ffassert((std::is_same< PetscReal, upscaled_type< PetscReal > >::value));
+              loopDistributedVec< 0, 'N' >((*t)._petsc, (*t)._exchange, u, ptr);
+            } else
+              HPDDM::Subdomain< K >::template distributedVec< 0 >((*t)._num, (*t)._first, (*t)._last, p, ptr, static_cast< PetscInt >(u->N( )), 1);
             VecRestoreArray(x, &ptr);
-          }
-          else {
+          } else {
             ffassert(!isType);
             PetscInt m, M;
             MatGetLocalSize((*t)._petsc, &m, nullptr);
             MatGetSize((*t)._petsc, &M, nullptr);
-            MatCreateDense(PetscObjectComm((PetscObject)(*t)._petsc), m, PETSC_DECIDE, M, out->M(), nullptr, &X);
-            MatCreateDense(PetscObjectComm((PetscObject)(*t)._petsc), m, PETSC_DECIDE, M, out->M(), nullptr, &Y);
+            MatCreateDense(PetscObjectComm((PetscObject)(*t)._petsc), m, PETSC_DECIDE, M, out->M( ), nullptr, &X);
+            MatCreateDense(PetscObjectComm((PetscObject)(*t)._petsc), m, PETSC_DECIDE, M, out->M( ), nullptr, &Y);
             MatDenseGetArrayWrite(X, &ptr);
-            for(int j = 0; j < out->M(); ++j) {
-              PetscScalar* in = p + j * u->N();
+            for (int j = 0; j < out->M( ); ++j) {
+              PetscScalar* in = p + j * u->N( );
               PetscScalar* out = ptr + j * m;
-              HPDDM::Subdomain< K >::template distributedVec< 0 >((*t)._num, (*t)._first, (*t)._last,
-                                                                  in, out,
-                                                                  static_cast<PetscInt>(u->N()), 1);
+              HPDDM::Subdomain< K >::template distributedVec< 0 >((*t)._num, (*t)._first, (*t)._last, in, out, static_cast< PetscInt >(u->N( )), 1);
             }
             MatDenseRestoreArrayWrite(X, &ptr);
           }
@@ -5122,29 +4704,25 @@ namespace PETSc {
             PetscBool nonZero;
             KSPGetInitialGuessNonzero((*t)._ksp, &nonZero);
             if (nonZero) {
-              ffassert(out->M() == 1);
+              ffassert(out->M( ) == 1);
               VecGetArray(y, &ptr);
-              p = reinterpret_cast<PetscScalar*>(out->operator upscaled_type<PetscScalar>*());
+              p = reinterpret_cast< PetscScalar* >(out->operator upscaled_type< PetscScalar >*( ));
 #if !defined(PETSC_USE_REAL_DOUBLE)
-              for(int i = 0; i < out->n; ++i)
-                  p[i] = out->operator[](i);
+              for (int i = 0; i < out->n; ++i) p[i] = out->operator[](i);
 #endif
-              if(isType)
-                loopDistributedVec<0, 'N'>((*t)._petsc, (*t)._exchange, out, ptr);
+              if (isType)
+                loopDistributedVec< 0, 'N' >((*t)._petsc, (*t)._exchange, out, ptr);
               else
-                HPDDM::Subdomain< K >::template distributedVec< 0 >(
-                  (*t)._num, (*t)._first, (*t)._last, p, ptr,
-                  static_cast<PetscInt>(out->n), 1);
+                HPDDM::Subdomain< K >::template distributedVec< 0 >((*t)._num, (*t)._first, (*t)._last, p, ptr, static_cast< PetscInt >(out->n), 1);
               VecRestoreArray(y, &ptr);
             }
           }
-          *out = K();
+          *out = K( );
         } else {
-          ffassert(out->M() == 1);
+          ffassert(out->M( ) == 1);
           VecSet(x, PetscScalar( ));
           Vec isVec;
-          VecCreateMPIWithArray(PETSC_COMM_SELF, 1, (*t)._A->getMatrix( )->HPDDM_n,
-                                (*t)._A->getMatrix( )->HPDDM_n, p, &isVec);
+          VecCreateMPIWithArray(PETSC_COMM_SELF, 1, (*t)._A->getMatrix( )->HPDDM_n, (*t)._A->getMatrix( )->HPDDM_n, p, &isVec);
           VecScatterBegin((*t)._scatter, isVec, x, ADD_VALUES, SCATTER_REVERSE);
           VecScatterEnd((*t)._scatter, isVec, x, ADD_VALUES, SCATTER_REVERSE);
           VecDestroy(&isVec);
@@ -5170,11 +4748,12 @@ namespace PETSc {
           }
         }
         if (trans == 'N') {
-          if (out->M() == 1) KSPSolve((*t)._ksp, x, y);
-          else KSPMatSolve((*t)._ksp, X, Y);
-        }
-        else {
-          if (out->M() == 1) {
+          if (out->M( ) == 1)
+            KSPSolve((*t)._ksp, x, y);
+          else
+            KSPMatSolve((*t)._ksp, X, Y);
+        } else {
+          if (out->M( ) == 1) {
             if (!std::is_same< PetscScalar, PetscReal >::value && t.conjugate) VecConjugate(x);
             KSPSolveTranspose((*t)._ksp, x, y);
             if (!std::is_same< PetscScalar, PetscReal >::value && t.conjugate) VecConjugate(y);
@@ -5184,12 +4763,11 @@ namespace PETSc {
             if (!std::is_same< PetscScalar, PetscReal >::value && t.conjugate) MatConjugate(Y);
           }
         }
-        if (verbosity > 0 && mpirank == 0)
-          cout << " --- system solved with PETSc (in " << MPI_Wtime( ) - timing << ")" << endl;
-        p = reinterpret_cast<PetscScalar*>(out->operator upscaled_type<PetscScalar>*());
+        if (verbosity > 0 && mpirank == 0) cout << " --- system solved with PETSc (in " << MPI_Wtime( ) - timing << ")" << endl;
+        p = reinterpret_cast< PetscScalar* >(out->operator upscaled_type< PetscScalar >*( ));
         if ((*t)._vector_global) {
           VecGetArray(y, &ptr);
-          if(isType) {
+          if (isType) {
             Mat** mat;
             PetscInt M, N;
             PetscInt Mi = 0, Ni = 0;
@@ -5197,58 +4775,52 @@ namespace PETSc {
 
             PetscInt offset_rows = 0;
             PetscInt offset_local_rows = 0;
-            for(PetscInt i = 0; i < M; ++i) { // rows
-              for(PetscInt j = 0; j < N; ++j) { // cols
+            for (PetscInt i = 0; i < M; ++i) {      // rows
+              for (PetscInt j = 0; j < N; ++j) {    // cols
                 Ni = 0, Mi = 0;
-                if(mat[i][j]) {
+                if (mat[i][j]) {
                   MatGetSize(mat[i][j], &Mi, &Ni);
 
                   PetscInt rbegin;
-                  PetscInt ni,mi;
+                  PetscInt ni, mi;
                   MatGetLocalSize(mat[i][j], &mi, &ni);
                   MatGetOwnershipRange(mat[i][j], &rbegin, NULL);
 
-                  for(PetscInt i = 0; i < mi; ++i)
-                    p[i + rbegin + offset_rows] = ptr[i + offset_local_rows];
+                  for (PetscInt i = 0; i < mi; ++i) p[i + rbegin + offset_rows] = ptr[i + offset_local_rows];
 
                   offset_rows += Mi;
                   offset_local_rows += mi;
                   break;
-                } // if mat[i][j]
-              } // loop rows
-            } // loop cols
-          } // if nested matrix
+                }    // if mat[i][j]
+              }    // loop rows
+            }    // loop cols
+          }    // if nested matrix
           else {
             // case not nested matrix
             PetscInt rbegin, n, m, N, M;
             MatGetOwnershipRange((*t)._petsc, &rbegin, NULL);
             MatGetLocalSize((*t)._petsc, &m, &n);
             std::fill_n(p, u->n, 0.0);
-            for(PetscInt i = 0; i < m; ++i)
-              p[i + rbegin] = ptr[i];
+            for (PetscInt i = 0; i < m; ++i) p[i + rbegin] = ptr[i];
           }
           VecRestoreArray(y, &ptr);
-          MPI_Allreduce(MPI_IN_PLACE, p, u->n, HPDDM::Wrapper<K>::mpi_type(), MPI_SUM, PetscObjectComm((PetscObject)(*t)._petsc));
-        }
-        else if (std::is_same< typename std::remove_reference< decltype(*t.A->_A) >::type,
-                          HpSchwarz< PetscScalar > >::value) {
-          if (out->M() == 1) {
+          MPI_Allreduce(MPI_IN_PLACE, p, u->n, HPDDM::Wrapper< K >::mpi_type( ), MPI_SUM, PetscObjectComm((PetscObject)(*t)._petsc));
+        } else if (std::is_same< typename std::remove_reference< decltype(*t.A->_A) >::type, HpSchwarz< PetscScalar > >::value) {
+          if (out->M( ) == 1) {
             VecGetArray(y, &ptr);
-            if(isType)
-              loopDistributedVec<1, 'N'>((*t)._petsc, (*t)._exchange, out, ptr);
+            if (isType)
+              loopDistributedVec< 1, 'N' >((*t)._petsc, (*t)._exchange, out, ptr);
             else
-              HPDDM::Subdomain< K >::template distributedVec< 1 >((*t)._num, (*t)._first, (*t)._last, p,
-                                                                  ptr, static_cast<PetscInt>(out->N()), 1);
+              HPDDM::Subdomain< K >::template distributedVec< 1 >((*t)._num, (*t)._first, (*t)._last, p, ptr, static_cast< PetscInt >(out->N( )), 1);
             VecRestoreArray(y, &ptr);
           } else {
             PetscInt m;
             MatGetLocalSize((*t)._petsc, &m, nullptr);
             MatDenseGetArrayWrite(Y, &ptr);
-            for(int j = 0; j < out->M(); ++j) {
-              PetscScalar* in = p + j * u->N();
+            for (int j = 0; j < out->M( ); ++j) {
+              PetscScalar* in = p + j * u->N( );
               PetscScalar* out = ptr + j * m;
-              HPDDM::Subdomain< K >::template distributedVec< 1 >((*t)._num, (*t)._first, (*t)._last, in,
-                                                                  out, static_cast<PetscInt>(u->N()), 1);
+              HPDDM::Subdomain< K >::template distributedVec< 1 >((*t)._num, (*t)._first, (*t)._last, in, out, static_cast< PetscInt >(u->N( )), 1);
             }
             MatDenseRestoreArrayWrite(Y, &ptr);
             MatDestroy(&X);
@@ -5256,25 +4828,19 @@ namespace PETSc {
           }
         } else {
           Vec isVec;
-          VecCreateMPIWithArray(PETSC_COMM_SELF, 1, (*t)._A->getMatrix( )->HPDDM_n,
-                                (*t)._A->getMatrix( )->HPDDM_n, p, &isVec);
+          VecCreateMPIWithArray(PETSC_COMM_SELF, 1, (*t)._A->getMatrix( )->HPDDM_n, (*t)._A->getMatrix( )->HPDDM_n, p, &isVec);
           VecScatterBegin((*t)._scatter, y, isVec, INSERT_VALUES, SCATTER_FORWARD);
           VecScatterEnd((*t)._scatter, y, isVec, INSERT_VALUES, SCATTER_FORWARD);
           VecDestroy(&isVec);
         }
         VecDestroy(&x);
         VecDestroy(&y);
-        if (std::is_same< typename std::remove_reference< decltype(*t.A->_A) >::type,
-                          HpSchwarz< PetscScalar > >::value &&
-            t.A->_A)
-          (*t)._A->exchange(p, out->M());
-        if(!std::is_same<PetscReal, upscaled_type<PetscReal>>::value) {
-          ffassert(out->M() == 1);
-          for(int i = out->N() - 1; i >= 0; --i)
-            out->operator[](i) = p[i];
-          p = reinterpret_cast<PetscScalar*>(u->operator upscaled_type<PetscScalar>*());
-          for(int i = u->N() - 1; i >= 0; --i)
-            u->operator[](i) = p[i];
+        if (std::is_same< typename std::remove_reference< decltype(*t.A->_A) >::type, HpSchwarz< PetscScalar > >::value && t.A->_A) (*t)._A->exchange(p, out->M( ));
+        if (!std::is_same< PetscReal, upscaled_type< PetscReal > >::value) {
+          ffassert(out->M( ) == 1);
+          for (int i = out->N( ) - 1; i >= 0; --i) out->operator[](i) = p[i];
+          p = reinterpret_cast< PetscScalar* >(u->operator upscaled_type< PetscScalar >*( ));
+          for (int i = u->N( ) - 1; i >= 0; --i) u->operator[](i) = p[i];
         }
       }
     };
@@ -5314,12 +4880,12 @@ namespace PETSc {
           MatType type;
           MatGetType((*t)._petsc, &type);
           PetscBool isType;
-          PetscScalar* p = reinterpret_cast<PetscScalar*>(u->operator upscaled_type<PetscScalar>*());
+          PetscScalar* p = reinterpret_cast< PetscScalar* >(u->operator upscaled_type< PetscScalar >*( ));
           PetscStrcmp(type, MATNEST, &isType);
-          if((*t)._vector_global) {
-            MPI_Allreduce(MPI_IN_PLACE, p, u->n, HPDDM::Wrapper<K>::mpi_type(), MPI_SUM, PetscObjectComm((PetscObject)(*t)._petsc));
+          if ((*t)._vector_global) {
+            MPI_Allreduce(MPI_IN_PLACE, p, u->n, HPDDM::Wrapper< K >::mpi_type( ), MPI_SUM, PetscObjectComm((PetscObject)(*t)._petsc));
             // VecGetArray(x, &ptr) is defined before
-            if(isType) { // case nested matrix
+            if (isType) {    // case nested matrix
               Mat** mat;
               PetscInt Mb, Nb;
               PetscInt Mi = 0, Ni = 0;
@@ -5327,10 +4893,10 @@ namespace PETSc {
 
               PetscInt offset_cols = 0;
               PetscInt offset_local_cols = 0;
-              for(PetscInt j = 0; j < Nb; ++j) { // cols
-                for(PetscInt i = 0; i < Mb; ++i) { // rows
+              for (PetscInt j = 0; j < Nb; ++j) {      // cols
+                for (PetscInt i = 0; i < Mb; ++i) {    // rows
                   Ni = 0, Mi = 0;
-                  if(mat[i][j]) {
+                  if (mat[i][j]) {
                     MatGetSize(mat[i][j], &Mi, &Ni);
 
                     PetscInt cbegin;
@@ -5338,47 +4904,40 @@ namespace PETSc {
                     MatGetLocalSize(mat[i][j], &mi, &ni);
                     MatGetOwnershipRangeColumn(mat[i][j], &cbegin, NULL);
 
-                    for(PetscInt i = 0; i < ni; ++i)
-                      ptr[i + offset_local_cols] = p[i + cbegin + offset_cols];
+                    for (PetscInt i = 0; i < ni; ++i) ptr[i + offset_local_cols] = p[i + cbegin + offset_cols];
 
                     offset_cols += Ni;
                     offset_local_cols += ni;
                     break;
-                  } // if mat[i][j]
-                } // loop rows
-              } // loop cols
-            } // if nested matrix
+                  }    // if mat[i][j]
+                }    // loop rows
+              }    // loop cols
+            }    // if nested matrix
             else {
               // case not nested matrix
-              PetscInt cbegin, n,m;
+              PetscInt cbegin, n, m;
               MatGetLocalSize((*t)._petsc, &m, &n);
               MatGetOwnershipRangeColumn((*t)._petsc, &cbegin, NULL);
-              for(PetscInt i = 0; i < n; ++i)
-                ptr[i] = p[i + cbegin];
+              for (PetscInt i = 0; i < n; ++i) ptr[i] = p[i + cbegin];
             }
-          }
-          else if (isType) {
-            ffassert((std::is_same<PetscReal, upscaled_type<PetscReal>>::value));
-            loopDistributedVec<0, N>(t->_petsc, t->_exchange, u, ptr);
+          } else if (isType) {
+            ffassert((std::is_same< PetscReal, upscaled_type< PetscReal > >::value));
+            loopDistributedVec< 0, N >(t->_petsc, t->_exchange, u, ptr);
           } else {
-            if(t->_A)
-              ffassert(u->n == t->_A->getDof() && out->n == t->_A->getDof());
+            if (t->_A)
+              ffassert(u->n == t->_A->getDof( ) && out->n == t->_A->getDof( ));
             else if (t->_exchange) {
               if (N == 'T') {
-                ffassert(u->n == t->_exchange[0]->getDof() && out->n == t->_exchange[1]->getDof());
+                ffassert(u->n == t->_exchange[0]->getDof( ) && out->n == t->_exchange[1]->getDof( ));
               } else {
-                ffassert(u->n == t->_exchange[1]->getDof() && out->n == t->_exchange[0]->getDof());
+                ffassert(u->n == t->_exchange[1]->getDof( ) && out->n == t->_exchange[0]->getDof( ));
               }
             }
-            for(int i = 0; i < u->n; ++i)
-                p[i] = u->operator[](i);
+            for (int i = 0; i < u->n; ++i) p[i] = u->operator[](i);
             if (!t->_cnum || N == 'T') {
-              if (t->_num)
-                HPDDM::Subdomain< K >::template distributedVec< 0 >(
-                  t->_num, t->_first, t->_last, p, ptr, static_cast<PetscInt>(u->n), 1);
+              if (t->_num) HPDDM::Subdomain< K >::template distributedVec< 0 >(t->_num, t->_first, t->_last, p, ptr, static_cast< PetscInt >(u->n), 1);
             } else
-              HPDDM::Subdomain< K >::template distributedVec< 0 >(
-                t->_cnum, t->_cfirst, t->_clast, p, ptr, static_cast<PetscInt>(u->n), 1);
+              HPDDM::Subdomain< K >::template distributedVec< 0 >(t->_cnum, t->_cfirst, t->_clast, p, ptr, static_cast< PetscInt >(u->n), 1);
           }
           VecRestoreArray(x, &ptr);
           if (N == 'T')
@@ -5388,9 +4947,9 @@ namespace PETSc {
           VecDestroy(&x);
           VecGetArray(y, &ptr);
 
-          if((*t)._vector_global){
-            p = reinterpret_cast<PetscScalar*>(out->operator upscaled_type<PetscScalar>*());
-            if(isType) {
+          if ((*t)._vector_global) {
+            p = reinterpret_cast< PetscScalar* >(out->operator upscaled_type< PetscScalar >*( ));
+            if (isType) {
               Mat** mat;
               PetscInt Mb, Nb;
               PetscInt Mi = 0, Ni = 0;
@@ -5398,76 +4957,66 @@ namespace PETSc {
 
               PetscInt offset_rows = 0;
               PetscInt offset_local_rows = 0;
-              for(PetscInt i = 0; i < Mb; ++i) { // rows
-                for(PetscInt j = 0; j < Nb; ++j) { // cols
+              for (PetscInt i = 0; i < Mb; ++i) {      // rows
+                for (PetscInt j = 0; j < Nb; ++j) {    // cols
 
                   Ni = 0, Mi = 0;
-                  if(mat[i][j]) {
+                  if (mat[i][j]) {
                     MatGetSize(mat[i][j], &Mi, &Ni);
 
                     PetscInt rbegin, ni, mi;
                     MatGetLocalSize(mat[i][j], &mi, &ni);
                     MatGetOwnershipRange(mat[i][j], &rbegin, NULL);
 
-                    for(PetscInt i = 0; i < mi; ++i)
-                      p[i + rbegin + offset_rows] = ptr[i + offset_local_rows];
+                    for (PetscInt i = 0; i < mi; ++i) p[i + rbegin + offset_rows] = ptr[i + offset_local_rows];
 
                     offset_rows += Mi;
                     offset_local_rows += mi;
                     break;
-                  } // if mat[i][j]
-                } // loop rows
-              } // loop cols
-            } // if nested matrix
-            else{
+                  }    // if mat[i][j]
+                }    // loop rows
+              }    // loop cols
+            }    // if nested matrix
+            else {
               // case not nested matrix
               PetscInt rbegin, n, m;
               MatGetOwnershipRange((*t)._petsc, &rbegin, NULL);
               MatGetLocalSize((*t)._petsc, &m, &n);
               std::fill_n(p, u->n, 0.0);
-              for(PetscInt i = 0; i < m; ++i)
-                p[i + rbegin] = ptr[i];
+              for (PetscInt i = 0; i < m; ++i) p[i + rbegin] = ptr[i];
             }
 
             VecRestoreArray(y, &ptr);
-            MPI_Allreduce(MPI_IN_PLACE, p, u->n, HPDDM::Wrapper<K>::mpi_type(), MPI_SUM, PetscObjectComm((PetscObject)(*t)._petsc));
-            for(int i = out->n - 1; i >= 0; --i)
-                out->operator[](i) = p[i];
-            if(!std::is_same<PetscReal, upscaled_type<PetscReal>>::value) {
-              p = reinterpret_cast<PetscScalar*>(u->operator upscaled_type<PetscScalar>*());
-              for(int i = u->n - 1; i >= 0; --i)
-                u->operator[](i) = p[i];
+            MPI_Allreduce(MPI_IN_PLACE, p, u->n, HPDDM::Wrapper< K >::mpi_type( ), MPI_SUM, PetscObjectComm((PetscObject)(*t)._petsc));
+            for (int i = out->n - 1; i >= 0; --i) out->operator[](i) = p[i];
+            if (!std::is_same< PetscReal, upscaled_type< PetscReal > >::value) {
+              p = reinterpret_cast< PetscScalar* >(u->operator upscaled_type< PetscScalar >*( ));
+              for (int i = u->n - 1; i >= 0; --i) u->operator[](i) = p[i];
             }
-          }
-          else{
-          if (!t->_A) std::fill_n(out->operator upscaled_type<PetscScalar>*(), out->n, 0.0);
-          if (isType) {
-            loopDistributedVec<1, N>(t->_petsc, t->_exchange, out, ptr);
           } else {
-            p = reinterpret_cast<PetscScalar*>(out->operator upscaled_type<PetscScalar>*());
-            if (!t->_cnum || N == 'N') {
-              if (t->_num)
-                HPDDM::Subdomain< K >::template distributedVec< 1 >(t->_num, t->_first, t->_last, p,
-                                                                    ptr, static_cast<PetscInt>(out->n), 1);
-            } else
-              HPDDM::Subdomain< K >::template distributedVec< 1 >(t->_cnum, t->_cfirst, t->_clast, p,
-                                                                  ptr, static_cast<PetscInt>(out->n), 1);
-            if (t->_A)
-              (*t)._A->exchange(p);
-            else if (t->_exchange) {
-              if (N == 'N')
-                (*t)._exchange[0]->exchange(p);
-              else
-                (*t)._exchange[1]->exchange(p);
+            if (!t->_A) std::fill_n(out->operator upscaled_type< PetscScalar >*( ), out->n, 0.0);
+            if (isType) {
+              loopDistributedVec< 1, N >(t->_petsc, t->_exchange, out, ptr);
+            } else {
+              p = reinterpret_cast< PetscScalar* >(out->operator upscaled_type< PetscScalar >*( ));
+              if (!t->_cnum || N == 'N') {
+                if (t->_num) HPDDM::Subdomain< K >::template distributedVec< 1 >(t->_num, t->_first, t->_last, p, ptr, static_cast< PetscInt >(out->n), 1);
+              } else
+                HPDDM::Subdomain< K >::template distributedVec< 1 >(t->_cnum, t->_cfirst, t->_clast, p, ptr, static_cast< PetscInt >(out->n), 1);
+              if (t->_A)
+                (*t)._A->exchange(p);
+              else if (t->_exchange) {
+                if (N == 'N')
+                  (*t)._exchange[0]->exchange(p);
+                else
+                  (*t)._exchange[1]->exchange(p);
+              }
+              for (int i = out->n - 1; i >= 0; --i) out->operator[](i) = p[i];
+              if (!std::is_same< PetscReal, upscaled_type< PetscReal > >::value) {
+                p = reinterpret_cast< PetscScalar* >(u->operator upscaled_type< PetscScalar >*( ));
+                for (int i = u->n - 1; i >= 0; --i) u->operator[](i) = p[i];
+              }
             }
-            for(int i = out->n - 1; i >= 0; --i)
-                out->operator[](i) = p[i];
-            if(!std::is_same<PetscReal, upscaled_type<PetscReal>>::value) {
-                p = reinterpret_cast<PetscScalar*>(u->operator upscaled_type<PetscScalar>*());
-                for(int i = u->n - 1; i >= 0; --i)
-                    u->operator[](i) = p[i];
-            }
-          }
           }
           VecRestoreArray(y, &ptr);
           VecDestroy(&y);
@@ -5480,19 +5029,18 @@ namespace PETSc {
       return Ax;
     }
     static U init(U Ax, ProdPETSc< T, U, K, N > A) {
-      if( A.t->_vector_global ){
+      if (A.t->_vector_global) {
         // case rhs and sol are global in freefem
         Ax->init(A.u->n);
-      }
-      else{
+      } else {
         if (A.t->_A)
           Ax->init(A.u->n);
         else {
           if (A.t->_exchange) {
             if (N == 'T')
-              Ax->init(A.t->_exchange[1]->getDof());
+              Ax->init(A.t->_exchange[1]->getDof( ));
             else
-              Ax->init(A.t->_exchange[0]->getDof());
+              Ax->init(A.t->_exchange[0]->getDof( ));
           }
         }
       }
@@ -5501,35 +5049,34 @@ namespace PETSc {
   };
   long destroyCSR(Dmat* p) {
     ffassert(p);
-    p->dtor();
+    p->dtor( );
     return 0L;
   }
-  KN_<double> Dmat_D(Dmat* p) {
+  KN_< double > Dmat_D(Dmat* p) {
     throwassert(p && p->_A);
-    KN_<double> D(reinterpret_cast<upscaled_type<PetscReal>*>(const_cast<PetscReal*>(p->_A->getScaling())), p->_A->getDof());
+    KN_< double > D(reinterpret_cast< upscaled_type< PetscReal >* >(const_cast< PetscReal* >(p->_A->getScaling( ))), p->_A->getDof( ));
     return D;
   }
   long Dmat_n(Dmat* p) {
     throwassert(p);
     PetscInt n = 0;
-    if(p->_petsc)
-        MatGetLocalSize(p->_petsc, &n, NULL);
-    return static_cast<long>(n);
+    if (p->_petsc) MatGetLocalSize(p->_petsc, &n, NULL);
+    return static_cast< long >(n);
   }
-  KN_<long> Dmat_range(Stack stack, Dmat* const& p) {
+  KN_< long > Dmat_range(Stack stack, Dmat* const& p) {
     throwassert(p);
     PetscInt m, n;
-    long* ptr = Add2StackOfPtr2FreeA<long>(stack, new long[2]);
-    KN_<long> ret(ptr, 2);
-    if(p->_petsc) {
-        MatGetOwnershipRange(p->_petsc, &m, &n);
-        ptr[0] = m;
-        ptr[1] = n;
+    long* ptr = Add2StackOfPtr2FreeA< long >(stack, new long[2]);
+    KN_< long > ret(ptr, 2);
+    if (p->_petsc) {
+      MatGetOwnershipRange(p->_petsc, &m, &n);
+      ptr[0] = m;
+      ptr[1] = n;
     }
     return ret;
   }
-  template<class K, typename std::enable_if<std::is_same<K, upscaled_type<K>>::value>::type* = nullptr>
-  static void init() {
+  template< class K, typename std::enable_if< std::is_same< K, upscaled_type< K > >::value >::type* = nullptr >
+  static void init( ) {
 #if !defined(PETSC_USE_REAL_SINGLE)
     if (std::is_same< PetscInt, int >::value) {
       TheOperators->Add("<-", new PETSc::initCSRfromMatrix< HpSchwarz< PetscScalar > >);
@@ -5546,39 +5093,22 @@ namespace PETSc {
     Global.Add("ChangeNumbering", "(", new PETSc::changeNumbering< Dmat, KNM >( ));
     Global.Add("ChangeNumbering", "(", new PETSc::changeNumbering< Dmat, KNM >(1, 1));
     Global.Add("ChangeNumbering", "(", new PETSc::changeNumbering< Dmat, KNM >(1, 1, 1, 1));
-    Global.Add("MatMult", "(",
-               new OneOperator3_< long, Dmat*, KN< PetscScalar >*, KN< PetscScalar >* >(
-                 PETSc::MatMult< 'N' >));
-    Global.Add("MatMatMult", "(",
-               new OneOperator3_< long, Dmat*, KNM< PetscScalar >*, KNM< PetscScalar >* >(
-                 PETSc::MatMatMult< 'N' >));
-    Global.Add("MatMatMult", "(",
-               new OneOperator3_< long, Dmat*, Dmat*, Dmat* >(
-                 PETSc::MatMatMult< 'N' >));
-    Global.Add("MatMultTranspose", "(",
-               new OneOperator3_< long, Dmat*, KN< PetscScalar >*, KN< PetscScalar >* >(
-                 PETSc::MatMult< 'T' >));
-    Global.Add("MatTransposeMatMult", "(",
-               new OneOperator3_< long, Dmat*, KNM< PetscScalar >*, KNM< PetscScalar >* >(
-                 PETSc::MatMatMult< 'T' >));
+    Global.Add("MatMult", "(", new OneOperator3_< long, Dmat*, KN< PetscScalar >*, KN< PetscScalar >* >(PETSc::MatMult< 'N' >));
+    Global.Add("MatMatMult", "(", new OneOperator3_< long, Dmat*, KNM< PetscScalar >*, KNM< PetscScalar >* >(PETSc::MatMatMult< 'N' >));
+    Global.Add("MatMatMult", "(", new OneOperator3_< long, Dmat*, Dmat*, Dmat* >(PETSc::MatMatMult< 'N' >));
+    Global.Add("MatMultTranspose", "(", new OneOperator3_< long, Dmat*, KN< PetscScalar >*, KN< PetscScalar >* >(PETSc::MatMult< 'T' >));
+    Global.Add("MatTransposeMatMult", "(", new OneOperator3_< long, Dmat*, KNM< PetscScalar >*, KNM< PetscScalar >* >(PETSc::MatMatMult< 'T' >));
     if (!std::is_same< PetscScalar, PetscReal >::value) {
-      Global.Add("MatMultHermitianTranspose", "(",
-                 new OneOperator3_< long, Dmat*, KN< PetscScalar >*, KN< PetscScalar >* >(
-                   PETSc::MatMult< 'H' >));
-      Global.Add("MatHermitianTransposeMatMult", "(",
-                 new OneOperator3_< long, Dmat*, KNM< PetscScalar >*, KNM< PetscScalar >* >(
-                   PETSc::MatMatMult< 'H' >));
+      Global.Add("MatMultHermitianTranspose", "(", new OneOperator3_< long, Dmat*, KN< PetscScalar >*, KN< PetscScalar >* >(PETSc::MatMult< 'H' >));
+      Global.Add("MatHermitianTransposeMatMult", "(", new OneOperator3_< long, Dmat*, KNM< PetscScalar >*, KNM< PetscScalar >* >(PETSc::MatMatMult< 'H' >));
     }
-    Global.Add("MatPtAP", "(",
-               new OneOperator3_< long, Dmat*, Dmat*, Dmat* >(PETSc::MatPtAP));
+    Global.Add("MatPtAP", "(", new OneOperator3_< long, Dmat*, Dmat*, Dmat* >(PETSc::MatPtAP));
     Global.Add("MatConvert", "(", new PETSc::convert< Dmat >);
-    Global.Add("MatZeroRows", "(",
-               new OneOperator2_< long, Dmat*, KN< double >* >(PETSc::MatZeroRows));
+    Global.Add("MatZeroRows", "(", new OneOperator2_< long, Dmat*, KN< double >* >(PETSc::MatZeroRows));
     Global.Add("KSPSolve", "(", new PETSc::LinearSolver< Dmat >( ));
     Global.Add("KSPSolve", "(", new PETSc::LinearSolver< Dmat >(1));
     Global.Add("KSPSolve", "(", new PETSc::LinearSolver< Dmat >(1, 1));
-    if (!std::is_same< PetscScalar, PetscReal >::value)
-      Global.Add("KSPSolveHermitianTranspose", "(", new PETSc::LinearSolver< Dmat >(1, 1, 1));
+    if (!std::is_same< PetscScalar, PetscReal >::value) Global.Add("KSPSolveHermitianTranspose", "(", new PETSc::LinearSolver< Dmat >(1, 1, 1));
     Global.Add("KSPSolve", "(", new PETSc::LinearSolver< Dmat >(1, 1, 1, 1));
     Global.Add("KSPSolveTranspose", "(", new PETSc::LinearSolver< Dmat >(1, 1, 1, 1, 1));
     Global.Add("KSPSolveTranspose", "(", new PETSc::LinearSolver< Dmat >(1, 1, 1, 1, 1, 1));
@@ -5590,27 +5120,17 @@ namespace PETSc {
     Global.Add("TSSolve", "(", new PETSc::NonlinearSolver< Dmat >(1, 1));
     Global.Add("TSSolve", "(", new PETSc::NonlinearSolver< Dmat >(1, 1, 1));
     Global.Add("TaoSolve", "(", new PETSc::NonlinearSolver< Dmat >(4));
-    Global.Add("GlobalNumbering", "(",
-               new OneOperator2_< long, Dmat*, KN< long >* >(PETSc::globalNumbering< Dmat >));
-    Global.Add("GlobalNumbering", "(",
-               new OneOperator2_< long, Dmat*, KN< double >* >(PETSc::globalNumbering< Dmat >));
-    Global.Add("GlobalNumbering", "(",
-               new OneOperator2_< long, Dbddc*, KN< long >* >(PETSc::globalNumbering< Dbddc >));
-    Global.Add("ParMmgCommunicators", "(",
-               new OneOperator4_< long, Dmat*, KN< double >*, KN< long >*, KN< KN< long >>*>(PETSc::ParMmgCommunicators< Dmat >));
-    Global.Add("ChangeSchur", "(",
-               new OneOperator3_< long, Dmat*, KN< Matrice_Creuse< upscaled_type<PetscScalar> > >*, KN< double >* >(
-                 PETSc::changeSchur));
+    Global.Add("GlobalNumbering", "(", new OneOperator2_< long, Dmat*, KN< long >* >(PETSc::globalNumbering< Dmat >));
+    Global.Add("GlobalNumbering", "(", new OneOperator2_< long, Dmat*, KN< double >* >(PETSc::globalNumbering< Dmat >));
+    Global.Add("GlobalNumbering", "(", new OneOperator2_< long, Dbddc*, KN< long >* >(PETSc::globalNumbering< Dbddc >));
+    Global.Add("ParMmgCommunicators", "(", new OneOperator4_< long, Dmat*, KN< double >*, KN< long >*, KN< KN< long > >* >(PETSc::ParMmgCommunicators< Dmat >));
+    Global.Add("ChangeSchur", "(", new OneOperator3_< long, Dmat*, KN< Matrice_Creuse< upscaled_type< PetscScalar > > >*, KN< double >* >(PETSc::changeSchur));
     Global.Add("ObjectView", "(", new PETSc::view< Dmat, 0 >);
-    Global.Add("ObjectView", "(", new PETSc::view< KNM<PetscScalar>, 0 >);
+    Global.Add("ObjectView", "(", new PETSc::view< KNM< PetscScalar >, 0 >);
     Global.Add("MatLoad", "(", new PETSc::view< Dmat, 1 >);
-    Global.Add("MatLoad", "(", new PETSc::view< KNM<PetscScalar>, 1 >);
-    Global.Add(
-      "OriginalNumbering", "(",
-      new OneOperator3_< long, Dbddc*, KN< PetscScalar >*, KN< long >* >(PETSc::originalNumbering));
-    Global.Add("renumber", "(",
-               new OneOperator3_< long, KN< PetscScalar >*, KN< long >*, KN< PetscScalar >* >(
-                 PETSc::renumber));
+    Global.Add("MatLoad", "(", new PETSc::view< KNM< PetscScalar >, 1 >);
+    Global.Add("OriginalNumbering", "(", new OneOperator3_< long, Dbddc*, KN< PetscScalar >*, KN< long >* >(PETSc::originalNumbering));
+    Global.Add("renumber", "(", new OneOperator3_< long, KN< PetscScalar >*, KN< long >*, KN< PetscScalar >* >(PETSc::renumber));
     Global.Add("set", "(", new PETSc::setOptions< Dbddc >( ));
     addInv< Dbddc, PETSc::InvPETSc, KN< PetscScalar >, PetscScalar >( );
 #ifdef GENERATE_DEPRECATED_FUNCTIONS
@@ -5619,139 +5139,122 @@ namespace PETSc {
     Global.Add("changeNumbering", "(", new PETSc::changeNumbering< Dmat, KN >(1, 1));
     Global.Add("changeNumbering", "(", new PETSc::changeNumbering< Dmat, KN >(1, 1, 1));
     Global.Add("changeNumbering", "(", new PETSc::changeNumbering< Dmat, KNM >( ));
-    Global.Add("globalNumbering", "(",
-               new OneOperator2_< long, Dmat*, KN< long >* >(PETSc::globalNumbering< Dmat >));
-    Global.Add("globalNumbering", "(",
-               new OneOperator2_< long, Dmat*, KN< double >* >(PETSc::globalNumbering< Dmat >));
-    Global.Add("globalNumbering", "(",
-               new OneOperator2_< long, Dbddc*, KN< long >* >(PETSc::globalNumbering< Dbddc >));
-    Global.Add(
-      "originalNumbering", "(",
-      new OneOperator3_< long, Dbddc*, KN< PetscScalar >*, KN< long >* >(PETSc::originalNumbering));
+    Global.Add("globalNumbering", "(", new OneOperator2_< long, Dmat*, KN< long >* >(PETSc::globalNumbering< Dmat >));
+    Global.Add("globalNumbering", "(", new OneOperator2_< long, Dmat*, KN< double >* >(PETSc::globalNumbering< Dmat >));
+    Global.Add("globalNumbering", "(", new OneOperator2_< long, Dbddc*, KN< long >* >(PETSc::globalNumbering< Dbddc >));
+    Global.Add("originalNumbering", "(", new OneOperator3_< long, Dbddc*, KN< PetscScalar >*, KN< long >* >(PETSc::originalNumbering));
 #endif
   }
-  template<class K, typename std::enable_if<!std::is_same<K, upscaled_type<K>>::value>::type* = nullptr>
-  static void init() { }
+  template< class K, typename std::enable_if< !std::is_same< K, upscaled_type< K > >::value >::type* = nullptr >
+  static void init( ) {}
   class initDM_Op : public E_F0mps {
-      public:
-          Expression A;
-          Expression B;
-          static const int n_name_param = 6;
-          static basicAC_F0::name_and_type name_param[];
-          Expression nargs[n_name_param];
-          initDM_Op(const basicAC_F0& args, Expression param1, Expression param2) : A(param1), B(param2) {
-              args.SetNameParam(n_name_param, name_param, nargs);
-          }
+   public:
+    Expression A;
+    Expression B;
+    static const int n_name_param = 6;
+    static basicAC_F0::name_and_type name_param[];
+    Expression nargs[n_name_param];
+    initDM_Op(const basicAC_F0& args, Expression param1, Expression param2) : A(param1), B(param2) { args.SetNameParam(n_name_param, name_param, nargs); }
 
-          AnyType operator()(Stack stack) const;
+    AnyType operator( )(Stack stack) const;
   };
-  basicAC_F0::name_and_type initDM_Op::name_param[] = {
-      {"communicator", &typeid(pcommworld)},
-      {"overlap", &typeid(long)},
-      {"neighbors", &typeid(KN<long>*)},
-      {"sparams", &typeid(string*)},
-      {"partition", &typeid(KN<long>*)},
-      {"prefix", &typeid(string*)}
-  };
+  basicAC_F0::name_and_type initDM_Op::name_param[] = {{"communicator", &typeid(pcommworld)}, {"overlap", &typeid(long)},          {"neighbors", &typeid(KN< long >*)},
+                                                       {"sparams", &typeid(string*)},         {"partition", &typeid(KN< long >*)}, {"prefix", &typeid(string*)}};
   class initDM : public OneOperator {
-      public:
-          initDM() : OneOperator(atype<DMPlex*>(), atype<DMPlex*>(), atype<string*>()) { }
+   public:
+    initDM( ) : OneOperator(atype< DMPlex* >( ), atype< DMPlex* >( ), atype< string* >( )) {}
 
-          E_F0* code(const basicAC_F0& args) const {
-              return new initDM_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]));
-          }
+    E_F0* code(const basicAC_F0& args) const { return new initDM_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1])); }
   };
-  AnyType initDM_Op::operator()(Stack stack) const {
-      DMPlex* pA = GetAny<DMPlex*>((*A)(stack));
-      std::string* pB = GetAny<std::string*>((*B)(stack));
-      std::string* prefix = nargs[5] ? GetAny< std::string* >((*nargs[5])(stack)) : NULL;
-      KN<long>* part = nargs[4] ? GetAny< KN<long>* >((*nargs[4])(stack)) : NULL;
-      KN<long>* neighbors = nargs[2] ? GetAny< KN<long>* >((*nargs[2])(stack)) : NULL;
-      if(nargs[3]) {
-          std::string* options = GetAny< std::string* >((*nargs[3])(stack));
-          PetscOptionsInsertString(NULL, options->c_str());
+  AnyType initDM_Op::operator( )(Stack stack) const {
+    DMPlex* pA = GetAny< DMPlex* >((*A)(stack));
+    std::string* pB = GetAny< std::string* >((*B)(stack));
+    std::string* prefix = nargs[5] ? GetAny< std::string* >((*nargs[5])(stack)) : NULL;
+    KN< long >* part = nargs[4] ? GetAny< KN< long >* >((*nargs[4])(stack)) : NULL;
+    KN< long >* neighbors = nargs[2] ? GetAny< KN< long >* >((*nargs[2])(stack)) : NULL;
+    if (nargs[3]) {
+      std::string* options = GetAny< std::string* >((*nargs[3])(stack));
+      PetscOptionsInsertString(NULL, options->c_str( ));
+    }
+    PetscInt overlap = nargs[1] ? GetAny< long >((*nargs[1])(stack)) : 0;
+    MPI_Comm comm = nargs[0] ? *static_cast< MPI_Comm* >(GetAny< pcommworld >((*nargs[0])(stack))) : PETSC_COMM_WORLD;
+    int size;
+    MPI_Comm_size(comm, &size);
+    DMPlexCreateFromFile(comm, pB->c_str( ), NULL, PETSC_TRUE, &pA->_dm);
+    if (prefix) DMSetOptionsPrefix(pA->_dm, prefix->c_str( ));
+    DMSetFromOptions(pA->_dm);
+    PetscPartitioner partitioner;
+    DMPlexGetPartitioner(pA->_dm, &partitioner);
+    PetscPartitionerSetFromOptions(partitioner);
+    DM pdm;
+    DMPlexDistribute(pA->_dm, 0, NULL, &pdm);
+    if (pdm) {
+      if (overlap == 0) {
+        DM idm;
+        DMPlexInterpolate(pdm, &idm);
+        DMDestroy(&pdm);
+        pdm = idm;
       }
-      PetscInt overlap = nargs[1] ? GetAny< long >((*nargs[1])(stack)) : 0;
-      MPI_Comm comm = nargs[0] ? *static_cast< MPI_Comm* >(GetAny< pcommworld >((*nargs[0])(stack))) : PETSC_COMM_WORLD;
-      int size;
-      MPI_Comm_size(comm, &size);
-      DMPlexCreateFromFile(comm, pB->c_str(), NULL, PETSC_TRUE, &pA->_dm);
-      if(prefix)
-          DMSetOptionsPrefix(pA->_dm, prefix->c_str());
-      DMSetFromOptions(pA->_dm);
-      PetscPartitioner partitioner;
-      DMPlexGetPartitioner(pA->_dm, &partitioner);
-      PetscPartitionerSetFromOptions(partitioner);
-      DM pdm;
-      DMPlexDistribute(pA->_dm, 0, NULL, &pdm);
-      if (pdm) {
-          if(overlap == 0) {
-              DM idm;
-              DMPlexInterpolate(pdm, &idm);
-              DMDestroy(&pdm);
-              pdm = idm;
-          }
-          DMLabel label;
-          DMGetLabel(pdm, "Face Sets", &label);
-          if (!label) {
-              DMCreateLabel(pdm, "Face Sets");
-              DMGetLabel(pdm, "Face Sets", &label);
-          }
-#if PETSC_VERSION_GE(3,19,0)
-          PetscSF sf;
-          DMGetPointSF(pdm, &sf);
-          DMSetPointSF(pdm, NULL);
-#endif
-          DMPlexMarkBoundaryFaces(pdm, 111111, label);
-#if PETSC_VERSION_GE(3,19,0)
-          DMSetPointSF(pdm, sf);
-#endif
-          DMDestroy(&pA->_dm);
-          pA->_dm = pdm;
-          if(neighbors) {
-              PetscInt nranks;
-              const PetscMPIInt *ranks;
-              DMGetNeighbors(pA->_dm, &nranks, &ranks);
-              neighbors->resize(nranks);
-              std::copy_n(ranks, nranks, neighbors->operator long*());
-          }
-      } else if(neighbors) neighbors->resize(0);
-      if(part) {
-          PetscSection rootSection, leafSection;
-          PetscSectionCreate(comm, &rootSection);
-          PetscSectionCreate(comm, &leafSection);
-          {
-              PetscInt pStart, pEnd, cStart, cEnd;
-              DMPlexGetChart(pA->_dm, &pStart, &pEnd);
-              DMPlexGetHeightStratum(pA->_dm, 0, &cStart, &cEnd);
-              PetscSectionSetChart(rootSection, pStart, pEnd);
-              for(PetscInt c = cStart; c < cEnd; ++c)
-                  PetscSectionSetDof(rootSection, c, 1);
-              PetscSectionSetUp(rootSection);
-              PetscSectionCopy(rootSection, leafSection);
-              DMSetLocalSection(pA->_dm, rootSection);
-              DMSetLocalSection(pA->_dm, leafSection);
-          }
-          Vec ranks, local;
-          DMPlexCreateRankField(pA->_dm, &ranks);
-          DMCreateLocalVector(pA->_dm, &local);
-          DMGlobalToLocal(pA->_dm, ranks, INSERT_VALUES, local);
-          const PetscScalar* val;
-          VecGetArrayRead(local, &val);
-          PetscInt n;
-          VecGetLocalSize(local, &n);
-          part->resize(n);
-          for(PetscInt i = 0; i < n; ++i)
-              part->operator[](i) = PetscRealPart(val[i]);
-          VecRestoreArrayRead(local, &val);
-          VecDestroy(&ranks);
-          VecDestroy(&local);
-          PetscSectionDestroy(&rootSection);
-          PetscSectionDestroy(&leafSection);
+      DMLabel label;
+      DMGetLabel(pdm, "Face Sets", &label);
+      if (!label) {
+        DMCreateLabel(pdm, "Face Sets");
+        DMGetLabel(pdm, "Face Sets", &label);
       }
-      return pA;
+#if PETSC_VERSION_GE(3, 19, 0)
+      PetscSF sf;
+      DMGetPointSF(pdm, &sf);
+      DMSetPointSF(pdm, NULL);
+#endif
+      DMPlexMarkBoundaryFaces(pdm, 111111, label);
+#if PETSC_VERSION_GE(3, 19, 0)
+      DMSetPointSF(pdm, sf);
+#endif
+      DMDestroy(&pA->_dm);
+      pA->_dm = pdm;
+      if (neighbors) {
+        PetscInt nranks;
+        const PetscMPIInt* ranks;
+        DMGetNeighbors(pA->_dm, &nranks, &ranks);
+        neighbors->resize(nranks);
+        std::copy_n(ranks, nranks, neighbors->operator long*( ));
+      }
+    } else if (neighbors)
+      neighbors->resize(0);
+    if (part) {
+      PetscSection rootSection, leafSection;
+      PetscSectionCreate(comm, &rootSection);
+      PetscSectionCreate(comm, &leafSection);
+      {
+        PetscInt pStart, pEnd, cStart, cEnd;
+        DMPlexGetChart(pA->_dm, &pStart, &pEnd);
+        DMPlexGetHeightStratum(pA->_dm, 0, &cStart, &cEnd);
+        PetscSectionSetChart(rootSection, pStart, pEnd);
+        for (PetscInt c = cStart; c < cEnd; ++c) PetscSectionSetDof(rootSection, c, 1);
+        PetscSectionSetUp(rootSection);
+        PetscSectionCopy(rootSection, leafSection);
+        DMSetLocalSection(pA->_dm, rootSection);
+        DMSetLocalSection(pA->_dm, leafSection);
+      }
+      Vec ranks, local;
+      DMPlexCreateRankField(pA->_dm, &ranks);
+      DMCreateLocalVector(pA->_dm, &local);
+      DMGlobalToLocal(pA->_dm, ranks, INSERT_VALUES, local);
+      const PetscScalar* val;
+      VecGetArrayRead(local, &val);
+      PetscInt n;
+      VecGetLocalSize(local, &n);
+      part->resize(n);
+      for (PetscInt i = 0; i < n; ++i) part->operator[](i) = PetscRealPart(val[i]);
+      VecRestoreArrayRead(local, &val);
+      VecDestroy(&ranks);
+      VecDestroy(&local);
+      PetscSectionDestroy(&rootSection);
+      PetscSectionDestroy(&leafSection);
+    }
+    return pA;
   }
-  static void findPerm(int *ivt, int *pivt, Vertex3 *v) {
+  static void findPerm(int* ivt, int* pivt, Vertex3* v) {
     std::copy(ivt, ivt + 4, pivt);
     R3 AB(v[ivt[0]], v[ivt[1]]);
     R3 AC(v[ivt[0]], v[ivt[2]]);
@@ -5764,13 +5267,12 @@ namespace PETSc {
       std::swap(pivt[1], pivt[2]);
     }
   }
-  static void findPerm(int *ivt, int *pivt, Vertex *v) {
+  static void findPerm(int* ivt, int* pivt, Vertex* v) {
     std::copy(ivt, ivt + 3, pivt);
     R2 A(v[ivt[0]]);
     R2 B(v[ivt[1]]);
     R2 C(v[ivt[2]]);
-    if (((B-A)^(C-A)) < 0)
-      std::swap(pivt[1], pivt[2]);
+    if (((B - A) ^ (C - A)) < 0) std::swap(pivt[1], pivt[2]);
   }
   class DMPlexToFF : public OneOperator {
    public:
@@ -5781,286 +5283,278 @@ namespace PETSc {
       Expression B;
       const int c;
       DMPlexToFF_Op(const basicAC_F0& args, int d) : A(0), B(0), c(d) {
-        B = to<DMPlex*>(args[1]);
-        if(c == 0)
-            A = to< Mesh const** >(args[0]);
+        B = to< DMPlex* >(args[1]);
+        if (c == 0)
+          A = to< Mesh const** >(args[0]);
         else
-            A = to< Mesh3 const** >(args[0]);
+          A = to< Mesh3 const** >(args[0]);
       }
 
       AnyType operator( )(Stack stack) const;
-      operator aType( ) const { return c == 0 ? atype< Mesh const** >( ) : atype < Mesh3 const** >( ); }
+      operator aType( ) const { return c == 0 ? atype< Mesh const** >( ) : atype< Mesh3 const** >( ); }
     };
     E_F0* code(const basicAC_F0& args) const { return new DMPlexToFF_Op(args, c); }
-    DMPlexToFF( )
-      : OneOperator(atype< Mesh const** >( ), atype< Mesh const** >( ), atype< DMPlex* >( )), c(0) {}
-    DMPlexToFF(int)
-      : OneOperator(atype< Mesh3 const** >( ), atype< Mesh3 const** >( ), atype< DMPlex* >( )), c(1) {}
+    DMPlexToFF( ) : OneOperator(atype< Mesh const** >( ), atype< Mesh const** >( ), atype< DMPlex* >( )), c(0) {}
+    DMPlexToFF(int) : OneOperator(atype< Mesh3 const** >( ), atype< Mesh3 const** >( ), atype< DMPlex* >( )), c(1) {}
   };
   AnyType DMPlexToFF::DMPlexToFF_Op::operator( )(Stack stack) const {
-      DMPlex* p = GetAny<DMPlex*>((*B)(stack));
-      PetscSection      coordSection;
-      Vec               coordinates;
-      DMLabel           label;
-      const PetscScalar *a;
-      PetscInt          dim, pStart, pEnd, cStart, cEnd, vStart, vEnd, depth, numValues;
-      IS                valueIS;
-      const PetscInt    *values;
-      DMGetDimension(p->_dm, &dim);
-      DMGetCoordinatesLocal(p->_dm, &coordinates);
-      DMGetCoordinateSection(p->_dm, &coordSection);
-      DMPlexGetDepth(p->_dm, &depth);
-      DMPlexGetHeightStratum(p->_dm, depth, &vStart, &vEnd);
-      DMPlexGetHeightStratum(p->_dm, 0, &cStart, &cEnd);
-      PetscSectionGetChart(coordSection, &pStart, &pEnd);
-      VecGetArrayRead(coordinates, &a);
-      if(c == 1) {
-          Mesh3** pA = GetAny<Mesh3**>((*A)(stack));
-          (*pA)->destroy();
-          if(!p->_dm) return pA;
-          ffassert(dim == 3);
-          Vertex3 *v = new Vertex3[vEnd - vStart];
-          Tet *t = new Tet[cEnd - cStart];
-          Tet *tt = t;
-          for (PetscInt i = 0; i < vEnd - vStart; ++i) {
-              v[i].x = PetscRealPart(a[3 * i + 0]);
-              v[i].y = PetscRealPart(a[3 * i + 1]);
-              v[i].z = PetscRealPart(a[3 * i + 2]);
-              v[i].lab = 0;
-          }
-          VecRestoreArrayRead(coordinates, &a);
-          DMGetLabel(p->_dm, "Face Sets", &label);
-          DMLabelGetNumValues(label, &numValues);
-          DMLabelGetValueIS(label, &valueIS);
-          ISGetIndices(valueIS, &values);
-          PetscInt interface = -1;
-          std::unordered_set<PetscInt> set;
-          for (PetscInt v = 0; v < numValues; ++v) {
-              if (values[v] == 111111) {
-                  interface = v;
-                  continue;
-              }
-              IS face;
-              PetscInt size;
-              const PetscInt* indices;
-
-              DMLabelGetStratumIS(label, values[v], &face);
-              ISGetLocalSize(face, &size);
-              ISGetIndices(face, &indices);
-              for(PetscInt i = 0; i < size;++i)
-                  set.insert(indices[i]);
-              ISRestoreIndices(face, &indices);
-              ISDestroy(&face);
-          }
-          PetscInt size = set.size();
-          if (interface != -1) {
-              IS face;
-              PetscInt iss;
-              const PetscInt* indices;
-
-              DMLabelGetStratumIS(label, values[interface], &face);
-              ISGetLocalSize(face, &iss);
-              ISGetIndices(face, &indices);
-              for(PetscInt i = 0; i < iss;++i) {
-                  if (set.find(indices[i]) == set.end())
-                      ++size;
-              }
-              ISRestoreIndices(face, &indices);
-              ISDestroy(&face);
-          }
-          Triangle3 *b = new Triangle3[size];
-          Triangle3 *bb = b;
-          for (PetscInt j = 0; j < numValues; ++j) {
-              IS face;
-              PetscInt size;
-              const PetscInt* indices;
-
-              DMLabelGetStratumIS(label, values[j], &face);
-              ISGetLocalSize(face, &size);
-              ISGetIndices(face, &indices);
-              for (PetscInt c = 0; c < size; ++c) {
-                  if (set.find(indices[c]) != set.end() && j == interface) continue;
-                  const PetscInt *points, *orientations;
-                  PetscInt       size, i;
-
-                  DMPlexGetConeSize(p->_dm, indices[c], &size);
-                  DMPlexGetCone(p->_dm, indices[c], &points);
-                  std::set<PetscInt> set;
-                  for (PetscInt j = 0; j < size; ++j) {
-                      const PetscInt *vertex;
-                      PetscInt       size, i;
-
-                      DMPlexGetConeSize(p->_dm, points[j], &size);
-                      DMPlexGetCone(p->_dm, points[j], &vertex);
-                      for (PetscInt w = 0; w < size; ++w)
-                          set.insert(vertex[w]);
-                  }
-                  std::vector<PetscInt> conv(set.begin(), set.end());
-                  ffassert(conv.size() == 3);
-                  int iv[3];
-                  for (PetscInt j = 0; j < conv.size(); ++j)
-                      iv[j] = conv[j] - vStart;
-                  int lab = values[j] == 111111 ? -111111 : values[j];
-                  bb++->set(v, iv, lab);
-              }
-              ISRestoreIndices(face, &indices);
-              ISDestroy(&face);
-          }
-          ISRestoreIndices(valueIS, &values);
-          ISDestroy(&valueIS);
-          for (PetscInt c = cStart; c < cEnd; ++c) {
-              PetscInt *closure = NULL;
-              PetscInt  closureSize, cl;
-              DMPlexGetTransitiveClosure(p->_dm, c, PETSC_TRUE, &closureSize, &closure);
-              int iv[4];
-              PetscInt lab;
-              DMGetLabel(p->_dm, "Cell Sets", &label);
-              if (label) DMGetLabelValue(p->_dm, "Cell Sets", c, &lab);
-              else {
-                DMGetLabel(p->_dm, "celltype", &label);
-                if (label) DMGetLabelValue(p->_dm, "celltype", c, &lab);
-              }
-              if (lab == -1) lab = 0;
-              int* ivv = iv;
-              for (cl = 0; cl < 2 * closureSize; cl += 2) {
-                  PetscInt point = closure[cl], dof, off, d, p;
-
-                  if ((point < pStart) || (point >= pEnd)) continue;
-                  PetscSectionGetDof(coordSection, point, &dof);
-                  if (!dof) continue;
-                  PetscSectionGetOffset(coordSection, point, &off);
-                  *ivv++ = point - cEnd;
-              }
-              ffassert(ivv - iv == 4);
-              int pivt[4];
-              findPerm(iv, pivt, v);
-              tt++->set(v, pivt, lab);
-              DMPlexRestoreTransitiveClosure(p->_dm, c, PETSC_TRUE, &closureSize, &closure);
-          }
-          *pA = new Mesh3(vEnd - vStart, cEnd - cStart, size, v, t, b);
-          (*pA)->BuildGTree();
-          return pA;
+    DMPlex* p = GetAny< DMPlex* >((*B)(stack));
+    PetscSection coordSection;
+    Vec coordinates;
+    DMLabel label;
+    const PetscScalar* a;
+    PetscInt dim, pStart, pEnd, cStart, cEnd, vStart, vEnd, depth, numValues;
+    IS valueIS;
+    const PetscInt* values;
+    DMGetDimension(p->_dm, &dim);
+    DMGetCoordinatesLocal(p->_dm, &coordinates);
+    DMGetCoordinateSection(p->_dm, &coordSection);
+    DMPlexGetDepth(p->_dm, &depth);
+    DMPlexGetHeightStratum(p->_dm, depth, &vStart, &vEnd);
+    DMPlexGetHeightStratum(p->_dm, 0, &cStart, &cEnd);
+    PetscSectionGetChart(coordSection, &pStart, &pEnd);
+    VecGetArrayRead(coordinates, &a);
+    if (c == 1) {
+      Mesh3** pA = GetAny< Mesh3** >((*A)(stack));
+      (*pA)->destroy( );
+      if (!p->_dm) return pA;
+      ffassert(dim == 3);
+      Vertex3* v = new Vertex3[vEnd - vStart];
+      Tet* t = new Tet[cEnd - cStart];
+      Tet* tt = t;
+      for (PetscInt i = 0; i < vEnd - vStart; ++i) {
+        v[i].x = PetscRealPart(a[3 * i + 0]);
+        v[i].y = PetscRealPart(a[3 * i + 1]);
+        v[i].z = PetscRealPart(a[3 * i + 2]);
+        v[i].lab = 0;
       }
+      VecRestoreArrayRead(coordinates, &a);
+      DMGetLabel(p->_dm, "Face Sets", &label);
+      DMLabelGetNumValues(label, &numValues);
+      DMLabelGetValueIS(label, &valueIS);
+      ISGetIndices(valueIS, &values);
+      PetscInt interface = -1;
+      std::unordered_set< PetscInt > set;
+      for (PetscInt v = 0; v < numValues; ++v) {
+        if (values[v] == 111111) {
+          interface = v;
+          continue;
+        }
+        IS face;
+        PetscInt size;
+        const PetscInt* indices;
+
+        DMLabelGetStratumIS(label, values[v], &face);
+        ISGetLocalSize(face, &size);
+        ISGetIndices(face, &indices);
+        for (PetscInt i = 0; i < size; ++i) set.insert(indices[i]);
+        ISRestoreIndices(face, &indices);
+        ISDestroy(&face);
+      }
+      PetscInt size = set.size( );
+      if (interface != -1) {
+        IS face;
+        PetscInt iss;
+        const PetscInt* indices;
+
+        DMLabelGetStratumIS(label, values[interface], &face);
+        ISGetLocalSize(face, &iss);
+        ISGetIndices(face, &indices);
+        for (PetscInt i = 0; i < iss; ++i) {
+          if (set.find(indices[i]) == set.end( )) ++size;
+        }
+        ISRestoreIndices(face, &indices);
+        ISDestroy(&face);
+      }
+      Triangle3* b = new Triangle3[size];
+      Triangle3* bb = b;
+      for (PetscInt j = 0; j < numValues; ++j) {
+        IS face;
+        PetscInt size;
+        const PetscInt* indices;
+
+        DMLabelGetStratumIS(label, values[j], &face);
+        ISGetLocalSize(face, &size);
+        ISGetIndices(face, &indices);
+        for (PetscInt c = 0; c < size; ++c) {
+          if (set.find(indices[c]) != set.end( ) && j == interface) continue;
+          const PetscInt *points, *orientations;
+          PetscInt size, i;
+
+          DMPlexGetConeSize(p->_dm, indices[c], &size);
+          DMPlexGetCone(p->_dm, indices[c], &points);
+          std::set< PetscInt > set;
+          for (PetscInt j = 0; j < size; ++j) {
+            const PetscInt* vertex;
+            PetscInt size, i;
+
+            DMPlexGetConeSize(p->_dm, points[j], &size);
+            DMPlexGetCone(p->_dm, points[j], &vertex);
+            for (PetscInt w = 0; w < size; ++w) set.insert(vertex[w]);
+          }
+          std::vector< PetscInt > conv(set.begin( ), set.end( ));
+          ffassert(conv.size( ) == 3);
+          int iv[3];
+          for (PetscInt j = 0; j < conv.size( ); ++j) iv[j] = conv[j] - vStart;
+          int lab = values[j] == 111111 ? -111111 : values[j];
+          bb++->set(v, iv, lab);
+        }
+        ISRestoreIndices(face, &indices);
+        ISDestroy(&face);
+      }
+      ISRestoreIndices(valueIS, &values);
+      ISDestroy(&valueIS);
+      for (PetscInt c = cStart; c < cEnd; ++c) {
+        PetscInt* closure = NULL;
+        PetscInt closureSize, cl;
+        DMPlexGetTransitiveClosure(p->_dm, c, PETSC_TRUE, &closureSize, &closure);
+        int iv[4];
+        PetscInt lab;
+        DMGetLabel(p->_dm, "Cell Sets", &label);
+        if (label)
+          DMGetLabelValue(p->_dm, "Cell Sets", c, &lab);
+        else {
+          DMGetLabel(p->_dm, "celltype", &label);
+          if (label) DMGetLabelValue(p->_dm, "celltype", c, &lab);
+        }
+        if (lab == -1) lab = 0;
+        int* ivv = iv;
+        for (cl = 0; cl < 2 * closureSize; cl += 2) {
+          PetscInt point = closure[cl], dof, off, d, p;
+
+          if ((point < pStart) || (point >= pEnd)) continue;
+          PetscSectionGetDof(coordSection, point, &dof);
+          if (!dof) continue;
+          PetscSectionGetOffset(coordSection, point, &off);
+          *ivv++ = point - cEnd;
+        }
+        ffassert(ivv - iv == 4);
+        int pivt[4];
+        findPerm(iv, pivt, v);
+        tt++->set(v, pivt, lab);
+        DMPlexRestoreTransitiveClosure(p->_dm, c, PETSC_TRUE, &closureSize, &closure);
+      }
+      *pA = new Mesh3(vEnd - vStart, cEnd - cStart, size, v, t, b);
+      (*pA)->BuildGTree( );
+      return pA;
+    } else {
+      Mesh const** pA = GetAny< Mesh const** >((*A)(stack));
+      (*pA)->destroy( );
+      if (!p->_dm) return pA;
+      ffassert(dim == 2);
+      Vertex* v = new Vertex[vEnd - vStart];
+      Triangle* t = new Triangle[cEnd - cStart];
+      Triangle* tt = t;
+      for (PetscInt i = 0; i < vEnd - vStart; ++i) {
+        v[i].x = PetscRealPart(a[2 * i + 0]);
+        v[i].y = PetscRealPart(a[2 * i + 1]);
+        v[i].lab = 0;
+      }
+      VecRestoreArrayRead(coordinates, &a);
+      DMGetLabel(p->_dm, "Face Sets", &label);
+      DMLabelGetNumValues(label, &numValues);
+      DMLabelGetValueIS(label, &valueIS);
+      ISGetIndices(valueIS, &values);
+      PetscInt interface = -1;
+      std::unordered_set< PetscInt > set;
+      for (PetscInt v = 0; v < numValues; ++v) {
+        if (values[v] == 111111) {
+          interface = v;
+          continue;
+        }
+        IS face;
+        PetscInt size;
+        const PetscInt* indices;
+
+        DMLabelGetStratumIS(label, values[v], &face);
+        ISGetLocalSize(face, &size);
+        ISGetIndices(face, &indices);
+        for (PetscInt i = 0; i < size; ++i) set.insert(indices[i]);
+        ISRestoreIndices(face, &indices);
+        ISDestroy(&face);
+      }
+      PetscInt size = set.size( );
+      if (interface != -1) {
+        IS face;
+        PetscInt iss;
+        const PetscInt* indices;
+
+        DMLabelGetStratumIS(label, values[interface], &face);
+        ISGetLocalSize(face, &iss);
+        ISGetIndices(face, &indices);
+        for (PetscInt i = 0; i < iss; ++i) {
+          if (set.find(indices[i]) == set.end( )) ++size;
+        }
+        ISRestoreIndices(face, &indices);
+        ISDestroy(&face);
+      }
+      BoundaryEdge* b = new BoundaryEdge[size];
+      BoundaryEdge* bb = b;
+      for (PetscInt j = 0; j < numValues; ++j) {
+        IS face;
+        PetscInt size;
+        const PetscInt* indices;
+
+        DMLabelGetStratumIS(label, values[j], &face);
+        ISGetLocalSize(face, &size);
+        ISGetIndices(face, &indices);
+        for (PetscInt c = 0; c < size; ++c) {
+          if (set.find(indices[c]) != set.end( ) && j == interface) continue;
+          const PetscInt *points, *orientations;
+          PetscInt size, i;
+
+          DMPlexGetConeSize(p->_dm, indices[c], &size);
+          DMPlexGetCone(p->_dm, indices[c], &points);
+          ffassert(size == 2);
+          int iv[2];
+          for (PetscInt j = 0; j < size; ++j) iv[j] = points[j] - vStart;
+          int lab = values[j] == 111111 ? -111111 : values[j];
+          *bb++ = BoundaryEdge(v, iv[0], iv[1], lab);
+        }
+        ISRestoreIndices(face, &indices);
+        ISDestroy(&face);
+      }
+      ISRestoreIndices(valueIS, &values);
+      ISDestroy(&valueIS);
+      DMGetLabel(p->_dm, "Cell Sets", &label);
+      if (label)
+        DMLabelSetDefaultValue(label, 0);
       else {
-          Mesh const** pA = GetAny<Mesh const**>((*A)(stack));
-          (*pA)->destroy();
-          if(!p->_dm) return pA;
-          ffassert(dim == 2);
-          Vertex *v = new Vertex[vEnd - vStart];
-          Triangle *t = new Triangle[cEnd - cStart];
-          Triangle *tt = t;
-          for (PetscInt i = 0; i < vEnd - vStart; ++i) {
-              v[i].x = PetscRealPart(a[2 * i + 0]);
-              v[i].y = PetscRealPart(a[2 * i + 1]);
-              v[i].lab = 0;
-          }
-          VecRestoreArrayRead(coordinates, &a);
-          DMGetLabel(p->_dm, "Face Sets", &label);
-          DMLabelGetNumValues(label, &numValues);
-          DMLabelGetValueIS(label, &valueIS);
-          ISGetIndices(valueIS, &values);
-          PetscInt interface = -1;
-          std::unordered_set<PetscInt> set;
-          for (PetscInt v = 0; v < numValues; ++v) {
-              if (values[v] == 111111) {
-                  interface = v;
-                  continue;
-              }
-              IS face;
-              PetscInt size;
-              const PetscInt* indices;
-
-              DMLabelGetStratumIS(label, values[v], &face);
-              ISGetLocalSize(face, &size);
-              ISGetIndices(face, &indices);
-              for(PetscInt i = 0; i < size;++i)
-                  set.insert(indices[i]);
-              ISRestoreIndices(face, &indices);
-              ISDestroy(&face);
-          }
-          PetscInt size = set.size();
-          if (interface != -1) {
-              IS face;
-              PetscInt iss;
-              const PetscInt* indices;
-
-              DMLabelGetStratumIS(label, values[interface], &face);
-              ISGetLocalSize(face, &iss);
-              ISGetIndices(face, &indices);
-              for(PetscInt i = 0; i < iss;++i) {
-                  if (set.find(indices[i]) == set.end())
-                      ++size;
-              }
-              ISRestoreIndices(face, &indices);
-              ISDestroy(&face);
-          }
-          BoundaryEdge *b = new BoundaryEdge[size];
-          BoundaryEdge *bb = b;
-          for (PetscInt j = 0; j < numValues; ++j) {
-              IS face;
-              PetscInt size;
-              const PetscInt* indices;
-
-              DMLabelGetStratumIS(label, values[j], &face);
-              ISGetLocalSize(face, &size);
-              ISGetIndices(face, &indices);
-              for (PetscInt c = 0; c < size; ++c) {
-                  if (set.find(indices[c]) != set.end() && j == interface) continue;
-                  const PetscInt *points, *orientations;
-                  PetscInt       size, i;
-
-                  DMPlexGetConeSize(p->_dm, indices[c], &size);
-                  DMPlexGetCone(p->_dm, indices[c], &points);
-                  ffassert(size == 2);
-                  int iv[2];
-                  for (PetscInt j = 0; j < size; ++j)
-                      iv[j] = points[j] - vStart;
-                  int lab = values[j] == 111111 ? -111111 : values[j];
-                  *bb++ = BoundaryEdge(v, iv[0], iv[1], lab);
-              }
-              ISRestoreIndices(face, &indices);
-              ISDestroy(&face);
-          }
-          ISRestoreIndices(valueIS, &values);
-          ISDestroy(&valueIS);
-          DMGetLabel(p->_dm, "Cell Sets", &label);
-          if (label) DMLabelSetDefaultValue(label, 0);
-          else {
-            DMGetLabel(p->_dm, "celltype", &label);
-            if (label) DMLabelSetDefaultValue(label, 0);
-          }
-          for (PetscInt c = cStart; c < cEnd; ++c) {
-              PetscInt *closure = NULL;
-              PetscInt  closureSize, cl;
-              DMPlexGetTransitiveClosure(p->_dm, c, PETSC_TRUE, &closureSize, &closure);
-              int iv[3], lab = 0;
-              if (label) {
-                DMLabelGetValue(label, c, &cl);
-                lab = cl;
-              }
-              int* ivv = iv;
-              for (cl = 0; cl < 2 * closureSize; cl += 2) {
-                  PetscInt point = closure[cl], dof, off, d, p;
-
-                  if ((point < pStart) || (point >= pEnd)) continue;
-                  PetscSectionGetDof(coordSection, point, &dof);
-                  if (!dof) continue;
-                  PetscSectionGetOffset(coordSection, point, &off);
-                  *ivv++ = point - cEnd;
-              }
-              ffassert(ivv - iv == 3);
-              int pivt[3];
-              findPerm(iv, pivt, v);
-              tt++->set(v, pivt[0], pivt[1], pivt[2], lab);
-              DMPlexRestoreTransitiveClosure(p->_dm, c, PETSC_TRUE, &closureSize, &closure);
-          }
-          Mesh* m = new Mesh(vEnd - vStart, cEnd - cStart, size, v, t, b);
-          R2 Pn, Px;
-          m->BoundingBox(Pn, Px);
-          m->quadtree = new Fem2D::FQuadTree(m, Pn, Px, m->nv);
-          *pA = m;
-          return pA;
+        DMGetLabel(p->_dm, "celltype", &label);
+        if (label) DMLabelSetDefaultValue(label, 0);
       }
+      for (PetscInt c = cStart; c < cEnd; ++c) {
+        PetscInt* closure = NULL;
+        PetscInt closureSize, cl;
+        DMPlexGetTransitiveClosure(p->_dm, c, PETSC_TRUE, &closureSize, &closure);
+        int iv[3], lab = 0;
+        if (label) {
+          DMLabelGetValue(label, c, &cl);
+          lab = cl;
+        }
+        int* ivv = iv;
+        for (cl = 0; cl < 2 * closureSize; cl += 2) {
+          PetscInt point = closure[cl], dof, off, d, p;
+
+          if ((point < pStart) || (point >= pEnd)) continue;
+          PetscSectionGetDof(coordSection, point, &dof);
+          if (!dof) continue;
+          PetscSectionGetOffset(coordSection, point, &off);
+          *ivv++ = point - cEnd;
+        }
+        ffassert(ivv - iv == 3);
+        int pivt[3];
+        findPerm(iv, pivt, v);
+        tt++->set(v, pivt[0], pivt[1], pivt[2], lab);
+        DMPlexRestoreTransitiveClosure(p->_dm, c, PETSC_TRUE, &closureSize, &closure);
+      }
+      Mesh* m = new Mesh(vEnd - vStart, cEnd - cStart, size, v, t, b);
+      R2 Pn, Px;
+      m->BoundingBox(Pn, Px);
+      m->quadtree = new Fem2D::FQuadTree(m, Pn, Px, m->nv);
+      *pA = m;
+      return pA;
+    }
   }
   class buildSolution : public OneOperator {
    public:
@@ -6069,163 +5563,155 @@ namespace PETSc {
       Expression A;
       Expression B;
       buildSolution_Op(const basicAC_F0& args) : A(0), B(0) {
-        A = to<Dmat*>(args[0]);
-        B = to<KN<upscaled_type<PetscScalar>>*>(args[1]);
+        A = to< Dmat* >(args[0]);
+        B = to< KN< upscaled_type< PetscScalar > >* >(args[1]);
       }
 
       AnyType operator( )(Stack stack) const;
       operator aType( ) const { return atype< long >( ); }
     };
     E_F0* code(const basicAC_F0& args) const { return new buildSolution_Op(args); }
-    buildSolution( )
-      : OneOperator(atype<long>( ), atype<Dmat*>( ), atype<KN<upscaled_type<PetscScalar>>*>( )) {}
+    buildSolution( ) : OneOperator(atype< long >( ), atype< Dmat* >( ), atype< KN< upscaled_type< PetscScalar > >* >( )) {}
   };
   AnyType buildSolution::buildSolution_Op::operator( )(Stack stack) const {
-      Dmat* ptA = GetAny<Dmat*>((*A)(stack));
-      KN<upscaled_type<PetscScalar>>* ptKN = GetAny<KN<upscaled_type<PetscScalar>>*>((*B)(stack));
-      ffassert(ptA->_ksp);
-      Mat A;
-      KSPGetOperators(ptA->_ksp, &A, NULL);
-      PetscInt n, N;
-      MatGetLocalSize(A, &n, NULL);
-      MatGetSize(A, &N, NULL);
-      ptKN->resize(n);
-      Vec v;
-      PetscScalar* p = reinterpret_cast<PetscScalar*>(ptKN->operator upscaled_type<PetscScalar>*());
-      VecCreateMPIWithArray(PetscObjectComm((PetscObject)A), 1, n, N, p, &v);
-      KSPBuildSolution(ptA->_ksp, v, NULL);
-      if(!std::is_same<upscaled_type<PetscReal>, PetscReal>::value) {
-        for(int i = n - 1; i >= 0; --i)
-          ptKN->operator[](i) = p[i];
-      }
-      VecDestroy(&v);
-      return 0L;
+    Dmat* ptA = GetAny< Dmat* >((*A)(stack));
+    KN< upscaled_type< PetscScalar > >* ptKN = GetAny< KN< upscaled_type< PetscScalar > >* >((*B)(stack));
+    ffassert(ptA->_ksp);
+    Mat A;
+    KSPGetOperators(ptA->_ksp, &A, NULL);
+    PetscInt n, N;
+    MatGetLocalSize(A, &n, NULL);
+    MatGetSize(A, &N, NULL);
+    ptKN->resize(n);
+    Vec v;
+    PetscScalar* p = reinterpret_cast< PetscScalar* >(ptKN->operator upscaled_type< PetscScalar >*( ));
+    VecCreateMPIWithArray(PetscObjectComm((PetscObject)A), 1, n, N, p, &v);
+    KSPBuildSolution(ptA->_ksp, v, NULL);
+    if (!std::is_same< upscaled_type< PetscReal >, PetscReal >::value) {
+      for (int i = n - 1; i >= 0; --i) ptKN->operator[](i) = p[i];
+    }
+    VecDestroy(&v);
+    return 0L;
   }
 
   template< class R, class FESpaceT1, class FESpaceT2 >
-  Matrice_Creuse<R> *  PETSC_buildMatrixInterpolationForCompositeFESpace(const FESpaceT1 * Uh ,const FESpaceT2 * Vh, bool transpose=false){
+  Matrice_Creuse< R >* PETSC_buildMatrixInterpolationForCompositeFESpace(const FESpaceT1* Uh, const FESpaceT2* Vh, bool transpose = false) {
     ffassert(Uh);
     ffassert(Vh);
     int NUh = Uh->N;
     int NVh = Vh->N;
 
-    if(verbosity>3) cout << "NUh=" << NUh << ", NVh=" << NVh << endl;
-    Matrice_Creuse<R> * sparse_mat= new Matrice_Creuse<R>();
+    if (verbosity > 3) cout << "NUh=" << NUh << ", NVh=" << NVh << endl;
+    Matrice_Creuse< R >* sparse_mat = new Matrice_Creuse< R >( );
 
     // Remarque pas de U2Vc pour l'instant
     int* data = new int[4 + NUh];
     // default value for the interpolation matrix
-    data[0]=transpose;         // transpose not
-    data[1]=(long) op_id;  // get just value
-    data[2]=false;         // get just value
-    data[3]=0L;            // get just value
+    data[0] = transpose;      // transpose not
+    data[1] = (long)op_id;    // get just value
+    data[2] = false;          // get just value
+    data[3] = 0L;             // get just value
 
-    for(int i=0;i<NUh;++i) data[4+i]=i;//
+    for (int i = 0; i < NUh; ++i) data[4 + i] = i;    //
 
-    if(verbosity>3){
-      for(int i=0;i<NUh;++i)
-      {
-        cout << "The Uh componante " << i << " -> " << data[4+i] << "  Componante of Vh  " <<endl;
+    if (verbosity > 3) {
+      for (int i = 0; i < NUh; ++i) {
+        cout << "The Uh componante " << i << " -> " << data[4 + i] << "  Componante of Vh  " << endl;
       }
     }
-    for(int i=0;i<NUh;++i){
-      if(data[4+i]>=NVh)
-      {
-        cout << "The Uh componante " << i << " -> " << data[4+i] << " >= " << NVh << " number of Vh Componante " <<endl;
+    for (int i = 0; i < NUh; ++i) {
+      if (data[4 + i] >= NVh) {
+        cout << "The Uh componante " << i << " -> " << data[4 + i] << " >= " << NVh << " number of Vh Componante " << endl;
         ExecError("Interpolation incompability between componante ");
       }
     }
-    const FESpaceT1 &rUh = *Uh;
-    const FESpaceT2 &rVh = *Vh;
+    const FESpaceT1& rUh = *Uh;
+    const FESpaceT2& rVh = *Vh;
 
-    MatriceMorse<R>* titi=buildInterpolationMatrixT<FESpaceT1,FESpaceT2>(rUh,rVh,data);
+    MatriceMorse< R >* titi = buildInterpolationMatrixT< FESpaceT1, FESpaceT2 >(rUh, rVh, data);
 
-    sparse_mat->init();
-    sparse_mat->typemat=0;//(TypeSolveMat::NONESQUARE); //  none square matrice (morse)
-    sparse_mat->A.master( titi );	  //  sparse_mat->A.master(new MatriceMorse<R>(*Uh,*Vh,buildInterpolationMatrix,data));
-    if(verbosity>3){
+    sparse_mat->init( );
+    sparse_mat->typemat = 0;       //(TypeSolveMat::NONESQUARE); //  none square matrice (morse)
+    sparse_mat->A.master(titi);    //  sparse_mat->A.master(new MatriceMorse<R>(*Uh,*Vh,buildInterpolationMatrix,data));
+    if (verbosity > 3) {
       cout << "sparse_mat->typemat=" << sparse_mat->typemat << endl;
       cout << "N=" << sparse_mat->A->n << endl;
       cout << "M=" << sparse_mat->A->m << endl;
     }
-    delete [] data;
+    delete[] data;
 
     return sparse_mat;
   }
 
-  template<class HpddmType>  //  to make   A=linearform(x)
-  struct OpMatrixtoBilinearFormVGPETSc
-    : public OneOperator
-  {
-    typedef typename Call_CompositeFormBilinear<vect_generic_v_fes,vect_generic_v_fes>::const_iterator const_iterator;
+  template< class HpddmType >    //  to make   A=linearform(x)
+  struct OpMatrixtoBilinearFormVGPETSc : public OneOperator {
+    typedef typename Call_CompositeFormBilinear< vect_generic_v_fes, vect_generic_v_fes >::const_iterator const_iterator;
     int init;
 
     class Op : public E_F0mps {
-      public:
-        Call_CompositeFormBilinear<vect_generic_v_fes,vect_generic_v_fes> *b;
-        Expression a;
-        int init;
-        //AnyType operator()(Stack s)  const;
-        Op(Expression aa,Expression  bb,int initt)
-          : b(new Call_CompositeFormBilinear<vect_generic_v_fes,vect_generic_v_fes>(* dynamic_cast<const Call_CompositeFormBilinear<vect_generic_v_fes,vect_generic_v_fes> *>(bb))),a(aa),init(initt)
-      {
+     public:
+      Call_CompositeFormBilinear< vect_generic_v_fes, vect_generic_v_fes >* b;
+      Expression a;
+      int init;
+      // AnyType operator()(Stack s)  const;
+      Op(Expression aa, Expression bb, int initt)
+        : b(new Call_CompositeFormBilinear< vect_generic_v_fes, vect_generic_v_fes >(*dynamic_cast< const Call_CompositeFormBilinear< vect_generic_v_fes, vect_generic_v_fes >* >(bb))), a(aa),
+          init(initt) {
         ffassert(b && b->nargs);
-        int NN = (int) b->euh->componentNbitem().size();
-        int MM = (int) b->evh->componentNbitem().size();
+        int NN = (int)b->euh->componentNbitem( ).size( );
+        int MM = (int)b->evh->componentNbitem( ).size( );
 
-        bool total_iscmplx=false;
+        bool total_iscmplx = false;
         // loop over block
-        for(int i=0; i<NN; i++){
-          for(int j=0; j<MM; j++){
+        for (int i = 0; i < NN; i++) {
+          for (int j = 0; j < MM; j++) {
             // FieldOfForm : optimize the terms (flags -O3) of the variational form and verifies the type of the variational form
-            bool iscmplx=FieldOfForm(b->block_largs(i,j),IsComplexType<PetscScalar>::value)  ;
+            bool iscmplx = FieldOfForm(b->block_largs(i, j), IsComplexType< PetscScalar >::value);
             // cout<< "FieldOfForm:iscmplx " << iscmplx << " " << IsComplexType<R>::value << " " << ((iscmplx) == IsComplexType<R>::value) << endl;
-            ffassert( (iscmplx) == IsComplexType<PetscScalar>::value);
-            if( !total_iscmplx ) total_iscmplx=iscmplx;
+            ffassert((iscmplx) == IsComplexType< PetscScalar >::value);
+            if (!total_iscmplx) total_iscmplx = iscmplx;
           }
         }
       }
-      operator aType () const { return atype<PETSc::DistributedCSR< HpddmType >*>();}
+      operator aType( ) const { return atype< PETSc::DistributedCSR< HpddmType >* >( ); }
 
-      AnyType operator()(Stack s)  const;
+      AnyType operator( )(Stack s) const;
     };
 
-    E_F0 * code(const basicAC_F0 & args) const
-    { return  new Op(to<PETSc::DistributedCSR< HpddmType >*>(args[0]),args[1],init); }
-    OpMatrixtoBilinearFormVGPETSc(int initt=0) :
-      OneOperator(atype<PETSc::DistributedCSR< HpddmType >*>(),atype<PETSc::DistributedCSR< HpddmType >*>(),atype<const Call_CompositeFormBilinear<vect_generic_v_fes,vect_generic_v_fes>*>()),
-      init(initt){};
-
+    E_F0* code(const basicAC_F0& args) const { return new Op(to< PETSc::DistributedCSR< HpddmType >* >(args[0]), args[1], init); }
+    OpMatrixtoBilinearFormVGPETSc(int initt = 0)
+      : OneOperator(atype< PETSc::DistributedCSR< HpddmType >* >( ), atype< PETSc::DistributedCSR< HpddmType >* >( ),
+                    atype< const Call_CompositeFormBilinear< vect_generic_v_fes, vect_generic_v_fes >* >( )),
+        init(initt) {};
   };
 
   // function to transform freefem matrix in matIS.
-  void ff_createMatIS( MatriceMorse<PetscScalar> &ff_mat, Mat &matIS, MPI_Comm comm){
-      ff_mat.CSR(); // transform the matrix to CSR format
+  void ff_createMatIS(MatriceMorse< PetscScalar >& ff_mat, Mat& matIS, MPI_Comm comm) {
+    ff_mat.CSR( );    // transform the matrix to CSR format
 
-      std::vector<PetscInt> indices_row(ff_mat.n), perm_row(ff_mat.n,-1);
-      std::vector<PetscInt> indices_col(ff_mat.m), perm_col(ff_mat.m,-1);
+    std::vector< PetscInt > indices_row(ff_mat.n), perm_row(ff_mat.n, -1);
+    std::vector< PetscInt > indices_col(ff_mat.m), perm_col(ff_mat.m, -1);
 
-      for (int ii=0; ii < ff_mat.n; ii++) {
-        for (int la = ff_mat.p[ii]; la < ff_mat.p[ii+1]; la++) {
-          perm_row[ii] = 1;
-          perm_col[ff_mat.j[la]] = 1;
-          if( la > ff_mat.p[ii]){
-            //
-            if( !( ff_mat.j[la] > ff_mat.j[ff_mat.p[ii]]) ){
-              cerr << " The column index must be croissant :: Error " << ff_mat.j[la] << " " << ff_mat.j[ff_mat.p[ii]]  <<endl;
-            }
-            ffassert( ff_mat.j[la] > ff_mat.j[ff_mat.p[ii]] );
+    for (int ii = 0; ii < ff_mat.n; ii++) {
+      for (int la = ff_mat.p[ii]; la < ff_mat.p[ii + 1]; la++) {
+        perm_row[ii] = 1;
+        perm_col[ff_mat.j[la]] = 1;
+        if (la > ff_mat.p[ii]) {
+          //
+          if (!(ff_mat.j[la] > ff_mat.j[ff_mat.p[ii]])) {
+            cerr << " The column index must be croissant :: Error " << ff_mat.j[la] << " " << ff_mat.j[ff_mat.p[ii]] << endl;
           }
+          ffassert(ff_mat.j[la] > ff_mat.j[ff_mat.p[ii]]);
         }
       }
+    }
 
-    if(verbosity> 2)
-      for(int ii=0; ii<10; ii++)
-        cout << "perm_row["<<ii<<"]=" << perm_row[ii] << endl;
+    if (verbosity > 2)
+      for (int ii = 0; ii < 10; ii++) cout << "perm_row[" << ii << "]=" << perm_row[ii] << endl;
 
     // construction of indices_row
     int cpt = 0;
-    for (int ii=0; ii < ff_mat.n; ii++)
+    for (int ii = 0; ii < ff_mat.n; ii++)
       if (perm_row[ii] == 1) {
         perm_row[ii] = cpt;
         indices_row[cpt++] = ii;
@@ -6234,41 +5720,41 @@ namespace PETSc {
 
     // construction of indices_col
     cpt = 0;
-    for (int ii=0; ii < ff_mat.m; ii++)
+    for (int ii = 0; ii < ff_mat.m; ii++)
       if (perm_col[ii] == 1) {
         perm_col[ii] = cpt;
         indices_col[cpt++] = ii;
       }
     indices_col.resize(cpt);
 
-    PetscInt *IA = new PetscInt[indices_row.size()+1];
-    PetscInt *JA = new PetscInt[ff_mat.nnz];
+    PetscInt* IA = new PetscInt[indices_row.size( ) + 1];
+    PetscInt* JA = new PetscInt[ff_mat.nnz];
     PetscScalar* aa = new PetscScalar[ff_mat.nnz];
 
     cpt = 0;
     IA[0] = 0;
-    for (int ii=0; ii < ff_mat.n; ii++)
-      if (ff_mat.p[ii] != ff_mat.p[ii+1]){
+    for (int ii = 0; ii < ff_mat.n; ii++)
+      if (ff_mat.p[ii] != ff_mat.p[ii + 1]) {
         IA[cpt] = ff_mat.p[ii];
-        ffassert( perm_row[ii] == cpt);
+        ffassert(perm_row[ii] == cpt);
         cpt++;
       }
 
-    IA[ cpt ] = ff_mat.nnz;
-    ffassert( IA[cpt] == ff_mat.nnz);
-    ffassert(cpt==indices_row.size());
+    IA[cpt] = ff_mat.nnz;
+    ffassert(IA[cpt] == ff_mat.nnz);
+    ffassert(cpt == indices_row.size( ));
 
-    for (int ii=0; ii < ff_mat.nnz; ii++) {
+    for (int ii = 0; ii < ff_mat.nnz; ii++) {
       JA[ii] = perm_col[ff_mat.j[ii]];
     }
 
     std::copy_n(ff_mat.aij, ff_mat.nnz, aa);
 
     ISLocalToGlobalMapping mapping_row;
-    ISLocalToGlobalMappingCreate(comm, 1, indices_row.size(), indices_row.data(), PETSC_COPY_VALUES, &mapping_row);
+    ISLocalToGlobalMappingCreate(comm, 1, indices_row.size( ), indices_row.data( ), PETSC_COPY_VALUES, &mapping_row);
 
     ISLocalToGlobalMapping mapping_col;
-    ISLocalToGlobalMappingCreate(comm, 1, indices_col.size(), indices_col.data(), PETSC_COPY_VALUES, &mapping_col);
+    ISLocalToGlobalMappingCreate(comm, 1, indices_col.size( ), indices_col.data( ), PETSC_COPY_VALUES, &mapping_col);
 
     Mat matISlocal, matIJ;
 
@@ -6284,13 +5770,13 @@ namespace PETSc {
 
     // This 4 lines are equivalent to MatCreateSeqAIJ
     MatCreate(PETSC_COMM_SELF, &matISlocal);
-    MatSetType(matISlocal,MATSEQAIJ);
-    MatSetSizes(matISlocal, indices_row.size(), indices_col.size(), indices_row.size(), indices_col.size());
+    MatSetType(matISlocal, MATSEQAIJ);
+    MatSetSizes(matISlocal, indices_row.size( ), indices_col.size( ), indices_row.size( ), indices_col.size( ));
     // nullptr can be replaced by the vector of nnz
     MatSeqAIJSetPreallocation(matISlocal, 0, nullptr);
 
     MatSeqAIJSetPreallocationCSR(matISlocal, IA, JA, aa);
-    //MatMPIAIJSetPreallocationCSR(matISlocal, IA, JA, aa);
+    // MatMPIAIJSetPreallocationCSR(matISlocal, IA, JA, aa);
 
     MatISSetLocalMat(matIS, matISlocal);
 
@@ -6302,58 +5788,57 @@ namespace PETSc {
     MatDestroy(&matISlocal);
 
     // delete IA,JA aa
-    delete [] IA;
-    delete [] JA;
-    delete [] aa;
+    delete[] IA;
+    delete[] JA;
+    delete[] aa;
   }
 
-  template<class HpddmType>
-  AnyType OpMatrixtoBilinearFormVGPETSc<HpddmType>::Op::operator()(Stack stack) const
-  {
+  template< class HpddmType >
+  AnyType OpMatrixtoBilinearFormVGPETSc< HpddmType >::Op::operator( )(Stack stack) const {
     typedef PetscScalar R;
     ffassert(b && b->nargs);
 
-    pvectgenericfes  * pUh= GetAny<pvectgenericfes *>((*b->euh)(stack));
-    pvectgenericfes  * pVh= GetAny<pvectgenericfes *>((*b->evh)(stack));
+    pvectgenericfes* pUh = GetAny< pvectgenericfes* >((*b->euh)(stack));
+    pvectgenericfes* pVh = GetAny< pvectgenericfes* >((*b->evh)(stack));
 
-    ffassert( *pUh && *pVh );
+    ffassert(*pUh && *pVh);
     // Update is necessary when we get "pvectgenericfes" to take account a new mesh.
-    (*pUh)->update();
-    (*pVh)->update();
+    (*pUh)->update( );
+    (*pVh)->update( );
 
-    if( verbosity > 5){
-      (*pUh)->printPointer();
-      (*pVh)->printPointer();
+    if (verbosity > 5) {
+      (*pUh)->printPointer( );
+      (*pVh)->printPointer( );
     }
-    int NpUh = (*pUh)->N; // number of fespace in pUh
-    int NpVh = (*pVh)->N; // number of fespace in pVh
+    int NpUh = (*pUh)->N;    // number of fespace in pUh
+    int NpVh = (*pVh)->N;    // number of fespace in pVh
 
-    KN<int> UhNbOfDf = (*pUh)->vectOfNbOfDF(); // A changer en long
-    KN<int> VhNbOfDf = (*pVh)->vectOfNbOfDF();
+    KN< int > UhNbOfDf = (*pUh)->vectOfNbOfDF( );    // A changer en long
+    KN< int > VhNbOfDf = (*pVh)->vectOfNbOfDF( );
 
-    KN<int> UhNbItem = (*pUh)->vectOfNbitem();
-    KN<int> VhNbItem = (*pVh)->vectOfNbitem();
+    KN< int > UhNbItem = (*pUh)->vectOfNbitem( );
+    KN< int > VhNbItem = (*pVh)->vectOfNbitem( );
 
     //
-    const KNM<list<C_F0>> & block_largs=b->block_largs;
+    const KNM< list< C_F0 > >& block_largs = b->block_largs;
 
     // check if we have a square matrix
-    bool A_is_square= (void*)pUh == (void*)pVh || ((*pUh)->totalNbOfDF()) == ( (*pVh)->totalNbOfDF()) ;
+    bool A_is_square = (void*)pUh == (void*)pVh || ((*pUh)->totalNbOfDF( )) == ((*pVh)->totalNbOfDF( ));
 
     // === simple check if A is symetrical === //
     // voir avec les autres.
     bool A_is_maybe_sym = (void*)pUh == (void*)pVh;
 
     // VF == true => VF type of Matrix
-    //bool VF=isVF(b->block_largs);    //=== used to set the solver ??? block matrix ??? ===/
+    // bool VF=isVF(b->block_largs);    //=== used to set the solver ??? block matrix ??? ===/
     bool VF = 0;
 
     // set parameteer of the matrix :
     Data_Sparse_Solver ds;
-    ds.factorize=0;
-    ds.initmat=true;
+    ds.factorize = 0;
+    ds.initmat = true;
     int np = OpCall_FormBilinear_np::n_name_param - NB_NAME_PARM_HMAT;
-    SetEnd_Data_Sparse_Solver<R>(stack,ds, b->nargs,np);
+    SetEnd_Data_Sparse_Solver< R >(stack, ds, b->nargs, np);
 
     MPI_Comm comm = ds.commworld ? *static_cast< MPI_Comm* >(ds.commworld) : PETSC_COMM_WORLD;
 
@@ -6363,129 +5848,129 @@ namespace PETSc {
     // set ds.sym = 0
 
     ds.sym = 0;
-    if(verbosity>3)
-      cout << " === we consider the block matrix as a non symetric matrix === (to be change in the future)" << endl;
+    if (verbosity > 3) cout << " === we consider the block matrix as a non symetric matrix === (to be change in the future)" << endl;
 
-    if (! A_is_square )
-    {
-      if(verbosity>3) cout << " -- the solver  is un set  on rectangular matrix  " << endl;
-      }
+    if (!A_is_square) {
+      if (verbosity > 3) cout << " -- the solver  is un set  on rectangular matrix  " << endl;
+    }
 
     // A quoi cela correspond?? Gestion du stack + autre
-    WhereStackOfPtr2Free(stack)=new StackOfPtr2Free(stack);// FH aout 2007
+    WhereStackOfPtr2Free(stack) = new StackOfPtr2Free(stack);    // FH aout 2007
 
-    PETSc::DistributedCSR< HpddmType > * Ares( GetAny<PETSc::DistributedCSR< HpddmType >*>((*a)(stack)));
+    PETSc::DistributedCSR< HpddmType >* Ares(GetAny< PETSc::DistributedCSR< HpddmType >* >((*a)(stack)));
 
     // test function (Vh) are the line
     // inconnu function (Uh) are the column
 
     // Assemble the variationnal form
-    int maxJVh=NpVh;
+    int maxJVh = NpVh;
 
-    Mat* a = new Mat[NpUh * maxJVh]();
-    std::vector<std::pair<int, int>> destroy;
+    Mat* a = new Mat[NpUh * maxJVh]( );
+    std::vector< std::pair< int, int > > destroy;
     destroy.reserve(NpUh * maxJVh);
 
     int offsetMatrixUh = 0;
     // loop over the block
-    for( int i=0; i<NpUh; i++){
+    for (int i = 0; i < NpUh; i++) {
       int offsetMatrixVh = 0;
-      if( ds.sym > 0 ){ maxJVh=(i+1); ffassert(maxJVh<NpVh);}
-      for( int j=0; j<maxJVh; j++){
-        if(mpirank ==0 && verbosity>3){
-        cout << "offsetMatrixUh= " << offsetMatrixUh << ", offsetMatrixVh= " << offsetMatrixVh << endl;
-        cout << "construction of block i,j=" << i << ","<< j << endl;
-        cout << "                          " << endl;
+      if (ds.sym > 0) {
+        maxJVh = (i + 1);
+        ffassert(maxJVh < NpVh);
+      }
+      for (int j = 0; j < maxJVh; j++) {
+        if (mpirank == 0 && verbosity > 3) {
+          cout << "offsetMatrixUh= " << offsetMatrixUh << ", offsetMatrixVh= " << offsetMatrixVh << endl;
+          cout << "construction of block i,j=" << i << "," << j << endl;
+          cout << "                          " << endl;
         }
         // construction du block (i,j)
-        const list<C_F0> & b_largs=block_largs(i,j);
+        const list< C_F0 >& b_largs = block_largs(i, j);
 
         // size of the block
         int N_block = UhNbOfDf[i];
         int M_block = VhNbOfDf[j];
 
         // initialise the bem block and fem block
-        Matrice_Creuse<R> Afem;
-        Afem.init();
-        Afem.resize(M_block,N_block);
+        Matrice_Creuse< R > Afem;
+        Afem.init( );
+        Afem.resize(M_block, N_block);
         int nsparseblocks = 0;
         Mat Abem = nullptr;
 
-        if(verbosity>2) cout << "size_block =" << b_largs.size() << endl;
-        if( b_largs.size()> 0){
+        if (verbosity > 2) cout << "size_block =" << b_largs.size( ) << endl;
+        if (b_largs.size( ) > 0) {
 
           // compute largs due BEM and FEM part
-          list<C_F0> largs_FEM;
-          list<C_F0> largs_BEM;
-          largs_FEM.clear();
-          largs_BEM.clear();
-          separateFEMpartBemPart( b_largs, largs_FEM, largs_BEM );
+          list< C_F0 > largs_FEM;
+          list< C_F0 > largs_BEM;
+          largs_FEM.clear( );
+          largs_BEM.clear( );
+          separateFEMpartBemPart(b_largs, largs_FEM, largs_BEM);
 
-          if(verbosity>2){
-            cout << " FEM.size()=" << largs_FEM.size() << endl;
-            cout << " BEM.size()=" << largs_BEM.size() << endl;
+          if (verbosity > 2) {
+            cout << " FEM.size()=" << largs_FEM.size( ) << endl;
+            cout << " BEM.size()=" << largs_BEM.size( ) << endl;
           }
 
-          if( largs_BEM.size() >0 ){
+          if (largs_BEM.size( ) > 0) {
             // compute of BEM par
-  #if defined(WITH_bemtool) && defined(WITH_htool) && defined(PETSC_HAVE_HTOOL)
+#if defined(WITH_bemtool) && defined(WITH_htool) && defined(PETSC_HAVE_HTOOL)
             // need bemtool, htool
-            const list<C_F0> & b_largs_zz = largs_BEM;
+            const list< C_F0 >& b_largs_zz = largs_BEM;
 
-            int VFBEM = typeVFBEM(b_largs_zz,stack);
-            if(VFBEM == 2){ cerr << " not implemented with BEM POTENTIAL" << endl; ffassert(0);}
+            int VFBEM = typeVFBEM(b_largs_zz, stack);
+            if (VFBEM == 2) {
+              cerr << " not implemented with BEM POTENTIAL" << endl;
+              ffassert(0);
+            }
 
             //
             // avoir dans le futur si la difference entre bloc diagonal et bloc non diagonal a un sens.
             //
-            if( i==j ){
+            if (i == j) {
 
-              bool samemesh = (void*) (*pUh)->vect[i]->getppTh() == (void*) (*pVh)->vect[j]->getppTh();  // same Fem2D::Mesh     +++ pot or kernel
-              if (VFBEM==1)
-                ffassert (samemesh);
+              bool samemesh = (void*)(*pUh)->vect[i]->getppTh( ) == (void*)(*pVh)->vect[j]->getppTh( );    // same Fem2D::Mesh     +++ pot or kernel
+              if (VFBEM == 1) ffassert(samemesh);
 
-              PETSc::DistributedCSR< HpddmType > *Abemblocki = nullptr, *Abemblock = nullptr;
+              PETSc::DistributedCSR< HpddmType >*Abemblocki = nullptr, *Abemblock = nullptr;
 
               // block diagonal matrix
-              for (list<C_F0>::const_iterator ii=b_largs_zz.begin(); ii!=b_largs_zz.end(); ii++) {
-                list<C_F0> bi;
-                bi.clear();
+              for (list< C_F0 >::const_iterator ii = b_largs_zz.begin( ); ii != b_largs_zz.end( ); ii++) {
+                list< C_F0 > bi;
+                bi.clear( );
                 bi.push_back(*ii);
 
-                if( (*pUh)->typeFE[i] == 4 && (*pVh)->typeFE[j] == 4 ){
-                  ffassert( i==j ); // If not a block diagonal not coded yet
+                if ((*pUh)->typeFE[i] == 4 && (*pVh)->typeFE[j] == 4) {
+                  ffassert(i == j);    // If not a block diagonal not coded yet
                   // MeshS --- MeshS
                   // ==== FESpace 3d Surf: inconnue et test ===
-                  const FESpaceS * PUh = (FESpaceS *) (*pUh)->vect[i]->getpVh();
-                  const FESpaceS * PVh = (FESpaceS *) (*pVh)->vect[j]->getpVh();
+                  const FESpaceS* PUh = (FESpaceS*)(*pUh)->vect[i]->getpVh( );
+                  const FESpaceS* PVh = (FESpaceS*)(*pVh)->vect[j]->getpVh( );
 
                   Abemblocki = new PETSc::DistributedCSR< HpddmType >;
-                  MatCreateAIJ(comm,PETSC_DECIDE, PETSC_DECIDE, PUh->NbOfDF, PUh->NbOfDF,0,NULL,0,NULL,&Abemblocki->_petsc);
-                  varfBem<v_fesS, v_fesS>(PUh, PUh, 1, VFBEM, stack, bi, ds, Abemblocki);
-                }
-                else if( (*pUh)->typeFE[i] == 5 && (*pVh)->typeFE[j] == 5 ){
-                  ffassert( i==j ); // If not a block diagonal not coded yet
+                  MatCreateAIJ(comm, PETSC_DECIDE, PETSC_DECIDE, PUh->NbOfDF, PUh->NbOfDF, 0, NULL, 0, NULL, &Abemblocki->_petsc);
+                  varfBem< v_fesS, v_fesS >(PUh, PUh, 1, VFBEM, stack, bi, ds, Abemblocki);
+                } else if ((*pUh)->typeFE[i] == 5 && (*pVh)->typeFE[j] == 5) {
+                  ffassert(i == j);    // If not a block diagonal not coded yet
                   // MeshL --- MeshL
                   // ==== FESpace 3d Curve: inconnue et test ===
-                  const FESpaceL * PUh = (FESpaceL *) (*pUh)->vect[i]->getpVh();
-                  const FESpaceL * PVh = (FESpaceL *) (*pVh)->vect[j]->getpVh();
+                  const FESpaceL* PUh = (FESpaceL*)(*pUh)->vect[i]->getpVh( );
+                  const FESpaceL* PVh = (FESpaceL*)(*pVh)->vect[j]->getpVh( );
 
                   Abemblocki = new PETSc::DistributedCSR< HpddmType >;
-                  MatCreateAIJ(comm,PETSC_DECIDE, PETSC_DECIDE, PUh->NbOfDF, PUh->NbOfDF,0,NULL,0,NULL,&Abemblocki->_petsc);
-                  varfBem<v_fesL, v_fesL>(PUh, PUh, 1, VFBEM, stack, bi, ds, Abemblocki);
-                }
-                else{
+                  MatCreateAIJ(comm, PETSC_DECIDE, PETSC_DECIDE, PUh->NbOfDF, PUh->NbOfDF, 0, NULL, 0, NULL, &Abemblocki->_petsc);
+                  varfBem< v_fesL, v_fesL >(PUh, PUh, 1, VFBEM, stack, bi, ds, Abemblocki);
+                } else {
                   cerr << " BEM bilinear form " << endl;
-                  cerr << " Block ("<< i <<" ,"<< j << ")" << endl;
-                  cerr << " =: Pas prise en compte des FESpace inconnue de type := "<< typeFEtoString( (*pUh)->typeFE[i] ) << endl;
-                  cerr << " =:                 avec des FESpace test de type    := "<< typeFEtoString( (*pVh)->typeFE[j] ) << endl;
+                  cerr << " Block (" << i << " ," << j << ")" << endl;
+                  cerr << " =: Pas prise en compte des FESpace inconnue de type := " << typeFEtoString((*pUh)->typeFE[i]) << endl;
+                  cerr << " =:                 avec des FESpace test de type    := " << typeFEtoString((*pVh)->typeFE[j]) << endl;
                   ffassert(0);
                 }
                 if (Abemblock == nullptr) {
                   Abemblock = Abemblocki;
-                }
-                else {
-                  Mat mats[2] = { Abemblocki->_petsc, Abemblock->_petsc };
+                } else {
+                  Mat mats[2] = {Abemblocki->_petsc, Abemblock->_petsc};
                   Mat C;
                   MatCreateComposite(PetscObjectComm((PetscObject)Abemblock->_petsc), 2, mats, &C);
                   MatCompositeSetType(C, MAT_COMPOSITE_ADDITIVE);
@@ -6495,51 +5980,47 @@ namespace PETSc {
                 }
               }
               Abem = Abemblock->_petsc;
-            }
-            else{
+            } else {
 
-              bool samemesh = (void*) (*pUh)->vect[i]->getppTh() == (void*) (*pVh)->vect[j]->getppTh();  // same Fem2D::Mesh     +++ pot or kernel
+              bool samemesh = (void*)(*pUh)->vect[i]->getppTh( ) == (void*)(*pVh)->vect[j]->getppTh( );    // same Fem2D::Mesh     +++ pot or kernel
 
-              PETSc::DistributedCSR< HpddmType > *Abemblocki = nullptr, *Abemblock = nullptr;
+              PETSc::DistributedCSR< HpddmType >*Abemblocki = nullptr, *Abemblock = nullptr;
 
               // block non diagonal matrix
-              for (list<C_F0>::const_iterator ii=b_largs_zz.begin(); ii!=b_largs_zz.end(); ii++) {
-                list<C_F0> bi;
-                bi.clear();
+              for (list< C_F0 >::const_iterator ii = b_largs_zz.begin( ); ii != b_largs_zz.end( ); ii++) {
+                list< C_F0 > bi;
+                bi.clear( );
                 bi.push_back(*ii);
 
-                if( (*pUh)->typeFE[i] == 5 && (*pVh)->typeFE[j] == 2 ){
+                if ((*pUh)->typeFE[i] == 5 && (*pVh)->typeFE[j] == 2) {
                   // case Uh[i] == MeshL et Vh[j] = Mesh2
 
-                  if(verbosity >3) cout << " === creation de la matrice BEM pour un bloc non diagonal === " << endl;
-                  const FESpaceL * PUh = (FESpaceL *) (*pUh)->vect[i]->getpVh();
+                  if (verbosity > 3) cout << " === creation de la matrice BEM pour un bloc non diagonal === " << endl;
+                  const FESpaceL* PUh = (FESpaceL*)(*pUh)->vect[i]->getpVh( );
 
                   Abemblocki = new PETSc::DistributedCSR< HpddmType >;
-                  MatCreateAIJ(comm,PETSC_DECIDE, PETSC_DECIDE, PUh->NbOfDF, PUh->NbOfDF,0,NULL,0,NULL,&Abemblocki->_petsc);
-                  varfBem<v_fesL, v_fesL>(PUh, PUh, 1, VFBEM, stack, bi, ds, Abemblocki);
-                }
-                else if( (*pUh)->typeFE[i] == 2 && (*pVh)->typeFE[j] == 5 ){
+                  MatCreateAIJ(comm, PETSC_DECIDE, PETSC_DECIDE, PUh->NbOfDF, PUh->NbOfDF, 0, NULL, 0, NULL, &Abemblocki->_petsc);
+                  varfBem< v_fesL, v_fesL >(PUh, PUh, 1, VFBEM, stack, bi, ds, Abemblocki);
+                } else if ((*pUh)->typeFE[i] == 2 && (*pVh)->typeFE[j] == 5) {
                   // case Uh[i] == Mesh2 et Vh[j] = MeshL
 
-                  if(verbosity >3) cout << " === creation de la matrice BEM pour un bloc non diagonal === " << endl;
-                  const FESpaceL * PVh = (FESpaceL *) (*pVh)->vect[j]->getpVh();
+                  if (verbosity > 3) cout << " === creation de la matrice BEM pour un bloc non diagonal === " << endl;
+                  const FESpaceL* PVh = (FESpaceL*)(*pVh)->vect[j]->getpVh( );
 
                   Abemblocki = new PETSc::DistributedCSR< HpddmType >;
-                  MatCreateAIJ(comm,PETSC_DECIDE, PETSC_DECIDE, PVh->NbOfDF, PVh->NbOfDF,0,NULL,0,NULL,&Abemblocki->_petsc);
-                  varfBem<v_fesL, v_fesL>(PVh, PVh, 1, VFBEM, stack, bi, ds, Abemblocki);
-                }
-                else{
+                  MatCreateAIJ(comm, PETSC_DECIDE, PETSC_DECIDE, PVh->NbOfDF, PVh->NbOfDF, 0, NULL, 0, NULL, &Abemblocki->_petsc);
+                  varfBem< v_fesL, v_fesL >(PVh, PVh, 1, VFBEM, stack, bi, ds, Abemblocki);
+                } else {
                   cerr << " BEM bilinear form " << endl;
-                  cerr << " Block ("<< i <<" ,"<< j << ")" << endl;
-                  cerr << " =: Pas prise en compte des FESpace inconnue de type := "<< typeFEtoString( (*pUh)->typeFE[i] ) << endl;
-                  cerr << " =:                 avec des FESpace test de type    := "<< typeFEtoString( (*pVh)->typeFE[j] ) << endl;
+                  cerr << " Block (" << i << " ," << j << ")" << endl;
+                  cerr << " =: Pas prise en compte des FESpace inconnue de type := " << typeFEtoString((*pUh)->typeFE[i]) << endl;
+                  cerr << " =:                 avec des FESpace test de type    := " << typeFEtoString((*pVh)->typeFE[j]) << endl;
                   ffassert(0);
                 }
                 if (Abemblock == nullptr) {
                   Abemblock = Abemblocki;
-                }
-                else {
-                  Mat mats[2] = { Abemblocki->_petsc, Abemblock->_petsc };
+                } else {
+                  Mat mats[2] = {Abemblocki->_petsc, Abemblock->_petsc};
                   Mat C;
                   MatCreateComposite(PetscObjectComm((PetscObject)Abemblock->_petsc), 2, mats, &C);
                   MatCompositeSetType(C, MAT_COMPOSITE_ADDITIVE);
@@ -6551,159 +6032,150 @@ namespace PETSc {
               // creation de la matrice dense
 
               // BEM matrix is constructed with different FESpace
-              ffassert( (*pUh)->vect[i]->getpVh() != (*pVh)->vect[j]->getpVh() ) ;
+              ffassert((*pUh)->vect[i]->getpVh( ) != (*pVh)->vect[j]->getpVh( ));
 
-              if( (*pUh)->typeFE[i] == 5 && (*pVh)->typeFE[j] == 2 ){
+              if ((*pUh)->typeFE[i] == 5 && (*pVh)->typeFE[j] == 2) {
                 // case Uh[i] == MeshL et Vh[j] = Mesh2
-                const FESpaceL * PUh = (FESpaceL *) (*pUh)->vect[i]->getpVh();
-                const FESpace * PVh = (FESpace *) (*pVh)->vect[j]->getpVh();
+                const FESpaceL* PUh = (FESpaceL*)(*pUh)->vect[i]->getpVh( );
+                const FESpace* PVh = (FESpace*)(*pVh)->vect[j]->getpVh( );
                 // construction of the matrix of interpolation
 
                 // The transpose is in the build matrix now
                 bool transpose_MI = false;
-                Matrice_Creuse<double> *  MI_BBB = PETSC_buildMatrixInterpolationForCompositeFESpace<double,FESpaceL,FESpace>( PUh, PVh, transpose_MI );
-                MatriceMorse<double> * mr =MI_BBB->pHM();
+                Matrice_Creuse< double >* MI_BBB = PETSC_buildMatrixInterpolationForCompositeFESpace< double, FESpaceL, FESpace >(PUh, PVh, transpose_MI);
+                MatriceMorse< double >* mr = MI_BBB->pHM( );
 
                 // Transform Real Matrix in Complex Matrix
-                MatriceMorse<R> * mA = new MatriceMorse<R>(mr->n,mr->m,0,0);
+                MatriceMorse< R >* mA = new MatriceMorse< R >(mr->n, mr->m, 0, 0);
                 // we divide by mpisize because the interpolation matrix is computed in sequential
                 int size;
                 MPI_Comm_size(comm, &size);
-                *mr *= 1.0/size;
+                *mr *= 1.0 / size;
                 *mA = *mr;
 
                 // transform intrerpolation matrix to matrix IS
                 Mat matIS_MI;
-                ff_createMatIS( *mA, matIS_MI, comm);
+                ff_createMatIS(*mA, matIS_MI, comm);
 
-                if( transpose_MI) ffassert(0); // transpose ==true doesn't work. Error Matrice Interpolation
+                if (transpose_MI) ffassert(0);    // transpose ==true doesn't work. Error Matrice Interpolation
                 Mat mAAT;
-                if (std::is_same< PetscScalar, PetscReal >::value) MatCreateTranspose(matIS_MI, &mAAT);
-                else MatCreateHermitianTranspose(matIS_MI, &mAAT);
+                if (std::is_same< PetscScalar, PetscReal >::value)
+                  MatCreateTranspose(matIS_MI, &mAAT);
+                else
+                  MatCreateHermitianTranspose(matIS_MI, &mAAT);
                 MatDestroy(&matIS_MI);
 
                 //  create composite
-                Mat mats[2] = { Abemblock->_petsc , mAAT};
+                Mat mats[2] = {Abemblock->_petsc, mAAT};
                 Mat C;
                 MatCreateComposite(PetscObjectComm((PetscObject)Abemblock->_petsc), 2, mats, &C);
                 MatCompositeSetType(C, MAT_COMPOSITE_MULTIPLICATIVE);
                 Abem = C;
 
                 // Abemblock->dtor();  // ???
-                MatDestroy(&mAAT);  // ???
+                MatDestroy(&mAAT);    // ???
                 // we need to do that because R=Complex with BEM
-                MI_BBB->destroy();
+                MI_BBB->destroy( );
                 delete MI_BBB;
-              }
-              else if( (*pUh)->typeFE[i] == 2 && (*pVh)->typeFE[j] == 5 ){
+              } else if ((*pUh)->typeFE[i] == 2 && (*pVh)->typeFE[j] == 5) {
                 // case Uh[i] == Mesh2 et Vh[j] = MeshL
-                const FESpace * PUh = (FESpace *) (*pUh)->vect[i]->getpVh();
-                const FESpaceL * PVh = (FESpaceL *) (*pVh)->vect[j]->getpVh();
+                const FESpace* PUh = (FESpace*)(*pUh)->vect[i]->getpVh( );
+                const FESpaceL* PVh = (FESpaceL*)(*pVh)->vect[j]->getpVh( );
                 // construction of the matrix of interpolation
 
                 bool transpose_MI = false;
-                Matrice_Creuse<double> *  MI_BBB = PETSC_buildMatrixInterpolationForCompositeFESpace<double,FESpaceL,FESpace>( PVh, PUh, transpose_MI );
-                MatriceMorse<double> * mr =MI_BBB->pHM();
+                Matrice_Creuse< double >* MI_BBB = PETSC_buildMatrixInterpolationForCompositeFESpace< double, FESpaceL, FESpace >(PVh, PUh, transpose_MI);
+                MatriceMorse< double >* mr = MI_BBB->pHM( );
 
                 // Transform Real Matrix in Complex Matrix
-                MatriceMorse<R> * mA = new MatriceMorse<R>(mr->n,mr->m,0,0);
+                MatriceMorse< R >* mA = new MatriceMorse< R >(mr->n, mr->m, 0, 0);
                 // we divide by mpisize because the interpolation matrix is computed in sequential
                 int size;
                 MPI_Comm_size(comm, &size);
-                *mr *= 1.0/size;
+                *mr *= 1.0 / size;
                 *mA = *mr;
 
                 // transform intrerpolation matrix to matrix IS
                 Mat matIS_MI;
-                ff_createMatIS( *mA, matIS_MI, comm);
+                ff_createMatIS(*mA, matIS_MI, comm);
 
                 // create composite
-                Mat mats[2] = { matIS_MI, Abemblock->_petsc };
+                Mat mats[2] = {matIS_MI, Abemblock->_petsc};
                 Mat C;
                 MatCreateComposite(PetscObjectComm((PetscObject)Abemblock->_petsc), 2, mats, &C);
                 MatCompositeSetType(C, MAT_COMPOSITE_MULTIPLICATIVE);
                 Abem = C;
 
                 MatDestroy(&matIS_MI);
-                MI_BBB->destroy();
+                MI_BBB->destroy( );
                 delete MI_BBB;
-              }
-              else{
+              } else {
                 cerr << "==== to do ==== " << endl;
                 ffassert(0);
               }
-
-
             }
-  #endif
+#endif
           }
-          if( largs_FEM.size() >0){
-            const list<C_F0> & b_largs_zz = largs_FEM;
+          if (largs_FEM.size( ) > 0) {
+            const list< C_F0 >& b_largs_zz = largs_FEM;
 
-            varfToCompositeBlockLinearSystemALLCASE_pfes<R>( i, j, (*pUh)->typeFE[i], (*pVh)->typeFE[j],
-                                                          0, 0, (*pUh)->vect[i], (*pVh)->vect[j],
-                                                          true, false, ds.sym, ds.tgv, ds.commworld,
-                                                          b_largs_zz, stack,
-                                                          0, 0, Afem.pHM());
+            varfToCompositeBlockLinearSystemALLCASE_pfes< R >(i, j, (*pUh)->typeFE[i], (*pVh)->typeFE[j], 0, 0, (*pUh)->vect[i], (*pVh)->vect[j], true, false, ds.sym, ds.tgv, ds.commworld, b_largs_zz,
+                                                              stack, 0, 0, Afem.pHM( ));
 
             nsparseblocks++;
           }
         }
-      offsetMatrixVh += VhNbOfDf[j];
+        offsetMatrixVh += VhNbOfDf[j];
 
-      if(b_largs.size()> 0){
-        Afem.pHM()->half = ds.sym;
+        if (b_largs.size( ) > 0) {
+          Afem.pHM( )->half = ds.sym;
 
-        Mat matIS;
-        if(nsparseblocks){
-          ff_createMatIS( *(Afem.pHM()), matIS, comm);
-          Afem.destroy();
-        }
-
-        if (Abem != nullptr) {
-          if (!nsparseblocks) {
-            a[j * maxJVh + i] = Abem;
+          Mat matIS;
+          if (nsparseblocks) {
+            ff_createMatIS(*(Afem.pHM( )), matIS, comm);
+            Afem.destroy( );
           }
-          else {
-            Mat mats[2] = { matIS, Abem };
-            Mat C;
-            MatCreateComposite(PetscObjectComm((PetscObject)matIS), 2, mats, &C);
-            MatCompositeSetType(C, MAT_COMPOSITE_ADDITIVE);
-            a[j * maxJVh + i] = C;
-          }
-        }
-        else {
-          a[j * maxJVh + i] = matIS;
-        }
-        destroy.emplace_back(j, i);
-      }
 
-      } // end loop j
+          if (Abem != nullptr) {
+            if (!nsparseblocks) {
+              a[j * maxJVh + i] = Abem;
+            } else {
+              Mat mats[2] = {matIS, Abem};
+              Mat C;
+              MatCreateComposite(PetscObjectComm((PetscObject)matIS), 2, mats, &C);
+              MatCompositeSetType(C, MAT_COMPOSITE_ADDITIVE);
+              a[j * maxJVh + i] = C;
+            }
+          } else {
+            a[j * maxJVh + i] = matIS;
+          }
+          destroy.emplace_back(j, i);
+        }
+
+      }    // end loop j
       offsetMatrixUh += UhNbOfDf[i];
-    } // end loop i
-    if(verbosity>3) cout << "Ares->_vector_global=" << Ares->_vector_global << endl;
+    }    // end loop i
+    if (verbosity > 3) cout << "Ares->_vector_global=" << Ares->_vector_global << endl;
 
-    if( NpUh==1 && maxJVh==1 ){
+    if (NpUh == 1 && maxJVh == 1) {
       Ares->_petsc = a[0];
-      Ares->_vector_global = (PetscBool) 1;
-      a = nullptr; // ???
-    }else{
+      Ares->_vector_global = (PetscBool)1;
+      a = nullptr;    // ???
+    } else {
       MatCreateNest(comm, NpUh, NULL, maxJVh, NULL, a, &Ares->_petsc);
-      Ares->_vector_global = (PetscBool) 1;
-      for(std::pair<int, int> p : destroy)
-          MatDestroy(a + p.first * maxJVh + p.second);
+      Ares->_vector_global = (PetscBool)1;
+      for (std::pair< int, int > p : destroy) MatDestroy(a + p.first * maxJVh + p.second);
       delete[] a;
     }
-    return SetAny<PETSc::DistributedCSR< HpddmType >*>(Ares);
+    return SetAny< PETSc::DistributedCSR< HpddmType >* >(Ares);
   }
 
-} // namespace PETSc
+}    // namespace PETSc
 
 static void Init_PETSc( ) {
-  if (verbosity > 1 && mpirank == 0)
-    cout << " PETSc (" << typeid(PetscScalar).name( ) << ")" << endl;
+  if (verbosity > 1 && mpirank == 0) cout << " PETSc (" << typeid(PetscScalar).name( ) << ")" << endl;
   if (exist_type< DmatC* >( )) {
-    if(mpirank == 0) cout << "Cannot load both \"PETSc\" and \"PETSc-complex\", please pick a single one" << endl;
+    if (mpirank == 0) cout << "Cannot load both \"PETSc\" and \"PETSc-complex\", please pick a single one" << endl;
     ffassert(0);
   }
   int argc = pkarg->n;
@@ -6745,10 +6217,10 @@ static void Init_PETSc( ) {
   Global.Add("constructor", "(", new PETSc::initCSR< HpSchwarz< PetscScalar >, true >(1));
   Global.Add("constructor", "(", new PETSc::initCSR< HpSchwarz< PetscScalar >, true >(1, 1, 1));
   Global.Add("MatDestroy", "(", new OneOperator1< long, Dmat* >(PETSc::destroyCSR));
-  zzzfff->Add("PetscScalar", atype<std::conditional<std::is_same<PetscScalar, PetscReal>::value, double, Complex>::type*>());
-  Add< Dmat* >("D", ".", new OneOperator1< KN_<double>, Dmat* >(PETSc::Dmat_D));
+  zzzfff->Add("PetscScalar", atype< std::conditional< std::is_same< PetscScalar, PetscReal >::value, double, Complex >::type* >( ));
+  Add< Dmat* >("D", ".", new OneOperator1< KN_< double >, Dmat* >(PETSc::Dmat_D));
   Add< Dmat* >("n", ".", new OneOperator1< long, Dmat* >(PETSc::Dmat_n));
-  Add< Dmat* >("range", ".", new OneOperator1s_< KN_<long>, Dmat* >(PETSc::Dmat_range));
+  Add< Dmat* >("range", ".", new OneOperator1s_< KN_< long >, Dmat* >(PETSc::Dmat_range));
 #if !defined(PETSC_USE_REAL_SINGLE)
   TheOperators->Add("<-", new PETSc::initCSRfromArray< HpSchwarz< PetscScalar > >);
 #endif
@@ -6760,55 +6232,52 @@ static void Init_PETSc( ) {
   TheOperators->Add("<-", new PETSc::initRectangularCSRfromDMatrix< HpSchwarz< PetscScalar >, 1 >);
   TheOperators->Add("<-", new PETSc::initRectangularCSRfromDMatrix< HpSchwarz< PetscScalar >, 0 >(1));
   Global.Add("constructor", "(", new PETSc::initRectangularCSRfromDMatrix< HpSchwarz< PetscScalar >, 0 >(1, 1));
-  TheOperators->Add(
-    "<-", new OneOperatorCode< PETSc::initCSRfromBlockMatrix< HpSchwarz< PetscScalar > > >( ));
-  TheOperators->Add("<-", new PETSc::OpMatrixtoBilinearFormVGPETSc< HpSchwarz< PetscScalar> >(1));
-  TheOperators->Add(
-    "=", new OneOperatorCode< PETSc::assignBlockMatrix< HpSchwarz< PetscScalar > > >( ),
-         new PETSc::varfToMat< PetscScalar, Mesh , v_fes , v_fes  >,
-         new PETSc::varfToMat< PetscScalar, Mesh3, v_fes3, v_fes3 >,
-         new PETSc::varfToMat< PetscScalar, MeshS, v_fesS, v_fesS >,
-         new PETSc::varfToMat< PetscScalar, MeshL, v_fesL, v_fesL >,
-         new PETSc::varfToMat< PetscScalar, MeshL, v_fesL, v_fes  >,
-         new PETSc::varfToMat< PetscScalar, MeshL, v_fesL, v_fesS >,
-         new PETSc::varfToMat< PetscScalar, MeshL, v_fes , v_fesL >
-                                                                   );
+  TheOperators->Add("<-", new OneOperatorCode< PETSc::initCSRfromBlockMatrix< HpSchwarz< PetscScalar > > >( ));
+  TheOperators->Add("<-", new PETSc::OpMatrixtoBilinearFormVGPETSc< HpSchwarz< PetscScalar > >(1));
+  TheOperators->Add("=", new OneOperatorCode< PETSc::assignBlockMatrix< HpSchwarz< PetscScalar > > >( ), new PETSc::varfToMat< PetscScalar, Mesh, v_fes, v_fes >,
+                    new PETSc::varfToMat< PetscScalar, Mesh3, v_fes3, v_fes3 >, new PETSc::varfToMat< PetscScalar, MeshS, v_fesS, v_fesS >, new PETSc::varfToMat< PetscScalar, MeshL, v_fesL, v_fesL >,
+                    new PETSc::varfToMat< PetscScalar, MeshL, v_fesL, v_fes >, new PETSc::varfToMat< PetscScalar, MeshL, v_fesL, v_fesS >, new PETSc::varfToMat< PetscScalar, MeshL, v_fes, v_fesL >);
 #if defined(WITH_bemtool) && defined(WITH_htool) && defined(PETSC_HAVE_HTOOL)
   typedef const BemKernel fkernel;
-  if (!exist_type< fkernel* >( )) map_type[typeid(const BemFormBilinear *).name( )] = new TypeFormBEM;
+  if (!exist_type< fkernel* >( )) map_type[typeid(const BemFormBilinear*).name( )] = new TypeFormBEM;
 #endif
-  addProd< Dmat, PETSc::ProdPETSc, KN< upscaled_type<PetscScalar> >, PetscScalar, 'N' >( );
-  addProd< Dmat, PETSc::ProdPETSc, KN< upscaled_type<PetscScalar> >, PetscScalar, 'T' >( );
-  addInv< Dmat, PETSc::InvPETSc, KN< upscaled_type<PetscScalar> >, PetscScalar, 'N' >( );
-  addInv< Dmat, PETSc::InvPETSc, KN< upscaled_type<PetscScalar> >, PetscScalar, 'T' >( );
-  Dcl_Type<PETSc::InvPETSc<pwr<Dmat>, KNM< upscaled_type<PetscScalar> >*, PetscScalar, 'N'>>();
-  TheOperators->Add("*", new OneBinaryOperator_st<assign<PETSc::InvPETSc<pwr<Dmat>,  KNM< upscaled_type<PetscScalar> >*, PetscScalar, 'N'>, pwr<Dmat>,  KNM< upscaled_type<PetscScalar> >*>>);
-  TheOperators->Add("=", new OneOperator2<KNM< upscaled_type<PetscScalar> >*, KNM< upscaled_type<PetscScalar> >*, PETSc::InvPETSc<pwr<Dmat>, KNM< upscaled_type<PetscScalar> >*, PetscScalar, 'N'>>(PETSc::InvPETSc<pwr<Dmat>, KNM< upscaled_type<PetscScalar> >*, PetscScalar, 'N'>::inv));
-  TheOperators->Add("<-", new OneOperator2<KNM< upscaled_type<PetscScalar> >*, KNM< upscaled_type<PetscScalar> >*, PETSc::InvPETSc<pwr<Dmat>, KNM< upscaled_type<PetscScalar> >*, PetscScalar, 'N'>>(PETSc::InvPETSc<pwr<Dmat>, KNM< upscaled_type<PetscScalar> >*, PetscScalar, 'N'>::init));
+  addProd< Dmat, PETSc::ProdPETSc, KN< upscaled_type< PetscScalar > >, PetscScalar, 'N' >( );
+  addProd< Dmat, PETSc::ProdPETSc, KN< upscaled_type< PetscScalar > >, PetscScalar, 'T' >( );
+  addInv< Dmat, PETSc::InvPETSc, KN< upscaled_type< PetscScalar > >, PetscScalar, 'N' >( );
+  addInv< Dmat, PETSc::InvPETSc, KN< upscaled_type< PetscScalar > >, PetscScalar, 'T' >( );
+  Dcl_Type< PETSc::InvPETSc< pwr< Dmat >, KNM< upscaled_type< PetscScalar > >*, PetscScalar, 'N' > >( );
+  TheOperators->Add("*",
+                    new OneBinaryOperator_st< assign< PETSc::InvPETSc< pwr< Dmat >, KNM< upscaled_type< PetscScalar > >*, PetscScalar, 'N' >, pwr< Dmat >, KNM< upscaled_type< PetscScalar > >* > >);
+  TheOperators->Add(
+    "=", new OneOperator2< KNM< upscaled_type< PetscScalar > >*, KNM< upscaled_type< PetscScalar > >*, PETSc::InvPETSc< pwr< Dmat >, KNM< upscaled_type< PetscScalar > >*, PetscScalar, 'N' > >(
+           PETSc::InvPETSc< pwr< Dmat >, KNM< upscaled_type< PetscScalar > >*, PetscScalar, 'N' >::inv));
+  TheOperators->Add(
+    "<-", new OneOperator2< KNM< upscaled_type< PetscScalar > >*, KNM< upscaled_type< PetscScalar > >*, PETSc::InvPETSc< pwr< Dmat >, KNM< upscaled_type< PetscScalar > >*, PetscScalar, 'N' > >(
+            PETSc::InvPETSc< pwr< Dmat >, KNM< upscaled_type< PetscScalar > >*, PetscScalar, 'N' >::init));
   Global.Add("set", "(", new PETSc::setOptions< Dmat >( ));
   Global.Add("set", "(", new PETSc::setOptions< Dmat >(1));
   Global.Add("set", "(", new PETSc::setOptions< Dmat >(1, 1));
   Global.Add("set", "(", new PETSc::setOptions< Dmat >(1, 1, 1));
   Global.Add("exchange", "(", new exchangeIn< Dmat, PetscScalar >);
   Global.Add("exchange", "(", new exchangeInOut< Dmat, PetscScalar >);
-  PETSc::init<PetscReal>();
+  PETSc::init< PetscReal >( );
   Global.Add("ChangeOperator", "(", new PETSc::changeOperator< Dmat >( ));
   Global.Add("ChangeOperator", "(", new PETSc::changeOperator< Dmat >(1));
-  TheOperators->Add("=", new OneOperator2_< Dmat*, Dmat*, Matrice_Creuse< upscaled_type<PetscScalar> >* >(PETSc::changeOperatorSimple));
+  TheOperators->Add("=", new OneOperator2_< Dmat*, Dmat*, Matrice_Creuse< upscaled_type< PetscScalar > >* >(PETSc::changeOperatorSimple));
   TheOperators->Add("=", new OneOperator2_< Dmat*, Dmat*, Dmat* >(PETSc::changeOperatorSimple));
-  TheOperators->Add("*=", new OneBinaryOperator< PETSc::scale<Dmat*, upscaled_type<PetscScalar>> >);
-  Dcl_Type< std::pair<upscaled_type<PetscScalar>, Dmat*>* >();
-  Dcl_Type< std::pair<Dmat*, Dmat*>* >();
-  atype<std::pair<upscaled_type<PetscScalar>, Dmat*>*>()->AddCast(new E_F1_funcT<std::pair<upscaled_type<PetscScalar>, Dmat*>*, Dmat*>(PETSc::M2P));
-  TheOperators->Add("+=", new OneBinaryOperator< PETSc::AXPY<Dmat*, Dmat*> >,
-                          new OneOperator2_< Dmat*, Dmat*, std::pair<upscaled_type<PetscScalar>, Dmat*>*, E_F_StackF0F0>(PETSc::AddCombDmat<PetscScalar>));
-  TheOperators->Add("*", new OneBinaryOperator<PETSc::Op2<upscaled_type<PetscScalar>>>);
-  TheOperators->Add("*", new OneBinaryOperator<PETSc::Op2<Dmat*>>);
+  TheOperators->Add("*=", new OneBinaryOperator< PETSc::scale< Dmat*, upscaled_type< PetscScalar > > >);
+  Dcl_Type< std::pair< upscaled_type< PetscScalar >, Dmat* >* >( );
+  Dcl_Type< std::pair< Dmat*, Dmat* >* >( );
+  atype< std::pair< upscaled_type< PetscScalar >, Dmat* >* >( )->AddCast(new E_F1_funcT< std::pair< upscaled_type< PetscScalar >, Dmat* >*, Dmat* >(PETSc::M2P));
+  TheOperators->Add("+=", new OneBinaryOperator< PETSc::AXPY< Dmat*, Dmat* > >,
+                    new OneOperator2_< Dmat*, Dmat*, std::pair< upscaled_type< PetscScalar >, Dmat* >*, E_F_StackF0F0 >(PETSc::AddCombDmat< PetscScalar >));
+  TheOperators->Add("*", new OneBinaryOperator< PETSc::Op2< upscaled_type< PetscScalar > > >);
+  TheOperators->Add("*", new OneBinaryOperator< PETSc::Op2< Dmat* > >);
   Global.Add("PetscLogStagePush", "(", new OneOperator1_< long, string* >(PETSc::stagePush));
   Global.Add("PetscLogStagePop", "(", new OneOperator0< long >(PETSc::stagePop));
   Global.Add("PetscMemoryGetCurrentUsage", "(", new OneOperator0< double >(PETSc::memoryGetCurrentUsage));
   Global.Add("HasType", "(", new OneOperator2_< long, string*, string* >(PETSc::hasType));
-  Global.Add("KSPBuildSolution", "(", new PETSc::buildSolution());
+  Global.Add("KSPBuildSolution", "(", new PETSc::buildSolution( ));
   Init_Common( );
   Dcl_Type< PETSc::DMPlex* >(Initialize< PETSc::DMPlex >, DeleteDTOR< PETSc::DMPlex >);
   zzzfff->Add("DM", atype< PETSc::DMPlex* >( ));

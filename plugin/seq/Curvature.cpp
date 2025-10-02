@@ -68,11 +68,10 @@ using namespace Fem2D;
 
 // fonction determinant les points d'intersection
 static int debug = 0;
-R3 *courbe(Stack stack, const KNM_< double > &b, const long &li0, const long &li1, const double &ss,
-           long *const &pi) {
+R3 *courbe(Stack stack, const KNM_< double > &b, const long &li0, const long &li1, const double &ss, long *const &pi) {
   assert(b.N( ) >= 3);
-  const int d = b.N( )==3 ? 2 : 3;
-  auto z = [&b,d](int i)->double { return (d==3) ? b(2,i) : 0.;};
+  const int d = b.N( ) == 3 ? 2 : 3;
+  auto z = [&b, d](int i) -> double { return (d == 3) ? b(2, i) : 0.; };
 
   int i0 = li0, i1 = li1;
   if (i0 < 0) {
@@ -92,7 +91,7 @@ R3 *courbe(Stack stack, const KNM_< double > &b, const long &li0, const long &li
   while (i0 < i1 - 1) {
     int im;
 
-    ffassert(k++ < k1 && (b(d,i0) < b(d,i1-1)));
+    ffassert(k++ < k1 && (b(d, i0) < b(d, i1 - 1)));
     im = (i0 + i1) / 2;
     if (s < b(d, im)) {
       i1 = im;
@@ -108,8 +107,8 @@ R3 *courbe(Stack stack, const KNM_< double > &b, const long &li0, const long &li
   if (i0 < i1) {
     ffassert(b(d, i0) <= s);
     ffassert(b(d, i1) >= s);
-    R3 A(b(0, i0), b(1, i0),z(i0));
-    R3 B(b(0, i1), b(1, i1),z(i0));
+    R3 A(b(0, i0), b(1, i0), z(i0));
+    R3 B(b(0, i1), b(1, i1), z(i0));
     double l1 = (b(d, i1) - s);
     double l0 = s - b(d, i0);
     Q = (l1 * A + l0 * B) / (l1 + l0);
@@ -123,9 +122,7 @@ R3 *courbe(Stack stack, const KNM_< double > &b, const long &li0, const long &li
   return pQ;
 }
 
-R3 *courbe(Stack stack, const KNM_< double > &b, const double &ss) {
-  return courbe(stack, b, -1, -1, ss, 0);
-}
+R3 *courbe(Stack stack, const KNM_< double > &b, const double &ss) { return courbe(stack, b, -1, -1, ss, 0); }
 
 /*
  * Remarque sur la courbure 2d
@@ -218,8 +215,7 @@ KN< double > *courbure(Stack stack, pmesh const &pTh, KN< long > *const &lab, bo
         double Nr = nr[i] / (1. + cos(abs(c[i])));    // ok
         double r = Th(i).x;
         if (verbosity > 9999) {
-          cout << " R1 " << r / Nr << " R2 " << 1 / (c[i] / (le[i] / 2.)) << " da=" << c[i]
-               << " le " << le[i] / 2 << endl;
+          cout << " R1 " << r / Nr << " R2 " << 1 / (c[i] / (le[i] / 2.)) << " da=" << c[i] << " le " << le[i] / 2 << endl;
         }
 
         c[i] = r * c[i] / (le[i] / 2.) + Nr;
@@ -235,8 +231,7 @@ KN< double > *courbure(Stack stack, pmesh const &pTh, KN< long > *const &lab, bo
       ci *= 2;
       double rm = le[i] * sqrt(1 - nr[i] * nr[i]) / 2;
       if (verbosity > 999) {
-        cout << Th(i).y << " R1 " << ci / le[i] << " ci " << ci << " le " << le[i] << " cn "
-             << cn[i] << " " << c[i] << " " << nr[i] << " " << asin(nr[i]) << endl;
+        cout << Th(i).y << " R1 " << ci / le[i] << " ci " << ci << " le " << le[i] << " cn " << cn[i] << " " << c[i] << " " << nr[i] << " " << asin(nr[i]) << endl;
       }
 
       c[i] = ci * 2 * rm;
@@ -248,9 +243,7 @@ KN< double > *courbure(Stack stack, pmesh const &pTh, KN< long > *const &lab, bo
   return Add2StackOfPtr2FreeRC(stack, pc);
 }
 
-KN< double > *courbure(Stack stack, pmesh const &pTh, KN< long > *const &lab) {
-  return courbure(stack, pTh, lab, 0);
-}
+KN< double > *courbure(Stack stack, pmesh const &pTh, KN< long > *const &lab) { return courbure(stack, pTh, lab, 0); }
 
 KN< double > *courbure(Stack stack, pmesh const &pTh, const long &lab) {
   KN< long > ll(1);
@@ -258,9 +251,7 @@ KN< double > *courbure(Stack stack, pmesh const &pTh, const long &lab) {
   return courbure(stack, pTh, &ll, 0);
 }
 
-KN< double > *courbureaxi(Stack stack, pmesh const &pTh, KN< long > *const &lab) {
-  return courbure(stack, pTh, lab, 1);
-}
+KN< double > *courbureaxi(Stack stack, pmesh const &pTh, KN< long > *const &lab) { return courbure(stack, pTh, lab, 1); }
 
 KN< double > *courbureaxi(Stack stack, pmesh const &pTh, const long &lab) {
   KN< long > ll(1);
@@ -268,19 +259,19 @@ KN< double > *courbureaxi(Stack stack, pmesh const &pTh, const long &lab) {
   return courbure(stack, pTh, &ll, 1);
 }
 
-double reparametrage(Stack stack, const KNM_< double > &bb,const long &l0,const long &l1) {
-  int i0=l0, i1=l1; 
+double reparametrage(Stack stack, const KNM_< double > &bb, const long &l0, const long &l1) {
+  int i0 = l0, i1 = l1;
   KNM_< double > b = bb;
-  
-  const int d = b.N( )==3 ? 2 : 3;
-  auto z = [&b,d](int i)->double { return (d==3) ? b(2,i) : 0.;};
-  ffassert(b.N( ) >= 3);
-  R3 P(b(0, i0), b(1, i0),z(i0));
-  double s = 0;
-  b(d, i0) = s;// Bug 6/12/23 FH..
 
-  for (int i = i0+1; i <= i1 ; ++i) {
-    R3 Q(b(0, i), b(1, i),z(i));
+  const int d = b.N( ) == 3 ? 2 : 3;
+  auto z = [&b, d](int i) -> double { return (d == 3) ? b(2, i) : 0.; };
+  ffassert(b.N( ) >= 3);
+  R3 P(b(0, i0), b(1, i0), z(i0));
+  double s = 0;
+  b(d, i0) = s;    // Bug 6/12/23 FH..
+
+  for (int i = i0 + 1; i <= i1; ++i) {
+    R3 Q(b(0, i), b(1, i), z(i));
     s += R3(P, Q).norme( );
     b(d, i) = s;
     P = Q;
@@ -288,25 +279,23 @@ double reparametrage(Stack stack, const KNM_< double > &bb,const long &l0,const 
 
   return s;
 }
-double reparametrage(Stack stack, const KNM_< double > &bb) {
-	return reparametrage(stack,bb,0,bb.M()-1);
-}
+double reparametrage(Stack stack, const KNM_< double > &bb) { return reparametrage(stack, bb, 0, bb.M( ) - 1); }
 
 KNM< double > *equiparametre(Stack stack, const KNM_< double > &bb, const long &n) {
   double lg = reparametrage(stack, bb);
-  
-  KNM_< double > b = bb;
-  const int d = b.N( )==3 ? 2 : 3;
-  KNM< double > *pc = new KNM< double >(d+1, n);
 
-    auto z = [&b,d](int i)->double { return (d==3) ? b(2,i) : 0.;};
+  KNM_< double > b = bb;
+  const int d = b.N( ) == 3 ? 2 : 3;
+  KNM< double > *pc = new KNM< double >(d + 1, n);
+
+  auto z = [&b, d](int i) -> double { return (d == 3) ? b(2, i) : 0.; };
 
   KNM< double > &c = *pc;
   int m = b.M( );
   int n1 = n - 1, m1 = m - 1;
   double delta = 1. / n1;
   ffassert(b.N( ) == 3);
-  R3 P(b(0, 0), b(1, 0),z(0));
+  R3 P(b(0, 0), b(1, 0), z(0));
   // double s = 0;
   c(':', 0) = b(':', 0);
   c(':', n1) = b(':', m1);
@@ -316,7 +305,7 @@ KNM< double > *equiparametre(Stack stack, const KNM_< double > &bb, const long &
     R3 P = *courbe(stack, bb, s);
     c(0, i) = P.x;
     c(1, i) = P.y;
-    if(d==3) c(2, i) = P.z;
+    if (d == 3) c(2, i) = P.z;
     c(d, i) = s * lg;
     if (debug) {
       cout << i << " " << P << " " << s << endl;
@@ -326,8 +315,7 @@ KNM< double > *equiparametre(Stack stack, const KNM_< double > &bb, const long &
   return Add2StackOfPtr2FreeRC(stack, pc);
 }
 
-double ExtractBorder(Stack stack, pmesh const &pTh, KN_< long > const &lab,
-                     KNM< double > *const &bb) {
+double ExtractBorder(Stack stack, pmesh const &pTh, KN_< long > const &lab, KNM< double > *const &bb) {
   const Mesh &Th = *pTh;
 
   map< long, int > mlab;
@@ -438,10 +426,7 @@ double ExtractBorder(Stack stack, pmesh const &pTh, long const &lab, KNM< double
 #define EPSX2 2.e-06
 #define MAXTOU 50
 /* check if numbers are equal */
-#define egal(x, y)      \
-  ((((x) == 0.0f)       \
-      ? (fabs(y) < EPS) \
-      : (((y) == 0.0f) ? (fabs(x) < EPS) : (fabs((x) - (y)) / (fabs(x) + fabs(y)) < EPSX2))))
+#define egal(x, y) ((((x) == 0.0f) ? (fabs(y) < EPS) : (((y) == 0.0f) ? (fabs(x) < EPS) : (fabs((x) - (y)) / (fabs(x) + fabs(y)) < EPSX2))))
 
 double vp1(const double &a11, const double &a12, const double &a22) {
   double vp[2][2];
@@ -469,16 +454,14 @@ double Tresca(const double &arr, const double &arz, const double &azz, const dou
   return max(fabs(l[0] - l[1]), max(fabs(l[0] - l[2]), fabs(l[1] - l[2])));
 }
 
-double Tresca(const double &a11, const double &a22, const double &a33, const double &a12,
-              const double &a23, const double &a13) {
+double Tresca(const double &a11, const double &a22, const double &a33, const double &a12, const double &a23, const double &a13) {
   double vp[3][3];
   double l[3];
   double m[6] = {a11, a12, a13, a22, a23, a33};
 
   return max(fabs(l[0] - l[1]), max(fabs(l[0] - l[2]), fabs(l[1] - l[2])));
 }
-double VonMises(const double &a11, const double &a22, const double &a33, const double &a12,
-                const double &a23, const double &a13) {
+double VonMises(const double &a11, const double &a22, const double &a33, const double &a12, const double &a23, const double &a13) {
   double vp[3][3];
   double l[3];
   double m[6] = {a11, a12, a13, a22, a23, a33};
@@ -510,21 +493,17 @@ double VonMises(const double &arr, const double &arz, const double &azz, const d
 }
 
 static void finit( ) {
-  Global.Add("extractborder", "(",
-             new OneOperator3s_< double, pmesh, KN_< long >, KNM< double > * >(ExtractBorder));
-  Global.Add("extractborder", "(",
-             new OneOperator3s_< double, pmesh, long, KNM< double > * >(ExtractBorder));
+  Global.Add("extractborder", "(", new OneOperator3s_< double, pmesh, KN_< long >, KNM< double > * >(ExtractBorder));
+  Global.Add("extractborder", "(", new OneOperator3s_< double, pmesh, long, KNM< double > * >(ExtractBorder));
 
   Global.Add("curvature", "(", new OneOperator2s_< KN< double > *, pmesh, KN< long > * >(courbure));
   Global.Add("curvature", "(", new OneOperator2s_< KN< double > *, pmesh, long >(courbure));
-  Global.Add("raxicurvature", "(",
-             new OneOperator2s_< KN< double > *, pmesh, KN< long > * >(courbureaxi));
+  Global.Add("raxicurvature", "(", new OneOperator2s_< KN< double > *, pmesh, KN< long > * >(courbureaxi));
   Global.Add("raxicurvature", "(", new OneOperator2s_< KN< double > *, pmesh, long >(courbureaxi));
   Global.Add("curves", "(", new OneOperator2s_< R3 *, KNM_< double >, double >(courbe));
   Global.Add("setcurveabcisse", "(", new OneOperator1s_< double, KNM_< double > >(reparametrage));
-  Global.Add("setcurveabcisse", "(", new OneOperator3s_< double, KNM_< double > , long , long >(reparametrage));
-  Global.Add("equiparameter", "(",
-             new OneOperator2s_< KNM< double > *, KNM_< double >, long >(equiparametre));
+  Global.Add("setcurveabcisse", "(", new OneOperator3s_< double, KNM_< double >, long, long >(reparametrage));
+  Global.Add("equiparameter", "(", new OneOperator2s_< KNM< double > *, KNM_< double >, long >(equiparametre));
   Global.Add("Tresca", "(", new OneOperator3_< double, double >(Tresca));
   Global.Add("VonMises", "(", new OneOperator3_< double, double >(VonMises));
   Global.Add("Tresca", "(", new OneOperator4_< double, double >(Tresca));

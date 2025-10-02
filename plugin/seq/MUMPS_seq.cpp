@@ -96,14 +96,13 @@ class SolveMUMPS_seq : public VirtualSolver< int, R > {
   double &RINFOG(int i) const { return id.rinfog[i - 1]; }
 
   void SetVerb( ) const {
-    ICNTL(1) = 6;    //   output stream for error messages.
-    ICNTL(2) = 6;    //  stream for diagnostic printing, statistics, and warning messages.
-    ICNTL(3) = 6;    //  output stream global information, collected on the host.
+    ICNTL(1) = 6;                             //   output stream for error messages.
+    ICNTL(2) = 6;                             //  stream for diagnostic printing, statistics, and warning messages.
+    ICNTL(3) = 6;                             //  output stream global information, collected on the host.
     ICNTL(4) = min(max(verb - 2, 1L), 4L);    // the level of printing for error, warning, and diag
     if (verb == 0) ICNTL(4) = 0;
-    ICNTL(11) = 0;    // noerroranalysisisperformed(nostatistics).
-    if (id.job == JOB_SOLVE &&
-        verb > 99) {    // computes statistics related to an error analysis of the linear system
+    ICNTL(11) = 0;                             // noerroranalysisisperformed(nostatistics).
+    if (id.job == JOB_SOLVE && verb > 99) {    // computes statistics related to an error analysis of the linear system
       if (verb > 999)
         ICNTL(11) = 1;    // All Stat (veryexpensive)
       else
@@ -185,9 +184,7 @@ class SolveMUMPS_seq : public VirtualSolver< int, R > {
       }
     }
   }
-  SolveMUMPS_seq(HMat &AA, const Data_Sparse_Solver &ds, Stack stack)
-    : A(AA), verb(ds.verb), eps(ds.epsilon), epsr(0), tgv(ds.tgv), cn(0), cs(0), rinfog(ds.rinfo),
-      infog(ds.info) {
+  SolveMUMPS_seq(HMat &AA, const Data_Sparse_Solver &ds, Stack stack) : A(AA), verb(ds.verb), eps(ds.epsilon), epsr(0), tgv(ds.tgv), cn(0), cs(0), rinfog(ds.rinfo), infog(ds.info) {
 
     int myid = 0;
 
@@ -219,26 +216,23 @@ class SolveMUMPS_seq : public VirtualSolver< int, R > {
 
   void dosolver(K *x, K *b, int N, int trans) {
     if (verbosity > 1) {
-      cout << " -- MUMPS solve,  peak Mem : " << INFOG(22) << " Mb,   n = " << id.n
-           << " sym =" << id.sym << " trans = " << trans << endl;
+      cout << " -- MUMPS solve,  peak Mem : " << INFOG(22) << " Mb,   n = " << id.n << " sym =" << id.sym << " trans = " << trans << endl;
     }
     ICNTL(9) = trans == 0;    // 1: A x = b, !1 : tA x = b  during slove phase
     id.nrhs = N;
     id.lrhs = id.n;
-    myscopy(N*id.n, b, x);
+    myscopy(N * id.n, b, x);
 
-    if (trans && is_same<R,Complex>::value) // for tA x = b MUMPS does not conjugate, so we conjugate b and x
-    for (int k = 0; k < N*id.n; ++k)
-        x[k] = RNM::conj(x[k]);
+    if (trans && is_same< R, Complex >::value)    // for tA x = b MUMPS does not conjugate, so we conjugate b and x
+      for (int k = 0; k < N * id.n; ++k) x[k] = RNM::conj(x[k]);
 
     id.rhs = (MR *)(void *)(R *)x;
     id.job = JOB_SOLVE;    // performs the analysis. and performs the factorization.
     SetVerb( );
     mumps_c(&id);
 
-    if (trans && is_same<R,Complex>::value) // for tA x = b MUMPS does not conjugate, so we conjugate b and x
-    for (int k = 0; k < N*id.n; ++k)
-        x[k] = RNM::conj(x[k]);
+    if (trans && is_same< R, Complex >::value)    // for tA x = b MUMPS does not conjugate, so we conjugate b and x
+      for (int k = 0; k < N * id.n; ++k) x[k] = RNM::conj(x[k]);
 
     Check("MUMPS_seq dosolver");
 
@@ -297,8 +291,10 @@ struct InitEnd {
 static InitEnd global;    // To init SEQ MPI ????
 
 // 1 unsym , 2 herm, 4 sym, 8 pos , 16 nopos, 32  seq, 64  ompi, 128 mpi
-template<> const int SolveMUMPS_seq<double>::orTypeSol = 1|2|4|8|16|32;
-template<> const int SolveMUMPS_seq<std::complex<double>>::orTypeSol = 1|4|8|16|32;
+template<>
+const int SolveMUMPS_seq< double >::orTypeSol = 1 | 2 | 4 | 8 | 16 | 32;
+template<>
+const int SolveMUMPS_seq< std::complex< double > >::orTypeSol = 1 | 4 | 8 | 16 | 32;
 
 static void Load_Init( ) {
   addsolver< SolveMUMPS_seq< double > >("MUMPS", 50, 1);

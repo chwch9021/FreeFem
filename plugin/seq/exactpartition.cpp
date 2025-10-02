@@ -136,11 +136,9 @@ long exactpartition(KN< KN< double > > *const &p, KN< long > *const &pj) {
 static void Load_Init( ) {
   // to be sure  to have unique  add
   if (!Global.Find("exactpartition").NotNull( )) {
-    Global.Add("exactpartition", "(",
-               new OneOperator2_< long, FEbaseArrayKn< double > *, KN< long > * >(exactpartition));
+    Global.Add("exactpartition", "(", new OneOperator2_< long, FEbaseArrayKn< double > *, KN< long > * >(exactpartition));
     // KN<KN<double> >
-    Global.Add("exactpartition", "(",
-               new OneOperator2_< long, KN< KN< double > > *, KN< long > * >(exactpartition));
+    Global.Add("exactpartition", "(", new OneOperator2_< long, KN< KN< double > > *, KN< long > * >(exactpartition));
   }
 }
 

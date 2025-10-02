@@ -93,10 +93,7 @@ struct GSLInterpolation {
     static const cgsl_interpp gsl_interp_steffen = gsl_interp_cspline;
 #endif
 
-    static cgsl_interpp interp[] = {gsl_interp_cspline,       gsl_interp_akima,
-                                    gsl_interp_steffen,       gsl_interp_linear,
-                                    gsl_interp_polynomial,    gsl_interp_cspline_periodic,
-                                    gsl_interp_akima_periodic};
+    static cgsl_interpp interp[] = {gsl_interp_cspline, gsl_interp_akima, gsl_interp_steffen, gsl_interp_linear, gsl_interp_polynomial, gsl_interp_cspline_periodic, gsl_interp_akima_periodic};
     if (INIT) {
       destroy( );
     }
@@ -115,9 +112,7 @@ struct GSLInterpolation {
     gsl_spline_init(spline, xy, xy + n, n);
   }
 
-  void init(const KNM_< double > &kxy, bool INIT = false, long cas = 0) {
-    init(kxy(0, ':'), kxy(1, ':'), INIT, cas);
-  }
+  void init(const KNM_< double > &kxy, bool INIT = false, long cas = 0) { init(kxy(0, ':'), kxy(1, ':'), INIT, cas); }
 
   void init(GSLInterpolation *g, bool INIT = false) {
     if (INIT) {
@@ -185,20 +180,17 @@ GSLInterpolation *init_GSLInterpolation(GSLInterpolation *const &gi, KNM_< doubl
   return gi;
 }
 
-GSLInterpolation *init_GSLInterpolation(GSLInterpolation *const &gi, KN_< double > const &a,
-                                        KN_< double > const &b) {
+GSLInterpolation *init_GSLInterpolation(GSLInterpolation *const &gi, KN_< double > const &a, KN_< double > const &b) {
   gi->init(a, b, true);
   return gi;
 }
 
-GSLInterpolation *init_GSLInterpolation(GSLInterpolation *const &gi, long const &cas,
-                                        KNM_< double > const &a) {
+GSLInterpolation *init_GSLInterpolation(GSLInterpolation *const &gi, long const &cas, KNM_< double > const &a) {
   gi->init(a, true, cas);
   return gi;
 }
 
-GSLInterpolation *init_GSLInterpolation(GSLInterpolation *const &gi, long const &cas,
-                                        KN_< double > const &a, KN_< double > const &b) {
+GSLInterpolation *init_GSLInterpolation(GSLInterpolation *const &gi, long const &cas, KN_< double > const &a, KN_< double > const &b) {
   gi->init(a, b, true, cas);
   return gi;
 }
@@ -213,20 +205,17 @@ GSLInterpolation *set_GSLInterpolation(GSLInterpolation *const &gi, GSLInterpola
   return gi;
 }
 
-GSLInterpolation *set_GSLInterpolation(GSLInterpolation *const &gi, KN_< double > const &a,
-                                       KN_< double > const &b) {
+GSLInterpolation *set_GSLInterpolation(GSLInterpolation *const &gi, KN_< double > const &a, KN_< double > const &b) {
   gi->init(a, b, false);
   return gi;
 }
 
-GSLInterpolation *set_GSLInterpolation(GSLInterpolation *const &gi, long const &cas,
-                                       KNM_< double > const &a) {
+GSLInterpolation *set_GSLInterpolation(GSLInterpolation *const &gi, long const &cas, KNM_< double > const &a) {
   gi->init(a, false, cas);
   return gi;
 }
 
-GSLInterpolation *set_GSLInterpolation(GSLInterpolation *const &gi, long const &cas,
-                                       KN_< double > const &a, KN_< double > const &b) {
+GSLInterpolation *set_GSLInterpolation(GSLInterpolation *const &gi, long const &cas, KN_< double > const &a, KN_< double > const &b) {
   gi->init(a, b, false, cas);
   return gi;
 }
@@ -333,9 +322,7 @@ long gsl_rng_set(gsl_rng **pr, long s) {
   return 0;
 }
 
-string *gsl_name(Stack s, const gsl_rng_type *const &pr) {
-  return Add2StackOfPtr2Free(s, new string((*pr).name));
-}
+string *gsl_name(Stack s, const gsl_rng_type *const &pr) { return Add2StackOfPtr2Free(s, new string((*pr).name)); }
 
 long ngslrng = 0;
 long gslabort = 1;
@@ -349,8 +336,7 @@ extern "C" {
 void ffhandler(const char *reason, const char *file, int line, int gsl_errno);
 }
 void ffhandler(const char *reason, const char *file, int line, int gsl_errno) {
-  cerr << "\n GSL Error = " << reason << " in " << file << " at " << line << " err= " << gsl_errno
-       << endl;
+  cerr << "\n GSL Error = " << reason << " in " << file << " at " << line << " err= " << gsl_errno << endl;
   if (gslabort) {
     ExecError("Gsl errorhandler");
   }
@@ -358,12 +344,9 @@ void ffhandler(const char *reason, const char *file, int line, int gsl_errno) {
 
 using namespace Fem2D;
 static void Load_Init( ) {
-  Global.Add("gslpolysolvequadratic", "(",
-             new OneOperator2< long, KN_< double >, KN_< double > >(gslpolysolvequadratic));
-  Global.Add("gslpolysolvecubic", "(",
-             new OneOperator2< long, KN_< double >, KN_< double > >(gslpolysolvecubic));
-  Global.Add("gslpolycomplexsolve", "(",
-             new OneOperator2< long, KN_< double >, KN_< Complex > >(gslpolycomplexsolve));
+  Global.Add("gslpolysolvequadratic", "(", new OneOperator2< long, KN_< double >, KN_< double > >(gslpolysolvequadratic));
+  Global.Add("gslpolysolvecubic", "(", new OneOperator2< long, KN_< double >, KN_< double > >(gslpolysolvecubic));
+  Global.Add("gslpolycomplexsolve", "(", new OneOperator2< long, KN_< double >, KN_< Complex > >(gslpolycomplexsolve));
   /* spline gsl and June 2013 */
   /*
    * Dcl_Type<gsl_bspline_workspace**>(::InitializePtr<gsl_bspline_workspace
@@ -392,41 +375,21 @@ static void Load_Init( ) {
   zzzfff->Add("gslrng", atype< gsl_rng ** >( ));
   zzzfff->Add("gslspline", atype< GSLInterpolation * >( ));
 
-  TheOperators->Add(
-    "<-", new OneOperator2< gsl_rng **, gsl_rng **, const gsl_rng_type * >(init_gsl_rng_type));
-  TheOperators->Add("<-",
-                    new OneOperator2_< GSLInterpolation *, GSLInterpolation *, KNM_< double > >(
-                      init_GSLInterpolation));
-  TheOperators->Add("=",
-                    new OneOperator2_< GSLInterpolation *, GSLInterpolation *, KNM_< double > >(
-                      set_GSLInterpolation));
-  TheOperators->Add("=",
-                    new OneOperator2_< GSLInterpolation *, GSLInterpolation *, GSLInterpolation * >(
-                      set_GSLInterpolation));
+  TheOperators->Add("<-", new OneOperator2< gsl_rng **, gsl_rng **, const gsl_rng_type * >(init_gsl_rng_type));
+  TheOperators->Add("<-", new OneOperator2_< GSLInterpolation *, GSLInterpolation *, KNM_< double > >(init_GSLInterpolation));
+  TheOperators->Add("=", new OneOperator2_< GSLInterpolation *, GSLInterpolation *, KNM_< double > >(set_GSLInterpolation));
+  TheOperators->Add("=", new OneOperator2_< GSLInterpolation *, GSLInterpolation *, GSLInterpolation * >(set_GSLInterpolation));
 
-  TheOperators->Add(
-    "<-", new OneOperator3_< GSLInterpolation *, GSLInterpolation *, KN_< double >, KN_< double > >(
-            init_GSLInterpolation));
-  TheOperators->Add(
-    "<-", new OneOperator3_< GSLInterpolation *, GSLInterpolation *, long, KNM_< double > >(
-            init_GSLInterpolation));
-  TheOperators->Add(
-    "<-",
-    new OneOperator4_< GSLInterpolation *, GSLInterpolation *, long, KN_< double >, KN_< double > >(
-      init_GSLInterpolation));
-  Add< GSLInterpolation * >(
-    "(", "", new OneOperator2< double, GSLInterpolation *, double >(GSLInterpolationeval));
-  Add< GSLInterpolation * >(
-    "d", ".", new OneOperator1< dGSLInterpolation, GSLInterpolation * >(dGSLInterpolationedef));
-  Add< GSLInterpolation * >(
-    "dd", ".", new OneOperator1< ddGSLInterpolation, GSLInterpolation * >(ddGSLInterpolationedef));
-  Add< dGSLInterpolation >(
-    "(", "", new OneOperator2< double, dGSLInterpolation, double >(dGSLInterpolationeval));
-  Add< ddGSLInterpolation >(
-    "(", "", new OneOperator2< double, ddGSLInterpolation, double >(ddGSLInterpolationeval));
+  TheOperators->Add("<-", new OneOperator3_< GSLInterpolation *, GSLInterpolation *, KN_< double >, KN_< double > >(init_GSLInterpolation));
+  TheOperators->Add("<-", new OneOperator3_< GSLInterpolation *, GSLInterpolation *, long, KNM_< double > >(init_GSLInterpolation));
+  TheOperators->Add("<-", new OneOperator4_< GSLInterpolation *, GSLInterpolation *, long, KN_< double >, KN_< double > >(init_GSLInterpolation));
+  Add< GSLInterpolation * >("(", "", new OneOperator2< double, GSLInterpolation *, double >(GSLInterpolationeval));
+  Add< GSLInterpolation * >("d", ".", new OneOperator1< dGSLInterpolation, GSLInterpolation * >(dGSLInterpolationedef));
+  Add< GSLInterpolation * >("dd", ".", new OneOperator1< ddGSLInterpolation, GSLInterpolation * >(ddGSLInterpolationedef));
+  Add< dGSLInterpolation >("(", "", new OneOperator2< double, dGSLInterpolation, double >(dGSLInterpolationeval));
+  Add< ddGSLInterpolation >("(", "", new OneOperator2< double, ddGSLInterpolation, double >(ddGSLInterpolationeval));
 
-  TheOperators->Add(
-    "=", new OneOperator2< gsl_rng **, gsl_rng **, const gsl_rng_type * >(set_gsl_rng_type));
+  TheOperators->Add("=", new OneOperator2< gsl_rng **, gsl_rng **, const gsl_rng_type * >(set_gsl_rng_type));
   TheOperators->Add("=", new OneOperator2< gsl_rng **, gsl_rng **, gsl_rng ** >(set_gsl_cpy));
 
   Global.Add("gslrnguniform", "(", new OneOperator1< double, gsl_rng ** >(gslrnguniform));

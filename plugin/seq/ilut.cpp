@@ -55,8 +55,7 @@ class ILUT_Matrix {
   long _size;
 
  public:
-  ILUT_Matrix(KN< long > *const &i, KN< long > *const &j, KN< double > *const &c)
-    : _i(*i), _j(*j), _c(*c), _nelem(c->N( )) {
+  ILUT_Matrix(KN< long > *const &i, KN< long > *const &j, KN< double > *const &c) : _i(*i), _j(*j), _c(*c), _nelem(c->N( )) {
     _size = max(i->max( ), j->max( ));
     ++_size;
   }
@@ -132,9 +131,7 @@ KN< double > *apply_ilut_precond_eq(KN< double > *const &x, ILUT_Vector const &v
   return x;
 }
 
-ILUT_Matrix make_ilut_precond(KN< long > *const &i, KN< long > *const &j, KN< double > *const &v) {
-  return ILUT_Matrix(i, j, v);
-}
+ILUT_Matrix make_ilut_precond(KN< long > *const &i, KN< long > *const &j, KN< double > *const &v) { return ILUT_Matrix(i, j, v); }
 
 ILUT_Vector apply_ilut_precond(KN< double > *const &v) { return ILUT_Vector(v); }
 
@@ -145,14 +142,10 @@ static void Load_Init( ) {
 
   Dcl_Type< ILUT_Matrix >( );
   Dcl_Type< ILUT_Vector >( );
-  Global.Add("applyIlutPrecond", "(",
-             new OneOperator1_< ILUT_Vector, KN< double > * >(apply_ilut_precond));
-  Global.Add("makeIlutPrecond", "(",
-             new OneOperator3_< ILUT_Matrix, KN< long > *, KN< long > *, KN< double > * >(
-               make_ilut_precond));
+  Global.Add("applyIlutPrecond", "(", new OneOperator1_< ILUT_Vector, KN< double > * >(apply_ilut_precond));
+  Global.Add("makeIlutPrecond", "(", new OneOperator3_< ILUT_Matrix, KN< long > *, KN< long > *, KN< double > * >(make_ilut_precond));
   TheOperators->Add("=", new OneOperator2_< long *, long *, ILUT_Matrix >(make_ilut_precond_eq));
-  TheOperators->Add(
-    "=", new OneOperator2_< KN< double > *, KN< double > *, ILUT_Vector >(apply_ilut_precond_eq));
+  TheOperators->Add("=", new OneOperator2_< KN< double > *, KN< double > *, ILUT_Vector >(apply_ilut_precond_eq));
 }
 
 LOADFUNC(Load_Init)

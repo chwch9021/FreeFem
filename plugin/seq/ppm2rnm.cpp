@@ -177,8 +177,7 @@ PPMimage *load_PPM(const char *imgName, ubyte quiet) {
   }
 
   if (!quiet) {
-    fprintf(stdout, "%s Image size: %dx%d - %d bytes\n", DISP_INFO, result->sizeX, result->sizeY,
-            bitsize);
+    fprintf(stdout, "%s Image size: %dx%d - %d bytes\n", DISP_INFO, result->sizeX, result->sizeY, bitsize);
   }
 
   result->data = (ubyte *)malloc(1 + bitsize * sizeof(ubyte));
@@ -388,9 +387,7 @@ pRnm readPPM(pRnm const &a, const pstring &imgName) {
     return a;
   }
 
-  if (verbosity)
-    cout << DISP_INFO << " Image size: " << image->sizeX << " x " << image->sizeY
-         << " - Type: " << (int)image->type << endl;
+  if (verbosity) cout << DISP_INFO << " Image size: " << image->sizeX << " x " << image->sizeY << " - Type: " << (int)image->type << endl;
 
   n = image->sizeX;
   m = image->sizeY;
@@ -426,9 +423,7 @@ KNM< double > *readPPM(const pstring &imgName) {
     return 0;
   }
 
-  if (verbosity)
-    cout << DISP_INFO << " Image size: " << image->sizeX << " x " << image->sizeY
-         << " - Type: " << (int)image->type << endl;
+  if (verbosity) cout << DISP_INFO << " Image size: " << image->sizeX << " x " << image->sizeY << " - Type: " << (int)image->type << endl;
 
   imageArray = PPMimage2Rnm(image);
   if (!imageArray) {
@@ -617,15 +612,12 @@ pRn seta(pRn const &a, const pRnm &b) {
 static void Load_PPM2RNM( ) {
   cout << " load: ppm2rnm" << endl;
 
-  TheOperators->Add("<-",
-                    new OneOperator2_< KNM< double > *, KNM< double > *, string * >(&readPPM));
-  TheOperators->Add("=",
-                    new OneOperator2_< KN< double > *, KN< double > *, KNM< double > * >(seta));
+  TheOperators->Add("<-", new OneOperator2_< KNM< double > *, KNM< double > *, string * >(&readPPM));
+  TheOperators->Add("=", new OneOperator2_< KN< double > *, KN< double > *, KNM< double > * >(seta));
 
   Global.Add("readPPM", "(", new OneOperator1_< KNM< double > *, string * >(&readPPM));
   Global.Add("savePPM", "(", new OneOperator2_< bool, string *, KNM< double > * >(&savePPM));
-  Global.Add("diffPPM", "(",
-             new OneOperator2_< KNM< double > *, KNM< double > *, KNM< double > * >(&diffPPM));
+  Global.Add("diffPPM", "(", new OneOperator2_< KNM< double > *, KNM< double > *, KNM< double > * >(&diffPPM));
 }
 
 LOADFUNC(Load_PPM2RNM)

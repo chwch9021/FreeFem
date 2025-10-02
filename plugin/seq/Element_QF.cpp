@@ -69,9 +69,7 @@ namespace Fem2D {
     int m;
     KN< int > w;
 
-    TypeOfFE_QF2d(const QF *qf)
-      : TypeOfFE(0, 0, qf->n, 1, DataQF2d(qf->n), 1, 1, qf->n, qf->n, new double[qf->n]), m(2),
-        w(m * m) {
+    TypeOfFE_QF2d(const QF *qf) : TypeOfFE(0, 0, qf->n, 1, DataQF2d(qf->n), 1, 1, qf->n, qf->n, new double[qf->n]), m(2), w(m * m) {
       int debug = verbosity > 99;
 
       for (int i = 0; i < NbDoF; i++) {
@@ -108,8 +106,7 @@ namespace Fem2D {
             }
 
             if (debug) {
-              cout << k << " " << i << " " << j << " :  " << w[k] << " ( " << P_Pi_h[w[k]] << " )"
-                   << dd << " || " << P << endl;
+              cout << k << " " << i << " " << j << " :  " << w[k] << " ( " << P_Pi_h[w[k]] << " )" << dd << " || " << P << endl;
             }
           }
         }
@@ -147,8 +144,7 @@ namespace Fem2D {
       return w(i * m + j);
     }
 
-    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat,
-            RNMK_ &val) const {
+    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat, RNMK_ &val) const {
       int k = ijP(PHat);
 
       val = 0;
@@ -171,8 +167,7 @@ namespace Fem2D {
     typedef GQuadratureFormular< R2 > QFf;          // quadrature formule on a face
     typedef GQuadratureFormular< R3 > QFk;          // quadrature formule on a element
     TypeOfFE_QF3d(const TypeOfFE_QF3d::QFk &qf);    // constructor
-    void FB(const What_d whatd, const Mesh &Th, const Mesh3::Element &K, const RdHat &PHat,
-            RNMK_ &val) const;
+    void FB(const What_d whatd, const Mesh &Th, const Mesh3::Element &K, const RdHat &PHat, RNMK_ &val) const;
     // void set(const Mesh & Th,const Element & K,InterpolationMatrix<RdHat> & M,int ocoef,int
     // odf,int *nump) const;
     static int *pdfon(int n);
@@ -197,9 +192,7 @@ namespace Fem2D {
     return p;
   }
 
-  TypeOfFE_QF3d::TypeOfFE_QF3d(const TypeOfFE_QF3d::QFk &qf)
-    : GTypeOfFE< Mesh3 >(dfon = pdfon(qf.n), 1, 1, qf.n, qf.n, true, true), np(qf.n), m(2),
-      w(m * m * m) {
+  TypeOfFE_QF3d::TypeOfFE_QF3d(const TypeOfFE_QF3d::QFk &qf) : GTypeOfFE< Mesh3 >(dfon = pdfon(qf.n), 1, 1, qf.n, qf.n, true, true), np(qf.n), m(2), w(m * m * m) {
     for (int i = 0; i < np; ++i) {
       this->PtInterpolation[i] = qf[i];
       this->pInterpolation[i] = i;
@@ -239,8 +232,7 @@ namespace Fem2D {
             }
 
             if (debug) {
-              cout << kk << " " << i << " " << j << " " << k << " :  " << w[k] << " ( "
-                   << this->PtInterpolation[w[kk]] << " )" << dd << " || " << P << endl;
+              cout << kk << " " << i << " " << j << " " << k << " :  " << w[k] << " ( " << this->PtInterpolation[w[kk]] << " )" << dd << " || " << P << endl;
             }
           }
         }
@@ -278,8 +270,7 @@ namespace Fem2D {
     }
   }
 
-  void TypeOfFE_QF3d::FB(const What_d whatd, const Mesh &Th, const Mesh3::Element &K,
-                         const RdHat &PHat, RNMK_ &val) const {
+  void TypeOfFE_QF3d::FB(const What_d whatd, const Mesh &Th, const Mesh3::Element &K, const RdHat &PHat, RNMK_ &val) const {
     assert(val.N( ) >= 4);
     assert(val.M( ) == 1);
     int kqf = ijP(PHat);
@@ -329,7 +320,6 @@ static void finit( ) {    // equivalent2d  3d EFQF
   static AddNewFE3 AddNewFE_QF3d5("FEQF53d", &TypeOfFE_QF3d5);
   static AddNewFE3 AddNewFE_QF3ddef("FEQF3d", &TypeOfFE_QF3d5);
 
-
   Dcl_Type< pEF2d * >(::InitializePtr< pEF2d >, ::DeletePtr< pEF2d >);
   if (verbosity > 9) {
     cout << "\n add FE2d\n";
@@ -337,8 +327,7 @@ static void finit( ) {    // equivalent2d  3d EFQF
 
   zzzfff->Add("FiniteElement2d", atype< pEF2d * >( ));
   map_type[typeid(pEF2d).name( )]->AddCast(new E_F1_funcT< pEF2d, pEF2d * >(UnRef< pEF2d >));
-  TheOperators->Add("<-",
-                    new OneOperator2< pEF2d *, pEF2d *, const GQuadratureFormular< R2 > * >(EFQF2));
+  TheOperators->Add("<-", new OneOperator2< pEF2d *, pEF2d *, const GQuadratureFormular< R2 > * >(EFQF2));
 
   Dcl_Type< pEF3d * >(::InitializePtr< pEF3d >, ::DeletePtr< pEF3d >);
   if (verbosity > 9) {
@@ -347,8 +336,7 @@ static void finit( ) {    // equivalent2d  3d EFQF
 
   zzzfff->Add("FiniteElement3d", atype< pEF3d * >( ));
   map_type[typeid(pEF3d).name( )]->AddCast(new E_F1_funcT< pEF3d, pEF3d * >(UnRef< pEF3d >));
-  TheOperators->Add("<-",
-                    new OneOperator2< pEF3d *, pEF3d *, const GQuadratureFormular< R3 > * >(EFQF3));
+  TheOperators->Add("<-", new OneOperator2< pEF3d *, pEF3d *, const GQuadratureFormular< R3 > * >(EFQF3));
 }
 
 LOADFUNC(finit);    // une variable globale qui serat construite  au chargement dynamique

@@ -231,8 +231,7 @@ char *newcopy(const string *s) {
 }
 
 // Tables of element type of VTK considered in Freefem++
-static const int nvElemVTK[25] = {1, 0, 2, 0, 3, 0, 0, 0, 0, 4, 0, 0, 0,
-                                  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+static const int nvElemVTK[25] = {1, 0, 2, 0, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 // we considerer only vertex, edges, triangles and tetrahedrons in Freefem++
 // 1  :: Vertex Corner
@@ -273,24 +272,24 @@ static const float ColorTable[30][3] = {
   {0.0, 0.8, 0.0}, /*  ???    */
   {0.0, 0.8, 0.8}, /*  ???    */
   {0.0, 0.0, 0.8}, /*  ???    */
-};                 // a voir F.Hecht
+};    // a voir F.Hecht
 
 namespace FreeFEM {
-void SwapBytes(char *array, int size, int n) {
-  char *x = new char[size];
+  void SwapBytes(char *array, int size, int n) {
+    char *x = new char[size];
 
-  for (int i = 0; i < n; i++) {
-    char *a = &array[i * size];
-    memcpy(x, a, size);
+    for (int i = 0; i < n; i++) {
+      char *a = &array[i * size];
+      memcpy(x, a, size);
 
-    for (int c = 0; c < size; c++) {
-      a[size - 1 - c] = x[c];
+      for (int c = 0; c < size; c++) {
+        a[size - 1 - c] = x[c];
+      }
     }
-  }
 
-  delete[] x;
-}
-}
+    delete[] x;
+  }
+}    // namespace FreeFEM
 
 //= =============================================
 // Fichier Format .vtu
@@ -320,19 +319,17 @@ void VTU_VTKFILE(FILE *fp, bool bigEndian) {
   // fprintf(fp,"<%s>\n",type.c_str());
 }
 
-void VTU_PIECE(FILE *fp, const int &nv, const int &nc) {
-  fprintf(fp, "<Piece NumberOfPoints=\"%d\" NumberOfCells=\"%d\">\n", nv, nc);
-}
+void VTU_PIECE(FILE *fp, const int &nv, const int &nc) { fprintf(fp, "<Piece NumberOfPoints=\"%d\" NumberOfCells=\"%d\">\n", nv, nc); }
 
 //---------------------------------------------------------------------------------//
 // A function to output a .pvtu file for ParaView usage when PETSc or HPDDM is used
 //---------------------------------------------------------------------------------//
-void PvtuWriter(string*& pffname, const int size, const int time, const string base_filename, const string CellDataArrayForPvtu, const string PointDataArrayForPvtu) {
+void PvtuWriter(string *&pffname, const int size, const int time, const string base_filename, const string CellDataArrayForPvtu, const string PointDataArrayForPvtu) {
   std::ostringstream marker;
-  marker << std::setw(to_string(size).length()) << std::setfill('0') << "0";
+  marker << std::setw(to_string(size).length( )) << std::setfill('0') << "0";
   std::string zero;
   if (size > 1)
-    zero = "_" + marker.str() + ".vtu";
+    zero = "_" + marker.str( ) + ".vtu";
   else
     zero = ".vtu";
   std::string full_filename(*pffname);
@@ -340,33 +337,35 @@ void PvtuWriter(string*& pffname, const int size, const int time, const string b
   if (found != std::string::npos) {
     std::string file_without_extension;
     if (size > 1)
-      file_without_extension = full_filename.substr(0, found - 6 - string(to_string(size)).length());
+      file_without_extension = full_filename.substr(0, found - 6 - string(to_string(size)).length( ));
     else
       file_without_extension = full_filename.substr(0, found - 5);
-    std::string T = std::string(4 - string(to_string(time)).length(), '0') + to_string(time);
+    std::string T = std::string(4 - string(to_string(time)).length( ), '0') + to_string(time);
     ofstream pvtu;
     pvtu.open(file_without_extension + (size > 1 ? "_" + to_string(size) : "") + "_" + T + ".pvtu");
     pvtu << "<?xml version=\"1.0\"?>\n"
             "<VTKFile type=\"PUnstructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\">\n"
             "  <PUnstructuredGrid GhostLevel=\"0\">\n"
             "    <PPointData>\n"
-            "" + PointDataArrayForPvtu + ""
-            "    </PPointData>\n"
-            "    <PCellData>\n"
-            "      <PDataArray type=\"Int32\" Name=\"Label\"/>\n"
-            "" + CellDataArrayForPvtu + ""
-            "    </PCellData>\n"
-            "    <PPoints>\n"
-            "      <PDataArray type=\"Float32\" NumberOfComponents=\"3\" Name=\"Points\"/>\n"
-            "    </PPoints>\n";
+            "" +
+              PointDataArrayForPvtu +
+              ""
+              "    </PPointData>\n"
+              "    <PCellData>\n"
+              "      <PDataArray type=\"Int32\" Name=\"Label\"/>\n"
+              "" +
+              CellDataArrayForPvtu +
+              ""
+              "    </PCellData>\n"
+              "    <PPoints>\n"
+              "      <PDataArray type=\"Float32\" NumberOfComponents=\"3\" Name=\"Points\"/>\n"
+              "    </PPoints>\n";
     for (int i = 0; i < size; ++i) {
       pvtu << "    <Piece Source=\"";
       pvtu << base_filename << "_";
-      if (size > 1)
-        pvtu << to_string(size) + "_";
+      if (size > 1) pvtu << to_string(size) + "_";
       pvtu << std::setw(4) << std::setfill('0') << time;
-      if (size > 1)
-        pvtu << "_" << std::setw(to_string(size).length()) << std::setfill('0') << i;
+      if (size > 1) pvtu << "_" << std::setw(to_string(size).length( )) << std::setfill('0') << i;
       pvtu << ".vtu\"/>\n";
     }
     pvtu << "  </PUnstructuredGrid>\n"
@@ -377,12 +376,12 @@ void PvtuWriter(string*& pffname, const int size, const int time, const string b
 //--------------------------------------------------------------------------------//
 // A function to output a .pvd file for ParaView usage when PETSc or HPDDM is used
 //--------------------------------------------------------------------------------//
-void PvdWriter(string*& pffname, const int size, const int time, const string base_filename, const string CellDataArrayForPvtu, const string PointDataArrayForPvtu) {
+void PvdWriter(string *&pffname, const int size, const int time, const string base_filename, const string CellDataArrayForPvtu, const string PointDataArrayForPvtu) {
   std::ostringstream marker;
-  marker << std::setw(to_string(size).length()) << std::setfill('0') << "0";
+  marker << std::setw(to_string(size).length( )) << std::setfill('0') << "0";
   std::string zero;
   if (size > 1)
-    zero = "_" + marker.str() + ".vtu";
+    zero = "_" + marker.str( ) + ".vtu";
   else
     zero = ".vtu";
   std::string full_filename(*pffname);
@@ -390,25 +389,29 @@ void PvdWriter(string*& pffname, const int size, const int time, const string ba
   if (found != std::string::npos) {
     std::string file_without_extension;
     if (size > 1)
-      file_without_extension = full_filename.substr(0, found - 6 - string(to_string(size)).length());
+      file_without_extension = full_filename.substr(0, found - 6 - string(to_string(size)).length( ));
     else
       file_without_extension = full_filename.substr(0, found - 5);
     ofstream pvd;
     pvd.open(file_without_extension + (size > 1 ? "_" + to_string(size) : "") + ".pvd");
     pvd << "<?xml version=\"1.0\"?>\n"
            "<VTKFile T=\""
-           "" + to_string(time) + ""
-           "\" type=\"Collection\" version=\"0.1\"\n"
-           "         byte_order=\"LittleEndian\"\n"
-           "         compressor=\"vtkZLibDataCompressor\">\n"
-           "  <Collection>\n";
+           "" +
+             to_string(time) +
+             ""
+             "\" type=\"Collection\" version=\"0.1\"\n"
+             "         byte_order=\"LittleEndian\"\n"
+             "         compressor=\"vtkZLibDataCompressor\">\n"
+             "  <Collection>\n";
     for (int t = 0; t < time + 1; ++t) {
-      pvd << "    <DataSet timestep=\"" << t << "\" group=\"\" part=\"1\"\n"
+      pvd << "    <DataSet timestep=\"" << t
+          << "\" group=\"\" part=\"1\"\n"
              "             file=\""
-             "" + base_filename + ""
-             "_";
-      if(size > 1)
-        pvd << to_string(size) + "_";
+             "" +
+               base_filename +
+               ""
+               "_";
+      if (size > 1) pvd << to_string(size) + "_";
       pvd << std::setw(4) << std::setfill('0') << t;
       pvd << ".pvtu\"/>\n";
     }
@@ -430,8 +433,7 @@ void VTU_DATA_ARRAY(FILE *fp, const string &type, const string &name, bool binar
   fprintf(fp, ">\n");
 }
 
-void VTU_DATA_ARRAY(FILE *fp, const string &type, const string &name, const long &noc,
-                    bool binary) {
+void VTU_DATA_ARRAY(FILE *fp, const string &type, const string &name, const long &noc, bool binary) {
   fprintf(fp, "<DataArray type=\"%s\"", type.c_str( ));
   fprintf(fp, " Name=\"%s\"", name.c_str( ));
   fprintf(fp, " NumberOfComponents=\"%ld\"", noc);
@@ -884,13 +886,11 @@ void VTU_WRITE_MESH(FILE *fp, const Mesh3 &Th, bool binary, int datasize, bool s
         ElementChars[l] = 0;
         fwrite(&ElementChars, l, 1, fp);
 
-        l = runEncodeB64(sizeof(int), (unsigned char *)(ien + 4 * Th.nt + i * nelem + 1),
-                         ElementChars);
+        l = runEncodeB64(sizeof(int), (unsigned char *)(ien + 4 * Th.nt + i * nelem + 1), ElementChars);
         ElementChars[l] = 0;
         fwrite(&ElementChars, l, 1, fp);
 
-        l = runEncodeB64(sizeof(int), (unsigned char *)(ien + 4 * Th.nt + i * nelem + 2),
-                         ElementChars);
+        l = runEncodeB64(sizeof(int), (unsigned char *)(ien + 4 * Th.nt + i * nelem + 2), ElementChars);
         ElementChars[l] = 0;
         fwrite(&ElementChars, l, 1, fp);
       }
@@ -910,8 +910,7 @@ void VTU_WRITE_MESH(FILE *fp, const Mesh3 &Th, bool binary, int datasize, bool s
 
     if (surface) {
       for (long i = 0; i < Th.nbe; i++) {
-        fprintf(fp, "%ld %ld %ld ", ien[i * 3 + 4 * Th.nt], ien[i * 3 + 4 * Th.nt + 1],
-                ien[i * 3 + 4 * Th.nt + 2]);
+        fprintf(fp, "%ld %ld %ld ", ien[i * 3 + 4 * Th.nt], ien[i * 3 + 4 * Th.nt + 1], ien[i * 3 + 4 * Th.nt + 2]);
       }
     }
   }
@@ -1140,8 +1139,7 @@ void VTU_WRITE_MESHT(FILE *fp, const MMesh &Th, bool binary, int datasize, bool 
   if (surface) {
     for (long ibe = 0; ibe < Th.nbe; ibe++) {
       const B &K(Th.be(ibe));
-      for (int ii = 0; ii < B::nv; ii++)
-        ien[(T::nv)*Th.nt + (B::nv)*ibe + ii] = Th.operator( )(K[ii]);
+      for (int ii = 0; ii < B::nv; ii++) ien[(T::nv)*Th.nt + (B::nv)*ibe + ii] = Th.operator( )(K[ii]);
     }
   }
 
@@ -1173,13 +1171,11 @@ void VTU_WRITE_MESHT(FILE *fp, const MMesh &Th, bool binary, int datasize, bool 
 
     if (surface) {
       for (long i = 0; i < Th.nbe; i++) {
-        l = runEncodeB64(sizeof(int), (unsigned char *)(ien + (T::nv)*Th.nt + i * (B::nv)),
-                         ElementChars);
+        l = runEncodeB64(sizeof(int), (unsigned char *)(ien + (T::nv)*Th.nt + i * (B::nv)), ElementChars);
         ElementChars[l] = 0;
         fwrite(&ElementChars, l, 1, fp);
         if (std::is_same< MMesh, MeshS >::value) {
-          l = runEncodeB64(sizeof(int), (unsigned char *)(ien + (T::nv)*Th.nt + i * (B::nv) + 1),
-                           ElementChars);
+          l = runEncodeB64(sizeof(int), (unsigned char *)(ien + (T::nv)*Th.nt + i * (B::nv) + 1), ElementChars);
           ElementChars[l] = 0;
           fwrite(&ElementChars, l, 1, fp);
         }
@@ -1245,8 +1241,7 @@ void VTU_WRITE_MESHT(FILE *fp, const MMesh &Th, bool binary, int datasize, bool 
     for (long i = (T::nv); i <= (T::nv)*Th.nt; i += (T::nv)) fprintf(fp, "%ld ", i);
 
     if (surface) {
-      for (long i = (B::nv); i <= (B::nv)*Th.nbe; i += (B::nv))
-        fprintf(fp, "%ld ", i + (T::nv)*Th.nt);
+      for (long i = (B::nv); i <= (B::nv)*Th.nbe; i += (B::nv)) fprintf(fp, "%ld ", i + (T::nv)*Th.nt);
     }
   }
 
@@ -1365,11 +1360,9 @@ class VTK_LoadMesh_Op : public E_F0mps {
   static const int n_name_param = 5;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-   
-  KN<KN<double> >* arg(int i, Stack stack,KN<KN<double> >*p) const {
-      return nargs[i] ? GetAny< KN<KN<double> >* >((*nargs[i])(stack)) : p;
-  }
-    
+
+  KN< KN< double > > *arg(int i, Stack stack, KN< KN< double > > *p) const { return nargs[i] ? GetAny< KN< KN< double > > * >((*nargs[i])(stack)) : p; }
+
  public:
   VTK_LoadMesh_Op(const basicAC_F0 &args, Expression ffname) : filename(ffname) {
     if (verbosity) {
@@ -1382,22 +1375,17 @@ class VTK_LoadMesh_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type VTK_LoadMesh_Op::name_param[] = {{"reft", &typeid(long)},
-                                                           {"swap", &typeid(bool)},
-                                                           {"refe", &typeid(long)},
-                                                           {"namelabel", &typeid(string*)},
-                                                           {"fields", &typeid( KN<KN<double> >*)}};
+basicAC_F0::name_and_type VTK_LoadMesh_Op::name_param[] = {
+  {"reft", &typeid(long)}, {"swap", &typeid(bool)}, {"refe", &typeid(long)}, {"namelabel", &typeid(string *)}, {"fields", &typeid(KN< KN< double > > *)}};
 
 class VTK_LoadMesh : public OneOperator {
  public:
   VTK_LoadMesh( ) : OneOperator(atype< pmesh >( ), atype< string * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new VTK_LoadMesh_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new VTK_LoadMesh_Op(args, t[0]->CastTo(args[0])); }
 };
 
-Mesh *VTK_Load(const string &filename, bool bigEndian, KN<KN<double> >* pfields) {
+Mesh *VTK_Load(const string &filename, bool bigEndian, KN< KN< double > > *pfields) {
   // swap = bigEndian or not bigEndian
   // variable freefem++
   int nv, nt = 0, nbe = 0;
@@ -1503,8 +1491,7 @@ Mesh *VTK_Load(const string &filename, bool bigEndian, KN<KN<double> >* pfields)
     vff[i].y = xyz[1];
     if (abs(xyz[2]) > 1.e-7) {
       cout << "we are plotted a two dimensional mesh: z coordinate must be 0" << endl;
-      ExecError(
-        "error in reading vtk file,we are plotted a two dimensional mesh: z coordinate must be 0");
+      ExecError("error in reading vtk file,we are plotted a two dimensional mesh: z coordinate must be 0");
     }
 
     vff[i].lab = 1;
@@ -1522,7 +1509,7 @@ Mesh *VTK_Load(const string &filename, bool bigEndian, KN<KN<double> >* pfields)
     ExecError("error in reading vtk file");
   }
 
-  if(verbosity>2) cout << "Reading cells" << numElements << endl;
+  if (verbosity > 2) cout << "Reading cells" << numElements << endl;
 
   int *IntCells = new int[totalNumInt - numElements];
   int *firstCell = new int[numElements + 1];
@@ -1641,14 +1628,14 @@ Mesh *VTK_Load(const string &filename, bool bigEndian, KN<KN<double> >* pfields)
     }
   }
 
-  int nbp=0,nbf=0, err=0;
+  int nbp = 0, nbf = 0, err = 0;
   if (fscanf(fp, "%s %d", buffer, &nbp) != 2) {
     cout << "error in reading vtk files pfields" << endl;
     err++;
   }
-  int startdatapoint=0;
-  if(err==0) {
-    int nf=-1;
+  int startdatapoint = 0;
+  if (err == 0) {
+    int nf = -1;
     /*
     CELL_DATA 209726
     Scalars  Label int 1
@@ -1657,105 +1644,103 @@ Mesh *VTK_Load(const string &filename, bool bigEndian, KN<KN<double> >* pfields)
     LOOKUP_TABLE FreeFempp_table 7
     4*7 value
     */
-    if (strcmp(buffer, "CELL_DATA")) { // read region number if exist
+    if (strcmp(buffer, "CELL_DATA")) {    // read region number if exist
       if (strcmp(buffer, "POINT_DATA")) {
-        cout << "VTK reader can only read CELL_DATA or POINT_DATA datasets:  not " << buffer<< " " << nbp<<  endl;
-        err=1;
-      }
-      else startdatapoint=1;
-    }
-    else {
-      if ((!err) &&(fscanf(fp, "%s %s %s %d\n", buffer, buffer2,buffer3,&nbf) != 4)) {
+        cout << "VTK reader can only read CELL_DATA or POINT_DATA datasets:  not " << buffer << " " << nbp << endl;
+        err = 1;
+      } else
+        startdatapoint = 1;
+    } else {
+      if ((!err) && (fscanf(fp, "%s %s %s %d\n", buffer, buffer2, buffer3, &nbf) != 4)) {
         cout << "error in reading vtk files FIELD FieldData" << endl;
         err++;
       }
     }
     loadlabs = !strcmp(buffer2, "Label");
-    if (loadlabs && err==0)
-      LabCells = new int[numElements];
-    if (strcmp(buffer3, "int") !=0) // not integer
+    if (loadlabs && err == 0) LabCells = new int[numElements];
+    if (strcmp(buffer3, "int") != 0)    // not integer
       err++;
-    if ((!err) &&(fscanf(fp, "%s %s\n", buffer, buffer2) != 2))
-      err++;
+    if ((!err) && (fscanf(fp, "%s %s\n", buffer, buffer2) != 2)) err++;
     // read nbf
-    //cout << " err= " << err << " read nbp "<< nbp << endl;
-    if(err==0)
-      for( nf=0 ; nf < nbp; nf++) {
+    // cout << " err= " << err << " read nbp "<< nbp << endl;
+    if (err == 0)
+      for (nf = 0; nf < nbp; nf++) {
         int ii[1];
         if (binary) {
           if (fread(ii, sizeof(int), 1, fp) != 1) err++;
           if (!bigEndian) FreeFEM::SwapBytes((char *)&ii[0], sizeof(int), 1);
-        }
-        else {
+        } else {
           if (fscanf(fp, "%d", ii) != 1) err++;
         }
-        if (loadlabs)
-          LabCells[nf] = ii[0];
-        if(err) break;
+        if (loadlabs) LabCells[nf] = ii[0];
+        if (err) break;
       }
-    if(err) cout << " err reading CELL_DATA  at " << nf << endl;
-    if ((!err) &&(fscanf(fp, "%s %s %d\n", buffer, buffer2,&nbf) != 3 ) ) err++;
-    nf =-1;
-    if(err==0)
-      for( nf=0 ; nf < nbf; nf++) {
+    if (err) cout << " err reading CELL_DATA  at " << nf << endl;
+    if ((!err) && (fscanf(fp, "%s %s %d\n", buffer, buffer2, &nbf) != 3)) err++;
+    nf = -1;
+    if (err == 0)
+      for (nf = 0; nf < nbf; nf++) {
         float f[4];
         char cc[4];
         if (binary) {
-          if (fread(cc, sizeof(char), 4, fp) != 4) err++;}
-        else {
-          if (fscanf(fp, "%f %f %f %fa",f+0,f+1,f+2,f+3) != 4) err++;}
-        if(err) break;
+          if (fread(cc, sizeof(char), 4, fp) != 4) err++;
+        } else {
+          if (fscanf(fp, "%f %f %f %fa", f + 0, f + 1, f + 2, f + 3) != 4) err++;
+        }
+        if (err) break;
       }
-    if(err&& nf>=0) cout << " err LOOKUP_TABLE FreeFempp_table at " << nf << " " << err << endl;
-    startdatapoint=0;
+    if (err && nf >= 0) cout << " err LOOKUP_TABLE FreeFempp_table at " << nf << " " << err << endl;
+    startdatapoint = 0;
   }
 
-  if(pfields) {
-    if(verbosity>1)   cout << " try  reading POINT_DATA  " << endl;
-         
-    int nbp=0,nbf=0,err=0;
+  if (pfields) {
+    if (verbosity > 1) cout << " try  reading POINT_DATA  " << endl;
+
+    int nbp = 0, nbf = 0, err = 0;
     if (fscanf(fp, "%s %d", buffer, &nbp) != 2) {
       if (verbosity) cout << "error in reading vtk files pfields" << endl;
       err++;
     }
 
-    if (strcmp(buffer, "POINT_DATA"))  {
-      if (verbosity) cout << "VTK reader can only read POINT_DATA datasets:  not " << buffer<<  endl;
+    if (strcmp(buffer, "POINT_DATA")) {
+      if (verbosity) cout << "VTK reader can only read POINT_DATA datasets:  not " << buffer << endl;
       err++;
     }
-    if ((!err) &&(fscanf(fp, "%s %s %d", buffer, buffer2,&nbf) != 3)) {
+    if ((!err) && (fscanf(fp, "%s %s %d", buffer, buffer2, &nbf) != 3)) {
       if (verbosity) cout << "error in reading vtk files FIELD FieldData" << endl;
       err++;
     }
 
-    if(err) nbf=0;
-      else pfields->resize(nbf);
-      for(int nf=0 ; nf < nbf; nf++) {
+    if (err)
+      nbf = 0;
+    else
+      pfields->resize(nbf);
+    for (int nf = 0; nf < nbf; nf++) {
 
-      int m,nv;
+      int m, nv;
       // read mesh vertices
-      if (fscanf(fp, "%s %d %d %s\n", buffer,&m, &nv, buffer2) != 4) {
+      if (fscanf(fp, "%s %d %d %s\n", buffer, &m, &nv, buffer2) != 4) {
         if (verbosity) cout << "error in reading vtk files " << endl;
         err++;
         break;
       }
-      int n = m*nv;
-      if(verbosity) cout << " reading "<< buffer << " "<< m << " " << nv << " "<< buffer2 << endl;
+      int n = m * nv;
+      if (verbosity) cout << " reading " << buffer << " " << m << " " << nv << " " << buffer2 << endl;
       int datasize;
       if (!strncmp(buffer2, "double", 6))
         datasize = sizeof(double);
       else if (!strncmp(buffer2, "float", 5))
         datasize = sizeof(float);
       else {
-          if (verbosity) cout << "VTK reader only accepts float or double datasets" << endl;
-          err++;
-          break;
+        if (verbosity) cout << "VTK reader only accepts float or double datasets" << endl;
+        err++;
+        break;
       }
       //  read data ..
-      if(err) break;
+      if (err) break;
       (*pfields)[nf].resize(n);
-      double* pv=&(*pfields)[nf][0];
-      for(int i=0; i<n; ++i) {
+      double *pv = &(*pfields)[nf][0];
+      for (int i = 0; i < n; ++i) {
         if (binary) {
           if (datasize == sizeof(float)) {
             float f[1];
@@ -1764,33 +1749,29 @@ Mesh *VTK_Load(const string &filename, bool bigEndian, KN<KN<double> >* pfields)
               err++;
               break;
             }
-            if (!bigEndian)
-              FreeFEM::SwapBytes((char *)f, sizeof(float), 1);
-              *pv++=*f;
-          }
-          else {
+            if (!bigEndian) FreeFEM::SwapBytes((char *)f, sizeof(float), 1);
+            *pv++ = *f;
+          } else {
             if (fread(pv++, sizeof(double), 1, fp) != 1) {
               if (verbosity) cout << "error in reading  vtk fields double at " << nf << " / " << i << endl;
               err++;
               break;
             }
-            if (!bigEndian)
-              FreeFEM::SwapBytes((char *)pv, sizeof(double), 1);
+            if (!bigEndian) FreeFEM::SwapBytes((char *)pv, sizeof(double), 1);
           }
-        }
-        else {
+        } else {
           if (fscanf(fp, "%lf", pv++) != 1) {
-            if (verbosity) cout << "error in reading vtk files ascii fields" << nf << " / " << i <<endl;
+            if (verbosity) cout << "error in reading vtk files ascii fields" << nf << " / " << i << endl;
             err++;
           }
         }
-        if(err) break;
+        if (err) break;
       }
-       if(err) break;
+      if (err) break;
     }
-    if( err ) (*pfields).resize(0);
-  } // end if(pfields)
-    
+    if (err) (*pfields).resize(0);
+  }    // end if(pfields)
+
   fclose(fp);
 
   // 2D Versions
@@ -1816,8 +1797,7 @@ Mesh *VTK_Load(const string &filename, bool bigEndian, KN<KN<double> >* pfields)
       case 1:    // Vertex
 
         if (nerr++ < 10 && verbosity) {
-          cout << "this type of cell (vertex) is not taking account in Freefem++ " << type << " "
-               << endl;
+          cout << "this type of cell (vertex) is not taking account in Freefem++ " << type << " " << endl;
         }
 
         break;
@@ -1851,9 +1831,9 @@ Mesh *VTK_Load(const string &filename, bool bigEndian, KN<KN<double> >* pfields)
 
   Mesh *pTh = new Mesh(nv, nt, nbe, vff, tff, bff);
 
-  R2 Pn,Px;
-  pTh->BoundingBox(Pn,Px);
-  pTh->quadtree=new Fem2D::FQuadTree(pTh,Pn,Px,pTh->nv);
+  R2 Pn, Px;
+  pTh->BoundingBox(Pn, Px);
+  pTh->quadtree = new Fem2D::FQuadTree(pTh, Pn, Px, pTh->nv);
   return pTh;
 }
 
@@ -1879,8 +1859,8 @@ AnyType VTK_LoadMesh_Op::operator( )(Stack stack) const {
   if (nargs[3]) {
     DataLabel = GetAny< string * >((*nargs[3])(stack));
   }
-  KN<KN<double> > * pfields=0;
-  pfields=arg(4, stack,pfields);
+  KN< KN< double > > *pfields = 0;
+  pfields = arg(4, stack, pfields);
   Mesh *Th = VTK_Load(*pffname, swap, pfields);
 
   // A faire fonction pour changer le label
@@ -1921,9 +1901,8 @@ class VTK_WriteMesh_Op : public E_F0mps {
       }
     }
 
-    void writesolutionP0_float_binary(FILE *fp, const Mesh &Th, Stack stack, bool surface,
-                                      bool bigEndian) const {
-      MeshPoint *mp3(MeshPointStack(stack)),mps=*mp3;
+    void writesolutionP0_float_binary(FILE *fp, const Mesh &Th, Stack stack, bool surface, bool bigEndian) const {
+      MeshPoint *mp3(MeshPointStack(stack)), mps = *mp3;
       R2 Cdg_hat = R2(1. / 3., 1. / 3.);
 
       for (int it = 0; it < Th.nt; it++) {
@@ -1962,7 +1941,8 @@ class VTK_WriteMesh_Op : public E_F0mps {
       }
 
       fprintf(fp, "\n");
-      *mp3 = mps;}
+      *mp3 = mps;
+    }
 
     void writesolutionP0_float(FILE *fp, const Mesh &Th, Stack stack, bool surface) const {
       MeshPoint *mp3(MeshPointStack(stack));
@@ -2051,8 +2031,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
       fprintf(fp, "\n");
     }
 
-    void writesolutionP0_float(FILE *fp, const Mesh &Th, Stack stack, bool surface, bool binary,
-                               bool bigEndian, bool XML = false) const {
+    void writesolutionP0_float(FILE *fp, const Mesh &Th, Stack stack, bool surface, bool binary, bool bigEndian, bool XML = false) const {
       if (binary) {
         if (!XML) {
           (*this).writesolutionP0_float_binary(fp, Th, stack, surface, bigEndian);
@@ -2064,8 +2043,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
       }
     }
 
-    void writesolutionP0_double_binary(FILE *fp, const Mesh &Th, Stack stack, bool surface,
-                                       bool bigEndian) const {
+    void writesolutionP0_double_binary(FILE *fp, const Mesh &Th, Stack stack, bool surface, bool bigEndian) const {
       MeshPoint *mp3(MeshPointStack(stack));
       R2 Cdg_hat = R2(1. / 3., 1. / 3.);
 
@@ -2195,8 +2173,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
       fprintf(fp, "\n");
     }
 
-    void writesolutionP0_double(FILE *fp, const Mesh &Th, Stack stack, bool surface, bool binary,
-                                bool bigEndian, bool XML = false) const {
+    void writesolutionP0_double(FILE *fp, const Mesh &Th, Stack stack, bool surface, bool binary, bool bigEndian, bool XML = false) const {
       if (binary) {
         if (!XML) {
           (*this).writesolutionP0_double_binary(fp, Th, stack, surface, bigEndian);
@@ -2208,8 +2185,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
       }
     }
 
-    void writesolutionP1_float(FILE *fp, const Mesh &Th, Stack stack, bool binary, bool bigEndian,
-                               bool XML = false) const {
+    void writesolutionP1_float(FILE *fp, const Mesh &Th, Stack stack, bool binary, bool bigEndian, bool XML = false) const {
       unsigned char ElementChars[256];
       MeshPoint *mp3(MeshPointStack(stack));
 
@@ -2224,8 +2200,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
           mp3->setP(&Th, it, iv);
 
           for (int j = 0; j < (*this).nbfloat; j++) {
-            valsol[i * (*this).nbfloat + j] =
-              valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
+            valsol[i * (*this).nbfloat + j] = valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
           }
 
           takemesh[i] = takemesh[i] + 1;
@@ -2291,8 +2266,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
       fprintf(fp, "\n");
     }
 
-    void writesolutionP1_double(FILE *fp, const Mesh &Th, Stack stack, bool binary, bool bigEndian,
-                                bool XML = false) const {
+    void writesolutionP1_double(FILE *fp, const Mesh &Th, Stack stack, bool binary, bool bigEndian, bool XML = false) const {
       unsigned char ElementChars[256];
       MeshPoint *mp3(MeshPointStack(stack));
 
@@ -2307,8 +2281,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
           mp3->setP(&Th, it, iv);
 
           for (int j = 0; j < (*this).nbfloat; j++) {
-            valsol[i * (*this).nbfloat + j] =
-              valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
+            valsol[i * (*this).nbfloat + j] = valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
           }
 
           takemesh[i] = takemesh[i] + 1;
@@ -2382,9 +2355,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
 #endif
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   VTK_WriteMesh_Op(const basicAC_F0 &args) : l(args.size( ) - 2) {
@@ -2421,7 +2392,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
         l[jj][0] = to< double >(args[i]);
 
         char number[16];
-        snprintf(number,16, "%li", jj + 1);
+        snprintf(number, 16, "%li", jj + 1);
         l[jj].name = scas;
         l[jj].name += number;
         sca++;
@@ -2429,8 +2400,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
         const E_Array *a0 = dynamic_cast< const E_Array * >(args[i].LeftValue( ));
         // cout << "taille" << a0->size() << endl;
         if (a0->size( ) != ddim && a0->size( ) != stsize) {
-          CompileError(
-            "savesol in 2D: vector solution is 2 composant, tensor solution is 3 composant");
+          CompileError("savesol in 2D: vector solution is 2 composant, tensor solution is 3 composant");
         }
 
         if (a0->size( ) == ddim) {
@@ -2443,7 +2413,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
           }
 
           char number[16];
-          snprintf(number,16, "%li", jj + 1);
+          snprintf(number, 16, "%li", jj + 1);
           l[jj].name = vecs;
           l[jj].name += number;
           vec++;
@@ -2457,7 +2427,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
           }
 
           char number[16];
-          snprintf(number,16, "%li", jj + 1);
+          snprintf(number, 16, "%li", jj + 1);
           l[jj].name = tens;
           l[jj].name += number;
           ten++;
@@ -2469,9 +2439,7 @@ class VTK_WriteMesh_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< pmesh >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< pmesh >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new VTK_WriteMesh_Op(args); }
 
@@ -2491,8 +2459,7 @@ basicAC_F0::name_and_type VTK_WriteMesh_Op::name_param[] = {{"dataname", &typeid
 #endif
                                                             {"append", &typeid(bool)}};
 
-void VTK_WRITE_MESH(const string &filename, FILE *fp, const Mesh &Th, bool binary, int datasize,
-                    bool surface, bool bigEndian) {
+void VTK_WRITE_MESH(const string &filename, FILE *fp, const Mesh &Th, bool binary, int datasize, bool surface, bool bigEndian) {
   fprintf(fp, "# vtk DataFile Version 2.0\n");
   fprintf(fp, "%s, Created by Freefem++ \n", filename.c_str( ));
   if (binary) {
@@ -2828,8 +2795,8 @@ void VTK_WRITE_MESH(const string &filename, FILE *fp, const Mesh &Th, bool binar
         tab[3] = 255;
 
         for (int itab = 0; itab < 4; itab++) {
-          char newvalue[sizeof(int)+1];
-          int bid0 = snprintf(newvalue,sizeof(int)+1, "%s", (char *)&tab[itab]);
+          char newvalue[sizeof(int) + 1];
+          int bid0 = snprintf(newvalue, sizeof(int) + 1, "%s", (char *)&tab[itab]);
           fwrite(&newvalue, sizeof(unsigned char), 1, fp);
         }
       } else {
@@ -2846,7 +2813,7 @@ void VTK_WRITE_MESH(const string &filename, FILE *fp, const Mesh &Th, bool binar
 }
 
 AnyType VTK_WriteMesh_Op::operator( )(Stack stack) const {
-   MeshPoint *mps = MeshPointStack(stack), mp = *mps;
+  MeshPoint *mps = MeshPointStack(stack), mp = *mps;
 
   string *pffname = GetAny< string * >((*filename)(stack));
   Mesh *pTh = GetAny< Mesh * >((*eTh)(stack));
@@ -2899,10 +2866,9 @@ AnyType VTK_WriteMesh_Op::operator( )(Stack stack) const {
 #ifdef COMMON_HPDDM_PARALLEL_IO
   int time, size;
   string base_filename;
-  std::string CellDataArrayForPvtu  = "";
+  std::string CellDataArrayForPvtu = "";
   std::string PointDataArrayForPvtu = "";
-  parallelIO(pffname, nargs[7] ? (MPI_Comm *)GetAny< pcommworld >((*nargs[7])(stack)) : 0,
-             nargs[8] && GetAny< bool >((*nargs[8])(stack)), time, size, base_filename);
+  parallelIO(pffname, nargs[7] ? (MPI_Comm *)GetAny< pcommworld >((*nargs[7])(stack)) : 0, nargs[8] && GetAny< bool >((*nargs[8])(stack)), time, size, base_filename);
 #endif
 
   int datasize = floatmesh ? sizeof(float) : sizeof(double);
@@ -3128,7 +3094,7 @@ AnyType VTK_WriteMesh_Op::operator( )(Stack stack) const {
             l[ii].writesolutionP0_float(fp, Th, stack, surface, binary, swap, 1);
           } else if (datasize == sizeof(double)) {
 #ifdef COMMON_HPDDM_PARALLEL_IO
-            CellDataArrayForPvtu = CellDataArrayForPvtu + "      <PDataArray type=\"Float64\" NumberOfComponents=\"" + to_string(l[ii].nbfloat) + "\" Name=\""  + nameofuser[ii] + "\"/>\n";
+            CellDataArrayForPvtu = CellDataArrayForPvtu + "      <PDataArray type=\"Float64\" NumberOfComponents=\"" + to_string(l[ii].nbfloat) + "\" Name=\"" + nameofuser[ii] + "\"/>\n";
 #endif
             VTU_DATA_ARRAY(fp, "Float64", nameofuser[ii], l[ii].nbfloat, binary);
             l[ii].writesolutionP0_double(fp, Th, stack, surface, binary, swap, 1);
@@ -3186,7 +3152,7 @@ AnyType VTK_WriteMesh_Op::operator( )(Stack stack) const {
   }
 
   delete[] pch;
-  *mps=mp;// retore state
+  *mps = mp;    // retore state
   return (Mesh *)NULL;
 }
 
@@ -3208,18 +3174,10 @@ class VTK_LoadMesh3_Op : public E_F0mps {
   static const int n_name_param = 8;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  int arg(int i, Stack stack, int a) const {
-    return nargs[i] ? GetAny< int >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
-   KN<KN<double> >* arg(int i, Stack stack,KN<KN<double> >*p) const {
-        return nargs[i] ? GetAny< KN<KN<double> >* >((*nargs[i])(stack)) : p;
-    }
+  int arg(int i, Stack stack, int a) const { return nargs[i] ? GetAny< int >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
+  KN< KN< double > > *arg(int i, Stack stack, KN< KN< double > > *p) const { return nargs[i] ? GetAny< KN< KN< double > > * >((*nargs[i])(stack)) : p; }
 
  public:
   VTK_LoadMesh3_Op(const basicAC_F0 &args, Expression ffname) : filename(ffname) {
@@ -3233,26 +3191,25 @@ class VTK_LoadMesh3_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type VTK_LoadMesh3_Op::name_param[] = {
-  {"reftet", &typeid(long)},         {"swap", &typeid(bool)},
-  {"refface", &typeid(long)},        {"namelabel", &typeid(string*)},
-  {"cleanmesh", &typeid(bool)},      {"removeduplicate", &typeid(bool)},
-  {"precisvertice", &typeid(double)},
-  {"fields", &typeid( KN<KN<double> >*)}
-    
+basicAC_F0::name_and_type VTK_LoadMesh3_Op::name_param[] = {{"reftet", &typeid(long)},
+                                                            {"swap", &typeid(bool)},
+                                                            {"refface", &typeid(long)},
+                                                            {"namelabel", &typeid(string *)},
+                                                            {"cleanmesh", &typeid(bool)},
+                                                            {"removeduplicate", &typeid(bool)},
+                                                            {"precisvertice", &typeid(double)},
+                                                            {"fields", &typeid(KN< KN< double > > *)}
+
 };
 
 class VTK_LoadMesh3 : public OneOperator {
  public:
   VTK_LoadMesh3( ) : OneOperator(atype< pmesh3 >( ), atype< string * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new VTK_LoadMesh3_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new VTK_LoadMesh3_Op(args, t[0]->CastTo(args[0])); }
 };
 
-Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool removeduplicate,
-                 double precisvertice,KN<KN<double> >* pfields) {
+Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool removeduplicate, double precisvertice, KN< KN< double > > *pfields) {
   // swap = bigEndian or not bigEndian
   // variable freefem++
   int nv, nt = 0, nbe = 0;
@@ -3266,7 +3223,7 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
     ExecError("error in reading vtk file");
   }
 
-  char buffer[256], buffer2[256],buffer3[256];
+  char buffer[256], buffer2[256], buffer3[256];
 
   res = fgets(buffer, sizeof(buffer), fp);    // version line
   res = fgets(buffer, sizeof(buffer), fp);    // title
@@ -3276,7 +3233,7 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
   if (!strcmp(buffer, "BINARY")) {
     binary = true;
   }
-    if(verbosity>9)  cout << " binary = " <<binary << " bigEndian: " << bigEndian  <<endl;
+  if (verbosity > 9) cout << " binary = " << binary << " bigEndian: " << bigEndian << endl;
   if (fscanf(fp, "%s %s", buffer, buffer2) != 2) {
     cout << "error in reading vtk files" << endl;
     ExecError("error in reading vtk file");
@@ -3309,12 +3266,11 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
   }
 
   if (verbosity > 3) {
-    cout << "Reading points" << nv << " buffer2 " << buffer2 << " binary " << binary << " datasize "
-         << datasize << " " << sizeof(float) << endl;
+    cout << "Reading points" << nv << " buffer2 " << buffer2 << " binary " << binary << " datasize " << datasize << " " << sizeof(float) << endl;
   }
 
   Vertex3 *vff = new Vertex3[nv];
-  
+
   for (int i = 0; i < nv; i++) {
     if (verbosity > 19) {
       cout << " i=" << i << endl;
@@ -3325,7 +3281,7 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
       if (datasize == sizeof(float)) {
         float f[3];
         if (fread(f, sizeof(float), 3, fp) != 3) {
-            cout << "error in reading vtk files item: " << i << endl;
+          cout << "error in reading vtk files item: " << i << endl;
           ExecError("error in reading vtk file");
         }
 
@@ -3338,17 +3294,17 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
         }
       } else {
         if (fread(xyz, sizeof(double), 3, fp) != 3) {
-          cout << "error in reading vtk files item " <<i<<  endl;
+          cout << "error in reading vtk files item " << i << endl;
           ExecError("error in reading vtk file");
         }
         //     cout <<  i << " : " << xyz[0] << " " <<  xyz[1] << " " <<  xyz[2] << endl;
         if (!bigEndian) {
           FreeFEM::SwapBytes((char *)xyz, sizeof(double), 3);
-        //     cout <<  i << " : " << xyz[0] << " " <<  xyz[1] << " " <<  xyz[2] << endl;
+          //     cout <<  i << " : " << xyz[0] << " " <<  xyz[1] << " " <<  xyz[2] << endl;
         }
       }
     } else {
-      if (verbosity > 10) cout <<"  iovtk: datasize " << datasize << " == " << sizeof(float) << endl;
+      if (verbosity > 10) cout << "  iovtk: datasize " << datasize << " == " << sizeof(float) << endl;
       if (datasize == sizeof(float)) {
         if (fscanf(fp, "%lf %lf %lf", &xyz[0], &xyz[1], &xyz[2]) != 3) {
           cout << "error in reading vtk files (float)" << endl;
@@ -3367,19 +3323,19 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
     vff[i].z = xyz[2];
     vff[i].lab = 1;
     if (verbosity > 9) {
-        cout <<  i << " : " << xyz[0] << " " <<  xyz[1] << " " <<  xyz[2] << endl;
+      cout << i << " : " << xyz[0] << " " << xyz[1] << " " << xyz[2] << endl;
     }
   }
 
   // read mesh elements
-  int numElements, numElements2, totalNumInt,kk,fpos=ftell(fp);
-  if ((kk=fscanf(fp, "%s %d %d\n", buffer, &numElements, &totalNumInt)) != 3) {
-    cout << "error in " << fpos<< " " <<  buffer << " reading vtk files" << numElements << " " << totalNumInt << " " << kk<< endl;
+  int numElements, numElements2, totalNumInt, kk, fpos = ftell(fp);
+  if ((kk = fscanf(fp, "%s %d %d\n", buffer, &numElements, &totalNumInt)) != 3) {
+    cout << "error in " << fpos << " " << buffer << " reading vtk files" << numElements << " " << totalNumInt << " " << kk << endl;
     ExecError("error in reading vtk file");
   }
 
   if (verbosity > 3) {
-      printf("reading %d parameter %s %d %d\n",fpos, buffer, numElements, totalNumInt);
+    printf("reading %d parameter %s %d %d\n", fpos, buffer, numElements, totalNumInt);
   }
 
   if (strncmp(buffer, "CELLS", 5) || !numElements) {
@@ -3430,7 +3386,7 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
         ExecError("error in reading vtk file");
       }
 
-     // cout << "numVerts" << numVerts << endl;
+      // cout << "numVerts" << numVerts << endl;
 
       for (int j = 0; j < numVerts; j++) {
         if (fscanf(fp, "%d", &n[j]) != 1) {
@@ -3498,13 +3454,12 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
     switch (type) {
       case 1:    // Vertex
         if (nerr++ < 3 && verbosity) {
-         if (verbosity) cout << "this type of cell (vertex) is not taking account in Freefem++ " << endl;
+          if (verbosity) cout << "this type of cell (vertex) is not taking account in Freefem++ " << endl;
         }
 
         break;
-      case 3:    // Edge/line
-       if (verbosity) cout << "this type of cell is not taking account in Freefem++ for a two dimensional mesh"
-             << endl;    // 3D
+      case 3:                                                                                                                // Edge/line
+        if (verbosity) cout << "this type of cell is not taking account in Freefem++ for a two dimensional mesh" << endl;    // 3D
         break;
       case 5:     // Triangle
         nbe++;    // 3D
@@ -3519,168 +3474,162 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
     }
   }
 
-    int nbp=0,nbf=0, err=0;
-    if (fscanf(fp, "%s %d", buffer, &nbp) != 2)
-        {   cout << "error in reading vtk files pfields" << endl;
-            err++;}
-    int startdatapoint=0;
-    if(err==0)
-    {
-        int nf=-1;
-        /*
-         CELL_DATA 209726
-         Scalars  Label int 1
-         LOOKUP_TABLE FreeFempp_table
-         ....
-         LOOKUP_TABLE FreeFempp_table 7
-         4*7 value
-         */
-        
-        if (strcmp(buffer, "CELL_DATA"))  { //  read region number if exist
-            if (strcmp(buffer, "POINT_DATA"))  {
-                if (verbosity)cout << "VTK reader can only read CELL_DATA or POINT_DATA datasets:  not " << buffer<< " " << nbp<<  endl;
-                err=1;
-            }
-            else startdatapoint=1;
-        }
-        else {
-            if ((!err) &&(fscanf(fp, "%s %s %s %d\n", buffer, buffer2,buffer3,&nbf) != 4)) {
-                if (verbosity)cout << "error in reading vtk files FIELD FieldData" << endl;
-                err++;
-            }}
-        if(startdatapoint==0)
-        {
-        if( strcmp(buffer3, "int") !=0)// not integer
-            err++;
-        if ((!err) &&(fscanf(fp, "%s %s\n", buffer, buffer2) != 2))
-            err++;
-        // read nbf
-        if (verbosity)cout << " err= " << err << " read nbp "<< nbp << endl;
-        if(err==0)
-            for( nf=0 ; nf < nbp; nf++)
-            {
-                int ii[1];
-                if (binary)
-                { if (fread(ii, sizeof(int), 1, fp) != 1) err++;}
-                else
-                {      if (fscanf(fp, "%d", ii) != 1) err++;}
-                if(err) break;
-            }
-        if(err) cout << " err reading CELL_DATA  at " << nf << endl;
-        
-        if ((!err) &&(fscanf(fp, "%s %s %d\n", buffer, buffer2,&nbf) != 3 ) ) err++;
-        nf =-1;
-        if(err==0)
-            for( nf=0 ; nf < nbf; nf++)
-            {
-                float f[4];
-                char cc[4];
-                if (binary)
-                { if (fread(cc, sizeof(char), 4, fp) != 4) err++;}
-                else
-                {      if (fscanf(fp, "%f %f %f %fa",f+0,f+1,f+2,f+3) != 4) err++;}
-                if(err) break;
-            }
-        if(err&& nf>=0 && verbosity) cout << " err LOOKUP_TABLE FreeFempp_table at " << nf << " " << err << endl;
-        
-        startdatapoint=0;
-        }
-        }
-           
-           
+  int nbp = 0, nbf = 0, err = 0;
+  if (fscanf(fp, "%s %d", buffer, &nbp) != 2) {
+    cout << "error in reading vtk files pfields" << endl;
+    err++;
+  }
+  int startdatapoint = 0;
+  if (err == 0) {
+    int nf = -1;
+    /*
+     CELL_DATA 209726
+     Scalars  Label int 1
+     LOOKUP_TABLE FreeFempp_table
+     ....
+     LOOKUP_TABLE FreeFempp_table 7
+     4*7 value
+     */
 
-  if(pfields && err==0) {
-    if(verbosity>1)   cout << " try  reading POINT_DATA  " << startdatapoint << endl;
+    if (strcmp(buffer, "CELL_DATA")) {    //  read region number if exist
+      if (strcmp(buffer, "POINT_DATA")) {
+        if (verbosity) cout << "VTK reader can only read CELL_DATA or POINT_DATA datasets:  not " << buffer << " " << nbp << endl;
+        err = 1;
+      } else
+        startdatapoint = 1;
+    } else {
+      if ((!err) && (fscanf(fp, "%s %s %s %d\n", buffer, buffer2, buffer3, &nbf) != 4)) {
+        if (verbosity) cout << "error in reading vtk files FIELD FieldData" << endl;
+        err++;
+      }
+    }
+    if (startdatapoint == 0) {
+      if (strcmp(buffer3, "int") != 0)    // not integer
+        err++;
+      if ((!err) && (fscanf(fp, "%s %s\n", buffer, buffer2) != 2)) err++;
+      // read nbf
+      if (verbosity) cout << " err= " << err << " read nbp " << nbp << endl;
+      if (err == 0)
+        for (nf = 0; nf < nbp; nf++) {
+          int ii[1];
+          if (binary) {
+            if (fread(ii, sizeof(int), 1, fp) != 1) err++;
+          } else {
+            if (fscanf(fp, "%d", ii) != 1) err++;
+          }
+          if (err) break;
+        }
+      if (err) cout << " err reading CELL_DATA  at " << nf << endl;
+
+      if ((!err) && (fscanf(fp, "%s %s %d\n", buffer, buffer2, &nbf) != 3)) err++;
+      nf = -1;
+      if (err == 0)
+        for (nf = 0; nf < nbf; nf++) {
+          float f[4];
+          char cc[4];
+          if (binary) {
+            if (fread(cc, sizeof(char), 4, fp) != 4) err++;
+          } else {
+            if (fscanf(fp, "%f %f %f %fa", f + 0, f + 1, f + 2, f + 3) != 4) err++;
+          }
+          if (err) break;
+        }
+      if (err && nf >= 0 && verbosity) cout << " err LOOKUP_TABLE FreeFempp_table at " << nf << " " << err << endl;
+
+      startdatapoint = 0;
+    }
+  }
+
+  if (pfields && err == 0) {
+    if (verbosity > 1) cout << " try  reading POINT_DATA  " << startdatapoint << endl;
     /*
     POINT_DATA 32436
     FIELD FieldData 2
     Velocity 3 32436 float
-      
+
     */
-    nbp =0;//  no POINT_DATA
-    nbf=0;
-    if (startdatapoint==0)
-    {
+    nbp = 0;    //  no POINT_DATA
+    nbf = 0;
+    if (startdatapoint == 0) {
       if (fscanf(fp, "%s", buffer) != 1) {
         cout << "error in reading vtk files pfields" << endl;
         err++;
+      } else {
+        if (verbosity) cout << " buff: " << buffer << nbp << endl;
       }
-        else {if (verbosity) cout << " buff: "<< buffer << nbp << endl;}
     }
-      if (strcmp(buffer, "POINT_DATA")==0) {
-        if(startdatapoint==0)
-         if (fscanf(fp, "%d", &nbp) != 1) err++;
-        if (fscanf(fp, "%s", buffer) != 1) err++;
-      }
-      if(err == 0 && strcmp(buffer, "FIELD")!=0) {
-        cout << "VTK reader can only read FIELD/POINT_DATA datasets:  not " << buffer<<  endl;
+    if (strcmp(buffer, "POINT_DATA") == 0) {
+      if (startdatapoint == 0)
+        if (fscanf(fp, "%d", &nbp) != 1) err++;
+      if (fscanf(fp, "%s", buffer) != 1) err++;
+    }
+    if (err == 0 && strcmp(buffer, "FIELD") != 0) {
+      cout << "VTK reader can only read FIELD/POINT_DATA datasets:  not " << buffer << endl;
+      err++;
+    }
+
+    if ((!err) && (fscanf(fp, "%s %d", buffer2, &nbf) != 2)) {
+      cout << "error in reading vtk files FIELD FieldData" << endl;
+      err++;
+    }
+
+    if (err)
+      nbf = 0;
+    else
+      pfields->resize(nbf);
+    for (int nf = 0; nf < nbf; nf++) {
+
+      int m, nv;
+      // read mesh vertices
+      if (fscanf(fp, "%s %d %d %s\n", buffer, &m, &nv, buffer2) != 4) {
+        cout << "error in reading vtk files " << endl;
         err++;
+        break;
       }
-        
-      if ((!err) &&(fscanf(fp, "%s %d", buffer2,&nbf) != 2)) {
-        cout << "error in reading vtk files FIELD FieldData" << endl;
+      int n = m * nv;
+      if (verbosity) cout << " reading " << buffer << " " << m << " " << nv << " " << buffer2 << endl;
+      int datasize;
+      if (!strncmp(buffer2, "double", 6))
+        datasize = sizeof(double);
+      else if (!strncmp(buffer2, "float", 5))
+        datasize = sizeof(float);
+      else {
+        if (verbosity) cout << "VTK reader only accepts float or double datasets" << endl;
         err++;
+        break;
       }
-        
-      if( err) nbf=0;
-      else pfields->resize(nbf);
-      for(int nf=0 ; nf < nbf; nf++) {
-                
-        int m,nv;
-        // read mesh vertices
-        if (fscanf(fp, "%s %d %d %s\n", buffer,&m, &nv, buffer2) != 4) {
-          cout << "error in reading vtk files " << endl;
-          err++;
-          break;
-        }
-        int n = m*nv;
-        if(verbosity) cout << " reading "<< buffer << " "<< m << " " << nv << " "<< buffer2 << endl;
-        int datasize;
-        if (!strncmp(buffer2, "double", 6))
-          datasize = sizeof(double);
-        else if (!strncmp(buffer2, "float", 5))
-           datasize = sizeof(float);
-        else {
-         if (verbosity) cout << "VTK reader only accepts float or double datasets" << endl;
-          err++;
-          break;
-        }
-        //  read data ..
-        if(err) break;
-        (*pfields)[nf].resize(n);
-        double* pv=&(*pfields)[nf][0];
-        for(int i=0; i<n; ++i) {
-          if (binary) {
-            double f[1];
-            if (datasize == sizeof(float)) {
-              if (fread(f, sizeof(float), 1, fp) != 1) {
-                if (verbosity)cout << "error in reading  vtk fields float at " << nf << " / " << i << endl;
-                err++;
-                break;
-              }
-            }
-            else {
-              if (fread(f, sizeof(double), 1, fp) != 1) {
-                if (verbosity)cout << "error in reading  vtk fields double at " << nf << " / " << i << endl;
-                err++;
-                break;
-              }
-            }
-            if (!bigEndian)
-              FreeFEM::SwapBytes((char *)f, sizeof(float), 1);
-            *pv++=*f;
-          }
-          else
-            if (fscanf(fp, "%lf", pv++) != 1) {
-              if (verbosity)cout << "error in reading vtk files ascii fields" << nf << " / " << i <<endl;
+      //  read data ..
+      if (err) break;
+      (*pfields)[nf].resize(n);
+      double *pv = &(*pfields)[nf][0];
+      for (int i = 0; i < n; ++i) {
+        if (binary) {
+          double f[1];
+          if (datasize == sizeof(float)) {
+            if (fread(f, sizeof(float), 1, fp) != 1) {
+              if (verbosity) cout << "error in reading  vtk fields float at " << nf << " / " << i << endl;
               err++;
+              break;
             }
-          if(err) break;
+          } else {
+            if (fread(f, sizeof(double), 1, fp) != 1) {
+              if (verbosity) cout << "error in reading  vtk fields double at " << nf << " / " << i << endl;
+              err++;
+              break;
+            }
+          }
+          if (!bigEndian) FreeFEM::SwapBytes((char *)f, sizeof(float), 1);
+          *pv++ = *f;
+        } else if (fscanf(fp, "%lf", pv++) != 1) {
+          if (verbosity) cout << "error in reading vtk files ascii fields" << nf << " / " << i << endl;
+          err++;
         }
-        if(err) break;
+        if (err) break;
       }
-    if( err ) (*pfields).resize(0);
-  } // end if(pfields)
+      if (err) break;
+    }
+    if (err) (*pfields).resize(0);
+  }    // end if(pfields)
   fclose(fp);
 
   // 3D versions
@@ -3695,7 +3644,7 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
   Tet *ttff = tff;
   Triangle3 *bff = new Triangle3[nbe];
   Triangle3 *bbff = bff;
-  int   badorient=0;
+  int badorient = 0;
   for (unsigned int i = 0; i < numElements; i++) {
     int type = TypeCells[i];
     int ivb[3], ivt[4];
@@ -3711,7 +3660,7 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
       case 3:    // Edge/line
         break;
       case 5:    // Triangle
-        if(verbosity>9) cout << i << " " << firstCell[i + 1] << " " << firstCell[i] << endl;
+        if (verbosity > 9) cout << i << " " << firstCell[i + 1] << " " << firstCell[i] << endl;
         assert((firstCell[i + 1] - firstCell[i]) == 3);
 
         for (int j = firstCell[i]; j < firstCell[i + 1]; j++) {
@@ -3728,33 +3677,32 @@ Mesh3 *VTK_Load3(const string &filename, bool bigEndian, bool cleanmesh, bool re
         }
 
         (ttff)->set(vff, ivt, label);
-            if(ttff->mesure() < 0) {
-                badorient ++;
-               
-                if( verbosity && badorient <11 )
-                    cout << "   ** " <<  badorient << "  bad Tet "<< (ttff-tff) << " : "
-                    << ivt[0]<< " " <<ivt[1] << " " <<ivt[2]<<" " << ivt[3] << " Vol="<<ttff->mesure()<< endl;
-             (ttff)->set(vff, ivt, label);
-            }
+        if (ttff->mesure( ) < 0) {
+          badorient++;
+
+          if (verbosity && badorient < 11)
+            cout << "   ** " << badorient << "  bad Tet " << (ttff - tff) << " : " << ivt[0] << " " << ivt[1] << " " << ivt[2] << " " << ivt[3] << " Vol=" << ttff->mesure( ) << endl;
+          (ttff)->set(vff, ivt, label);
+        }
         ++ttff;
         break;
       default:
         break;
     }
   }
-    if( badorient ) {
-        cout << "  iovtk:loadmesh3:  Fatal error some  Tet with bad oriantation (vol <0) :   nb = " <<badorient << endl;
-        ffassert(0);
-    }
+  if (badorient) {
+    cout << "  iovtk:loadmesh3:  Fatal error some  Tet with bad oriantation (vol <0) :   nb = " << badorient << endl;
+    ffassert(0);
+  }
   delete[] IntCells;
   delete[] firstCell;
   delete[] TypeCells;
-/*
- Mesh3::Mesh3(int nnv, int nnt, int nnbe, Vertex3 *vv, Tet *tt, Triangle3 *bb, bool cleanmesh, bool removeduplicate, bool rebuildboundary, int orientation, double precis_mesh)
- 
- */
-    
-  Mesh3 *pTh = new Mesh3(nv, nt, nbe, vff, tff, bff, cleanmesh || (nbe==0), removeduplicate, (nbe==0) , 0, precisvertice);
+  /*
+   Mesh3::Mesh3(int nnv, int nnt, int nnbe, Vertex3 *vv, Tet *tt, Triangle3 *bb, bool cleanmesh, bool removeduplicate, bool rebuildboundary, int orientation, double precis_mesh)
+
+   */
+
+  Mesh3 *pTh = new Mesh3(nv, nt, nbe, vff, tff, bff, cleanmesh || (nbe == 0), removeduplicate, (nbe == 0), 0, precisvertice);
   return pTh;
 }
 
@@ -3773,9 +3721,9 @@ AnyType VTK_LoadMesh3_Op::operator( )(Stack stack) const {
   bool cleanmesh(arg(4, stack, false));
   bool removeduplicate(arg(5, stack, false));
   double precisvertice(arg(6, stack, 1e-6));
-    KN<KN<double> > * pfields=0;
-    pfields=arg(7, stack,pfields);
-  Mesh3 *Th = VTK_Load3(*pffname, swap, cleanmesh, removeduplicate, precisvertice,pfields);
+  KN< KN< double > > *pfields = 0;
+  pfields = arg(7, stack, pfields);
+  Mesh3 *Th = VTK_Load3(*pffname, swap, cleanmesh, removeduplicate, precisvertice, pfields);
 
   // A faire fonction pour changer le label
 
@@ -3871,8 +3819,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
       fprintf(fp, "\n");
     }
 
-    void writesolutionP0_float_binary(FILE *fp, const Mesh3 &Th, Stack stack, bool surface,
-                                      bool bigEndian) const {
+    void writesolutionP0_float_binary(FILE *fp, const Mesh3 &Th, Stack stack, bool surface, bool bigEndian) const {
       MeshPoint *mp3(MeshPointStack(stack));
       R3 Cdg_hat = R3(1. / 4., 1. / 4., 1 / 4.);
 
@@ -3971,8 +3918,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
       fprintf(fp, "\n");
     }
 
-    void writesolutionP0_float(FILE *fp, const Mesh3 &Th, Stack stack, bool surface, bool binary,
-                               bool bigEndian, bool XML = false) const {
+    void writesolutionP0_float(FILE *fp, const Mesh3 &Th, Stack stack, bool surface, bool binary, bool bigEndian, bool XML = false) const {
       if (binary) {
         if (!XML) {
           (*this).writesolutionP0_float_binary(fp, Th, stack, surface, bigEndian);
@@ -3984,8 +3930,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
       }
     }
 
-    void writesolutionP0_double_binary(FILE *fp, const Mesh3 &Th, Stack stack, bool surface,
-                                       bool bigEndian) const {
+    void writesolutionP0_double_binary(FILE *fp, const Mesh3 &Th, Stack stack, bool surface, bool bigEndian) const {
       MeshPoint *mp3(MeshPointStack(stack));
       R3 Cdg_hat = R3(1. / 4., 1. / 4., 1. / 4.);
 
@@ -4136,8 +4081,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
       // fprintf(fp,"\n");
     }
 
-    void writesolutionP0_double(FILE *fp, const Mesh3 &Th, Stack stack, bool surface, bool binary,
-                                bool bigEndian, bool XML = false) const {
+    void writesolutionP0_double(FILE *fp, const Mesh3 &Th, Stack stack, bool surface, bool binary, bool bigEndian, bool XML = false) const {
       if (binary) {
         if (!XML) {
           (*this).writesolutionP0_double_binary(fp, Th, stack, surface, bigEndian);
@@ -4149,8 +4093,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
       }
     }
 
-    void writesolutionP1_float(FILE *fp, const Mesh3 &Th, Stack stack, bool binary, bool bigEndian,
-                               bool XML = false) const {
+    void writesolutionP1_float(FILE *fp, const Mesh3 &Th, Stack stack, bool binary, bool bigEndian, bool XML = false) const {
       unsigned char ElementChars[256];
       MeshPoint *mp3(MeshPointStack(stack));
 
@@ -4165,8 +4108,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
           mp3->setP(&Th, it, iv);
 
           for (int j = 0; j < (*this).nbfloat; j++) {
-            valsol[i * (*this).nbfloat + j] =
-              valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
+            valsol[i * (*this).nbfloat + j] = valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
           }
 
           takemesh[i] = takemesh[i] + 1;
@@ -4235,8 +4177,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
       fprintf(fp, "\n");
     }
 
-    void writesolutionP1_double(FILE *fp, const Mesh3 &Th, Stack stack, bool binary, bool bigEndian,
-                                bool XML = false) const {
+    void writesolutionP1_double(FILE *fp, const Mesh3 &Th, Stack stack, bool binary, bool bigEndian, bool XML = false) const {
       unsigned char ElementChars[256];
       MeshPoint *mp3(MeshPointStack(stack));
 
@@ -4251,8 +4192,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
           mp3->setP(&Th, it, iv);
 
           for (int j = 0; j < (*this).nbfloat; j++) {
-            valsol[i * (*this).nbfloat + j] =
-              valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
+            valsol[i * (*this).nbfloat + j] = valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
           }
 
           takemesh[i] = takemesh[i] + 1;
@@ -4326,9 +4266,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
 #endif
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   VTK_WriteMesh3_Op(const basicAC_F0 &args) : l(args.size( ) - 2) {
@@ -4365,7 +4303,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
         l[jj][0] = to< double >(args[i]);
 
         char number[16];
-        snprintf(number,16, "%li", jj + 1);
+        snprintf(number, 16, "%li", jj + 1);
         l[jj].name = scas;
         l[jj].name += number;
         sca++;
@@ -4373,8 +4311,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
         const E_Array *a0 = dynamic_cast< const E_Array * >(args[i].LeftValue( ));
         // cout << "taille" << a0->size() << endl;
         if (a0->size( ) != ddim && a0->size( ) != stsize) {
-          CompileError(
-            "savesol in 3D: vector solution is 3 components, tensor solution is 6 components");
+          CompileError("savesol in 3D: vector solution is 3 components, tensor solution is 6 components");
         }
 
         if (a0->size( ) == ddim) {
@@ -4387,7 +4324,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
           }
 
           char number[16];
-          snprintf(number,16, "%li", jj + 1);
+          snprintf(number, 16, "%li", jj + 1);
           l[jj].name = vecs;
           l[jj].name += number;
           vec++;
@@ -4401,7 +4338,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
           }
 
           char number[16];
-          snprintf(number,16, "%li", jj + 1);
+          snprintf(number, 16, "%li", jj + 1);
           l[jj].name = tens;
           l[jj].name += number;
           ten++;
@@ -4413,9 +4350,7 @@ class VTK_WriteMesh3_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< pmesh3 >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< pmesh3 >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new VTK_WriteMesh3_Op(args); }
 
@@ -4435,8 +4370,7 @@ basicAC_F0::name_and_type VTK_WriteMesh3_Op::name_param[] = {{"dataname", &typei
 #endif
                                                              {"append", &typeid(bool)}};
 
-void VTK_WRITE_MESH3(const string &filename, FILE *fp, const Mesh3 &Th, bool binary, int datasize,
-                     bool surface, bool bigEndian) {
+void VTK_WRITE_MESH3(const string &filename, FILE *fp, const Mesh3 &Th, bool binary, int datasize, bool surface, bool bigEndian) {
   fprintf(fp, "# vtk DataFile Version 2.0\n");
   fprintf(fp, "%s, Created by Freefem++ \n", filename.c_str( ));
   if (binary) {
@@ -4451,12 +4385,10 @@ void VTK_WRITE_MESH3(const string &filename, FILE *fp, const Mesh3 &Th, bool bin
   // write mesh vertices
   if (datasize == sizeof(float)) {
     fprintf(fp, "POINTS %d float\n", Th.nv);
-  }
-  else if (datasize == sizeof(double)) {
+  } else if (datasize == sizeof(double)) {
     fprintf(fp, "POINTS %d double\n", Th.nv);
-  }
-  else
-      ffassert(0); 
+  } else
+    ffassert(0);
   if (datasize == sizeof(float)) {
     for (unsigned int i = 0; i < Th.nv; i++) {
       const Vertex3 &P = Th.vertices[i];
@@ -4481,7 +4413,7 @@ void VTK_WRITE_MESH3(const string &filename, FILE *fp, const Mesh3 &Th, bool bin
       f[0] = P.x;
       f[1] = P.y;
       f[2] = P.z;    // 3D case
-       if (binary) {
+      if (binary) {
         if (!bigEndian) {
           FreeFEM::SwapBytes((char *)&f, sizeof(double), 3);
         }
@@ -4494,7 +4426,7 @@ void VTK_WRITE_MESH3(const string &filename, FILE *fp, const Mesh3 &Th, bool bin
 
   fprintf(fp, "\n");
   if (verbosity > 1) {
-    printf("writing vertices is finish %ld \n",ftell(fp));
+    printf("writing vertices is finish %ld \n", ftell(fp));
   }
 
   if (verbosity > 1) {
@@ -4770,8 +4702,8 @@ void VTK_WRITE_MESH3(const string &filename, FILE *fp, const Mesh3 &Th, bool bin
         tab[3] = 255;
 
         for (int itab = 0; itab < 4; itab++) {
-          char newvalue[sizeof(int)+1];
-          int bid0 = snprintf(newvalue,sizeof(int)+1, "%s", (char *)&tab[itab]);
+          char newvalue[sizeof(int) + 1];
+          int bid0 = snprintf(newvalue, sizeof(int) + 1, "%s", (char *)&tab[itab]);
           fwrite(&newvalue, sizeof(unsigned char), 1, fp);
         }
       } else {
@@ -4791,7 +4723,7 @@ void VTK_WRITE_MESH3(const string &filename, FILE *fp, const Mesh3 &Th, bool bin
 AnyType VTK_WriteMesh3_Op::operator( )(Stack stack) const {
   string *pffname = GetAny< string * >((*filename)(stack));
   Mesh3 *pTh = GetAny< Mesh3 * >((*eTh)(stack));
-  MeshPoint *mp3(MeshPointStack(stack)),mps=*mp3;
+  MeshPoint *mp3(MeshPointStack(stack)), mps = *mp3;
 
   ffassert(pTh);
   Mesh3 &Th = *pTh;
@@ -4842,10 +4774,9 @@ AnyType VTK_WriteMesh3_Op::operator( )(Stack stack) const {
 #ifdef COMMON_HPDDM_PARALLEL_IO
   int time, size;
   std::string base_filename;
-  std::string CellDataArrayForPvtu  = "";
+  std::string CellDataArrayForPvtu = "";
   std::string PointDataArrayForPvtu = "";
-  parallelIO(pffname, nargs[7] ? (MPI_Comm *)GetAny< pcommworld >((*nargs[7])(stack)) : 0,
-             nargs[8] && GetAny< bool >((*nargs[8])(stack)), time, size, base_filename);
+  parallelIO(pffname, nargs[7] ? (MPI_Comm *)GetAny< pcommworld >((*nargs[7])(stack)) : 0, nargs[8] && GetAny< bool >((*nargs[8])(stack)), time, size, base_filename);
 #endif
 
   int datasize = floatmesh ? sizeof(float) : sizeof(double);
@@ -4886,8 +4817,7 @@ AnyType VTK_WriteMesh3_Op::operator( )(Stack stack) const {
 
       if (iii < nbofsol) {
         if (verbosity) {
-          cout << "   iovtk writeMesh3: The number of data name is too small, we give default name "
-               << endl;
+          cout << "   iovtk writeMesh3: The number of data name is too small, we give default name " << endl;
         }
       }
     }
@@ -5085,7 +5015,7 @@ AnyType VTK_WriteMesh3_Op::operator( )(Stack stack) const {
   }
 
   delete[] pch;
-  *mp3=mps;
+  *mp3 = mps;
   return (Mesh3 *)NULL;
 }
 
@@ -5137,8 +5067,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
         return 0;
     }
 
-    void writesolutionP0_float_binary(FILE *fp, const MMesh &Th, Stack stack, bool surface,
-                                      bool bigEndian) const {
+    void writesolutionP0_float_binary(FILE *fp, const MMesh &Th, Stack stack, bool surface, bool bigEndian) const {
       MeshPoint *mp3(MeshPointStack(stack));
       typedef typename MMesh::Element T;
       typedef typename MMesh::Element::RdHat TRdHat;
@@ -5296,8 +5225,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
       fprintf(fp, "\n");
     }
 
-    void writesolutionP0_float(FILE *fp, const MMesh &Th, Stack stack, bool surface, bool binary,
-                               bool bigEndian, bool XML = false) const {
+    void writesolutionP0_float(FILE *fp, const MMesh &Th, Stack stack, bool surface, bool binary, bool bigEndian, bool XML = false) const {
       if (binary) {
         if (!XML) {
           (*this).writesolutionP0_float_binary(fp, Th, stack, surface, bigEndian);
@@ -5309,8 +5237,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
       }
     }
 
-    void writesolutionP0_double_binary(FILE *fp, const MMesh &Th, Stack stack, bool surface,
-                                       bool bigEndian) const {
+    void writesolutionP0_double_binary(FILE *fp, const MMesh &Th, Stack stack, bool surface, bool bigEndian) const {
       MeshPoint *mp3(MeshPointStack(stack));
       typedef typename MMesh::Element T;
       typedef typename MMesh::Element::RdHat TRdHat;
@@ -5468,8 +5395,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
       fprintf(fp, "\n");
     }
 
-    void writesolutionP0_double(FILE *fp, const MMesh &Th, Stack stack, bool surface, bool binary,
-                                bool bigEndian, bool XML = false) const {
+    void writesolutionP0_double(FILE *fp, const MMesh &Th, Stack stack, bool surface, bool binary, bool bigEndian, bool XML = false) const {
       if (binary)
         if (!XML)
           (*this).writesolutionP0_double_binary(fp, Th, stack, surface, bigEndian);
@@ -5480,8 +5406,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
         (*this).writesolutionP0_double(fp, Th, stack, surface);
     }
 
-    void writesolutionP1_float(FILE *fp, const MMesh &Th, Stack stack, bool binary, bool bigEndian,
-                               bool XML = false) const {
+    void writesolutionP1_float(FILE *fp, const MMesh &Th, Stack stack, bool binary, bool bigEndian, bool XML = false) const {
       unsigned char ElementChars[256];
       MeshPoint *mp3(MeshPointStack(stack));
 
@@ -5495,9 +5420,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
           int i = Th(it, iv);
           mp3->setP(&Th, it, iv);
 
-          for (int j = 0; j < (*this).nbfloat; j++)
-            valsol[i * (*this).nbfloat + j] =
-              valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
+          for (int j = 0; j < (*this).nbfloat; j++) valsol[i * (*this).nbfloat + j] = valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
           takemesh[i] = takemesh[i] + 1;
         }
 
@@ -5557,8 +5480,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
       fprintf(fp, "\n");
     }
 
-    void writesolutionP1_double(FILE *fp, const MMesh &Th, Stack stack, bool binary, bool bigEndian,
-                                bool XML = false) const {
+    void writesolutionP1_double(FILE *fp, const MMesh &Th, Stack stack, bool binary, bool bigEndian, bool XML = false) const {
       unsigned char ElementChars[256];
       MeshPoint *mp3(MeshPointStack(stack));
 
@@ -5572,9 +5494,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
           int i = Th(it, iv);
           mp3->setP(&Th, it, iv);
 
-          for (int j = 0; j < (*this).nbfloat; j++)
-            valsol[i * (*this).nbfloat + j] =
-              valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
+          for (int j = 0; j < (*this).nbfloat; j++) valsol[i * (*this).nbfloat + j] = valsol[i * (*this).nbfloat + j] + (*this).eval(j, stack);
           takemesh[i] = takemesh[i] + 1;
         }
 
@@ -5635,27 +5555,18 @@ class VTK_WriteMeshT_Op : public E_F0mps {
 
   vector< Expression2 > l;
 #ifndef COMMON_HPDDM_PARALLEL_IO
-  static const int n_name_param = std::is_same<MMesh, MeshS>::value ? 8 : 7;
+  static const int n_name_param = std::is_same< MMesh, MeshS >::value ? 8 : 7;
 #else
-  static const int n_name_param = std::is_same<MMesh, MeshS>::value ? 9 : 8;;
+  static const int n_name_param = std::is_same< MMesh, MeshS >::value ? 9 : 8;
+  ;
 #endif
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
-  int arg(int i, Stack stack, int a) const {
-    return nargs[i] ? GetAny< int >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
-  string* arg(int i, Stack stack, string* a) const {
-    return nargs[i] ? GetAny< string* >((*nargs[i])(stack)) : a;
-  }
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
+  int arg(int i, Stack stack, int a) const { return nargs[i] ? GetAny< int >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
  public:
   VTK_WriteMeshT_Op(const basicAC_F0 &args) : l(args.size( ) - 2) {
@@ -5689,7 +5600,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
         l[jj][0] = to< double >(args[i]);
 
         char number[16];
-        snprintf(number,16, "%li", jj + 1);
+        snprintf(number, 16, "%li", jj + 1);
         l[jj].name = scas;
         l[jj].name += number;
         sca++;
@@ -5697,8 +5608,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
         const E_Array *a0 = dynamic_cast< const E_Array * >(args[i].LeftValue( ));
         // cout << "taille" << a0->size() << endl;
         if (a0->size( ) != ddim && a0->size( ) != stsize) {
-          CompileError(
-            "savesol in 3D: vector solution is 3 components, tensor solution is 3 components");
+          CompileError("savesol in 3D: vector solution is 3 components, tensor solution is 3 components");
         }
 
         if (a0->size( ) == ddim) {
@@ -5711,7 +5621,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
           }
 
           char number[16];
-          snprintf(number,16, "%li", jj + 1);
+          snprintf(number, 16, "%li", jj + 1);
           l[jj].name = vecs;
           l[jj].name += number;
           vec++;
@@ -5725,7 +5635,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
           }
 
           char number[16];
-          snprintf(number,16, "%li", jj + 1);
+          snprintf(number, 16, "%li", jj + 1);
           l[jj].name = tens;
           l[jj].name += number;
           ten++;
@@ -5737,9 +5647,7 @@ class VTK_WriteMeshT_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< ppmesh >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< ppmesh >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new VTK_WriteMeshT_Op< MMesh >(args); }
 
@@ -5747,37 +5655,34 @@ class VTK_WriteMeshT_Op : public E_F0mps {
 };
 
 template<>
-basicAC_F0::name_and_type VTK_WriteMeshT_Op< MeshS >::name_param[] = {
-  {"dataname", &typeid(string *)},
-  {"withsurfacemesh", &typeid(bool)},
-  {"order", &typeid(KN_< long >)},
-  // A rajouter dans le 3D
-  {"floatmesh", &typeid(bool)},
-  {"floatsol", &typeid(bool)},
-  {"bin", &typeid(bool)},
-  {"swap", &typeid(bool)},
+basicAC_F0::name_and_type VTK_WriteMeshT_Op< MeshS >::name_param[] = {{"dataname", &typeid(string *)},
+                                                                      {"withsurfacemesh", &typeid(bool)},
+                                                                      {"order", &typeid(KN_< long >)},
+                                                                      // A rajouter dans le 3D
+                                                                      {"floatmesh", &typeid(bool)},
+                                                                      {"floatsol", &typeid(bool)},
+                                                                      {"bin", &typeid(bool)},
+                                                                      {"swap", &typeid(bool)},
 #ifdef COMMON_HPDDM_PARALLEL_IO
-  {"communicator", &typeid(pcommworld)},
+                                                                      {"communicator", &typeid(pcommworld)},
 #endif
-  {"append", &typeid(bool)}};
+                                                                      {"append", &typeid(bool)}};
 
 template<>
-basicAC_F0::name_and_type VTK_WriteMeshT_Op< MeshL >::name_param[] = {
-  {"dataname", &typeid(string *)},
-  {"withsurfacemesh", &typeid(bool)},
-  {"order", &typeid(KN_< long >)},
-  // A rajouter dans le 3D
-  {"floatmesh", &typeid(bool)},
-  {"floatsol", &typeid(bool)},
-  {"bin", &typeid(bool)},
+basicAC_F0::name_and_type VTK_WriteMeshT_Op< MeshL >::name_param[] = {{"dataname", &typeid(string *)},
+                                                                      {"withsurfacemesh", &typeid(bool)},
+                                                                      {"order", &typeid(KN_< long >)},
+                                                                      // A rajouter dans le 3D
+                                                                      {"floatmesh", &typeid(bool)},
+                                                                      {"floatsol", &typeid(bool)},
+                                                                      {"bin", &typeid(bool)},
 #ifdef COMMON_HPDDM_PARALLEL_IO
-  {"communicator", &typeid(pcommworld)},
+                                                                      {"communicator", &typeid(pcommworld)},
 #endif
-  {"append", &typeid(bool)}};
+                                                                      {"append", &typeid(bool)}};
 
 template< class MMesh >
-void VTK_WRITE_MESHT(const string &filename, FILE *fp, const MMesh &Th, bool binary, int datasize,
-                     bool surface, bool bigEndian) {
+void VTK_WRITE_MESHT(const string &filename, FILE *fp, const MMesh &Th, bool binary, int datasize, bool surface, bool bigEndian) {
   typedef typename MMesh::Element T;
   typedef typename MMesh::BorderElement B;
   typedef typename MMesh::Vertex V;
@@ -5833,8 +5738,7 @@ void VTK_WRITE_MESHT(const string &filename, FILE *fp, const MMesh &Th, bool bin
   //= ===============
   // loop over all elements we need to save and count vertices
   int numElements = surface ? Th.nt + Th.nbe : Th.nt;
-  int totalNumInt =
-    surface ? Th.nt * (T::nv) + Th.nbe * (B::nv) + numElements : Th.nt * (T::nv) + numElements;
+  int totalNumInt = surface ? Th.nt * (T::nv) + Th.nbe * (B::nv) + numElements : Th.nt * (T::nv) + numElements;
 
   if (verbosity > 1) printf("writing cells \n");
 
@@ -5875,9 +5779,9 @@ void VTK_WRITE_MESHT(const string &filename, FILE *fp, const MMesh &Th, bool bin
       int iv[(T::nv) + 2];
       iv[0] = (T::nv);
       for (int ii = 0; ii < (T::nv); ii++) iv[ii + 1] = Th.operator( )(K[ii]);
-        if (T::nv==3)
+      if (T::nv == 3)
         fprintf(fp, "%d %d %d %d\n", iv[0], iv[1], iv[2], iv[3]);
-      else if (T::nv==2)
+      else if (T::nv == 2)
         fprintf(fp, "%d %d %d\n", iv[0], iv[1], iv[2]);
     }
     if (surface) {
@@ -5887,9 +5791,9 @@ void VTK_WRITE_MESHT(const string &filename, FILE *fp, const MMesh &Th, bool bin
         int iv[(B::nv) + 2];
         iv[0] = (B::nv);
         for (int ii = 0; ii < (B::nv); ii++) iv[ii + 1] = Th.operator( )(K[ii]);
-        if (B::nv==2)
+        if (B::nv == 2)
           fprintf(fp, "%d %d %d\n", iv[0], iv[1], iv[2]);
-        else if (B::nv==1)
+        else if (B::nv == 1)
           fprintf(fp, "%d %d\n", iv[0], iv[1]);
       }
     }
@@ -6038,8 +5942,8 @@ void VTK_WRITE_MESHT(const string &filename, FILE *fp, const MMesh &Th, bool bin
         tab[3] = 255;
 
         for (int itab = 0; itab < 4; itab++) {
-          char newvalue[sizeof(int)+1];
-            int bid0 = snprintf(newvalue,sizeof(int)+1,"%s", (char *)&tab[itab]);
+          char newvalue[sizeof(int) + 1];
+          int bid0 = snprintf(newvalue, sizeof(int) + 1, "%s", (char *)&tab[itab]);
           fwrite(&newvalue, sizeof(unsigned char), 1, fp);
         }
       } else {
@@ -6086,10 +5990,9 @@ AnyType VTK_WriteMeshT_Op< MMesh >::operator( )(Stack stack) const {
 #ifdef COMMON_HPDDM_PARALLEL_IO
   int time, size;
   std::string base_filename;
-  std::string CellDataArrayForPvtu  = "";
+  std::string CellDataArrayForPvtu = "";
   std::string PointDataArrayForPvtu = "";
-  parallelIO(pffname, nargs[7] ? (MPI_Comm *)GetAny< pcommworld >((*nargs[7])(stack)) : 0,
-             nargs[8] && GetAny< bool >((*nargs[8])(stack)), time, size, base_filename);
+  parallelIO(pffname, nargs[7] ? (MPI_Comm *)GetAny< pcommworld >((*nargs[7])(stack)) : 0, nargs[8] && GetAny< bool >((*nargs[8])(stack)), time, size, base_filename);
 #endif
 
   int iii = 0;
@@ -6099,31 +6002,25 @@ AnyType VTK_WriteMeshT_Op< MMesh >::operator( )(Stack stack) const {
     char *name = strtok(data, " \t\n");
 
     nameofuser[iii] = newcopy(name);
-    if (verbosity > 5)
-      cout << "   iovtk writeMesh: value of iii  =" << iii << "  \"" << nameofuser[iii] << "\"\n";
+    if (verbosity > 5) cout << "   iovtk writeMesh: value of iii  =" << iii << "  \"" << nameofuser[iii] << "\"\n";
     iii++;
 
     while ((name = strtok(NULL, " \t\n\0"))) {
       if (iii >= nbofsol) {
-        if (verbosity > 5)
-          cout << " iovtk writeMesh: The number of data name is too large " << endl;
+        if (verbosity > 5) cout << " iovtk writeMesh: The number of data name is too large " << endl;
         break;
       }
       nameofuser[iii] = newcopy(name);
-      if (verbosity > 5)
-        cout << "   iovtk writeMesh: value of iii  =" << iii << "  \"" << nameofuser[iii] << "\"\n";
+      if (verbosity > 5) cout << "   iovtk writeMesh: value of iii  =" << iii << "  \"" << nameofuser[iii] << "\"\n";
       iii++;
     }
 
     if (iii < nbofsol)
-      if (verbosity)
-        cout << "   iovtk writeMesh:  The number of data name is too small, we give default name "
-             << endl;
+      if (verbosity) cout << "   iovtk writeMesh:  The number of data name is too small, we give default name " << endl;
   }
 
   if (iii < nbofsol)
-    for (int iiii = iii; iiii < nbofsol; iiii++)
-      nameofuser[iiii] = newcopy(l[iiii].name.c_str( ));    // dataff;
+    for (int iiii = iii; iiii < nbofsol; iiii++) nameofuser[iiii] = newcopy(l[iiii].name.c_str( ));    // dataff;
 
   // determination of number of order 0 et 1.
   int Norder0 = 0;
@@ -6171,8 +6068,7 @@ AnyType VTK_WriteMeshT_Op< MMesh >::operator( )(Stack stack) const {
             }
 
             fprintf(fp, "%s %ld %d float\n", nameofuser[ii], l[ii].nbfloat, nsol);
-            if (verbosity > 5)
-              cout << "   iovtk writeMesh: name of data(" << ii << ")=" << nameofuser[ii] << endl;
+            if (verbosity > 5) cout << "   iovtk writeMesh: name of data(" << ii << ")=" << nameofuser[ii] << endl;
             // changement ecriture solution
             l[ii].writesolutionP0_float(fp, Th, stack, surface, binary, swap);
           }
@@ -6188,8 +6084,7 @@ AnyType VTK_WriteMeshT_Op< MMesh >::operator( )(Stack stack) const {
             // fprintf(fp,"%s %d %d float\n",l[ii].name.c_str(),l[ii].nbfloat,Th.nv);
             fprintf(fp, "%s %ld %d float\n", nameofuser[ii], l[ii].nbfloat, Th.nv);
             if (verbosity > 5) {
-              cout << "iovtk writeMeshS: name of data(" << ii << ")=" << nameofuser[ii] << " "
-                   << l[ii].name << endl;
+              cout << "iovtk writeMeshS: name of data(" << ii << ")=" << nameofuser[ii] << " " << l[ii].name << endl;
             }
 
             // changement ecriture solution
@@ -6213,8 +6108,7 @@ AnyType VTK_WriteMeshT_Op< MMesh >::operator( )(Stack stack) const {
             }
 
             fprintf(fp, "%s %ld %d double\n", nameofuser[ii], l[ii].nbfloat, nsol);
-            if (verbosity > 5)
-              cout << "   iovtk writeMeshS:name of data(" << ii << ")=" << nameofuser[ii] << endl;
+            if (verbosity > 5) cout << "   iovtk writeMeshS:name of data(" << ii << ")=" << nameofuser[ii] << endl;
 
             // changement ecriture solution
             l[ii].writesolutionP0_double(fp, Th, stack, surface, binary, swap);
@@ -6331,20 +6225,12 @@ class VTK_LoadMeshT_Op : public E_F0mps {
   static const int n_name_param = 9;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  int arg(int i, Stack stack, int a) const {
-    return nargs[i] ? GetAny< int >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
-  string* arg(int i, Stack stack, string* a) const { return nargs[i] ? GetAny< string* >((*nargs[i])(stack)) : a;}
-  KN<KN<double> >* arg(int i, Stack stack,KN<KN<double> >*p) const {
-    return nargs[i] ? GetAny< KN<KN<double> >* >((*nargs[i])(stack)) : p;
-  }
- 
+  int arg(int i, Stack stack, int a) const { return nargs[i] ? GetAny< int >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
+  KN< KN< double > > *arg(int i, Stack stack, KN< KN< double > > *p) const { return nargs[i] ? GetAny< KN< KN< double > > * >((*nargs[i])(stack)) : p; }
+
  public:
   VTK_LoadMeshT_Op(const basicAC_F0 &args, Expression ffname) : filename(ffname) {
     if (verbosity) {
@@ -6358,30 +6244,26 @@ class VTK_LoadMeshT_Op : public E_F0mps {
 };
 
 template<>
-basicAC_F0::name_and_type VTK_LoadMeshT_Op< MeshS >::name_param[] = {
-  {"reftri", &typeid(long)},         
-  {"swap", &typeid(bool)},
-  {"refedge", &typeid(long)},        
-  {"namelabel", &typeid(string*)},
-  {"cleanmesh", &typeid(bool)},      
-  {"removeduplicate", &typeid(bool)},
-  {"precisvertice", &typeid(double)},
-  {"ridgeangledetection", &typeid(double)},
-  {"fields", &typeid( KN<KN<double> >*)}
-};
+basicAC_F0::name_and_type VTK_LoadMeshT_Op< MeshS >::name_param[] = {{"reftri", &typeid(long)},
+                                                                     {"swap", &typeid(bool)},
+                                                                     {"refedge", &typeid(long)},
+                                                                     {"namelabel", &typeid(string *)},
+                                                                     {"cleanmesh", &typeid(bool)},
+                                                                     {"removeduplicate", &typeid(bool)},
+                                                                     {"precisvertice", &typeid(double)},
+                                                                     {"ridgeangledetection", &typeid(double)},
+                                                                     {"fields", &typeid(KN< KN< double > > *)}};
 
 template<>
-basicAC_F0::name_and_type VTK_LoadMeshT_Op< MeshL >::name_param[] = {
-  {"refedge", &typeid(long)},        
-  {"swap", &typeid(bool)},
-  {"refbdpoint", &typeid(long)},     
-  {"namelabel", &typeid(string*)},
-  {"cleanmesh", &typeid(bool)},      
-  {"removeduplicate", &typeid(bool)},
-  {"precisvertice", &typeid(double)},
-  {"ridgeangledetection", &typeid(double)},
-  {"fields", &typeid( KN<KN<double> >*)}
-};
+basicAC_F0::name_and_type VTK_LoadMeshT_Op< MeshL >::name_param[] = {{"refedge", &typeid(long)},
+                                                                     {"swap", &typeid(bool)},
+                                                                     {"refbdpoint", &typeid(long)},
+                                                                     {"namelabel", &typeid(string *)},
+                                                                     {"cleanmesh", &typeid(bool)},
+                                                                     {"removeduplicate", &typeid(bool)},
+                                                                     {"precisvertice", &typeid(double)},
+                                                                     {"ridgeangledetection", &typeid(double)},
+                                                                     {"fields", &typeid(KN< KN< double > > *)}};
 
 template< class MMesh >
 class VTK_LoadMeshT : public OneOperator {
@@ -6389,14 +6271,11 @@ class VTK_LoadMeshT : public OneOperator {
   typedef const MMesh *ppmesh;
   VTK_LoadMeshT( ) : OneOperator(atype< ppmesh >( ), atype< string * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new VTK_LoadMeshT_Op< MMesh >(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new VTK_LoadMeshT_Op< MMesh >(args, t[0]->CastTo(args[0])); }
 };
 
 template< class MMesh >
-MMesh *VTK_LoadT(const string &filename, bool bigEndian, bool cleanmesh, bool removeduplicate,
-                 double precisvertice, double ridgeangledetection, KN<KN<double> >* pfields) {
+MMesh *VTK_LoadT(const string &filename, bool bigEndian, bool cleanmesh, bool removeduplicate, double precisvertice, double ridgeangledetection, KN< KN< double > > *pfields) {
   // swap = bigEndian or not bigEndian
   // variable freefem++
   typedef typename MMesh::Element T;
@@ -6413,7 +6292,8 @@ MMesh *VTK_LoadT(const string &filename, bool bigEndian, bool cleanmesh, bool re
     exit(1);
   }
 
-  char buffer[256], buffer2[256], buffer3[256];;
+  char buffer[256], buffer2[256], buffer3[256];
+  ;
 
   res = fgets(buffer, sizeof(buffer), fp);    // version line
   res = fgets(buffer, sizeof(buffer), fp);    // title
@@ -6457,9 +6337,7 @@ MMesh *VTK_LoadT(const string &filename, bool bigEndian, bool cleanmesh, bool re
     exit(1);
   }
 
-  if (verbosity > 3)
-    cout << "Reading points" << nv << ", buffer2 " << buffer2 << ", binary " << binary << " "
-         << datasize << " " << sizeof(float) << endl;
+  if (verbosity > 3) cout << "Reading points" << nv << ", buffer2 " << buffer2 << ", binary " << binary << " " << datasize << " " << sizeof(float) << endl;
 
   V *vff = new V[nv];
 
@@ -6635,8 +6513,7 @@ MMesh *VTK_LoadT(const string &filename, bool bigEndian, bool cleanmesh, bool re
         break;
       case 10:    // Tetrah�dre
         if (std::is_same< MMesh, MeshS >::value)
-          cout << "We are loading a three dimensional SURFACE mesh. Three is no tetrahedron."
-               << endl;
+          cout << "We are loading a three dimensional SURFACE mesh. Three is no tetrahedron." << endl;
         else if (std::is_same< MMesh, MeshL >::value)
           cout << "We are loading a three dimensional CURVE mesh. Three is no tetrahedron." << endl;
         ExecError("error in reading vtk file");
@@ -6648,165 +6525,160 @@ MMesh *VTK_LoadT(const string &filename, bool bigEndian, bool cleanmesh, bool re
     }
   }
 
-  int nbp=0,nbf=0, err=0;
-    if (fscanf(fp, "%s %d", buffer, &nbp) != 2)
-        {   cout << "error in reading vtk files pfields" << endl;
-            err++;}
-    int startdatapoint=0;
-    if(err==0)
-    {
-        int nf=-1;
-        /*
-         CELL_DATA 209726
-         Scalars  Label int 1
-         LOOKUP_TABLE FreeFempp_table
-         ....
-         LOOKUP_TABLE FreeFempp_table 7
-         4*7 value
-         */
-        
-        if (strcmp(buffer, "CELL_DATA"))  { //  read region number if exist
-            if (strcmp(buffer, "POINT_DATA"))  {
-                cout << "VTK reader can only read CELL_DATA or POINT_DATA datasets:  not " << buffer<< " " << nbp<<  endl;
-                err=1;
-            }
-            else startdatapoint=1;
-        }
-        else {
-            if ((!err) &&(fscanf(fp, "%s %s %s %d\n", buffer, buffer2,buffer3,&nbf) != 4)) {
-                cout << "error in reading vtk files FIELD FieldData" << endl;
-                err++;
-            }}
-        
-        if( strcmp(buffer3, "int") !=0)// not integer
-            err++;
-        if ((!err) &&(fscanf(fp, "%s %s\n", buffer, buffer2) != 2))
-            err++;
-        // read nbf
-        cout << " err= " << err << " read nbp "<< nbp << endl;
-        if(err==0)
-            for( nf=0 ; nf < nbp; nf++)
-            {
-                int ii[1];
-                if (binary)
-                { if (fread(ii, sizeof(int), 1, fp) != 1) err++;}
-                else
-                {      if (fscanf(fp, "%d", ii) != 1) err++;}
-                if(err) break;
-            }
-        if(err) cout << " err reading CELL_DATA  at " << nf << endl;
-        if ((!err) &&(fscanf(fp, "%s %s %d\n", buffer, buffer2,&nbf) != 3 ) ) err++;
-        nf =-1;
-        if(err==0)
-            for( nf=0 ; nf < nbf; nf++)
-            {
-                float f[4];
-                char cc[4];
-                if (binary)
-                { if (fread(cc, sizeof(char), 4, fp) != 4) err++;}
-                else
-                {      if (fscanf(fp, "%f %f %f %fa",f+0,f+1,f+2,f+3) != 4) err++;}
-                if(err) break;
-            }
-        if(err&& nf>=0) cout << " err LOOKUP_TABLE FreeFempp_table at " << nf << " " << err << endl;
-        
-        startdatapoint=0;
+  int nbp = 0, nbf = 0, err = 0;
+  if (fscanf(fp, "%s %d", buffer, &nbp) != 2) {
+    cout << "error in reading vtk files pfields" << endl;
+    err++;
+  }
+  int startdatapoint = 0;
+  if (err == 0) {
+    int nf = -1;
+    /*
+     CELL_DATA 209726
+     Scalars  Label int 1
+     LOOKUP_TABLE FreeFempp_table
+     ....
+     LOOKUP_TABLE FreeFempp_table 7
+     4*7 value
+     */
+
+    if (strcmp(buffer, "CELL_DATA")) {    //  read region number if exist
+      if (strcmp(buffer, "POINT_DATA")) {
+        cout << "VTK reader can only read CELL_DATA or POINT_DATA datasets:  not " << buffer << " " << nbp << endl;
+        err = 1;
+      } else
+        startdatapoint = 1;
+    } else {
+      if ((!err) && (fscanf(fp, "%s %s %s %d\n", buffer, buffer2, buffer3, &nbf) != 4)) {
+        cout << "error in reading vtk files FIELD FieldData" << endl;
+        err++;
+      }
     }
-           
-    
-  if(pfields && err==0) {
-    if(verbosity>1)   cout << " try  reading POINT_DATA  " << startdatapoint << endl;
+
+    if (strcmp(buffer3, "int") != 0)    // not integer
+      err++;
+    if ((!err) && (fscanf(fp, "%s %s\n", buffer, buffer2) != 2)) err++;
+    // read nbf
+    cout << " err= " << err << " read nbp " << nbp << endl;
+    if (err == 0)
+      for (nf = 0; nf < nbp; nf++) {
+        int ii[1];
+        if (binary) {
+          if (fread(ii, sizeof(int), 1, fp) != 1) err++;
+        } else {
+          if (fscanf(fp, "%d", ii) != 1) err++;
+        }
+        if (err) break;
+      }
+    if (err) cout << " err reading CELL_DATA  at " << nf << endl;
+    if ((!err) && (fscanf(fp, "%s %s %d\n", buffer, buffer2, &nbf) != 3)) err++;
+    nf = -1;
+    if (err == 0)
+      for (nf = 0; nf < nbf; nf++) {
+        float f[4];
+        char cc[4];
+        if (binary) {
+          if (fread(cc, sizeof(char), 4, fp) != 4) err++;
+        } else {
+          if (fscanf(fp, "%f %f %f %fa", f + 0, f + 1, f + 2, f + 3) != 4) err++;
+        }
+        if (err) break;
+      }
+    if (err && nf >= 0) cout << " err LOOKUP_TABLE FreeFempp_table at " << nf << " " << err << endl;
+
+    startdatapoint = 0;
+  }
+
+  if (pfields && err == 0) {
+    if (verbosity > 1) cout << " try  reading POINT_DATA  " << startdatapoint << endl;
     /*
     POINT_DATA 32436
     FIELD FieldData 2
     Velocity 3 32436 float
-      
+
     */
-    nbp =0;//  no POINT_DATA
-    nbf=0;
-    if (startdatapoint==0)
+    nbp = 0;    //  no POINT_DATA
+    nbf = 0;
+    if (startdatapoint == 0)
       if (fscanf(fp, "%s", buffer) != 1) {
         cout << "error in reading vtk files pfields" << endl;
         err++;
       }
-        
-      if (strcmp(buffer, "POINT_DATA")==0) {
-        if (fscanf(fp, "%d", &nbp) != 1) err++;
-        if (fscanf(fp, "%s", buffer) != 1) err++;
-      }
-      if(err == 0 && strcmp(buffer, "FIELD")!=0) {
-        cout << "VTK reader can only read FIELD/POINT_DATA datasets:  not " << buffer<<  endl;
+
+    if (strcmp(buffer, "POINT_DATA") == 0) {
+      if (fscanf(fp, "%d", &nbp) != 1) err++;
+      if (fscanf(fp, "%s", buffer) != 1) err++;
+    }
+    if (err == 0 && strcmp(buffer, "FIELD") != 0) {
+      cout << "VTK reader can only read FIELD/POINT_DATA datasets:  not " << buffer << endl;
+      err++;
+    }
+
+    if ((!err) && (fscanf(fp, "%s %d", buffer2, &nbf) != 2)) {
+      cout << "error in reading vtk files FIELD FieldData" << endl;
+      err++;
+    }
+
+    if (err)
+      nbf = 0;
+    else
+      pfields->resize(nbf);
+    for (int nf = 0; nf < nbf; nf++) {
+
+      int m, nv;
+      // read mesh vertices
+      if (fscanf(fp, "%s %d %d %s\n", buffer, &m, &nv, buffer2) != 4) {
+        cout << "error in reading vtk files " << endl;
         err++;
+        break;
       }
-        
-      if ((!err) &&(fscanf(fp, "%s %d", buffer2,&nbf) != 2)) {
-        cout << "error in reading vtk files FIELD FieldData" << endl;
+      int n = m * nv;
+      if (verbosity) cout << " reading " << buffer << " " << m << " " << nv << " " << buffer2 << endl;
+      int datasize;
+      if (!strncmp(buffer2, "double", 6))
+        datasize = sizeof(double);
+      else if (!strncmp(buffer2, "float", 5))
+        datasize = sizeof(float);
+      else {
+        cout << "VTK reader only accepts float or double datasets" << endl;
         err++;
+        break;
       }
-        
-      if( err) nbf=0;
-      else pfields->resize(nbf);
-      for(int nf=0 ; nf < nbf; nf++) {
-                
-        int m,nv;
-        // read mesh vertices
-        if (fscanf(fp, "%s %d %d %s\n", buffer,&m, &nv, buffer2) != 4) {
-          cout << "error in reading vtk files " << endl;
-          err++;
-          break;
-        }
-        int n = m*nv;
-        if(verbosity) cout << " reading "<< buffer << " "<< m << " " << nv << " "<< buffer2 << endl;
-        int datasize;
-        if (!strncmp(buffer2, "double", 6))
-          datasize = sizeof(double);
-        else if (!strncmp(buffer2, "float", 5))
-           datasize = sizeof(float);
-        else {
-          cout << "VTK reader only accepts float or double datasets" << endl;
-          err++;
-          break;
-        }
-        //  read data ..
-        if(err) break;
-        (*pfields)[nf].resize(n);
-        double* pv=&(*pfields)[nf][0];
-        for(int i=0; i<n; ++i) {
-          if (binary) {
-            double f[1];
-            if (datasize == sizeof(float)){
-              if (fread(f, sizeof(float), 1, fp) != 1) {
-                cout << "error in reading  vtk fields float at " << nf << " / " << i << endl;
-                err++;
-                break;
-              }
-            }
-            else {
-              if (fread(f, sizeof(double), 1, fp) != 1) {
-                cout << "error in reading  vtk fields double at " << nf << " / " << i << endl;
-                err++;
-                break;
-              }
-            }
-            if (!bigEndian)
-              FreeFEM::SwapBytes((char *)f, sizeof(float), 1);
-            *pv++=*f;
-        
-          }
-          else
-            if (fscanf(fp, "%lf", pv++) != 1) {
-              cout << "error in reading vtk files ascii fields" << nf << " / " << i <<endl;
+      //  read data ..
+      if (err) break;
+      (*pfields)[nf].resize(n);
+      double *pv = &(*pfields)[nf][0];
+      for (int i = 0; i < n; ++i) {
+        if (binary) {
+          double f[1];
+          if (datasize == sizeof(float)) {
+            if (fread(f, sizeof(float), 1, fp) != 1) {
+              cout << "error in reading  vtk fields float at " << nf << " / " << i << endl;
               err++;
+              break;
             }
-        if(err) break;
+          } else {
+            if (fread(f, sizeof(double), 1, fp) != 1) {
+              cout << "error in reading  vtk fields double at " << nf << " / " << i << endl;
+              err++;
+              break;
+            }
+          }
+          if (!bigEndian) FreeFEM::SwapBytes((char *)f, sizeof(float), 1);
+          *pv++ = *f;
+
+        } else if (fscanf(fp, "%lf", pv++) != 1) {
+          cout << "error in reading vtk files ascii fields" << nf << " / " << i << endl;
+          err++;
         }
-        if(err) break;
+        if (err) break;
       }
-    if( err ) (*pfields).resize(0);
-  } // end if(pfields)
+      if (err) break;
+    }
+    if (err) (*pfields).resize(0);
+  }    // end if(pfields)
   fclose(fp);
 
-        
   T *tff;
   if (nt > 0)
     tff = new T[nt];
@@ -6817,9 +6689,10 @@ MMesh *VTK_LoadT(const string &filename, bool bigEndian, bool cleanmesh, bool re
 
   if (nbe > 0)
     bff = new B[nbe];
+  else if (!std::is_same< MMesh, Mesh3 >::value)
+    bff = NULL;
   else
-    if (!std::is_same< MMesh, Mesh3 >::value) bff=NULL;
-    else ExecError("error in reading vtk file: Not border element");
+    ExecError("error in reading vtk file: Not border element");
   B *bbff = bff;
 
   for (unsigned int i = 0; i < numElements; i++) {
@@ -6858,7 +6731,7 @@ MMesh *VTK_LoadT(const string &filename, bool bigEndian, bool cleanmesh, bool re
   delete[] firstCell;
   delete[] TypeCells;
 
-  MMesh *pTh = new MMesh(nv, nt, nbe, vff, tff, bff, cleanmesh || (nbe==0), removeduplicate, (nbe==0), precisvertice);
+  MMesh *pTh = new MMesh(nv, nt, nbe, vff, tff, bff, cleanmesh || (nbe == 0), removeduplicate, (nbe == 0), precisvertice);
   return pTh;
 }
 
@@ -6875,11 +6748,11 @@ AnyType VTK_LoadMeshT_Op< MMesh >::operator( )(Stack stack) const {
   bool cleanmesh(arg(4, stack, false));
   bool removeduplicate(arg(5, stack, false));
   double precisvertice(arg(6, stack, 1e-6));
-  double ridgeangledetection(arg(7, stack, 8.*atan(1.)/9.));
-  KN<KN<double> > * pfields=0;
-  pfields=arg(8, stack,pfields);
-  
-  MMesh *Th = VTK_LoadT< MMesh >(*pffname, swap, cleanmesh, removeduplicate, precisvertice,ridgeangledetection, pfields);
+  double ridgeangledetection(arg(7, stack, 8. * atan(1.) / 9.));
+  KN< KN< double > > *pfields = 0;
+  pfields = arg(8, stack, pfields);
+
+  MMesh *Th = VTK_LoadT< MMesh >(*pffname, swap, cleanmesh, removeduplicate, precisvertice, ridgeangledetection, pfields);
   // TODO Axel
   // MMesh *Th = VTK_LoadT< MMesh >(*pffname, swap, cleanmesh || (nbe==0), removeduplicate, (nbe==0), precisvertice,ridgeangledetection, pfields);
 

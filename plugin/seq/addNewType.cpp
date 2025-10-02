@@ -77,9 +77,7 @@ myType *init_MyType(myType *const &a, string *const &s) {
  * \param v const double &
  * \return myType_uv(mt, u, v);
  */
-myType_uv set_myType_uv(myType *const &mt, const double &u, const double &v) {
-  return myType_uv(mt, u, v);
-}
+myType_uv set_myType_uv(myType *const &mt, const double &u, const double &v) { return myType_uv(mt, u, v); }
 
 /*!
  * \brief Set a type
@@ -122,8 +120,7 @@ static void Load_Init( ) {
   // two steps:
   // add the method x on myType_uv
   // add function on myType_uv
-  atype< myType * >( )->Add(
-    "(", "", new OneOperator3_< myType_uv, myType *, double, double >(set_myType_uv));
+  atype< myType * >( )->Add("(", "", new OneOperator3_< myType_uv, myType *, double, double >(set_myType_uv));
 
   Add< myType_uv >("x", ".", new OneOperator1_< double, myType_uv >(get_myType_uv_x));
   Add< myType_uv >("N", ".", new OneOperator1_< R3 *, myType_uv >(get_myType_uv_N));

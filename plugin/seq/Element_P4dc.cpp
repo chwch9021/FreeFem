@@ -58,11 +58,8 @@ namespace Fem2D {
     static R2 Shrink1(const R2 &P) { return (P - G) * cshrink1 + G; }
 
     TypeOfFE_P4dcLagrange( ) : TypeOfFE(3 + 3 * 3 + 3, 1, Data, 4, 1, 15, 15, Pi_h_coef) {
-      static const R2 Pt[15] = {R2(0 / 4., 0 / 4.), R2(4 / 4., 0 / 4.), R2(0 / 4., 4 / 4.),
-                                R2(3 / 4., 1 / 4.), R2(2 / 4., 2 / 4.), R2(1 / 4., 3 / 4.),
-                                R2(0 / 4., 3 / 4.), R2(0 / 4., 2 / 4.), R2(0 / 4., 1 / 4.),
-                                R2(1 / 4., 0 / 4.), R2(2 / 4., 0 / 4.), R2(3 / 4., 0 / 4.),
-                                R2(1 / 4., 2 / 4.), R2(2 / 4., 1 / 4.), R2(1 / 4., 1 / 4.)};
+      static const R2 Pt[15] = {R2(0 / 4., 0 / 4.), R2(4 / 4., 0 / 4.), R2(0 / 4., 4 / 4.), R2(3 / 4., 1 / 4.), R2(2 / 4., 2 / 4.), R2(1 / 4., 3 / 4.), R2(0 / 4., 3 / 4.), R2(0 / 4., 2 / 4.),
+                                R2(0 / 4., 1 / 4.), R2(1 / 4., 0 / 4.), R2(2 / 4., 0 / 4.), R2(3 / 4., 0 / 4.), R2(1 / 4., 2 / 4.), R2(2 / 4., 1 / 4.), R2(1 / 4., 1 / 4.)};
 
       for (int i = 0; i < NbDoF; i++) {
         pij_alpha[i] = IPJ(i, i, 0);
@@ -72,8 +69,7 @@ namespace Fem2D {
       // 3,4,5, 6,7,8, 9,10,11,
     }
 
-    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat,
-            RNMK_ &val) const;
+    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat, RNMK_ &val) const;
   };
 
   const R2 TypeOfFE_P4dcLagrange::G(1. / 3., 1. / 3.);
@@ -81,19 +77,16 @@ namespace Fem2D {
   const R TypeOfFE_P4dcLagrange::cshrink1 = 1. / TypeOfFE_P4dcLagrange::cshrink;
 
   // on what     nu df on node node of df
-  int TypeOfFE_P4dcLagrange::Data[] = {
-    6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,  6,  6,  6,  6,    // the support number  of the node of the df
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,    // the number of the df on  the node
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0,  0,  0,  0,     // the node of the df
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0,  0,  0,  0,     // the df come from which FE (generaly 0)
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,    // which are de df on sub FE
-    0,    // for each compontant $j=0,N-1$ it give the sub FE associated
+  int TypeOfFE_P4dcLagrange::Data[] = {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,  6,  6,  6,  6,     // the support number  of the node of the df
+                                       0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,    // the number of the df on  the node
+                                       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0,  0,  0,  0,     // the node of the df
+                                       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0,  0,  0,  0,     // the df come from which FE (generaly 0)
+                                       0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,    // which are de df on sub FE
+                                       0,                                                   // for each compontant $j=0,N-1$ it give the sub FE associated
 
-    0, 15};
-  double TypeOfFE_P4dcLagrange::Pi_h_coef[] = {1., 1., 1., 1., 1., 1., 1., 1.,
-                                               1., 1., 1., 1., 1., 1., 1.};
-  void TypeOfFE_P4dcLagrange::FB(const bool *whatd, const Mesh &, const Triangle &K,
-                                 const RdHat &PHat, RNMK_ &val) const {
+                                       0, 15};
+  double TypeOfFE_P4dcLagrange::Pi_h_coef[] = {1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1.};
+  void TypeOfFE_P4dcLagrange::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &PHat, RNMK_ &val) const {
     R2 P = Shrink1(PHat);
     R2 A(K[0]), B(K[1]), C(K[2]);
     R l0 = 1. - P.x - P.y, l1 = P.x, l2 = P.y;
@@ -106,7 +99,7 @@ namespace Fem2D {
     // et la numerotation naturelle  mais 2 noud pas arete
     // donc p est la perumation
     // echange de numerotation si les arete sont dans le mauvais sens
-    int p[15] = {};
+    int p[15] = { };
 
     for (int i = 0; i < 15; ++i) {
       p[i] = i;

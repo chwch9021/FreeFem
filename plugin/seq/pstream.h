@@ -310,9 +310,7 @@ namespace redi {
    */
 
   template< typename CharT, typename Traits = std::char_traits< CharT > >
-  class basic_ipstream : public std::basic_istream< CharT, Traits >,
-                         public pstream_common< CharT, Traits >,
-                         virtual public pstreams {
+  class basic_ipstream : public std::basic_istream< CharT, Traits >, public pstream_common< CharT, Traits >, virtual public pstreams {
     typedef std::basic_istream< CharT, Traits > istream_type;
     typedef pstream_common< CharT, Traits > pbase_type;
 
@@ -346,8 +344,7 @@ namespace redi {
      * @param mode     the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, pmode)
      */
-    basic_ipstream(const std::string &command, pmode mode = pstdout)
-      : istream_type(NULL), pbase_type(command, readable(mode)) {}
+    basic_ipstream(const std::string &command, pmode mode = pstdout) : istream_type(NULL), pbase_type(command, readable(mode)) {}
 
     /**
      * @brief Constructor that initialises the stream by starting a process.
@@ -360,8 +357,7 @@ namespace redi {
      * @param mode  the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    basic_ipstream(const std::string &file, const argv_type &argv, pmode mode = pstdout)
-      : istream_type(NULL), pbase_type(file, argv, readable(mode)) {}
+    basic_ipstream(const std::string &file, const argv_type &argv, pmode mode = pstdout) : istream_type(NULL), pbase_type(file, argv, readable(mode)) {}
 
     /**
      * @brief Constructor that initialises the stream by starting a process.
@@ -373,8 +369,7 @@ namespace redi {
      * @param mode  the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    basic_ipstream(const argv_type &argv, pmode mode = pstdout)
-      : istream_type(NULL), pbase_type(argv.at(0), argv, mode | pstdout) {}
+    basic_ipstream(const argv_type &argv, pmode mode = pstdout) : istream_type(NULL), pbase_type(argv.at(0), argv, mode | pstdout) {}
 
     /**
      * @brief Destructor.
@@ -392,9 +387,7 @@ namespace redi {
      * @param mode     the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, pmode)
      */
-    void open(const std::string &command, pmode mode = pstdout) {
-      this->do_open(command, readable(mode));
-    }
+    void open(const std::string &command, pmode mode = pstdout) { this->do_open(command, readable(mode)); }
 
     /**
      * @brief Start a process.
@@ -406,9 +399,7 @@ namespace redi {
      * @param mode  the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    void open(const std::string &file, const argv_type &argv, pmode mode = pstdout) {
-      this->do_open(file, argv, readable(mode));
-    }
+    void open(const std::string &file, const argv_type &argv, pmode mode = pstdout) { this->do_open(file, argv, readable(mode)); }
 
     /**
      * @brief Set streambuf to read from process' @c stdout.
@@ -439,9 +430,7 @@ namespace redi {
    */
 
   template< typename CharT, typename Traits = std::char_traits< CharT > >
-  class basic_opstream : public std::basic_ostream< CharT, Traits >,
-                         public pstream_common< CharT, Traits >,
-                         virtual public pstreams {
+  class basic_opstream : public std::basic_ostream< CharT, Traits >, public pstream_common< CharT, Traits >, virtual public pstreams {
     typedef std::basic_ostream< CharT, Traits > ostream_type;
     typedef pstream_common< CharT, Traits > pbase_type;
 
@@ -467,8 +456,7 @@ namespace redi {
      * @param mode     the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, pmode)
      */
-    basic_opstream(const std::string &command, pmode mode = pstdin)
-      : ostream_type(NULL), pbase_type(command, mode | pstdin) {}
+    basic_opstream(const std::string &command, pmode mode = pstdin) : ostream_type(NULL), pbase_type(command, mode | pstdin) {}
 
     /**
      * @brief Constructor that initialises the stream by starting a process.
@@ -481,8 +469,7 @@ namespace redi {
      * @param mode  the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    basic_opstream(const std::string &file, const argv_type &argv, pmode mode = pstdin)
-      : ostream_type(NULL), pbase_type(file, argv, mode | pstdin) {}
+    basic_opstream(const std::string &file, const argv_type &argv, pmode mode = pstdin) : ostream_type(NULL), pbase_type(file, argv, mode | pstdin) {}
 
     /**
      * @brief Constructor that initialises the stream by starting a process.
@@ -494,8 +481,7 @@ namespace redi {
      * @param mode  the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    basic_opstream(const argv_type &argv, pmode mode = pstdin)
-      : ostream_type(NULL), pbase_type(argv.at(0), argv, mode | pstdin) {}
+    basic_opstream(const argv_type &argv, pmode mode = pstdin) : ostream_type(NULL), pbase_type(argv.at(0), argv, mode | pstdin) {}
 
     /**
      * @brief Destructor
@@ -513,9 +499,7 @@ namespace redi {
      * @param mode     the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, pmode)
      */
-    void open(const std::string &command, pmode mode = pstdin) {
-      this->do_open(command, mode | pstdin);
-    }
+    void open(const std::string &command, pmode mode = pstdin) { this->do_open(command, mode | pstdin); }
 
     /**
      * @brief Start a process.
@@ -527,9 +511,7 @@ namespace redi {
      * @param mode  the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    void open(const std::string &file, const argv_type &argv, pmode mode = pstdin) {
-      this->do_open(file, argv, mode | pstdin);
-    }
+    void open(const std::string &file, const argv_type &argv, pmode mode = pstdin) { this->do_open(file, argv, mode | pstdin); }
   };
 
   /**
@@ -546,9 +528,7 @@ namespace redi {
    * unless altered by the command itself.
    */
   template< typename CharT, typename Traits = std::char_traits< CharT > >
-  class basic_pstream : public std::basic_iostream< CharT, Traits >,
-                        public pstream_common< CharT, Traits >,
-                        virtual public pstreams {
+  class basic_pstream : public std::basic_iostream< CharT, Traits >, public pstream_common< CharT, Traits >, virtual public pstreams {
     typedef std::basic_iostream< CharT, Traits > iostream_type;
     typedef pstream_common< CharT, Traits > pbase_type;
 
@@ -574,8 +554,7 @@ namespace redi {
      * @param mode     the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, pmode)
      */
-    basic_pstream(const std::string &command, pmode mode = pstdout | pstdin)
-      : iostream_type(NULL), pbase_type(command, mode) {}
+    basic_pstream(const std::string &command, pmode mode = pstdout | pstdin) : iostream_type(NULL), pbase_type(command, mode) {}
 
     /**
      * @brief Constructor that initialises the stream by starting a process.
@@ -588,8 +567,7 @@ namespace redi {
      * @param mode  the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    basic_pstream(const std::string &file, const argv_type &argv, pmode mode = pstdout | pstdin)
-      : iostream_type(NULL), pbase_type(file, argv, mode) {}
+    basic_pstream(const std::string &file, const argv_type &argv, pmode mode = pstdout | pstdin) : iostream_type(NULL), pbase_type(file, argv, mode) {}
 
     /**
      * @brief Constructor that initialises the stream by starting a process.
@@ -601,8 +579,7 @@ namespace redi {
      * @param mode  the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    basic_pstream(const argv_type &argv, pmode mode = pstdout | pstdin)
-      : iostream_type(NULL), pbase_type(argv.at(0), argv, mode) {}
+    basic_pstream(const argv_type &argv, pmode mode = pstdout | pstdin) : iostream_type(NULL), pbase_type(argv.at(0), argv, mode) {}
 
     /**
      * @brief Destructor
@@ -620,9 +597,7 @@ namespace redi {
      * @param mode     the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, pmode)
      */
-    void open(const std::string &command, pmode mode = pstdout | pstdin) {
-      this->do_open(command, mode);
-    }
+    void open(const std::string &command, pmode mode = pstdout | pstdin) { this->do_open(command, mode); }
 
     /**
      * @brief Start a process.
@@ -634,9 +609,7 @@ namespace redi {
      * @param mode  the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    void open(const std::string &file, const argv_type &argv, pmode mode = pstdout | pstdin) {
-      this->do_open(file, argv, mode);
-    }
+    void open(const std::string &file, const argv_type &argv, pmode mode = pstdout | pstdin) { this->do_open(file, argv, mode); }
 
     /**
      * @brief Set streambuf to read from process' @c stdout.
@@ -679,10 +652,7 @@ namespace redi {
    */
 
   template< typename CharT, typename Traits = std::char_traits< CharT > >
-  class basic_rpstream : public std::basic_ostream< CharT, Traits >,
-                         private std::basic_istream< CharT, Traits >,
-                         private pstream_common< CharT, Traits >,
-                         virtual public pstreams {
+  class basic_rpstream : public std::basic_ostream< CharT, Traits >, private std::basic_istream< CharT, Traits >, private pstream_common< CharT, Traits >, virtual public pstreams {
     typedef std::basic_ostream< CharT, Traits > ostream_type;
     typedef std::basic_istream< CharT, Traits > istream_type;
     typedef pstream_common< CharT, Traits > pbase_type;
@@ -709,8 +679,7 @@ namespace redi {
      * @param mode the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, pmode)
      */
-    basic_rpstream(const std::string &command, pmode mode = pstdout | pstdin)
-      : ostream_type(NULL), istream_type(NULL), pbase_type(command, mode) {}
+    basic_rpstream(const std::string &command, pmode mode = pstdout | pstdin) : ostream_type(NULL), istream_type(NULL), pbase_type(command, mode) {}
 
     /**
      * @brief  Constructor that initialises the stream by starting a process.
@@ -723,8 +692,7 @@ namespace redi {
      * @param mode the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    basic_rpstream(const std::string &file, const argv_type &argv, pmode mode = pstdout | pstdin)
-      : ostream_type(NULL), istream_type(NULL), pbase_type(file, argv, mode) {}
+    basic_rpstream(const std::string &file, const argv_type &argv, pmode mode = pstdout | pstdin) : ostream_type(NULL), istream_type(NULL), pbase_type(file, argv, mode) {}
 
     /**
      * @brief Constructor that initialises the stream by starting a process.
@@ -736,8 +704,7 @@ namespace redi {
      * @param mode  the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    basic_rpstream(const argv_type &argv, pmode mode = pstdout | pstdin)
-      : ostream_type(NULL), istream_type(NULL), pbase_type(argv.at(0), argv, mode) {}
+    basic_rpstream(const argv_type &argv, pmode mode = pstdout | pstdin) : ostream_type(NULL), istream_type(NULL), pbase_type(argv.at(0), argv, mode) {}
 
     /// Destructor
     ~basic_rpstream( ) {}
@@ -751,9 +718,7 @@ namespace redi {
      * @param mode the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, pmode)
      */
-    void open(const std::string &command, pmode mode = pstdout | pstdin) {
-      this->do_open(command, mode);
-    }
+    void open(const std::string &command, pmode mode = pstdout | pstdin) { this->do_open(command, mode); }
 
     /**
      * @brief  Start a process.
@@ -765,9 +730,7 @@ namespace redi {
      * @param mode the I/O mode to use when opening the pipe.
      * @see   do_open(const std::string&, const argv_type&, pmode)
      */
-    void open(const std::string &file, const argv_type &argv, pmode mode = pstdout | pstdin) {
-      this->do_open(file, argv, mode);
-    }
+    void open(const std::string &file, const argv_type &argv, pmode mode = pstdout | pstdin) { this->do_open(file, argv, mode); }
 
     /**
      * @brief  Obtain a reference to the istream that reads
@@ -1012,8 +975,7 @@ namespace redi {
    * @see     <b>execvp</b>(3)
    */
   template< typename C, typename T >
-  basic_pstreambuf< C, T > *basic_pstreambuf< C, T >::open(const std::string &file,
-                                                           const argv_type &argv, pmode mode) {
+  basic_pstreambuf< C, T > *basic_pstreambuf< C, T >::open(const std::string &file, const argv_type &argv, pmode mode) {
     basic_pstreambuf< C, T > *ret = NULL;
 
     if (!is_open( )) {
@@ -1022,8 +984,7 @@ namespace redi {
 
       // open another pipe and set close-on-exec
       fd_type ck_exec[] = {-1, -1};
-      if (-1 == ::pipe(ck_exec) || -1 == ::fcntl(ck_exec[RD], F_SETFD, FD_CLOEXEC) ||
-          -1 == ::fcntl(ck_exec[WR], F_SETFD, FD_CLOEXEC)) {
+      if (-1 == ::pipe(ck_exec) || -1 == ::fcntl(ck_exec[RD], F_SETFD, FD_CLOEXEC) || -1 == ::fcntl(ck_exec[WR], F_SETFD, FD_CLOEXEC)) {
         error_ = errno;
         close_fd_array(ck_exec);
       } else {
@@ -1306,8 +1267,7 @@ namespace redi {
   }
 
   template< typename C, typename T >
-  typename basic_pstreambuf< C, T >::buf_read_src basic_pstreambuf< C, T >::switch_read_buffer(
-    buf_read_src src) {
+  typename basic_pstreambuf< C, T >::buf_read_src basic_pstreambuf< C, T >::switch_read_buffer(buf_read_src src) {
     if (rsrc_ != src) {
       char_type *tmpbufstate[] = {this->eback( ), this->gptr( ), this->egptr( )};
       this->setg(rbufstate_[0], rbufstate_[1], rbufstate_[2]);
@@ -1772,8 +1732,7 @@ namespace redi {
 
   /** Creates an uninitialised stream. */
   template< typename C, typename T >
-  inline pstream_common< C, T >::pstream_common( )
-    : std::basic_ios< C, T >(NULL), command_( ), buf_( ) {
+  inline pstream_common< C, T >::pstream_common( ) : std::basic_ios< C, T >(NULL), command_( ), buf_( ) {
     this->std::basic_ios< C, T >::rdbuf(&buf_);
   }
 
@@ -1786,8 +1745,7 @@ namespace redi {
    * @see   do_open(const std::string&, pmode)
    */
   template< typename C, typename T >
-  inline pstream_common< C, T >::pstream_common(const std::string &command, pmode mode)
-    : std::basic_ios< C, T >(NULL), command_(command), buf_( ) {
+  inline pstream_common< C, T >::pstream_common(const std::string &command, pmode mode) : std::basic_ios< C, T >(NULL), command_(command), buf_( ) {
     this->std::basic_ios< C, T >::rdbuf(&buf_);
     do_open(command, mode);
   }
@@ -1802,9 +1760,7 @@ namespace redi {
    * @see do_open(const std::string&, const argv_type&, pmode)
    */
   template< typename C, typename T >
-  inline pstream_common< C, T >::pstream_common(const std::string &file, const argv_type &argv,
-                                                pmode mode)
-    : std::basic_ios< C, T >(NULL), command_(file), buf_( ) {
+  inline pstream_common< C, T >::pstream_common(const std::string &file, const argv_type &argv, pmode mode) : std::basic_ios< C, T >(NULL), command_(file), buf_( ) {
     this->std::basic_ios< C, T >::rdbuf(&buf_);
     do_open(file, argv, mode);
   }
@@ -1846,8 +1802,7 @@ namespace redi {
    * @see   basic_pstreambuf::open(const std::string&, const argv_type&, pmode)
    */
   template< typename C, typename T >
-  inline void pstream_common< C, T >::do_open(const std::string &file, const argv_type &argv,
-                                              pmode mode) {
+  inline void pstream_common< C, T >::do_open(const std::string &file, const argv_type &argv, pmode mode) {
     if (!buf_.open((command_ = file), argv, mode)) {
       this->setstate(std::ios_base::failbit);
     }

@@ -33,8 +33,7 @@ typedef void (*typecalfunc)(integer *, double *, double *f, void *);
 #define F77newuoa newuoa_
 
 extern "C" {
-double F77newuoa(integer *N, integer *NPT, double *x, double *rhob, double *rhog, integer *iprint,
-                 integer *maxfun, double *w, void *iwf, typecalfunc calfun);
+double F77newuoa(integer *N, integer *NPT, double *x, double *rhob, double *rhog, integer *iprint, integer *maxfun, double *w, void *iwf, typecalfunc calfun);
 }
 
 void calfun(integer *n, double *x, double *f, void *t);
@@ -75,9 +74,7 @@ class OptimNewoa : public OneOperator {
     Expression X;
     C_F0 inittheparam, theparam, closetheparam;
     Expression JJ;
-    long arg(int i, Stack stack, long a) const {
-      return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-    }
+    long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
     R arg(int i, Stack stack, R a) const { return nargs[i] ? GetAny< R >((*nargs[i])(stack)) : a; }
 
@@ -88,8 +85,7 @@ class OptimNewoa : public OneOperator {
       X = to< Kn * >(args[nbj]);
       C_F0 X_n(args[nbj], "n");
       // the expression to init the theparam of all
-      inittheparam =
-        currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
+      inittheparam = currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
       theparam = currentblock->Find("the parameter");    // the expression for the parameter
       args.SetNameParam(n_name_param, name_param, nargs);
       const Polymorphic *opJ = 0;
@@ -117,8 +113,7 @@ class OptimNewoa : public OneOperator {
       int lw = (npt + 13) * (npt + n) + 3 * n * (n + 3) / 2;
       KN< double > w(lw);
       integer N = n, NPT = npt, IPRINT = iprint, MAXFUN = maxfun;
-      cost = F77newuoa(&N, &NPT, (double *)x, &rhobeg, &rhoend, &IPRINT, &MAXFUN, (double *)w,
-                       (void *)&ffJ, calfun);
+      cost = F77newuoa(&N, &NPT, (double *)x, &rhobeg, &rhoend, &IPRINT, &MAXFUN, (double *)w, (void *)&ffJ, calfun);
       closetheparam.eval(stack);                // clean memory
       WhereStackOfPtr2Free(stack)->clean( );    // FH mars 2005
       return cost;                              // SetAny<long>(0);  Modif FH  july 2005
@@ -129,14 +124,10 @@ class OptimNewoa : public OneOperator {
 
   E_F0 *code(const basicAC_F0 &args) const { return new E_newoa(args, cas); }
 
-  OptimNewoa(int c)
-    : OneOperator(atype< double >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
+  OptimNewoa(int c) : OneOperator(atype< double >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
 };
 
-basicAC_F0::name_and_type OptimNewoa::E_newoa::name_param[] = {{"rhobeg", &typeid(double)},
-                                                               {"rhoend", &typeid(double)},
-                                                               {"maxfun", &typeid(long)},
-                                                               {"npt", &typeid(long)}};
+basicAC_F0::name_and_type OptimNewoa::E_newoa::name_param[] = {{"rhobeg", &typeid(double)}, {"rhoend", &typeid(double)}, {"maxfun", &typeid(long)}, {"npt", &typeid(long)}};
 
 void calfun(integer *n, double *x, double *f, void *t) {
   OptimNewoa::ffcalfunc *tt = static_cast< OptimNewoa::ffcalfunc * >(t);
@@ -147,7 +138,7 @@ void calfun(integer *n, double *x, double *f, void *t) {
   }
 }
 
-static void Load_Init( ) {    // le constructeur qui ajoute la fonction "splitmesh3"  a freefem++
+static void Load_Init( ) {                         // le constructeur qui ajoute la fonction "splitmesh3"  a freefem++
   Global.Add("newuoa", "(", new OptimNewoa(1));    // j + dJ
 }
 

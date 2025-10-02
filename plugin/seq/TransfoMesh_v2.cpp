@@ -48,9 +48,8 @@ using namespace Fem2D;
 
 #include "TransfoMesh_v2.hpp"
 
-Mesh3 *Transfo_Mesh3(const double &precis_mesh, const Mesh3 &Th3, const double *tab_XX,
-                     const double *tab_YY, const double *tab_ZZ, int &border_only,
-                     int &recollement_element, int &recollement_border, int &point_confondus_ok) {
+Mesh3 *Transfo_Mesh3(const double &precis_mesh, const Mesh3 &Th3, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, int &border_only, int &recollement_element, int &recollement_border,
+                     int &point_confondus_ok) {
   // cas besoin memoire important
 
   Mesh3 *T_Th3 = new Mesh3;
@@ -80,9 +79,8 @@ Mesh3 *Transfo_Mesh3(const double &precis_mesh, const Mesh3 &Th3, const double *
 
   cout << " debut: SamePointElement " << endl;
 
-  SamePointElement(precis_mesh, tab_XX, tab_YY, tab_ZZ, Th3, recollement_element,
-                   recollement_border, point_confondus_ok, Numero_Som, ind_nv_t, ind_nt_t,
-                   ind_nbe_t, label_nt_t, label_nbe_t, nv_t, nt_t, nbe_t);
+  SamePointElement(precis_mesh, tab_XX, tab_YY, tab_ZZ, Th3, recollement_element, recollement_border, point_confondus_ok, Numero_Som, ind_nv_t, ind_nt_t, ind_nbe_t, label_nt_t, label_nbe_t, nv_t,
+                   nt_t, nbe_t);
 
   cout << " fin: SamePointElement " << endl;
 
@@ -175,11 +173,8 @@ Mesh3 *Transfo_Mesh3(const double &precis_mesh, const Mesh3 &Th3, const double *
   return T_Th3;
 }
 
-void SamePointElement(const double &precis_mesh, const double *tab_XX, const double *tab_YY,
-                      const double *tab_ZZ, const Mesh3 &Th3, int &recollement_element,
-                      int &recollement_border, int &point_confondus_ok, int *Numero_Som,
-                      int *ind_nv_t, int *ind_nt_t, int *ind_nbe_t, int *label_nt_t,
-                      int *label_nbe_t, int &nv_t, int &nt_t, int &nbe_t) {
+void SamePointElement(const double &precis_mesh, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, const Mesh3 &Th3, int &recollement_element, int &recollement_border,
+                      int &point_confondus_ok, int *Numero_Som, int *ind_nv_t, int *ind_nt_t, int *ind_nbe_t, int *label_nt_t, int *label_nbe_t, int &nv_t, int &nt_t, int &nbe_t) {
   double hmin;
   R3 bmin, bmax;
 
@@ -198,8 +193,7 @@ void SamePointElement(const double &precis_mesh, const double *tab_XX, const dou
   bmax3[1] = bmax.y;
   bmax3[2] = bmax.z;
   cout << "  OrderVertexTransfo_hcode gtree " << endl;
-  OrderVertexTransfo_hcode_nv_gtree(Th3.nv, bmin, bmax, hmin, tab_XX, tab_YY, tab_ZZ, Numero_Som,
-                                    ind_nv_t, nv_t);
+  OrderVertexTransfo_hcode_nv_gtree(Th3.nv, bmin, bmax, hmin, tab_XX, tab_YY, tab_ZZ, Numero_Som, ind_nv_t, nv_t);
   cout << "fin order vertex gtree: nv_t=" << nv_t << endl;
   cout << " =============================== " << endl;
 
@@ -347,15 +341,9 @@ void SamePointElement(const double &precis_mesh, const double *tab_XX, const dou
         iv[jj] = Th3.operator( )(K[jj]);
       }
 
-      Cdg_be[i_border][0] =
-        (tab_XX[iv[0]] + tab_XX[iv[1]] + tab_XX[iv[2]]) /
-        3.;    // ( Th3.vertices[iv[0]].x + Th3.vertices[iv[1]].x + Th3.vertices[iv[2]].x )/3.;
-      Cdg_be[i_border][1] =
-        (tab_YY[iv[0]] + tab_YY[iv[1]] + tab_YY[iv[2]]) /
-        3.;    // ( Th3.vertices[iv[0]].y + Th3.vertices[iv[1]].y + Th3.vertices[iv[2]].y )/3.;
-      Cdg_be[i_border][2] =
-        (tab_ZZ[iv[0]] + tab_ZZ[iv[1]] + tab_ZZ[iv[2]]) /
-        3.;    // ( Th3.vertices[iv[0]].z + Th3.vertices[iv[1]].z + Th3.vertices[iv[2]].z )/3.;
+      Cdg_be[i_border][0] = (tab_XX[iv[0]] + tab_XX[iv[1]] + tab_XX[iv[2]]) / 3.;    // ( Th3.vertices[iv[0]].x + Th3.vertices[iv[1]].x + Th3.vertices[iv[2]].x )/3.;
+      Cdg_be[i_border][1] = (tab_YY[iv[0]] + tab_YY[iv[1]] + tab_YY[iv[2]]) / 3.;    // ( Th3.vertices[iv[0]].y + Th3.vertices[iv[1]].y + Th3.vertices[iv[2]].y )/3.;
+      Cdg_be[i_border][2] = (tab_ZZ[iv[0]] + tab_ZZ[iv[1]] + tab_ZZ[iv[2]]) / 3.;    // ( Th3.vertices[iv[0]].z + Th3.vertices[iv[1]].z + Th3.vertices[iv[2]].z )/3.;
 
       label_be[i_border] = K.lab;
     }
@@ -366,8 +354,7 @@ void SamePointElement(const double &precis_mesh, const double *tab_XX, const dou
     cout << "appele de PointCommun_hcode := " << point_confondus_ok << endl;
     // PointCommun_hcode( dim, nbe_t, point_confondus_ok, Cdg_be, bmin3, bmax3, hmin_border, ind_np,
     // np);
-    PointCommun_hcode_gtree(dim, nbe_t, point_confondus_ok, Cdg_be, label_be, bmin, bmax,
-                            hmin_border, ind_np, label_nbe_t, np);
+    PointCommun_hcode_gtree(dim, nbe_t, point_confondus_ok, Cdg_be, label_be, bmin, bmax, hmin_border, ind_np, label_nbe_t, np);
     cout << "fin appele de PointCommun_hcode" << endl;
 
     assert(np <= nbe_t);
@@ -400,9 +387,7 @@ void SamePointElement(const double &precis_mesh, const double *tab_XX, const dou
 
 // 3D surface
 
-Mesh3 *Transfo_Mesh3_surf(const double &precis_mesh, const Mesh3 &Th3, const double *tab_XX,
-                          const double *tab_YY, const double *tab_ZZ, int &recollement_border,
-                          int &point_confondus_ok) {
+Mesh3 *Transfo_Mesh3_surf(const double &precis_mesh, const Mesh3 &Th3, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, int &recollement_border, int &point_confondus_ok) {
   // cas besoin memoire important
 
   Mesh3 *T_Th3 = new Mesh3;
@@ -429,9 +414,7 @@ Mesh3 *Transfo_Mesh3_surf(const double &precis_mesh, const Mesh3 &Th3, const dou
 
   cout << " debut: SamePointElement " << endl;
 
-  SamePointElement_surf(precis_mesh, tab_XX, tab_YY, tab_ZZ, Th3, recollement_border,
-                        point_confondus_ok, Numero_Som, ind_nv_t, ind_nbe_t, label_nbe_t, nv_t,
-                        nbe_t);
+  SamePointElement_surf(precis_mesh, tab_XX, tab_YY, tab_ZZ, Th3, recollement_border, point_confondus_ok, Numero_Som, ind_nv_t, ind_nbe_t, label_nbe_t, nv_t, nbe_t);
 
   cout << " fin: SamePointElement " << endl;
 
@@ -496,10 +479,8 @@ Mesh3 *Transfo_Mesh3_surf(const double &precis_mesh, const Mesh3 &Th3, const dou
   return T_Th3;
 }
 
-void SamePointElement_surf(const double &precis_mesh, const double *tab_XX, const double *tab_YY,
-                           const double *tab_ZZ, const Mesh3 &Th3, int &recollement_border,
-                           int &point_confondus_ok, int *Numero_Som, int *ind_nv_t, int *ind_nbe_t,
-                           int *label_nbe_t, int &nv_t, int &nbe_t) {
+void SamePointElement_surf(const double &precis_mesh, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, const Mesh3 &Th3, int &recollement_border, int &point_confondus_ok,
+                           int *Numero_Som, int *ind_nv_t, int *ind_nbe_t, int *label_nbe_t, int &nv_t, int &nbe_t) {
   int Elem_ok;
   double hmin, hmin_elem;
   R3 bmin, bmax;
@@ -518,8 +499,7 @@ void SamePointElement_surf(const double &precis_mesh, const double *tab_XX, cons
   bmax3[2] = bmax.z;
 
   cout << "  OrderVertexTransfo_hcode gtree " << endl;
-  OrderVertexTransfo_hcode_nv_gtree(Th3.nv, bmin, bmax, hmin, tab_XX, tab_YY, tab_ZZ, Numero_Som,
-                                    ind_nv_t, nv_t);
+  OrderVertexTransfo_hcode_nv_gtree(Th3.nv, bmin, bmax, hmin, tab_XX, tab_YY, tab_ZZ, Numero_Som, ind_nv_t, nv_t);
   cout << "fin order vertex gtree: nv_t=" << nv_t << endl;
 
   cout << " =============================== " << endl;
@@ -580,15 +560,9 @@ void SamePointElement_surf(const double &precis_mesh, const double *tab_XX, cons
         iv[jj] = Th3.operator( )(K[jj]);
       }
 
-      Cdg_be[i_border][0] =
-        (tab_XX[iv[0]] + tab_XX[iv[1]] + tab_XX[iv[2]]) /
-        3.;    // ( Th3.vertices[iv[0]].x + Th3.vertices[iv[1]].x + Th3.vertices[iv[2]].x )/3.;
-      Cdg_be[i_border][1] =
-        (tab_YY[iv[0]] + tab_YY[iv[1]] + tab_YY[iv[2]]) /
-        3.;    // ( Th3.vertices[iv[0]].y + Th3.vertices[iv[1]].y + Th3.vertices[iv[2]].y )/3.;
-      Cdg_be[i_border][2] =
-        (tab_ZZ[iv[0]] + tab_ZZ[iv[1]] + tab_ZZ[iv[2]]) /
-        3.;    // ( Th3.vertices[iv[0]].z + Th3.vertices[iv[1]].z + Th3.vertices[iv[2]].z )/3.;
+      Cdg_be[i_border][0] = (tab_XX[iv[0]] + tab_XX[iv[1]] + tab_XX[iv[2]]) / 3.;    // ( Th3.vertices[iv[0]].x + Th3.vertices[iv[1]].x + Th3.vertices[iv[2]].x )/3.;
+      Cdg_be[i_border][1] = (tab_YY[iv[0]] + tab_YY[iv[1]] + tab_YY[iv[2]]) / 3.;    // ( Th3.vertices[iv[0]].y + Th3.vertices[iv[1]].y + Th3.vertices[iv[2]].y )/3.;
+      Cdg_be[i_border][2] = (tab_ZZ[iv[0]] + tab_ZZ[iv[1]] + tab_ZZ[iv[2]]) / 3.;    // ( Th3.vertices[iv[0]].z + Th3.vertices[iv[1]].z + Th3.vertices[iv[2]].z )/3.;
 
       label_be[i_border] = K.lab;
     }
@@ -599,8 +573,7 @@ void SamePointElement_surf(const double &precis_mesh, const double *tab_XX, cons
     cout << "appele de PointCommun_hcode := " << point_confondus_ok << endl;
     // PointCommun_hcode( dim, nbe_t, point_confondus_ok, Cdg_be, bmin3, bmax3, hmin_border, ind_np,
     // np);
-    PointCommun_hcode_gtree(dim, nbe_t, point_confondus_ok, Cdg_be, label_be, bmin, bmax,
-                            hmin_border, ind_np, label_nbe_t, np);
+    PointCommun_hcode_gtree(dim, nbe_t, point_confondus_ok, Cdg_be, label_be, bmin, bmax, hmin_border, ind_np, label_nbe_t, np);
     cout << "fin appele de PointCommun_hcode" << endl;
 
     assert(np <= nbe_t);
@@ -728,9 +701,8 @@ void Transfo_Mesh2_map_face(const Mesh &Th2, map< int, int > &maptri) {
   }
 }
 
-Mesh3 *MoveMesh2_func(const double &precis_mesh, const Mesh &Th2, const double *tab_XX,
-                      const double *tab_YY, const double *tab_ZZ, int &border_only,
-                      int &recollement_border, int &point_confondus_ok) {
+Mesh3 *MoveMesh2_func(const double &precis_mesh, const Mesh &Th2, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, int &border_only, int &recollement_border,
+                      int &point_confondus_ok) {
   Mesh3 *T_Th3;    //= new Mesh3;
   int nv_t, nt_t, nbe_t;
   int *Numero_Som;
@@ -744,8 +716,7 @@ Mesh3 *MoveMesh2_func(const double &precis_mesh, const Mesh &Th2, const double *
   ind_nbe_t = new int[Th2.nt];
   label_nbe_t = new int[Th2.nt];
 
-  cout << "2D: Mesh::Vertex  triangle2  border " << Th2.nv << " " << Th2.nt << " " << Th2.neb
-       << endl;
+  cout << "2D: Mesh::Vertex  triangle2  border " << Th2.nv << " " << Th2.nt << " " << Th2.neb << endl;
 
   for (int ii = 0; ii < Th2.nv; ii++) {
     Numero_Som[ii] = ii;
@@ -753,22 +724,18 @@ Mesh3 *MoveMesh2_func(const double &precis_mesh, const Mesh &Th2, const double *
 
   cout << " debut: SamePointElement " << endl;
 
-  SamePointElement_Mesh2(precis_mesh, tab_XX, tab_YY, tab_ZZ, Th2, recollement_border,
-                         point_confondus_ok, Numero_Som, ind_nv_t, ind_nt_t, ind_nbe_t, label_nbe_t,
-                         nv_t, nt_t, nbe_t);
+  SamePointElement_Mesh2(precis_mesh, tab_XX, tab_YY, tab_ZZ, Th2, recollement_border, point_confondus_ok, Numero_Som, ind_nv_t, ind_nt_t, ind_nbe_t, label_nbe_t, nv_t, nt_t, nbe_t);
 
   cout << " fin: SamePointElement " << endl;
 
-  cout << "2D transfo: Mesh::Vertex  triangle2  border " << nv_t << " " << nt_t << " " << nbe_t
-       << endl;
+  cout << "2D transfo: Mesh::Vertex  triangle2  border " << nv_t << " " << nt_t << " " << nbe_t << endl;
 
   T_Th3->set(nv_t, 0, nbe_t);
 
   for (int nnv = 0; nnv < nv_t; nnv++) {
     int ii = ind_nv_t[nnv];
     assert(Numero_Som[ii] == nnv);
-    const Mesh::Vertex &K =
-      Th2.vertices[ii];    // const Vertex2 & K(Th2.vertices[ii]); //Version Mesh2
+    const Mesh::Vertex &K = Th2.vertices[ii];    // const Vertex2 & K(Th2.vertices[ii]); //Version Mesh2
     T_Th3->vertices[nnv].x = tab_XX[ii];
     T_Th3->vertices[nnv].y = tab_YY[ii];
     T_Th3->vertices[nnv].z = tab_ZZ[ii];
@@ -780,8 +747,7 @@ Mesh3 *MoveMesh2_func(const double &precis_mesh, const Mesh &Th2, const double *
     int iv[3];
     int ii = ind_nbe_t[ibe];
     // creation of elements
-    const Mesh::Triangle &K(
-      Th2.t(ii));    // const Triangle2 & K(Th2.elements[ii]); // Version Mesh2
+    const Mesh::Triangle &K(Th2.t(ii));    // const Triangle2 & K(Th2.elements[ii]); // Version Mesh2
     iv[0] = Numero_Som[Th2.operator( )(K[0])];
     iv[1] = Numero_Som[Th2.operator( )(K[1])];
     iv[2] = Numero_Som[Th2.operator( )(K[2])];
@@ -988,10 +954,8 @@ Mesh3 *MoveMesh2_func(const double &precis_mesh, const Mesh &Th2, const double *
  * }
  */
 
-void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, const double *tab_YY,
-                            const double *tab_ZZ, const Mesh &Th2, int &recollement_border,
-                            int &point_confondus_ok, int *Numero_Som, int *ind_nv_t, int *ind_nt_t,
-                            int *ind_nbe_t, int *label_nbe_t, int &nv_t, int &nt_t, int &nbe_t) {
+void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, const Mesh &Th2, int &recollement_border, int &point_confondus_ok,
+                            int *Numero_Som, int *ind_nv_t, int *ind_nt_t, int *ind_nbe_t, int *label_nbe_t, int &nv_t, int &nt_t, int &nbe_t) {
   R3 bmin, bmax;
   double hmin;
 
@@ -1009,8 +973,7 @@ void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, con
   bmax3[1] = bmax.y;
   bmax3[2] = bmax.z;
   cout << "debut: OrderVertexTransfo_hcode_gtree " << endl;
-  OrderVertexTransfo_hcode_nv_gtree(Th2.nv, bmin, bmax, hmin, tab_XX, tab_YY, tab_ZZ, Numero_Som,
-                                    ind_nv_t, nv_t);
+  OrderVertexTransfo_hcode_nv_gtree(Th2.nv, bmin, bmax, hmin, tab_XX, tab_YY, tab_ZZ, Numero_Som, ind_nv_t, nv_t);
   cout << "fin: OrderVertexTransfo_hcode_gtree " << endl;
 
   /* determination de nt_t et de nbe_t*/
@@ -1062,8 +1025,7 @@ void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, con
 
     for (int i_border = 0; i_border < nbe_t; i_border++) {
       int &ii = ind_nbe_t[i_border];
-      const Mesh::Triangle &K(
-        Th2.t(ii));    // const Triangle2 & K(Th2.elements[ii]);  // avant Mesh2
+      const Mesh::Triangle &K(Th2.t(ii));    // const Triangle2 & K(Th2.elements[ii]);  // avant Mesh2
       int iv[3];
 
       for (int jj = 0; jj < 3; jj++) {
@@ -1081,8 +1043,7 @@ void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, con
     cout << "points commun " << endl;
     // PointCommun_hcode( dim, nbe_t, point_confondus_ok, Cdg_be, bmin3, bmax3, hmin_border, ind_np,
     // np); // ancien
-    PointCommun_hcode_gtree(dim, nbe_t, point_confondus_ok, Cdg_be, label_be, bmin, bmax,
-                            hmin_border, ind_np, label_nbe_t, np);    // new
+    PointCommun_hcode_gtree(dim, nbe_t, point_confondus_ok, Cdg_be, label_be, bmin, bmax, hmin_border, ind_np, label_nbe_t, np);    // new
     cout << "points commun finis " << endl;
     assert(np <= nbe_t);
 
@@ -1173,9 +1134,7 @@ void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, con
 // Fin cas 2D
 //= =====================
 // version Mesh2
-void BuildBoundMinDist_th2(const double &precis_mesh, const double *tab_XX, const double *tab_YY,
-                           const double *tab_ZZ, const Mesh &Th2, R3 &bmin, R3 &bmax,
-                           double &hmin) {
+void BuildBoundMinDist_th2(const double &precis_mesh, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, const Mesh &Th2, R3 &bmin, R3 &bmax, double &hmin) {
   // determination de la boite englobante
   double precispt;
 
@@ -1226,8 +1185,7 @@ void BuildBoundMinDist_th2(const double &precis_mesh, const double *tab_XX, cons
       for (int kk = jj + 1; kk < 3; kk++) {
         int &i1 = iv[jj];
         int &i2 = iv[kk];
-        longedge = pow(tab_XX[i1] - tab_XX[i2], 2) + pow(tab_YY[i1] - tab_YY[i2], 2) +
-                   pow(tab_ZZ[i1] - tab_ZZ[i2], 2);
+        longedge = pow(tab_XX[i1] - tab_XX[i2], 2) + pow(tab_YY[i1] - tab_YY[i2], 2) + pow(tab_ZZ[i1] - tab_ZZ[i2], 2);
         longedge = sqrt(longedge);
         // cout << "longedge=" << longedge << endl;
         if (longedge > precispt) {
@@ -1248,9 +1206,7 @@ void BuildBoundMinDist_th2(const double &precis_mesh, const double *tab_XX, cons
 
 // version Mesh3
 
-void BuildBoundMinDist_th3(const double &precis_mesh, const double *tab_XX, const double *tab_YY,
-                           const double *tab_ZZ, const Mesh3 &Th3, R3 &bmin, R3 &bmax,
-                           double &hmin) {
+void BuildBoundMinDist_th3(const double &precis_mesh, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, const Mesh3 &Th3, R3 &bmin, R3 &bmax, double &hmin) {
   // determination de la boite englobante
   double precispt;
 
@@ -1306,8 +1262,7 @@ void BuildBoundMinDist_th3(const double &precis_mesh, const double *tab_XX, cons
       for (int kk = jj + 1; kk < 4; kk++) {
         int &i1 = iv[jj];
         int &i2 = iv[kk];
-        longedge = pow(tab_XX[i1] - tab_XX[i2], 2) + pow(tab_YY[i1] - tab_YY[i2], 2) +
-                   pow(tab_ZZ[i1] - tab_ZZ[i2], 2);
+        longedge = pow(tab_XX[i1] - tab_XX[i2], 2) + pow(tab_YY[i1] - tab_YY[i2], 2) + pow(tab_ZZ[i1] - tab_ZZ[i2], 2);
         longedge = sqrt(longedge);
         if (longedge > precispt) {
           hmin = min(hmin, longedge);
@@ -1329,9 +1284,8 @@ void BuildBoundMinDist_th3(const double &precis_mesh, const double *tab_XX, cons
 //= =====================
 //
 //= =====================
-void OrderVertexTransfo_hcode_nv(const int &tab_nv, const double *tab_XX, const double *tab_YY,
-                                 const double *tab_ZZ, const double *bmin, const double *bmax,
-                                 const double hmin, int *Numero_Som, int *ind_nv_t, int &nv_t) {
+void OrderVertexTransfo_hcode_nv(const int &tab_nv, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, const double *bmin, const double *bmax, const double hmin, int *Numero_Som,
+                                 int *ind_nv_t, int &nv_t) {
   size_t j[3];
   size_t k[3];
   size_t NbCode = 100000;
@@ -1351,9 +1305,8 @@ void OrderVertexTransfo_hcode_nv(const int &tab_nv, const double *tab_XX, const 
     numberofpointsdiff = 0;
 
     for (int jj = ii + 1; jj < tab_nv; jj++) {
-      double dist;    // = 0.;
-      dist = pow(tab_XX[jj] - tab_XX[ii], 2) + pow(tab_YY[jj] - tab_YY[ii], 2) +
-             pow(tab_ZZ[jj] - tab_ZZ[ii], 2);    // pow(Coord_Point[jj][kk]-Coord_Point[ii][kk],2);
+      double dist;                                                                                                   // = 0.;
+      dist = pow(tab_XX[jj] - tab_XX[ii], 2) + pow(tab_YY[jj] - tab_YY[ii], 2) + pow(tab_ZZ[jj] - tab_ZZ[ii], 2);    // pow(Coord_Point[jj][kk]-Coord_Point[ii][kk],2);
       if (sqrt(dist) < epsilon) {
         numberofpointsdiff = 1;
       }
@@ -1425,8 +1378,7 @@ void OrderVertexTransfo_hcode_nv(const int &tab_nv, const double *tab_XX, const 
           continue;
         }
 
-        dist = pow(tab_XX[jj] - tab_XX[ii], 2) + pow(tab_YY[jj] - tab_YY[ii], 2) +
-               pow(tab_ZZ[jj] - tab_ZZ[ii], 2);
+        dist = pow(tab_XX[jj] - tab_XX[ii], 2) + pow(tab_YY[jj] - tab_YY[ii], 2) + pow(tab_ZZ[jj] - tab_ZZ[ii], 2);
 
         if (sqrt(dist) < epsilon) {
           // point semblable
@@ -1447,9 +1399,7 @@ void OrderVertexTransfo_hcode_nv(const int &tab_nv, const double *tab_XX, const 
   delete[] posv;
 }
 
-void PointCommun_hcode(const int &dim, const int &NbPoints, const int &point_confondus_ok,
-                       double **Coord_Point, const double *bmin, const double *bmax,
-                       const double hmin, int *ind_np, int &np) {
+void PointCommun_hcode(const int &dim, const int &NbPoints, const int &point_confondus_ok, double **Coord_Point, const double *bmin, const double *bmax, const double hmin, int *ind_np, int &np) {
   size_t j[dim];
   size_t k[dim];
   size_t NbCode = 100000;
@@ -1564,9 +1514,8 @@ void PointCommun_hcode(const int &dim, const int &NbPoints, const int &point_con
             }
           }
 
-          ind_np[np] =
-            ii;    // min(ii,minimum_np);	// Remarque on donne a np le plus petit element
-          np++;    // nv_t = nvt+1;
+          ind_np[np] = ii;    // min(ii,minimum_np);	// Remarque on donne a np le plus petit element
+          np++;               // nv_t = nvt+1;
         }
       }
 
@@ -1606,9 +1555,8 @@ void PointCommun_hcode(const int &dim, const int &NbPoints, const int &point_con
           }
 
           if (point_multiple == 0) {
-            ind_np[np] =
-              ii;    // min(ii,minimum_np);	// Remarque on donne a np le plus petit element
-            np++;    // nv_t = nvt+1;
+            ind_np[np] = ii;    // min(ii,minimum_np);	// Remarque on donne a np le plus petit element
+            np++;               // nv_t = nvt+1;
           }
         }
       }
@@ -1626,9 +1574,7 @@ void PointCommun_hcode(const int &dim, const int &NbPoints, const int &point_con
 
 // fonction avec Gtree pour FreeFem++
 
-void OrderVertexTransfo_hcode_nv_gtree(const int &tab_nv, const R3 &bmin, const R3 &bmax,
-                                       const double &hmin, const double *tab_XX,
-                                       const double *tab_YY, const double *tab_ZZ, int *Numero_Som,
+void OrderVertexTransfo_hcode_nv_gtree(const int &tab_nv, const R3 &bmin, const R3 &bmax, const double &hmin, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, int *Numero_Som,
                                        int *ind_nv_t, int &nv_t) {
   size_t i;
   size_t j[3];
@@ -1683,10 +1629,8 @@ void OrderVertexTransfo_hcode_nv_gtree(const int &tab_nv, const R3 &bmin, const 
       numberofpointsdiff = 0;
 
       for (int jj = ii + 1; jj < tab_nv; jj++) {
-        double dist;    // = 0.;
-        dist =
-          pow(tab_XX[jj] - tab_XX[ii], 2) + pow(tab_YY[jj] - tab_YY[ii], 2) +
-          pow(tab_ZZ[jj] - tab_ZZ[ii], 2);    // pow(Coord_Point[jj][kk]-Coord_Point[ii][kk],2);
+        double dist;                                                                                                   // = 0.;
+        dist = pow(tab_XX[jj] - tab_XX[ii], 2) + pow(tab_YY[jj] - tab_YY[ii], 2) + pow(tab_ZZ[jj] - tab_ZZ[ii], 2);    // pow(Coord_Point[jj][kk]-Coord_Point[ii][kk],2);
         if (sqrt(dist) < hseuil) {
           numberofpointsdiff = 1;
         }
@@ -1706,10 +1650,8 @@ void OrderVertexTransfo_hcode_nv_gtree(const int &tab_nv, const R3 &bmin, const 
   delete gtree;
 }
 
-void PointCommun_hcode_gtree(const int &dim, const int &NbPoints, const int &point_confondus_ok,
-                             double **Coord_Point, const int *label_point, const R3 &bmin,
-                             const R3 &bmax, const double &hmin, int *ind_np, int *ind_label,
-                             int &np) {
+void PointCommun_hcode_gtree(const int &dim, const int &NbPoints, const int &point_confondus_ok, double **Coord_Point, const int *label_point, const R3 &bmin, const R3 &bmax, const double &hmin,
+                             int *ind_np, int *ind_label, int &np) {
   double hseuil = hmin / 10.;
   Vertex3 *v = new Vertex3[NbPoints];
   EF23::GTree< Vertex3 > *gtree = new EF23::GTree< Vertex3 >(v, bmin, bmax, 0);

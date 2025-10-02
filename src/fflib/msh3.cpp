@@ -60,33 +60,28 @@ using namespace std;
 #include "renumb.hpp"
 #include <cmath>
 
-namespace std
-{
-    template<typename T, size_t N>
-    struct hash<array<T, N> >
-    {
-        typedef array<T, N> argument_type;
-        typedef size_t result_type;
+namespace std {
+  template< typename T, size_t N >
+  struct hash< array< T, N > > {
+    typedef array< T, N > argument_type;
+    typedef size_t result_type;
 
-        result_type operator()(const argument_type& a) const
-        {
-            hash<T> hasher;
-            result_type h = 0;
-            for (result_type i = 0; i < N; ++i)
-            {
-                h = h * 31 + hasher(a[i]);
-            }
-            return h;
-        }
-    };
-}
+    result_type operator( )(const argument_type &a) const {
+      hash< T > hasher;
+      result_type h = 0;
+      for (result_type i = 0; i < N; ++i) {
+        h = h * 31 + hasher(a[i]);
+      }
+      return h;
+    }
+  };
+}    // namespace std
 
 using namespace Fem2D;
 
 int ChangeLab(const map< int, int > &m, int lab);
 
-void TestSameVertexMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup, const R3 &Pinf,
-                         int &nv_t, int *Numero_Som) {
+void TestSameVertexMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup, const R3 &Pinf, int &nv_t, int *Numero_Som) {
   Vertex3 *v = new Vertex3[Th3.nv];
 
   nv_t = 0;
@@ -116,8 +111,7 @@ void TestSameVertexMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup,
   delete[] v;
 }
 
-void TestSameTetrahedraMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup, const R3 &Pinf,
-                             int &nt_t) {
+void TestSameTetrahedraMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup, const R3 &Pinf, int &nt_t) {
   Vertex3 *vt = new Vertex3[Th3.nt];
   EF23::GTree< Vertex3 > *gtree_t = new EF23::GTree< Vertex3 >(vt, Pinf, Psup, 0);
 
@@ -146,8 +140,7 @@ void TestSameTetrahedraMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &P
   delete[] vt;
 }
 
-void TestSameTetrahedraMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup, const R3 &Pinf,
-                             int *Elem_ok, int &nt_t) {
+void TestSameTetrahedraMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup, const R3 &Pinf, int *Elem_ok, int &nt_t) {
   Vertex3 *vt = new Vertex3[Th3.nt];
   EF23::GTree< Vertex3 > *gtree_t = new EF23::GTree< Vertex3 >(vt, Pinf, Psup, 0);
 
@@ -183,8 +176,7 @@ void TestSameTetrahedraMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &P
   delete[] vt;
 }
 
-void TestSameTriangleMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup, const R3 &Pinf,
-                           int &nbe_t) {
+void TestSameTriangleMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup, const R3 &Pinf, int &nbe_t) {
   Vertex3 *vbe = new Vertex3[Th3.nbe];
   EF23::GTree< Vertex3 > *gtree_be = new EF23::GTree< Vertex3 >(vbe, Pinf, Psup, 0);
 
@@ -214,8 +206,7 @@ void TestSameTriangleMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psu
   delete[] vbe;
 }
 
-void TestSameTriangleMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup, const R3 &Pinf,
-                           int *Border_ok, int &nbe_t) {
+void TestSameTriangleMesh3(const Mesh3 &Th3, const double &hseuil, const R3 &Psup, const R3 &Pinf, int *Border_ok, int &nbe_t) {
   Vertex3 *vbe = new Vertex3[Th3.nbe];
   EF23::GTree< Vertex3 > *gtree_be = new EF23::GTree< Vertex3 >(vbe, Pinf, Psup, 0);
 
@@ -282,10 +273,8 @@ int TestElementMesh3(const Mesh3 &Th3) {
         }
 
         for (int eh = 0; eh < 6; eh++) {
-          cout << "tetrahedra: " << k << " edge : " << eh << " length " << Th3[k].lenEdge(eh)
-               << endl;
-          cout << " Tet vertices : " << iv[0] << " " << iv[1] << " " << iv[2] << " " << iv[3] << " "
-               << endl;
+          cout << "tetrahedra: " << k << " edge : " << eh << " length " << Th3[k].lenEdge(eh) << endl;
+          cout << " Tet vertices : " << iv[0] << " " << iv[1] << " " << iv[2] << " " << iv[3] << " " << endl;
         }
 
         cout << " A tetrahedra with a very small edge was created " << endl;
@@ -301,8 +290,7 @@ int TestElementMesh3(const Mesh3 &Th3) {
     for (int e = 0; e < 3; e++) {
       if (Th3.be(k).lenEdge(e) < Norme2(Psup - Pinf) / 1e9) {
         for (int eh = 0; eh < 3; eh++) {
-          cout << "triangles: " << k << " edge : " << eh << " length " << Th3.be(k).lenEdge(e)
-               << endl;
+          cout << "triangles: " << k << " edge : " << eh << " length " << Th3.be(k).lenEdge(e) << endl;
         }
 
         cout << " A triangle with a very small edges was created " << endl;
@@ -771,8 +759,7 @@ void discretisation_max_mesh(const int choix, const Mesh &Th2, int &Nmax) {
   }
 }
 
-void tab_zmin_zmax_Ni_mesh(const int choix, const Mesh &Th2, int &Nmax, double *tab_zmin,
-                           double *tab_zmax, int *tab_Ni) {
+void tab_zmin_zmax_Ni_mesh(const int choix, const Mesh &Th2, int &Nmax, double *tab_zmin, double *tab_zmax, int *tab_Ni) {
   Nmax = 0;
 
   for (int ii = 0; ii < Th2.nv; ii++) {
@@ -829,8 +816,7 @@ void build_layer_map_tetrahedra(const Mesh &Th2, map< int, int > &maptet) {
   // cout << "number of tetraedra label=" << numero_label << endl;
 }
 
-void build_layer_map_triangle(const Mesh &Th2, map< int, int > &maptrimil,
-                              map< int, int > &maptrizmax, map< int, int > &maptrizmin) {
+void build_layer_map_triangle(const Mesh &Th2, map< int, int > &maptrimil, map< int, int > &maptrizmax, map< int, int > &maptrizmin) {
   int numero_label = 0;
 
   // cout << "in: buil_layer_map_triangle" << endl;
@@ -865,8 +851,7 @@ void build_layer_map_triangle(const Mesh &Th2, map< int, int > &maptrimil,
   }
 }
 
-void build_layer_map_edge(const Mesh &Th2, map< int, int > &mapemil, map< int, int > &mapezmax,
-                          map< int, int > &mapezmin) {
+void build_layer_map_edge(const Mesh &Th2, map< int, int > &mapemil, map< int, int > &mapezmax, map< int, int > &mapezmin) {
   int numero_label = 0;
 
   for (int ii = 0; ii < Th2.neb; ii++) {
@@ -892,11 +877,8 @@ void build_layer_map_edge(const Mesh &Th2, map< int, int > &mapemil, map< int, i
   }
 }
 
-Mesh3 *build_layer(const Mesh &Th2, const int Nmax, const int *tab_Ni, const double *tab_zmin,
-                   const double *tab_zmax, const map< int, int > &maptet,
-                   const map< int, int > &maptrimil, const map< int, int > &maptrizmax,
-                   const map< int, int > &maptrizmin, const map< int, int > &mapemil,
-                   const map< int, int > &mapezmax, const map< int, int > &mapezmin) {
+Mesh3 *build_layer(const Mesh &Th2, const int Nmax, const int *tab_Ni, const double *tab_zmin, const double *tab_zmax, const map< int, int > &maptet, const map< int, int > &maptrimil,
+                   const map< int, int > &maptrizmax, const map< int, int > &maptrizmin, const map< int, int > &mapemil, const map< int, int > &mapezmax, const map< int, int > &mapezmin) {
   int MajSom, MajElem, MajBord2D;
   Mesh3 *Th3 = new Mesh3;
 
@@ -919,9 +901,7 @@ Mesh3 *build_layer(const Mesh &Th2, const int Nmax, const int *tab_Ni, const dou
          << endl;
   }
 
-  Som3D_mesh_product_Version_Sommet_mesh_tab(Nmax, tab_Ni, tab_zmin, tab_zmax, Th2, maptet,
-                                             maptrimil, maptrizmax, maptrizmin, mapemil, mapezmax,
-                                             mapezmin, *Th3);
+  Som3D_mesh_product_Version_Sommet_mesh_tab(Nmax, tab_Ni, tab_zmin, tab_zmax, Th2, maptet, maptrimil, maptrizmax, maptrizmin, mapemil, mapezmax, mapezmin, *Th3);
 
   // Add FH because remove in call function..
 
@@ -933,9 +913,7 @@ Mesh3 *build_layer(const Mesh &Th2, const int Nmax, const int *tab_Ni, const dou
   return Th3;
 }
 
-void NbSom3D_NbElem3D_NbBord2D_mesh_product_mesh_tab(const int Nmax, const int *tab_Ni,
-                                                     const Mesh &Th2, int &MajSom, int &MajElem,
-                                                     int &MajBord2D) {
+void NbSom3D_NbElem3D_NbBord2D_mesh_product_mesh_tab(const int Nmax, const int *tab_Ni, const Mesh &Th2, int &MajSom, int &MajElem, int &MajBord2D) {
   int i;
 
   MajSom = 0;
@@ -975,12 +953,9 @@ void NbSom3D_NbElem3D_NbBord2D_mesh_product_mesh_tab(const int Nmax, const int *
   // exit(1);
 }
 
-void Som3D_mesh_product_Version_Sommet_mesh_tab(
-  const int Nmax, const int *tab_Ni, const double *tab_zmin, const double *tab_zmax,
-  const Mesh &Th2, const map< int, int > &maptet, const map< int, int > &maptrimil,
-  const map< int, int > &maptrizmax, const map< int, int > &maptrizmin,
-  const map< int, int > &mapemil, const map< int, int > &mapezmax, const map< int, int > &mapezmin,
-  Mesh3 &Th3) {
+void Som3D_mesh_product_Version_Sommet_mesh_tab(const int Nmax, const int *tab_Ni, const double *tab_zmin, const double *tab_zmax, const Mesh &Th2, const map< int, int > &maptet,
+                                                const map< int, int > &maptrimil, const map< int, int > &maptrizmax, const map< int, int > &maptrizmin, const map< int, int > &mapemil,
+                                                const map< int, int > &mapezmax, const map< int, int > &mapezmin, Mesh3 &Th3) {
   // intent(in)  Nmax,Mesh &A2D
   // intent(out) Mesh3 &A3D
 
@@ -1724,8 +1699,7 @@ void dpent1_mesh(int idl[3], int nu[12], int &nbe, int &option) {
     for (i2 = 1; i2 <= 2; i2++) {
       for (i1 = 1; i1 <= 2; i1++) {
         idf = idf + 1;
-        if ((pdd[idf] != 0) && (idl[0] == 0 || idl[0] == i1) && (idl[1] == 0 || idl[1] == i2) &&
-            (idl[2] == 0 || idl[2] == i3)) {
+        if ((pdd[idf] != 0) && (idl[0] == 0 || idl[0] == i1) && (idl[1] == 0 || idl[1] == i2) && (idl[2] == 0 || idl[2] == i3)) {
           // nbdp=nbdp+1;
           idp[nbdp] = idf;
           nbdp = nbdp + 1;
@@ -1767,20 +1741,14 @@ class listMesh3 {
 
   void destroy( ) { delete lth; }
 
-  listMesh3(Stack s, const Mesh3 *th) : lth(Add2StackOfPtr2Free(s, new list< const Mesh3 * >)) {
-    lth->push_back(th);
-  }
+  listMesh3(Stack s, const Mesh3 *th) : lth(Add2StackOfPtr2Free(s, new list< const Mesh3 * >)) { lth->push_back(th); }
 
-  listMesh3(Stack s, const Mesh3 *tha, const Mesh3 *thb)
-    : lth(Add2StackOfPtr2Free(s, new list< const Mesh3 * >)) {
+  listMesh3(Stack s, const Mesh3 *tha, const Mesh3 *thb) : lth(Add2StackOfPtr2Free(s, new list< const Mesh3 * >)) {
     lth->push_back(tha);
     lth->push_back(thb);
   }
 
-  listMesh3(Stack s, const listMesh3 &l, const Mesh3 *th)
-    : lth(Add2StackOfPtr2Free(s, new list< const Mesh3 * >(*l.lth))) {
-    lth->push_back(th);
-  }
+  listMesh3(Stack s, const listMesh3 &l, const Mesh3 *th) : lth(Add2StackOfPtr2Free(s, new list< const Mesh3 * >(*l.lth))) { lth->push_back(th); }
 };
 // to be modified
 Mesh3 *GluMesh3(listMesh3 const &lst) {
@@ -1805,8 +1773,7 @@ Mesh3 *GluMesh3(listMesh3 const &lst) {
     const Mesh3 &Th3(**i);    // definis ???
     th0 = &Th3;
     if (verbosity > 1) {
-      cout << " determination of hmin : GluMesh3D + " << Th3.nv << " " << Th3.nt << " " << Th3.nbe
-           << endl;
+      cout << " determination of hmin : GluMesh3D + " << Th3.nv << " " << Th3.nt << " " << Th3.nbe << endl;
     }
     nbt += Th3.nt;
     nbvx += Th3.nv;
@@ -1935,8 +1902,7 @@ Mesh3 *GluMesh3(listMesh3 const &lst) {
         gtree_be->Add(becog[nbe++]);
 
         int igluv[3];
-        for (int i = 0; i < 3; i++)
-          igluv[i] = gtree->ToClose(K[i], hseuil) - v;    // NumSom[iv[0]+nbv0];
+        for (int i = 0; i < 3; i++) igluv[i] = gtree->ToClose(K[i], hseuil) - v;    // NumSom[iv[0]+nbv0];
 
         (bb++)->set(v, igluv, K.lab);
       }
@@ -1982,17 +1948,17 @@ Mesh3 *GluMesh3(listMesh3 const &lst) {
 
 template< class RR, class AA = RR, class BB = AA >
 struct Op3_addmesh {
-   using first_argument_type  = AA;
-   using second_argument_type = BB;
-   using result_type          = RR;
+  using first_argument_type = AA;
+  using second_argument_type = BB;
+  using result_type = RR;
   static RR f(Stack s, const AA &a, const BB &b) { return RR(s, a, b); }
 };
 
 template< bool INIT, class RR, class AA = RR, class BB = AA >
 struct Op3_setmesh {
-   using first_argument_type  = AA;
-   using second_argument_type = BB;
-   using result_type          = RR;
+  using first_argument_type = AA;
+  using second_argument_type = BB;
+  using result_type = RR;
   static RR f(Stack stack, const AA &a, const BB &b) {
     ffassert(a);
     const pmesh3 p = GluMesh3(b);
@@ -2015,418 +1981,374 @@ class listMeshS {
 
   void destroy( ) { delete lth; }
 
-  listMeshS(Stack s, const MeshS *th) : lth(Add2StackOfPtr2Free(s, new list< const MeshS * >)) {
-    lth->push_back(th);
-  }
+  listMeshS(Stack s, const MeshS *th) : lth(Add2StackOfPtr2Free(s, new list< const MeshS * >)) { lth->push_back(th); }
 
-  listMeshS(Stack s, const MeshS *tha, const MeshS *thb)
-    : lth(Add2StackOfPtr2Free(s, new list< const MeshS * >)) {
+  listMeshS(Stack s, const MeshS *tha, const MeshS *thb) : lth(Add2StackOfPtr2Free(s, new list< const MeshS * >)) {
     lth->push_back(tha);
     lth->push_back(thb);
   }
 
-  listMeshS(Stack s, const listMeshS &l, const MeshS *th)
-    : lth(Add2StackOfPtr2Free(s, new list< const MeshS * >(*l.lth))) {
-    lth->push_back(th);
+  listMeshS(Stack s, const listMeshS &l, const MeshS *th) : lth(Add2StackOfPtr2Free(s, new list< const MeshS * >(*l.lth))) { lth->push_back(th); }
+};
+
+template< class MeshT >
+class listMeshT {
+ public:
+  typedef MeshT Mesh;
+  typedef const MeshT *pmeshT;
+  typedef list< const MeshT * > List;
+  list< const MeshT * > *lth;
+  void init( ) { lth = new list< const MeshT * >; }
+
+  void destroy( ) { delete lth; }
+
+  listMeshT(Stack s, const MeshT *th) : lth(Add2StackOfPtr2Free(s, new list< const MeshT * >)) { lth->push_back(th); }
+
+  listMeshT(Stack s, const MeshT *tha, const MeshT *thb) : lth(Add2StackOfPtr2Free(s, new list< const MeshT * >)) {
+    lth->push_back(tha);
+    lth->push_back(thb);
+  }
+
+  listMeshT(Stack s, const listMeshT &l, const MeshT *th) : lth(Add2StackOfPtr2Free(s, new list< const MeshT * >(*l.lth))) { lth->push_back(th); }
+  listMeshT(Stack s, KN< pmeshT > *const &tab) : lth(Add2StackOfPtr2Free(s, new list< const MeshT * >)) {
+    for (int i = 0; i < tab->N( ); ++i) lth->push_back((*tab)[i]);
   }
 };
 
-template<class MeshT>
-class listMeshT {
-public:
-    typedef MeshT Mesh;
-    typedef const MeshT *pmeshT;
-    typedef list< const MeshT * > List;
-    list< const MeshT * > *lth;
-    void init( ) { lth = new list< const MeshT * >; }
-    
-    void destroy( ) { delete lth; }
-    
-    listMeshT(Stack s, const MeshT *th) : lth(Add2StackOfPtr2Free(s, new list< const MeshT * >)) {
-        lth->push_back(th);
-    }
-    
-    listMeshT(Stack s, const MeshT *tha, const MeshT *thb)
-    : lth(Add2StackOfPtr2Free(s, new list< const MeshT * >)) {
-        lth->push_back(tha);
-        lth->push_back(thb);
-    }
-    
-    listMeshT(Stack s, const listMeshT &l, const MeshT *th)
-    : lth(Add2StackOfPtr2Free(s, new list< const MeshT * >(*l.lth))) {
-        lth->push_back(th);
-    }
-    listMeshT(Stack s, KN< pmeshT > *const &tab)
-    : lth(Add2StackOfPtr2Free(s, new list< const MeshT * >)) {
-        for(int i=0; i<tab->N();++i)
-          lth->push_back((*tab)[i]);
-    }
-};
+MeshS *GluMesh(listMeshT< MeshS > const &lst) {
+  typedef typename MeshS::Element T;
+  typedef typename MeshS::BorderElement B;
+  typedef typename MeshS::Vertex V;
+  typedef typename MeshS::Element::RdHat TRdHat;
+  typedef typename MeshS::BorderElement::RdHat BRdHat;
 
+  int nbv = 0, nbt = 0, nbe = 0, nbvx = 0, nbtx = 0, nbex = 0;
 
+  double hmin = 1e100;
+  R3 Pn(1e100, 1e100, 1e100), Px(-1e100, -1e100, -1e100);
+  const list< MeshS const * > lth(*lst.lth);
+  const MeshS *th0 = 0;
+  int kk = 0;
 
-MeshS *GluMesh(listMeshT<MeshS> const &lst) {
-    typedef typename MeshS::Element T;
-    typedef typename MeshS::BorderElement B;
-    typedef typename MeshS::Vertex V;
-    typedef typename MeshS::Element::RdHat TRdHat;
-    typedef typename MeshS::BorderElement::RdHat BRdHat;
-    
-    int nbv = 0, nbt = 0, nbe = 0, nbvx = 0, nbtx = 0, nbex = 0;
-    
-    double hmin = 1e100;
-    R3 Pn(1e100, 1e100, 1e100), Px(-1e100, -1e100, -1e100);
-    const list< MeshS const * > lth(*lst.lth);
-    const MeshS *th0 = 0;
-    int kk = 0;
-    
-    for (typename list< MeshS const * >::const_iterator i = lth.begin( ); i != lth.end( ); ++i) {
-        if (!*i) continue;
-        ++kk;
-        const MeshS &Th(**i);
-        th0 = &Th;
-        if (verbosity > 1)
-            cout << " GluMesh + "<< "nv: " << Th.nv << " nt: " << Th.nt << " nbe: " << Th.nbe << endl;
-        nbtx += Th.nt;
-        nbvx += Th.nv;
-        nbex += Th.nbe;
-        
-        for (int k = 0; k < Th.nt; k++)
-            for (int e = 0; e < 3; e++)
-                hmin = min(hmin, Th[k].lenEdge(e));
-        
-        for (int i = 0; i < Th.nv; i++) {
-            R3 P(Th(i));
-            Pn = Minc(P, Pn);
-            Px = Maxc(P, Px);
-        }
-    }
-    if (kk == 0) return 0;    //  no mesh ...
-    if (verbosity > 2)
-        cout << "      - hmin =" << hmin << " ,  Bounding Box: " << Pn << " " << Px << endl;
-    V *v = new V[nbvx];
-    T *t = new T[nbtx];
-    T *tt = t;
-    B *b = new B[nbex];
-    B *bb = b;
-    ffassert(hmin > Norme2(Pn - Px) / 1e9);
-    double hseuil = hmin / 10.;
-    
-    EF23::GTree< V > *gtree = new EF23::GTree< V >(v, Pn, Px, 0);
-    
-    for (typename list< MeshS const * >::const_iterator i = lth.begin( ); i != lth.end( ); ++i) {
-        if (!*i) continue;    //
-        const MeshS &Th(**i);
-        if (!*i) continue;
-        if (verbosity > 1)
-            cout << " GluMesh + "
-            << "nv: " << Th.nv << " nt: " << Th.nt << " nbe: " << Th.nbe << endl;
-        
-        for (int ii = 0; ii < Th.nv; ii++) {
-            const V &vi(Th(ii));
-            V *pvi = gtree->ToClose(vi, hseuil);
-            if (!pvi) {
-                v[nbv].x = vi.x;
-                v[nbv].y = vi.y;
-                v[nbv].z = vi.z;
-                v[nbv].lab = vi.lab;
-                gtree->Add(v[nbv++]);
-            }
-        }
-    }
-    
-    double hseuil_border = hseuil / 3.;
-    // gtree for barycenter of elements
-    Vertex3 *becog1 = new V[nbtx];
-    EF23::GTree< V > *gtree_e = new EF23::GTree< V >(becog1, Pn, Px, 0);
-    // gtree for barycenter of border elements
-    V *becog2 = new V[nbex];
-    EF23::GTree< V > *gtree_be = new EF23::GTree< V >(becog2, Pn, Px, 0);
-    
-    for (typename list< const MeshS * >::const_iterator i = lth.begin( ); i != lth.end( ); i++) {
-        if (!*i)
-            continue;
-        const MeshS &Th(**i);
-        
-        if (verbosity > 1)
-            cout << " creation of : BuildGTree for elements" << endl;
-    
-        TRdHat PtHat1 = TRdHat::diag(1. / T::nv);
-        for (int k = 0; k < Th.nt; k++) {
-            const T &K(Th[k]);
-            const R3 r3vi(K(PtHat1));
-            const V &vi(r3vi);
-            V *pvi = gtree_e->ToClose(vi, hseuil_border);
-            if (!pvi) {
-                becog1[nbt].x = vi.x;
-                becog1[nbt].y = vi.y;
-                becog1[nbt].z = vi.z;
-                becog1[nbt].lab = vi.lab;
-                gtree_e->Add(becog1[nbt++]);
-                
-                int igluv[T::nv];
-                for (int i = 0; i < (T::nv); i++)
-                    igluv[i] = gtree->ToClose(K[i], hseuil) - v;
-                (tt++)->set(v, igluv, K.lab);
-            }
-        }
-        
-        if (verbosity > 1)
-            cout << " creation of : BuildGTree for border elements" << endl;
-        BRdHat PtHat2 = BRdHat::diag(1. / B::nv);
-        for (int k = 0; k < Th.nbe; k++) {
-            const B &K(Th.be(k));
-            
-            const R3 r3vi(K(PtHat2));
-            const V &vi(r3vi);
-            V *pvi = gtree_be->ToClose(vi, hseuil_border);
-                if (!pvi) {
-                    becog2[nbe].x = vi.x;
-                    becog2[nbe].y = vi.y;
-                    becog2[nbe].z = vi.z;
-                    becog2[nbe].lab = vi.lab;
-                    gtree_be->Add(becog2[nbe++]);
-                    
-                    int igluv[B::nv];
-                    for (int i = 0; i < (B::nv); i++)
-                        igluv[i] = gtree->ToClose(K[i], hseuil) - v;
-                    
-                    (bb++)->set(v, igluv, K.lab);
-                }
-            }
-        }
-    delete gtree_be;
-    delete gtree;
-    delete gtree_e;
-    delete[] becog1;
-    delete[] becog2;
-        
-    if (verbosity > 1) {
-        cout << "     Nb points : " << nbv << " , nb edges : " << nbe << endl;
-        cout << "     Nb of glu point " << nbvx - nbv;
-        cout << "     Nb of glu  Boundary edge " << nbex - nbe;
-    }
-        
-    MeshS *m = new MeshS(nbv, nbt, nbe, v, t, b);
-    m->BuildGTree( );
-    return m;
-    
-}
-    
+  for (typename list< MeshS const * >::const_iterator i = lth.begin( ); i != lth.end( ); ++i) {
+    if (!*i) continue;
+    ++kk;
+    const MeshS &Th(**i);
+    th0 = &Th;
+    if (verbosity > 1) cout << " GluMesh + " << "nv: " << Th.nv << " nt: " << Th.nt << " nbe: " << Th.nbe << endl;
+    nbtx += Th.nt;
+    nbvx += Th.nv;
+    nbex += Th.nbe;
 
+    for (int k = 0; k < Th.nt; k++)
+      for (int e = 0; e < 3; e++) hmin = min(hmin, Th[k].lenEdge(e));
 
-MeshL *GluMesh(listMeshT<MeshL> const &lst) {
-    typedef typename MeshL::Element T;
-    typedef typename MeshL::BorderElement B;
-    typedef typename MeshL::Vertex V;
-    typedef typename MeshL::Element::RdHat TRdHat;
-    typedef typename MeshL::BorderElement::RdHat BRdHat;
-    
-    int nbv = 0, nbt = 0, nbe = 0, nbvx = 0, nbtx = 0, nbex = 0;
-    
-    double hmin = 1e100;
-    R3 Pn(1e100, 1e100, 1e100), Px(-1e100, -1e100, -1e100);
-    const list< MeshL const * > lth(*lst.lth);
-    const MeshL *th0 = 0;
-    int kk = 0;
-    
-    for (typename list< MeshL const * >::const_iterator i = lth.begin( ); i != lth.end( ); ++i) {
-        if (!*i) continue;
-        ++kk;
-        const MeshL &Th(**i);
-        th0 = &Th;
-        if (verbosity > 1)
-            cout << " GluMesh + "<< "nv: " << Th.nv << " nt: " << Th.nt << " nbe: " << Th.nbe << endl;
-        nbtx += Th.nt;
-        nbvx += Th.nv;
-        nbex += Th.nbe;
-        
-        for (int k = 0; k < Th.nt; k++)
-                hmin = min(hmin, Th[k].mesure());
-        
-        for (int i = 0; i < Th.nv; i++) {
-            R3 P(Th(i));
-            Pn = Minc(P, Pn);
-            Px = Maxc(P, Px);
-        }
+    for (int i = 0; i < Th.nv; i++) {
+      R3 P(Th(i));
+      Pn = Minc(P, Pn);
+      Px = Maxc(P, Px);
     }
-    
-    if (kk == 0) return 0;    //  no mesh ...
-    if (verbosity > 2)
-        cout << "      - hmin =" << hmin << " ,  Bounding Box: " << Pn << " " << Px << endl;
-    
-    V *v = new V[nbvx];
-    T *t = new T[nbtx];
-    T *tt = t;
-    B *b = new B[nbex];
-    B *bb = b;
-    
-    ffassert(hmin > Norme2(Pn - Px) / 1e9);
-    double hseuil = hmin / 10.;
-    
-    EF23::GTree< V > *gtree = new EF23::GTree< V >(v, Pn, Px, 0);
-    
-    for (typename list< MeshL const * >::const_iterator i = lth.begin( ); i != lth.end( ); ++i) {
-        if (!*i) continue;    //
-        const MeshL &Th(**i);
-        if (!*i) continue;
-        if (verbosity > 1)
-            cout << " GluMesh + "
-            << "nv: " << Th.nv << " nt: " << Th.nt << " nbe: " << Th.nbe << endl;
-        
-        for (int ii = 0; ii < Th.nv; ii++) {
-            const V &vi(Th(ii));
-            V *pvi = gtree->ToClose(vi, hseuil);
-            if (!pvi) {
-                v[nbv].x = vi.x;
-                v[nbv].y = vi.y;
-                v[nbv].z = vi.z;
-                v[nbv].lab = vi.lab;
-                gtree->Add(v[nbv++]);
-            }
-        }
-    }
-    
-    double hseuil_border = hseuil / 3.;
-    // gtree for barycenter of elements
-    Vertex3 *becog1 = new V[nbtx];
-    EF23::GTree< V > *gtree_e = new EF23::GTree< V >(becog1, Pn, Px, 0);
-    // gtree for barycenter of border elements
-    V *becog2 = new V[nbex];
-    EF23::GTree< V > *gtree_be = new EF23::GTree< V >(becog2, Pn, Px, 0);
-    
-    for (typename list< const MeshL * >::const_iterator i = lth.begin( ); i != lth.end( ); i++) {
-        if (!*i)
-            continue;
-        
-        const MeshL &Th(**i);
-        
-        if (verbosity > 1)
-            cout << " creation of : BuildGTree for elements" << endl;
-        
-        double kk = T::nv;
-        TRdHat PtHat1 = TRdHat::diag(1. / kk);
-        
-        for (int k = 0; k < Th.nt; k++) {
-            const T &K(Th[k]);
-        
-            const R3 r3vi(K(PtHat1));
-            const V &vi(r3vi);
-            V *pvi = gtree_e->ToClose(vi, hseuil_border);
-            if (!pvi) {
-                becog1[nbt].x = vi.x;
-                becog1[nbt].y = vi.y;
-                becog1[nbt].z = vi.z;
-                becog1[nbt].lab = vi.lab;
-                gtree_e->Add(becog1[nbt++]);
-                
-                int igluv[T::nv];
-                for (int i = 0; i < 2/*T::nv*/; i++)
-                    igluv[i] = gtree->ToClose(K[i], hseuil) - v;
-                (tt++)->set(v, igluv, K.lab);
-            }
-        }
-        
-        if (verbosity > 1)
-            cout << " creation of : BuildGTree for border elements" << endl;
-       
-        for (int k = 0; k < Th.nbe; k++) {
-            const B &K(Th.be(k));
-            const V &vi(Th(Th.operator( )(K[0]) ));
-         
-            V *pvi = gtree_be->ToClose(vi, hseuil_border);
-            if (!pvi) {
-                becog2[nbe].x = vi.x;
-                becog2[nbe].y = vi.y;
-                becog2[nbe].z = vi.z;
-                becog2[nbe].lab = vi.lab;
-                gtree_be->Add(becog2[nbe++]);
-                int igluv[B::nv];
-                igluv[0] = gtree->ToClose(K[0], hseuil) - v;
-                (bb++)->set(v, igluv, K.lab);
-            }
-         }
+  }
+  if (kk == 0) return 0;    //  no mesh ...
+  if (verbosity > 2) cout << "      - hmin =" << hmin << " ,  Bounding Box: " << Pn << " " << Px << endl;
+  V *v = new V[nbvx];
+  T *t = new T[nbtx];
+  T *tt = t;
+  B *b = new B[nbex];
+  B *bb = b;
+  ffassert(hmin > Norme2(Pn - Px) / 1e9);
+  double hseuil = hmin / 10.;
 
+  EF23::GTree< V > *gtree = new EF23::GTree< V >(v, Pn, Px, 0);
+
+  for (typename list< MeshS const * >::const_iterator i = lth.begin( ); i != lth.end( ); ++i) {
+    if (!*i) continue;    //
+    const MeshS &Th(**i);
+    if (!*i) continue;
+    if (verbosity > 1)
+      cout << " GluMesh + "
+           << "nv: " << Th.nv << " nt: " << Th.nt << " nbe: " << Th.nbe << endl;
+
+    for (int ii = 0; ii < Th.nv; ii++) {
+      const V &vi(Th(ii));
+      V *pvi = gtree->ToClose(vi, hseuil);
+      if (!pvi) {
+        v[nbv].x = vi.x;
+        v[nbv].y = vi.y;
+        v[nbv].z = vi.z;
+        v[nbv].lab = vi.lab;
+        gtree->Add(v[nbv++]);
+      }
     }
-    delete gtree_be;
-    delete gtree;
-    delete gtree_e;
-    delete[] becog1;
-    delete[] becog2;
-    
-    if (verbosity > 1) {
-        cout << "     Nb points : " << nbv << " , nb edges : " << nbe << endl;
-        cout << "     Nb of glu point " << nbvx - nbv;
-        cout << "     Nb of glu  Boundary edge " << nbex - nbe;
+  }
+
+  double hseuil_border = hseuil / 3.;
+  // gtree for barycenter of elements
+  Vertex3 *becog1 = new V[nbtx];
+  EF23::GTree< V > *gtree_e = new EF23::GTree< V >(becog1, Pn, Px, 0);
+  // gtree for barycenter of border elements
+  V *becog2 = new V[nbex];
+  EF23::GTree< V > *gtree_be = new EF23::GTree< V >(becog2, Pn, Px, 0);
+
+  for (typename list< const MeshS * >::const_iterator i = lth.begin( ); i != lth.end( ); i++) {
+    if (!*i) continue;
+    const MeshS &Th(**i);
+
+    if (verbosity > 1) cout << " creation of : BuildGTree for elements" << endl;
+
+    TRdHat PtHat1 = TRdHat::diag(1. / T::nv);
+    for (int k = 0; k < Th.nt; k++) {
+      const T &K(Th[k]);
+      const R3 r3vi(K(PtHat1));
+      const V &vi(r3vi);
+      V *pvi = gtree_e->ToClose(vi, hseuil_border);
+      if (!pvi) {
+        becog1[nbt].x = vi.x;
+        becog1[nbt].y = vi.y;
+        becog1[nbt].z = vi.z;
+        becog1[nbt].lab = vi.lab;
+        gtree_e->Add(becog1[nbt++]);
+
+        int igluv[T::nv];
+        for (int i = 0; i < (T::nv); i++) igluv[i] = gtree->ToClose(K[i], hseuil) - v;
+        (tt++)->set(v, igluv, K.lab);
+      }
     }
-    
-    MeshL *m = new MeshL(nbv, nbt, nbe, v, t, b);
-    m->BuildGTree( );
-    return m;
-    
+
+    if (verbosity > 1) cout << " creation of : BuildGTree for border elements" << endl;
+    BRdHat PtHat2 = BRdHat::diag(1. / B::nv);
+    for (int k = 0; k < Th.nbe; k++) {
+      const B &K(Th.be(k));
+
+      const R3 r3vi(K(PtHat2));
+      const V &vi(r3vi);
+      V *pvi = gtree_be->ToClose(vi, hseuil_border);
+      if (!pvi) {
+        becog2[nbe].x = vi.x;
+        becog2[nbe].y = vi.y;
+        becog2[nbe].z = vi.z;
+        becog2[nbe].lab = vi.lab;
+        gtree_be->Add(becog2[nbe++]);
+
+        int igluv[B::nv];
+        for (int i = 0; i < (B::nv); i++) igluv[i] = gtree->ToClose(K[i], hseuil) - v;
+
+        (bb++)->set(v, igluv, K.lab);
+      }
+    }
+  }
+  delete gtree_be;
+  delete gtree;
+  delete gtree_e;
+  delete[] becog1;
+  delete[] becog2;
+
+  if (verbosity > 1) {
+    cout << "     Nb points : " << nbv << " , nb edges : " << nbe << endl;
+    cout << "     Nb of glu point " << nbvx - nbv;
+    cout << "     Nb of glu  Boundary edge " << nbex - nbe;
+  }
+
+  MeshS *m = new MeshS(nbv, nbt, nbe, v, t, b);
+  m->BuildGTree( );
+  return m;
 }
 
+MeshL *GluMesh(listMeshT< MeshL > const &lst) {
+  typedef typename MeshL::Element T;
+  typedef typename MeshL::BorderElement B;
+  typedef typename MeshL::Vertex V;
+  typedef typename MeshL::Element::RdHat TRdHat;
+  typedef typename MeshL::BorderElement::RdHat BRdHat;
+
+  int nbv = 0, nbt = 0, nbe = 0, nbvx = 0, nbtx = 0, nbex = 0;
+
+  double hmin = 1e100;
+  R3 Pn(1e100, 1e100, 1e100), Px(-1e100, -1e100, -1e100);
+  const list< MeshL const * > lth(*lst.lth);
+  const MeshL *th0 = 0;
+  int kk = 0;
+
+  for (typename list< MeshL const * >::const_iterator i = lth.begin( ); i != lth.end( ); ++i) {
+    if (!*i) continue;
+    ++kk;
+    const MeshL &Th(**i);
+    th0 = &Th;
+    if (verbosity > 1) cout << " GluMesh + " << "nv: " << Th.nv << " nt: " << Th.nt << " nbe: " << Th.nbe << endl;
+    nbtx += Th.nt;
+    nbvx += Th.nv;
+    nbex += Th.nbe;
+
+    for (int k = 0; k < Th.nt; k++) hmin = min(hmin, Th[k].mesure( ));
+
+    for (int i = 0; i < Th.nv; i++) {
+      R3 P(Th(i));
+      Pn = Minc(P, Pn);
+      Px = Maxc(P, Px);
+    }
+  }
+
+  if (kk == 0) return 0;    //  no mesh ...
+  if (verbosity > 2) cout << "      - hmin =" << hmin << " ,  Bounding Box: " << Pn << " " << Px << endl;
+
+  V *v = new V[nbvx];
+  T *t = new T[nbtx];
+  T *tt = t;
+  B *b = new B[nbex];
+  B *bb = b;
+
+  ffassert(hmin > Norme2(Pn - Px) / 1e9);
+  double hseuil = hmin / 10.;
+
+  EF23::GTree< V > *gtree = new EF23::GTree< V >(v, Pn, Px, 0);
+
+  for (typename list< MeshL const * >::const_iterator i = lth.begin( ); i != lth.end( ); ++i) {
+    if (!*i) continue;    //
+    const MeshL &Th(**i);
+    if (!*i) continue;
+    if (verbosity > 1)
+      cout << " GluMesh + "
+           << "nv: " << Th.nv << " nt: " << Th.nt << " nbe: " << Th.nbe << endl;
+
+    for (int ii = 0; ii < Th.nv; ii++) {
+      const V &vi(Th(ii));
+      V *pvi = gtree->ToClose(vi, hseuil);
+      if (!pvi) {
+        v[nbv].x = vi.x;
+        v[nbv].y = vi.y;
+        v[nbv].z = vi.z;
+        v[nbv].lab = vi.lab;
+        gtree->Add(v[nbv++]);
+      }
+    }
+  }
+
+  double hseuil_border = hseuil / 3.;
+  // gtree for barycenter of elements
+  Vertex3 *becog1 = new V[nbtx];
+  EF23::GTree< V > *gtree_e = new EF23::GTree< V >(becog1, Pn, Px, 0);
+  // gtree for barycenter of border elements
+  V *becog2 = new V[nbex];
+  EF23::GTree< V > *gtree_be = new EF23::GTree< V >(becog2, Pn, Px, 0);
+
+  for (typename list< const MeshL * >::const_iterator i = lth.begin( ); i != lth.end( ); i++) {
+    if (!*i) continue;
+
+    const MeshL &Th(**i);
+
+    if (verbosity > 1) cout << " creation of : BuildGTree for elements" << endl;
+
+    double kk = T::nv;
+    TRdHat PtHat1 = TRdHat::diag(1. / kk);
+
+    for (int k = 0; k < Th.nt; k++) {
+      const T &K(Th[k]);
+
+      const R3 r3vi(K(PtHat1));
+      const V &vi(r3vi);
+      V *pvi = gtree_e->ToClose(vi, hseuil_border);
+      if (!pvi) {
+        becog1[nbt].x = vi.x;
+        becog1[nbt].y = vi.y;
+        becog1[nbt].z = vi.z;
+        becog1[nbt].lab = vi.lab;
+        gtree_e->Add(becog1[nbt++]);
+
+        int igluv[T::nv];
+        for (int i = 0; i < 2 /*T::nv*/; i++) igluv[i] = gtree->ToClose(K[i], hseuil) - v;
+        (tt++)->set(v, igluv, K.lab);
+      }
+    }
+
+    if (verbosity > 1) cout << " creation of : BuildGTree for border elements" << endl;
+
+    for (int k = 0; k < Th.nbe; k++) {
+      const B &K(Th.be(k));
+      const V &vi(Th(Th.operator( )(K[0])));
+
+      V *pvi = gtree_be->ToClose(vi, hseuil_border);
+      if (!pvi) {
+        becog2[nbe].x = vi.x;
+        becog2[nbe].y = vi.y;
+        becog2[nbe].z = vi.z;
+        becog2[nbe].lab = vi.lab;
+        gtree_be->Add(becog2[nbe++]);
+        int igluv[B::nv];
+        igluv[0] = gtree->ToClose(K[0], hseuil) - v;
+        (bb++)->set(v, igluv, K.lab);
+      }
+    }
+  }
+  delete gtree_be;
+  delete gtree;
+  delete gtree_e;
+  delete[] becog1;
+  delete[] becog2;
+
+  if (verbosity > 1) {
+    cout << "     Nb points : " << nbv << " , nb edges : " << nbe << endl;
+    cout << "     Nb of glu point " << nbvx - nbv;
+    cout << "     Nb of glu  Boundary edge " << nbex - nbe;
+  }
+
+  MeshL *m = new MeshL(nbv, nbt, nbe, v, t, b);
+  m->BuildGTree( );
+  return m;
+}
 
 template< class RR, class AA = RR, class BB = AA >
 struct Op3_addmeshS {
-   using first_argument_type  = AA;
-   using second_argument_type = BB;
-   using result_type          = RR;
+  using first_argument_type = AA;
+  using second_argument_type = BB;
+  using result_type = RR;
   static RR f(Stack s, const AA &a, const BB &b) { return RR(s, a, b); }
 };
 
 template< bool INIT, class RR, class AA = RR, class BB = AA >
 struct Op3_setmeshS {
-   using first_argument_type  = AA;
-   using second_argument_type = BB;
-   using result_type          = RR;
+  using first_argument_type = AA;
+  using second_argument_type = BB;
+  using result_type = RR;
   static RR f(Stack stack, const AA &a, const BB &b) {
     ffassert(a);
     const pmeshS p = GluMesh(b);
 
-    if (!INIT && *a)
-      (**a).destroy( );
+    if (!INIT && *a) (**a).destroy( );
     *a = p;
     return a;
   }
 };
 
-
 template< class RR, class AA = RR, class BB = AA >
 struct Op3_addmeshL {
-   using first_argument_type  = AA;
-   using second_argument_type = BB;
-   using result_type          = RR;
-    static RR f(Stack s, const AA &a, const BB &b) { return RR(s, a, b); }
+  using first_argument_type = AA;
+  using second_argument_type = BB;
+  using result_type = RR;
+  static RR f(Stack s, const AA &a, const BB &b) { return RR(s, a, b); }
 };
 
 template< bool INIT, class RR, class AA = RR, class BB = AA >
 struct Op3_setmeshL {
-   using first_argument_type  = AA;
-   using second_argument_type = BB;
-   using result_type          = RR;
-    static RR f(Stack stack, const AA &a, const BB &b) {
-        ffassert(a);
-        const pmeshL p = GluMesh(b);
-        
-        if (!INIT && *a)
-            (**a).destroy( );
-        *a = p;
-        return a;
-    }
+  using first_argument_type = AA;
+  using second_argument_type = BB;
+  using result_type = RR;
+  static RR f(Stack stack, const AA &a, const BB &b) {
+    ffassert(a);
+    const pmeshL p = GluMesh(b);
+
+    if (!INIT && *a) (**a).destroy( );
+    *a = p;
+    return a;
+  }
 };
-
-
-
-
 
 template< class MMesh >
 void finalize(MMesh *(&Th));
 
 template<>
 void finalize< MeshL >(MeshL *(&Th)) {
-    Th->mapCurv2Surf = 0;
-    Th->mapSurf2Curv = 0;
+  Th->mapCurv2Surf = 0;
+  Th->mapSurf2Curv = 0;
 }
 
 template<>
@@ -2472,22 +2394,18 @@ template< class MMesh >
 class SetMesh_Op : public E_F0mps {
  public:
   Expression a;
-  static const int n_name_param = 9+1;
+  static const int n_name_param = 9 + 1;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
   KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    if (i < n_name_param-2) {
+    if (i < n_name_param - 2) {
       ffassert(!(nargs[i] && nargs[i + 2]));
       i = nargs[i] ? i : i + 2;
     }
     return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
   }
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
   KN_< long > arg(int i, int j, Stack stack, KN_< long > a) const {
     if (nargs[i]) {
       return GetAny< KN_< long > >((*nargs[i])(stack));
@@ -2495,6 +2413,7 @@ class SetMesh_Op : public E_F0mps {
       return nargs[j] ? GetAny< KN_< long > >((*nargs[j])(stack)) : a;
     }
   }
+
  public:
   SetMesh_Op(const basicAC_F0 &args, Expression aa) : a(aa) {
     args.SetNameParam(n_name_param, name_param, nargs);
@@ -2507,29 +2426,20 @@ class SetMesh_Op : public E_F0mps {
 // special instance, list arguments for mesh3
 template<>
 basicAC_F0::name_and_type SetMesh_Op< Mesh3 >::name_param[] = {
-  {"reftet", &typeid(KN_< long >)}, {"refface", &typeid(KN_< long >)},
-  {"region", &typeid(KN_< long >)}, {"label", &typeid(KN_< long >)},
-  {"fregion", &typeid(long)},       {"flabel", &typeid(long)},
-  {"rmlfaces", &typeid(long)},      {"rmInternalFaces", &typeid(bool)},
-  {"renumv", &typeid(KN_<long>)},   {"renumt", &typeid(KN_<long>)}};
+  {"reftet", &typeid(KN_< long >)}, {"refface", &typeid(KN_< long >)}, {"region", &typeid(KN_< long >)},   {"label", &typeid(KN_< long >)},  {"fregion", &typeid(long)},
+  {"flabel", &typeid(long)},        {"rmlfaces", &typeid(long)},       {"rmInternalFaces", &typeid(bool)}, {"renumv", &typeid(KN_< long >)}, {"renumt", &typeid(KN_< long >)}};
 
 // special instance, list arguments for meshS
 template<>
 basicAC_F0::name_and_type SetMesh_Op< MeshS >::name_param[] = {
-  {"reftri", &typeid(KN_< long >)}, {"refedge", &typeid(KN_< long >)},
-  {"region", &typeid(KN_< long >)}, {"label", &typeid(KN_< long >)},
-  {"fregion", &typeid(long)},       {"flabel", &typeid(long)},
-  {"rmledge", &typeid(long)},       {"rmInternalEdges", &typeid(bool)},
-  {"renumv", &typeid(KN_<long>)},   {"renumt", &typeid(KN_<long>)}};
+  {"reftri", &typeid(KN_< long >)}, {"refedge", &typeid(KN_< long >)}, {"region", &typeid(KN_< long >)},   {"label", &typeid(KN_< long >)},  {"fregion", &typeid(long)},
+  {"flabel", &typeid(long)},        {"rmledge", &typeid(long)},        {"rmInternalEdges", &typeid(bool)}, {"renumv", &typeid(KN_< long >)}, {"renumt", &typeid(KN_< long >)}};
 
 // special instance, list arguments for meshL
 template<>
 basicAC_F0::name_and_type SetMesh_Op< MeshL >::name_param[] = {
-  {"refedge", &typeid(KN_< long >)}, {"refpoint", &typeid(KN_< long >)},
-  {"region", &typeid(KN_< long >)},  {"label", &typeid(KN_< long >)},
-  {"fregion", &typeid(long)},        {"flabel", &typeid(long)},
-  {"rmlpoint", &typeid(long)},       {"rmInternalPoints", &typeid(bool)},
-  {"renumv", &typeid(KN_<long>)},    {"renumt", &typeid(KN_<long>)}};
+  {"refedge", &typeid(KN_< long >)}, {"refpoint", &typeid(KN_< long >)}, {"region", &typeid(KN_< long >)},    {"label", &typeid(KN_< long >)},  {"fregion", &typeid(long)},
+  {"flabel", &typeid(long)},         {"rmlpoint", &typeid(long)},        {"rmInternalPoints", &typeid(bool)}, {"renumv", &typeid(KN_< long >)}, {"renumt", &typeid(KN_< long >)}};
 
 // function to apply the change of label with the map
 int ChangeLab(const map< int, int > &m, int lab) {
@@ -2541,15 +2451,15 @@ int ChangeLab(const map< int, int > &m, int lab) {
 }
 
 template< class MMesh >
-typename MMesh::BorderElement::RdHat setBaryBorder(){
-    int k = MMesh::BorderElement::nv;
-    return MMesh::BorderElement::RdHat::diag(1. / k);
+typename MMesh::BorderElement::RdHat setBaryBorder( ) {
+  int k = MMesh::BorderElement::nv;
+  return MMesh::BorderElement::RdHat::diag(1. / k);
 }
 
-template< >
-typename MeshL::BorderElement::RdHat setBaryBorder<MeshL>(){
-    
-    return R0();
+template<>
+typename MeshL::BorderElement::RdHat setBaryBorder< MeshL >( ) {
+
+  return R0( );
 }
 
 template< class MMesh >
@@ -2576,23 +2486,21 @@ AnyType SetMesh_Op< MMesh >::operator( )(Stack stack) const {
 
   KN< long > nrT(arg(0, 2, stack, zz));
   KN< long > nrB(arg(1, 3, stack, zz));
-  
+
   // arguments
   Expression freg = nargs[4];
   Expression flab = nargs[5];
   bool rm_faces = nargs[6];
   long rmlabfaces(arg(6, stack, 0L));
   bool rm_i_faces(arg(7, stack, false));
-  KN<long> rv (arg(8,stack,zz));
-  KN<long> rt (arg(9,stack,zz));
-  bool rV =  (rv.size()== nbv);
-  bool rT =  (rt.size()== nbv);
+  KN< long > rv(arg(8, stack, zz));
+  KN< long > rt(arg(9, stack, zz));
+  bool rV = (rv.size( ) == nbv);
+  bool rT = (rt.size( ) == nbv);
 
-  if (rm_i_faces && (is_same< MMesh, MeshS >::value || is_same< MMesh, MeshL >::value) )
-    cout << " Warning: remove internal border isn't implemented " << endl;
+  if (rm_i_faces && (is_same< MMesh, MeshS >::value || is_same< MMesh, MeshL >::value)) cout << " Warning: remove internal border isn't implemented " << endl;
 
-  if (nrB.N( ) <= 0 && nrT.N( ) <= 0 && (!freg) && (!flab) && !rmlabfaces && !rm_i_faces && !rV)
-    return pTh;
+  if (nrB.N( ) <= 0 && nrT.N( ) <= 0 && (!freg) && (!flab) && !rmlabfaces && !rm_i_faces && !rV) return pTh;
 
   ffassert(nrT.N( ) % 2 == 0);
   ffassert(nrB.N( ) % 2 == 0);
@@ -2617,7 +2525,7 @@ AnyType SetMesh_Op< MMesh >::operator( )(Stack stack) const {
   V *v = new V[nbv];
   V *vv = v;
   for (int i = 0; i < nbv; i++) {
-    const int ii=rV? rv(i): i;
+    const int ii = rV ? rv(i) : i;
     vv = v + ii;
     const V &V(Th.vertices[i]);
     vv->x = V.x;
@@ -2627,45 +2535,41 @@ AnyType SetMesh_Op< MMesh >::operator( )(Stack stack) const {
   }
 
   // new elements
-   int unsetlab = std::numeric_limits<int>::max()-2;
+  int unsetlab = std::numeric_limits< int >::max( ) - 2;
   T *t = new T[nbt];
-  for (int i = 0; i < nbt; i++)
-    t[i].lab = unsetlab;
- // T *tt = t;
-  
+  for (int i = 0; i < nbt; i++) t[i].lab = unsetlab;
+  // T *tt = t;
+
   int lmn = 2000000000;
   int lmx = -2000000000;
   double k = T::nv;
   TRdHat PtHat = TRdHat::diag(1. / k);
   for (int i = 0; i < nbt; i++) {
-      
-   int itt = rT ? rt[i] : i;
-    
+
+    int itt = rT ? rt[i] : i;
+
     const T &K(Th.elements[i]);
     int iv[T::nv];
     for (int j = 0; j < k; j++) iv[j] = Th.operator( )(K[j]);
-    if(rV) {
+    if (rV) {
       for (int j = 0; j < k; j++) iv[j] = rv(iv[j]);
     }
     t[itt].set(v, iv, ChangeLab(mapTref, K.lab));
     if (freg) {
       mp->set(Th, K(PtHat), PtHat, K, 0);
-     t[itt].lab = GetAny< long >((*freg)(stack));
-      lmn = min(lmn, t[itt].lab );
-      lmx = max(lmx, t[itt].lab );
+      t[itt].lab = GetAny< long >((*freg)(stack));
+      lmn = min(lmn, t[itt].lab);
+      lmx = max(lmx, t[itt].lab);
     }
-   // tt++;
+    // tt++;
   }
-    int err=0;
-    for (int i = 0; i < nbt; i++)
-    err += t[i].lab == unsetlab;
-   if(err )
-   {
-       cout << " nb error in renumbering element "<< err << endl;
-       ffassert(0);
-   }
-  if (freg && verbosity > 1)
-    cout << "    -- Change : new region number bound : " << lmn << " " << lmx << endl;
+  int err = 0;
+  for (int i = 0; i < nbt; i++) err += t[i].lab == unsetlab;
+  if (err) {
+    cout << " nb error in renumbering element " << err << endl;
+    ffassert(0);
+  }
+  if (freg && verbosity > 1) cout << "    -- Change : new region number bound : " << lmn << " " << lmx << endl;
 
   // new border elements
   lmn = 2000000000;
@@ -2673,7 +2577,7 @@ AnyType SetMesh_Op< MMesh >::operator( )(Stack stack) const {
   B *b = new B[nben];
   B *bb = b;
   k = B::nv;
-  BRdHat PtHat2 = setBaryBorder<MMesh>(); //BRdHat::diag(1. / k);  const V &vi(Th(Th.operator( )(K[0]) ));
+  BRdHat PtHat2 = setBaryBorder< MMesh >( );    // BRdHat::diag(1. / k);  const V &vi(Th(Th.operator( )(K[0]) ));
   int nrmf = 0;
 
   for (int i = 0; i < nbe; i++) {
@@ -2681,11 +2585,10 @@ AnyType SetMesh_Op< MMesh >::operator( )(Stack stack) const {
     int fk, ke = Th.BoundaryElement(i, fk);
     int fkk, kke = Th.ElementAdj(ke, fkk = fk);
     bool onborder = (kke == ke) || (kke < 0);
-  
-      
+
     int iv[B::nv];
     for (int j = 0; j < k; j++) iv[j] = Th.operator( )(K[j]);
-    if(rV) {
+    if (rV) {
       for (int j = 0; j < k; j++) iv[j] = rv(iv[j]);
     }
     bool rmf = rm_i_faces && !onborder;
@@ -2696,7 +2599,7 @@ AnyType SetMesh_Op< MMesh >::operator( )(Stack stack) const {
       TRdHat B = KE.PBord(fk, PtHat2);
       R3 NN = KE.N(fk);
       double mes = NN.norme( );
-      NN /= mes;		  
+      NN /= mes;
       mp->set(Th, KE(B), B, KE, K.lab, NN, fk);    //  ok after version 4.10
       l1 = GetAny< long >((*flab)(stack));
       lmn = min(lmn, bb->lab);
@@ -2710,9 +2613,7 @@ AnyType SetMesh_Op< MMesh >::operator( )(Stack stack) const {
       (*bb++).set(v, iv, l1);
   }
 
-  if (nrmf && verbosity > 2)
-    cout << "   change  mesh3 : number of removed  internal faces " << nrmf
-         << " == " << nbe - (bb - b) << endl;
+  if (nrmf && verbosity > 2) cout << "   change  mesh3 : number of removed  internal faces " << nrmf << " == " << nbe - (bb - b) << endl;
 
   nben -= nrmf;
   nbe -= nrmf;
@@ -2735,16 +2636,12 @@ class SetMesh : public OneOperator {
   typedef const MMesh *ppmesh;
   SetMesh( ) : OneOperator(atype< ppmesh >( ), atype< ppmesh >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new SetMesh_Op< MMesh >(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new SetMesh_Op< MMesh >(args, t[0]->CastTo(args[0])); }
 };
 
 /* ancien fichier de TransfoMesh */
-Mesh3 *Transfo_Mesh3(const double &precis_mesh, const Mesh3 &Th3, const double *tab_XX,
-                     const double *tab_YY, const double *tab_ZZ, int &border_only,
-                     int &recollement_element, int &recollement_border, int &point_confondus_ok,
-                     int orientation) {
+Mesh3 *Transfo_Mesh3(const double &precis_mesh, const Mesh3 &Th3, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, int &border_only, int &recollement_element, int &recollement_border,
+                     int &point_confondus_ok, int orientation) {
 
   // cas besoin memoire important
 
@@ -2777,9 +2674,8 @@ Mesh3 *Transfo_Mesh3(const double &precis_mesh, const Mesh3 &Th3, const double *
     cout << " debut: SamePointElement " << endl;
   }
 
-  SamePointElement(precis_mesh, tab_XX, tab_YY, tab_ZZ, Th3, recollement_element,
-                   recollement_border, point_confondus_ok, Numero_Som, ind_nv_t, ind_nt_t,
-                   ind_nbe_t, label_nt_t, label_nbe_t, nv_t, nt_t, nbe_t);
+  SamePointElement(precis_mesh, tab_XX, tab_YY, tab_ZZ, Th3, recollement_element, recollement_border, point_confondus_ok, Numero_Som, ind_nv_t, ind_nt_t, ind_nbe_t, label_nt_t, label_nbe_t, nv_t,
+                   nt_t, nbe_t);
 
   if (verbosity > 1) {
     cout << " fin: SamePointElement " << endl;
@@ -2889,11 +2785,8 @@ Mesh3 *Transfo_Mesh3(const double &precis_mesh, const Mesh3 &Th3, const double *
   return T_Th3;
 }
 
-void SamePointElement(const double &precis_mesh, const double *tab_XX, const double *tab_YY,
-                      const double *tab_ZZ, const Mesh3 &Th3, int &recollement_element,
-                      int &recollement_border, int &point_confondus_ok, int *Numero_Som,
-                      int *ind_nv_t, int *ind_nt_t, int *ind_nbe_t, int *label_nt_t,
-                      int *label_nbe_t, int &nv_t, int &nt_t, int &nbe_t) {
+void SamePointElement(const double &precis_mesh, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, const Mesh3 &Th3, int &recollement_element, int &recollement_border,
+                      int &point_confondus_ok, int *Numero_Som, int *ind_nv_t, int *ind_nt_t, int *ind_nbe_t, int *label_nt_t, int *label_nbe_t, int &nv_t, int &nt_t, int &nbe_t) {
   int Elem_ok, Border_ok;
   double hmin, hmin_elem, hmin_border;
   R3 bmin, bmax;
@@ -2922,8 +2815,7 @@ void SamePointElement(const double &precis_mesh, const double *tab_XX, const dou
     cout << "    OrderVertexTransfo_hcode gtree " << endl;
   }
 
-  OrderVertexTransfo_hcode_nv_gtree(Th3.nv, bmin, bmax, hmin, tab_XX, tab_YY, tab_ZZ, Numero_Som,
-                                    ind_nv_t, nv_t);
+  OrderVertexTransfo_hcode_nv_gtree(Th3.nv, bmin, bmax, hmin, tab_XX, tab_YY, tab_ZZ, Numero_Som, ind_nv_t, nv_t);
   if (verbosity > 2) {
     cout << "    fin order vertex gtree: nv_t=" << nv_t << endl;
   }
@@ -3083,15 +2975,9 @@ void SamePointElement(const double &precis_mesh, const double *tab_XX, const dou
         iv[jj] = Th3.operator( )(K[jj]);
       }
 
-      Cdg_be[i_border][0] =
-        (tab_XX[iv[0]] + tab_XX[iv[1]] + tab_XX[iv[2]]) /
-        3.;    // ( Th3.vertices[iv[0]].x + Th3.vertices[iv[1]].x + Th3.vertices[iv[2]].x )/3.;
-      Cdg_be[i_border][1] =
-        (tab_YY[iv[0]] + tab_YY[iv[1]] + tab_YY[iv[2]]) /
-        3.;    // ( Th3.vertices[iv[0]].y + Th3.vertices[iv[1]].y + Th3.vertices[iv[2]].y )/3.;
-      Cdg_be[i_border][2] =
-        (tab_ZZ[iv[0]] + tab_ZZ[iv[1]] + tab_ZZ[iv[2]]) /
-        3.;    // ( Th3.vertices[iv[0]].z + Th3.vertices[iv[1]].z + Th3.vertices[iv[2]].z )/3.;
+      Cdg_be[i_border][0] = (tab_XX[iv[0]] + tab_XX[iv[1]] + tab_XX[iv[2]]) / 3.;    // ( Th3.vertices[iv[0]].x + Th3.vertices[iv[1]].x + Th3.vertices[iv[2]].x )/3.;
+      Cdg_be[i_border][1] = (tab_YY[iv[0]] + tab_YY[iv[1]] + tab_YY[iv[2]]) / 3.;    // ( Th3.vertices[iv[0]].y + Th3.vertices[iv[1]].y + Th3.vertices[iv[2]].y )/3.;
+      Cdg_be[i_border][2] = (tab_ZZ[iv[0]] + tab_ZZ[iv[1]] + tab_ZZ[iv[2]]) / 3.;    // ( Th3.vertices[iv[0]].z + Th3.vertices[iv[1]].z + Th3.vertices[iv[2]].z )/3.;
 
       label_be[i_border] = K.lab;
     }
@@ -3105,8 +2991,7 @@ void SamePointElement(const double &precis_mesh, const double *tab_XX, const dou
       cout << "appele de PointCommun_hcode := " << point_confondus_ok << endl;
     }
 
-    PointCommun_hcode_gtree(dim, nbe_t, point_confondus_ok, Cdg_be, label_be, bmin, bmax,
-                            hmin_border, ind_np, label_nbe_t, np);
+    PointCommun_hcode_gtree(dim, nbe_t, point_confondus_ok, Cdg_be, label_be, bmin, bmax, hmin_border, ind_np, label_nbe_t, np);
     if (verbosity > 1) {
       cout << "fin appele de PointCommun_hcode" << endl;
     }
@@ -3157,9 +3042,8 @@ void Transfo_Mesh2_map_face(const Mesh &Th2, map< int, int > &maptri) {
   }
 }
 
-MeshS *MoveMesh2_func(const double &precis_mesh, const Mesh &Th2, const double *tab_XX,
-                      const double *tab_YY, const double *tab_ZZ, int &border_only,
-                      int &recollement_border, int &point_confondus_ok) {
+MeshS *MoveMesh2_func(const double &precis_mesh, const Mesh &Th2, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, int &border_only, int &recollement_border,
+                      int &point_confondus_ok) {
 
   int nv_t, nt_t, nbe_t;
   int *Numero_Som;
@@ -3176,21 +3060,17 @@ MeshS *MoveMesh2_func(const double &precis_mesh, const Mesh &Th2, const double *
   label_nbe_t = new int[Th2.neb];
 
   if (verbosity > 5) {
-    cout << "before movemesh::Vertex  triangle2  border " << Th2.nv << " " << Th2.nt << " "
-         << Th2.neb << endl;
+    cout << "before movemesh::Vertex  triangle2  border " << Th2.nv << " " << Th2.nt << " " << Th2.neb << endl;
   }
   for (int ii = 0; ii < Th2.nv; ii++) Numero_Som[ii] = ii;
 
   if (verbosity > 1) cout << " debut: SamePointElement " << endl;
   // gestion of recollement ????
-  SamePointElement_Mesh2(precis_mesh, tab_XX, tab_YY, tab_ZZ, Th2, recollement_border,
-                         point_confondus_ok, Numero_Som, ind_nv_t, ind_nt_t, ind_nbe_t, label_nt_t,
-                         label_nbe_t, nv_t, nt_t, nbe_t);
+  SamePointElement_Mesh2(precis_mesh, tab_XX, tab_YY, tab_ZZ, Th2, recollement_border, point_confondus_ok, Numero_Som, ind_nv_t, ind_nt_t, ind_nbe_t, label_nt_t, label_nbe_t, nv_t, nt_t, nbe_t);
 
   if (verbosity > 1) {
     cout << " fin: SamePointElement " << endl;
-    cout << "After movemesh::Vertex  triangle  border " << nv_t << " " << nt_t << " " << nbe_t
-         << endl;
+    cout << "After movemesh::Vertex  triangle  border " << nv_t << " " << nt_t << " " << nbe_t << endl;
   }
   Vertex3 *vS = new Vertex3[nv_t];
   TriangleS *tS = new TriangleS[nt_t];
@@ -3243,11 +3123,8 @@ MeshS *MoveMesh2_func(const double &precis_mesh, const Mesh &Th2, const double *
   return T_ThS;
 }
 
-void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, const double *tab_YY,
-                            const double *tab_ZZ, const Mesh &Th2, int &recollement_border,
-                            int &point_confondus_ok, int *Numero_Som, int *ind_nv_t, int *ind_nt_t,
-                            int *ind_nbe_t, int *label_nt_t, int *label_nbe_t, int &nv_t, int &nt_t,
-                            int &nbe_t) {
+void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, const Mesh &Th2, int &recollement_border, int &point_confondus_ok,
+                            int *Numero_Som, int *ind_nv_t, int *ind_nt_t, int *ind_nbe_t, int *label_nt_t, int *label_nbe_t, int &nv_t, int &nt_t, int &nbe_t) {
   int Elem_ok, Border_ok;
   // int recollement_border=0;
   R3 bmin, bmax;
@@ -3274,8 +3151,7 @@ void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, con
     cout << "debut: OrderVertexTransfo_hcode_gtree " << endl;
   }
 
-  OrderVertexTransfo_hcode_nv_gtree(Th2.nv, bmin, bmax, hmin, tab_XX, tab_YY, tab_ZZ, Numero_Som,
-                                    ind_nv_t, nv_t);
+  OrderVertexTransfo_hcode_nv_gtree(Th2.nv, bmin, bmax, hmin, tab_XX, tab_YY, tab_ZZ, Numero_Som, ind_nv_t, nv_t);
   if (verbosity > 1) {
     cout << "fin: OrderVertexTransfo_hcode_gtree " << endl;
   }
@@ -3379,8 +3255,7 @@ void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, con
 
     for (int i_border = 0; i_border < nbe_t; i_border++) {
       int &ii = ind_nbe_t[i_border];
-      const Mesh::BorderElement &K(
-        Th2.be(ii));    // const Triangle2 & K(Th2.elements[ii]);  // avant Mesh2
+      const Mesh::BorderElement &K(Th2.be(ii));    // const Triangle2 & K(Th2.elements[ii]);  // avant Mesh2
       int iv[2];
 
       for (int jj = 0; jj < 2; jj++) iv[jj] = Th2.operator( )(K[jj]);
@@ -3395,15 +3270,13 @@ void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, con
     hmin_border = hmin / 3.;
     if (verbosity > 1) cout << "points commun " << endl;
 
-    PointCommun_hcode_gtree(dim, nbe_t, point_confondus_ok, Cdg_be, label_be, bmin, bmax,
-                            hmin_border, ind_np, label_nbe_t, np);
+    PointCommun_hcode_gtree(dim, nbe_t, point_confondus_ok, Cdg_be, label_be, bmin, bmax, hmin_border, ind_np, label_nbe_t, np);
     if (verbosity > 1) cout << "points commun finis " << endl;
 
     assert(np <= nbe_t);
     int ind_nbe_t_tmp[np];
 
-    for (int i_border = 0; i_border < np; i_border++)
-      ind_nbe_t_tmp[i_border] = ind_nbe_t[ind_np[i_border]];
+    for (int i_border = 0; i_border < np; i_border++) ind_nbe_t_tmp[i_border] = ind_nbe_t[ind_np[i_border]];
 
     for (int i_border = 0; i_border < np; i_border++) ind_nbe_t[i_border] = ind_nbe_t_tmp[i_border];
 
@@ -3422,9 +3295,7 @@ void SamePointElement_Mesh2(const double &precis_mesh, const double *tab_XX, con
 // Fin cas 2D
 //= =====================
 // version Mesh2
-void BuildBoundMinDist_th2(const double &precis_mesh, const double *tab_XX, const double *tab_YY,
-                           const double *tab_ZZ, const Mesh &Th2, R3 &bmin, R3 &bmax,
-                           double &hmin) {
+void BuildBoundMinDist_th2(const double &precis_mesh, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, const Mesh &Th2, R3 &bmin, R3 &bmax, double &hmin) {
   // determination de la boite englobante
   // R3 bmin,bmax;
   double precispt;
@@ -3480,8 +3351,7 @@ void BuildBoundMinDist_th2(const double &precis_mesh, const double *tab_XX, cons
       for (int kk = jj + 1; kk < 3; kk++) {
         int &i1 = iv[jj];
         int &i2 = iv[kk];
-        longedge = pow(tab_XX[i1] - tab_XX[i2], 2) + pow(tab_YY[i1] - tab_YY[i2], 2) +
-                   pow(tab_ZZ[i1] - tab_ZZ[i2], 2);
+        longedge = pow(tab_XX[i1] - tab_XX[i2], 2) + pow(tab_YY[i1] - tab_YY[i2], 2) + pow(tab_ZZ[i1] - tab_ZZ[i2], 2);
         longedge = sqrt(longedge);
         // cout << "longedge=" << longedge << endl;
         if (longedge > precispt) {
@@ -3542,9 +3412,7 @@ void BuildBoundMinDist_th2(const double &precis_mesh, const double *tab_XX, cons
 
 // version Mesh3
 
-void BuildBoundMinDist_th3(const double &precis_mesh, const double *tab_XX, const double *tab_YY,
-                           const double *tab_ZZ, const Mesh3 &Th3, R3 &bmin, R3 &bmax,
-                           double &hmin) {
+void BuildBoundMinDist_th3(const double &precis_mesh, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, const Mesh3 &Th3, R3 &bmin, R3 &bmax, double &hmin) {
   // determination de la boite englobante
   // R3 bmin,bmax;
   double precispt;
@@ -3616,8 +3484,7 @@ void BuildBoundMinDist_th3(const double &precis_mesh, const double *tab_XX, cons
       for (int kk = jj + 1; kk < 4; kk++) {
         int &i1 = iv[jj];
         int &i2 = iv[kk];
-        longedge = pow(tab_XX[i1] - tab_XX[i2], 2) + pow(tab_YY[i1] - tab_YY[i2], 2) +
-                   pow(tab_ZZ[i1] - tab_ZZ[i2], 2);
+        longedge = pow(tab_XX[i1] - tab_XX[i2], 2) + pow(tab_YY[i1] - tab_YY[i2], 2) + pow(tab_ZZ[i1] - tab_ZZ[i2], 2);
         longedge = sqrt(longedge);
         if (longedge > precispt) {
           hmin = min(hmin, longedge);
@@ -3644,8 +3511,7 @@ void BuildBoundMinDist_th3(const double &precis_mesh, const double *tab_XX, cons
         for (int kk = jj + 1; kk < 3; kk++) {
           int &i1 = iv[jj];
           int &i2 = iv[kk];
-          longedge = pow(tab_XX[i1] - tab_XX[i2], 2) + pow(tab_YY[i1] - tab_YY[i2], 2) +
-                     pow(tab_ZZ[i1] - tab_ZZ[i2], 2);
+          longedge = pow(tab_XX[i1] - tab_XX[i2], 2) + pow(tab_YY[i1] - tab_YY[i2], 2) + pow(tab_ZZ[i1] - tab_ZZ[i2], 2);
           longedge = sqrt(longedge);
           if (longedge > precispt) {
             hmin = min(hmin, longedge);
@@ -3656,8 +3522,7 @@ void BuildBoundMinDist_th3(const double &precis_mesh, const double *tab_XX, cons
   }
   if (hmin / longmini_box < 1e7) hmin = hmin * 0.1;    //  in case of bad shape element
   if (verbosity > 5) {
-    cout << "    longmini_box" << longmini_box << "    hmin =" << hmin << " longmini_box/hmin "
-         << hmin / longmini_box << endl;
+    cout << "    longmini_box" << longmini_box << "    hmin =" << hmin << " longmini_box/hmin " << hmin / longmini_box << endl;
   }
 
   if (verbosity > 9) {
@@ -4009,9 +3874,7 @@ void BuildBoundMinDist_th3(const double &precis_mesh, const double *tab_XX, cons
 //}
 //*/
 
-void OrderVertexTransfo_hcode_nv_gtree(const int &tab_nv, const R3 &bmin, const R3 &bmax,
-                                       const double &hmin, const double *tab_XX,
-                                       const double *tab_YY, const double *tab_ZZ, int *Numero_Som,
+void OrderVertexTransfo_hcode_nv_gtree(const int &tab_nv, const R3 &bmin, const R3 &bmax, const double &hmin, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, int *Numero_Som,
                                        int *ind_nv_t, int &nv_t) {
   size_t i;
   size_t j[3];
@@ -4078,8 +3941,7 @@ void OrderVertexTransfo_hcode_nv_gtree(const int &tab_nv, const R3 &bmin, const 
 
       for (int jj = ii + 1; jj < tab_nv; jj++) {
         double dist = 0.;
-        dist = pow(tab_XX[jj] - tab_XX[ii], 2) + pow(tab_YY[jj] - tab_YY[ii], 2) +
-               pow(tab_ZZ[jj] - tab_ZZ[ii], 2);
+        dist = pow(tab_XX[jj] - tab_XX[ii], 2) + pow(tab_YY[jj] - tab_YY[ii], 2) + pow(tab_ZZ[jj] - tab_ZZ[ii], 2);
         if (sqrt(dist) < hseuil) {
           numberofpointsdiff = 1;
         }
@@ -4096,10 +3958,8 @@ void OrderVertexTransfo_hcode_nv_gtree(const int &tab_nv, const R3 &bmin, const 
   }
 }
 
-void PointCommun_hcode_gtree(const int &dim, const int &NbPoints, const int &point_confondus_ok,
-                             double **Coord_Point, const int *label_point, const R3 &bmin,
-                             const R3 &bmax, const double &hmin, int *ind_np, int *ind_label,
-                             int &np) {
+void PointCommun_hcode_gtree(const int &dim, const int &NbPoints, const int &point_confondus_ok, double **Coord_Point, const int *label_point, const R3 &bmin, const R3 &bmax, const double &hmin,
+                             int *ind_np, int *ind_label, int &np) {
   double hseuil = hmin / 10.;
   Vertex3 *v = new Vertex3[NbPoints];
   // Vertex3 v[NbPoints];
@@ -4183,21 +4043,14 @@ class BuildLayeMesh_Op : public E_F0mps {
   static const int n_name_param = 9 + 4;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
-  BuildLayeMesh_Op(const basicAC_F0 &args, Expression tth, Expression nmaxx)
-    : eTh(tth), enmax(nmaxx), ezmin(0), ezmax(0), xx(0), yy(0), zz(0) {
+  BuildLayeMesh_Op(const basicAC_F0 &args, Expression tth, Expression nmaxx) : eTh(tth), enmax(nmaxx), ezmin(0), ezmax(0), xx(0), yy(0), zz(0) {
     if (verbosity > 1) {
       cout << "construction par BuilLayeMesh_Op" << endl;
     }
@@ -4253,19 +4106,11 @@ class BuildLayeMesh_Op : public E_F0mps {
 };
 
 basicAC_F0::name_and_type BuildLayeMesh_Op::name_param[] = {
-  {"zbound", &typeid(E_Array)},
-  {"transfo", &typeid(E_Array)},
-  {"coef", &typeid(double)},
+  {"zbound", &typeid(E_Array)},         {"transfo", &typeid(E_Array)},       {"coef", &typeid(double)},
   {"reftet", &typeid(KN_< long >)},    // 3
-  {"reffacemid", &typeid(KN_< long >)},
-  {"reffaceup", &typeid(KN_< long >)},
-  {"reffacelow", &typeid(KN_< long >)},
-  {"facemerge", &typeid(long)},
-  {"ptmerge", &typeid(double)},
-  {"region", &typeid(KN_< long >)},    // 9
-  {"labelmid", &typeid(KN_< long >)},
-  {"labelup", &typeid(KN_< long >)},
-  {"labeldown", &typeid(KN_< long >)},    // 12
+  {"reffacemid", &typeid(KN_< long >)}, {"reffaceup", &typeid(KN_< long >)}, {"reffacelow", &typeid(KN_< long >)},
+  {"facemerge", &typeid(long)},         {"ptmerge", &typeid(double)},        {"region", &typeid(KN_< long >)},       // 9
+  {"labelmid", &typeid(KN_< long >)},   {"labelup", &typeid(KN_< long >)},   {"labeldown", &typeid(KN_< long >)},    // 12
 };
 
 class BuildLayerMesh : public OneOperator {
@@ -4289,22 +4134,14 @@ class cubeMesh_Op : public E_F0mps {
   static const int n_name_param = 3;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
-  cubeMesh_Op(const basicAC_F0 &args, Expression nnx, Expression nny, Expression nnz,
-              Expression transfo = 0)
-    : nx(nnx), ny(nny), nz(nnz), xx(0), yy(0), zz(0) {
+  cubeMesh_Op(const basicAC_F0 &args, Expression nnx, Expression nny, Expression nnz, Expression transfo = 0) : nx(nnx), ny(nny), nz(nnz), xx(0), yy(0), zz(0) {
     if (verbosity > 1) {
       cout << "construction par cubeMesh_Op" << endl;
     }
@@ -4326,34 +4163,25 @@ class cubeMesh_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type cubeMesh_Op::name_param[] = {
-    {"region", &typeid(long)}, {"label", &typeid(KN_< long >)}, {"flags", &typeid(long)} };
+basicAC_F0::name_and_type cubeMesh_Op::name_param[] = {{"region", &typeid(long)}, {"label", &typeid(KN_< long >)}, {"flags", &typeid(long)}};
 
 class cubeMesh : public OneOperator {
  public:
   int xyz;
-  cubeMesh( )
-    : OneOperator(atype< pmesh3 >( ), atype< long >( ), atype< long >( ), atype< long >( )),
-      xyz(0) {}
+  cubeMesh( ) : OneOperator(atype< pmesh3 >( ), atype< long >( ), atype< long >( ), atype< long >( )), xyz(0) {}
 
-  cubeMesh(int)
-    : OneOperator(atype< pmesh3 >( ), atype< long >( ), atype< long >( ), atype< long >( ),
-                  atype< E_Array >( )),
-      xyz(1) {}
+  cubeMesh(int) : OneOperator(atype< pmesh3 >( ), atype< long >( ), atype< long >( ), atype< long >( ), atype< E_Array >( )), xyz(1) {}
 
   E_F0 *code(const basicAC_F0 &args) const {
     if (xyz) {
-      return new cubeMesh_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                             t[2]->CastTo(args[2]), t[3]->CastTo(args[3]));
+      return new cubeMesh_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]), t[3]->CastTo(args[3]));
     } else {
-      return new cubeMesh_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                             t[2]->CastTo(args[2]));
+      return new cubeMesh_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]));
     }
   }
 };
 
-extern Mesh *Carre_(int nx, int ny, Expression fx, Expression fy, Stack stack, int flags,
-                    KN_< long > lab, long reg,bool rmdup=false);
+extern Mesh *Carre_(int nx, int ny, Expression fx, Expression fy, Stack stack, int flags, KN_< long > lab, long reg, bool rmdup = false);
 
 AnyType cubeMesh_Op::operator( )(Stack stack) const {
   int n1 = (int)GetAny< long >((*nx)(stack));
@@ -4362,7 +4190,7 @@ AnyType cubeMesh_Op::operator( )(Stack stack) const {
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
   long flags = arg(2, stack, 0L);
 
-  double cpu0 = ((double) clock())/CLOCKS_PER_SEC;
+  double cpu0 = ((double)clock( )) / CLOCKS_PER_SEC;
   KN< long > label2;
   long ll3[] = {1, 2, 3, 4, 5, 6};
   KN_< long > l3_(ll3, 6);
@@ -4371,7 +4199,7 @@ AnyType cubeMesh_Op::operator( )(Stack stack) const {
   long region = arg(0, stack, 0L);
   Mesh *pTh = Carre_(n1, n2, 0, 0, stack, flags, label2,
                      0L);    // WARNING no clean of teh stack in this case (durdur)
-  double cpu1 = ((double) clock())/CLOCKS_PER_SEC;
+  double cpu1 = ((double)clock( )) / CLOCKS_PER_SEC;
   ffassert(pTh && nlayer > 0);
   Mesh &Th = *pTh;
   int nbv = Th.nv;     // nombre de sommet
@@ -4471,22 +4299,20 @@ AnyType cubeMesh_Op::operator( )(Stack stack) const {
     int i2 = Th.operator( )(K[2]);
 
     if (ni[i0] == 0 && ni[i1] == 0 && ni[i2] == 0) {
-      cout << "A tetrahedra with null volume will be created with triangle " << it << " of 2D Mesh "
-           << endl;
+      cout << "A tetrahedra with null volume will be created with triangle " << it << " of 2D Mesh " << endl;
       cout << "stop procedure of buildlayer" << endl;
       exit(1);
     }
   }
-  double cpu2 = ((double) clock())/CLOCKS_PER_SEC;
+  double cpu2 = ((double)clock( )) / CLOCKS_PER_SEC;
 
   // cas maillage volumique + surfacique
-  Mesh3 *Th3 = build_layer(Th, nlayer, ni, zmin, zmax, maptet, maptrimil, maptrizmax, maptrizmin,
-                           mapemil, mapezmax, mapezmin);
+  Mesh3 *Th3 = build_layer(Th, nlayer, ni, zmin, zmax, maptet, maptrimil, maptrizmax, maptrizmin, mapemil, mapezmax, mapezmin);
   // cas maillage surfacique simplement // A construire Jacques + donner le numero des edges que
   // l'on veut pas creer � l'int�rieure
 
   delete pTh;
-  double cpu3 = ((double) clock())/CLOCKS_PER_SEC, cpu4=cpu3;
+  double cpu3 = ((double)clock( )) / CLOCKS_PER_SEC, cpu4 = cpu3;
 
   if (xx && yy && zz) {
     // Mesh3 *Th3= build_layer(Th, nlayer, ni, zmin, zmax);
@@ -4502,9 +4328,15 @@ AnyType cubeMesh_Op::operator( )(Stack stack) const {
         int i = (*Th3)(it, iv);
         if (takemesh[i] == 0) {
           mp->setP(Th3, it, iv);
-          { txx[i] = GetAny< double >((*xx)(stack)); }
-          { tyy[i] = GetAny< double >((*yy)(stack)); }
-          { tzz[i] = GetAny< double >((*zz)(stack)); }
+          {
+            txx[i] = GetAny< double >((*xx)(stack));
+          }
+          {
+            tyy[i] = GetAny< double >((*yy)(stack));
+          }
+          {
+            tzz[i] = GetAny< double >((*zz)(stack));
+          }
           takemesh[i] = takemesh[i] + 1;
         }
       }
@@ -4516,25 +4348,21 @@ AnyType cubeMesh_Op::operator( )(Stack stack) const {
       recollement_border = 0;
       point_confondus_ok = 1;
     }
-  
-    Mesh3 *T_Th3 = Transfo_Mesh3(precis_mesh, *Th3, txx, tyy, tzz, border_only, recollement_elem,
-                                 recollement_border, point_confondus_ok, 1);
-    
+
+    Mesh3 *T_Th3 = Transfo_Mesh3(precis_mesh, *Th3, txx, tyy, tzz, border_only, recollement_elem, recollement_border, point_confondus_ok, 1);
+
     delete Th3;
     Th3 = T_Th3;
   }
-    cpu4 = ((double) clock())/CLOCKS_PER_SEC;
+  cpu4 = ((double)clock( )) / CLOCKS_PER_SEC;
   Th3->BuildGTree( );    // A decommenter
   if (verbosity > 10) {
     cout << " Cube %%% " << Th3 << endl;
   }
-    double cpu5 = ((double) clock())/CLOCKS_PER_SEC;
-   if(verbosity>1)
-   {
-       cout<< " Cube timers  2d" << cpu1-cpu0 << " ?? "<< cpu2-cpu1 << endl <<
-              "    buildlayer: " << cpu3-cpu2
-       << "   Transfo " <<  cpu4-cpu3 << " Gtree " << cpu5-cpu4 << " " << endl;
-   }
+  double cpu5 = ((double)clock( )) / CLOCKS_PER_SEC;
+  if (verbosity > 1) {
+    cout << " Cube timers  2d" << cpu1 - cpu0 << " ?? " << cpu2 - cpu1 << endl << "    buildlayer: " << cpu3 - cpu2 << "   Transfo " << cpu4 - cpu3 << " Gtree " << cpu5 - cpu4 << " " << endl;
+  }
   Add2StackOfPtr2FreeRC(stack, Th3);
   *mp = mps;
   return Th3;
@@ -4670,16 +4498,14 @@ AnyType BuildLayeMesh_Op::operator( )(Stack stack) const {
     int i2 = Th.operator( )(K[2]);
 
     if (ni[i0] == 0 && ni[i1] == 0 && ni[i2] == 0) {
-      cout << "A tetrahedra with null volume will be created with triangle " << it << " of 2D Mesh "
-           << endl;
+      cout << "A tetrahedra with null volume will be created with triangle " << it << " of 2D Mesh " << endl;
       cout << "stop procedure of buildlayer" << endl;
       exit(1);
     }
   }
 
   // cas maillage volumique + surfacique
-  Mesh3 *Th3 = build_layer(Th, nlayer, ni, zmin, zmax, maptet, maptrimil, maptrizmax, maptrizmin,
-                           mapemil, mapezmax, mapezmin);
+  Mesh3 *Th3 = build_layer(Th, nlayer, ni, zmin, zmax, maptet, maptrimil, maptrizmax, maptrizmin, mapemil, mapezmax, mapezmin);
   // cas maillage surfacique simplement // A construire Jacques + donner le numero des edges que
   // l'on veut pas creer à l'intérieure
 
@@ -4746,8 +4572,7 @@ AnyType BuildLayeMesh_Op::operator( )(Stack stack) const {
       point_confondus_ok = 1;
     }
 
-    Mesh3 *T_Th3 = Transfo_Mesh3(precis_mesh, rTh3, txx, tyy, tzz, border_only, recollement_elem,
-                                 recollement_border, point_confondus_ok, 1);
+    Mesh3 *T_Th3 = Transfo_Mesh3(precis_mesh, rTh3, txx, tyy, tzz, border_only, recollement_elem, recollement_border, point_confondus_ok, 1);
 
     T_Th3->BuildGTree( );    // A decommenter
     delete Th3;
@@ -4764,35 +4589,24 @@ class DeplacementTab_Op : public E_F0mps {
   static const int n_name_param = 6;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
-  DeplacementTab_Op(const basicAC_F0 &args, Expression tth)
-    : eTh(tth) {    // , xx(0) , yy(0) , zz(0)
+  DeplacementTab_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {    // , xx(0) , yy(0) , zz(0)
     args.SetNameParam(n_name_param, name_param, nargs);
   }
 
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type DeplacementTab_Op::name_param[] = {
-  {"deltax", &typeid(KN_< double >)}, {"deltay", &typeid(KN_< double >)},
-  {"deltaz", &typeid(KN_< double >)}, {"ptmerge", &typeid(double)},
-  {"facemerge", &typeid(long)},       {"boolsurface", &typeid(long)}};
+basicAC_F0::name_and_type DeplacementTab_Op::name_param[] = {{"deltax", &typeid(KN_< double >)}, {"deltay", &typeid(KN_< double >)}, {"deltaz", &typeid(KN_< double >)},
+                                                             {"ptmerge", &typeid(double)},       {"facemerge", &typeid(long)},       {"boolsurface", &typeid(long)}};
 AnyType DeplacementTab_Op::operator( )(Stack stack) const {
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
   Mesh3 *pTh = GetAny< Mesh3 * >((*eTh)(stack));
@@ -4804,8 +4618,7 @@ AnyType DeplacementTab_Op::operator( )(Stack stack) const {
   int nbt = Th.nt;     // nombre de triangles
   int nbe = Th.nbe;    // nombre d'aretes fontiere
   if (verbosity > 5) {
-    cout << "before movemesh: Vertex " << nbv << " Tetrahedra " << nbt << " triangles " << nbe
-         << endl;
+    cout << "before movemesh: Vertex " << nbv << " Tetrahedra " << nbt << " triangles " << nbe << endl;
   }
 
   // lecture des references
@@ -4855,8 +4668,7 @@ AnyType DeplacementTab_Op::operator( )(Stack stack) const {
     point_confondus_ok = 1;
   }
 
-  Mesh3 *T_Th3 = Transfo_Mesh3(precis_mesh, Th, txx, tyy, tzz, border_only, recollement_elem,
-                               recollement_border, point_confondus_ok, 1);
+  Mesh3 *T_Th3 = Transfo_Mesh3(precis_mesh, Th, txx, tyy, tzz, border_only, recollement_elem, recollement_border, point_confondus_ok, 1);
   T_Th3->BuildGTree( );
 
   /*if (nbt != 0) {
@@ -4887,9 +4699,7 @@ class DeplacementTab : public OneOperator {
  public:
   DeplacementTab( ) : OneOperator(atype< pmesh3 >( ), atype< pmesh3 >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new DeplacementTab_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new DeplacementTab_Op(args, t[0]->CastTo(args[0])); }
 };
 
 // CheckSurfaceMesh ==>
@@ -4915,8 +4725,7 @@ void GetManifolds(Expression mani, int &nbcmanifold, int *&mani_nbe, Expression 
 
     for (i = 0; i < n; i++) {
       GetNumberBEManifold((*a)[i], mani_nbe[i]);
-      cout << "number of manifold = " << n << "manifold i=" << i << "nb BE label=" << mani_nbe[i]
-           << endl;
+      cout << "number of manifold = " << n << "manifold i=" << i << "nb BE label=" << mani_nbe[i] << endl;
       size = size + mani_nbe[i];
     }
 
@@ -4998,17 +4807,11 @@ class CheckManifoldMesh_Op : public E_F0mps {
   int *mani_nbe;
   Expression *manifolds;
 
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   CheckManifoldMesh_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {
@@ -5071,9 +4874,8 @@ AnyType CheckManifoldMesh_Op::operator( )(Stack stack) const {
   // beginvariete[nbvariete]=count;
 
   long resultat = 1;
-  pTh->BuildBoundaryElementAdj(
-    nbmanifold, BeginManifold, TabLabelManifold,
-    OrientLabelManifold);    // nbvariete, beginvariete, TabLabelVariete, OrientLabelVariete);
+  pTh->BuildBoundaryElementAdj(nbmanifold, BeginManifold, TabLabelManifold,
+                               OrientLabelManifold);    // nbvariete, beginvariete, TabLabelVariete, OrientLabelVariete);
 
   cout << "utilisation V2" << endl;
   *mp = mps;
@@ -5084,14 +4886,8 @@ class CheckManifoldMesh : public OneOperator {
  public:
   CheckManifoldMesh( ) : OneOperator(atype< long >( ), atype< pmeshS >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new CheckManifoldMesh_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new CheckManifoldMesh_Op(args, t[0]->CastTo(args[0])); }
 };
-
-
-
-
 
 template< class MMesh >
 void Renumb(MMesh *&pTh) {
@@ -5100,9 +4896,7 @@ void Renumb(MMesh *&pTh) {
   typedef typename MMesh::Element T;
   typedef typename MMesh::BorderElement B;
   typedef typename MMesh::Vertex V;
-  
-  
-  
+
   int nbv = Th.nv;
   int nbt = Th.nt;
   int *xadg = new int[nbv + 1];
@@ -5176,8 +4970,7 @@ void Renumb(MMesh *&pTh) {
 
   for (int i = 0; i < nbt; i++) {
     int ivt[T::nv];
-	for(int ii=0;ii<T::nv;ii++)
-		ivt[ii] = perm_inv[Th(i, ii)];
+    for (int ii = 0; ii < T::nv; ii++) ivt[ii] = perm_inv[Th(i, ii)];
     (*tt++).set(v, ivt, Th[i].lab);
   }
 
@@ -5186,8 +4979,7 @@ void Renumb(MMesh *&pTh) {
   for (int i = 0; i < nbe; i++) {
     const B &K(Th.be(i));
     int ivv[B::nv];
-	for(int ii=0;ii<B::nv;ii++)
-    ivv[ii] = perm_inv[Th.operator( )(K[ii])];
+    for (int ii = 0; ii < B::nv; ii++) ivv[ii] = perm_inv[Th.operator( )(K[ii])];
     (bb++)->set(v, ivv, K.lab);
   }
 
@@ -5198,10 +4990,8 @@ void Renumb(MMesh *&pTh) {
   pTh->BuildGTree( );
 }
 
-
 // trunc for surface meshS
-MeshS *truncmesh(const MeshS &Th, const long &kksplit, int *split, bool WithMortar,
-                 const int newbelabel,double precis_mesh, long orientation, bool cleanmesh, bool removeduplicate);
+MeshS *truncmesh(const MeshS &Th, const long &kksplit, int *split, bool WithMortar, const int newbelabel, double precis_mesh, long orientation, bool cleanmesh, bool removeduplicate);
 
 struct Op_trunc_meshS : public OneOperator {
   typedef const MeshS *pmeshS;
@@ -5214,520 +5004,489 @@ struct Op_trunc_meshS : public OneOperator {
     long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
     bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
     KN< long > *arg(int i, Stack stack) const { return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : 0; }
-    double arg(int i, Stack stack, double a) const {return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;  }
+    double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-    Op(const basicAC_F0 &args, Expression t, Expression b) : getmesh(t), bbb(b) {
-      args.SetNameParam(n_name_param, name_param, nargs);
-    }
+    Op(const basicAC_F0 &args, Expression t, Expression b) : getmesh(t), bbb(b) { args.SetNameParam(n_name_param, name_param, nargs); }
 
     AnyType operator( )(Stack s) const;
   };
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1])); }
 
-  Op_trunc_meshS( ) : OneOperator(atype< pmeshS >( ), atype< pmeshS >( ), atype< bool >( )){};
+  Op_trunc_meshS( ) : OneOperator(atype< pmeshS >( ), atype< pmeshS >( ), atype< bool >( )) {};
 };
 
 basicAC_F0::name_and_type Op_trunc_meshS::Op::name_param[Op_trunc_meshS::Op::n_name_param] = {
-  {"split", &typeid(long)},           {"label", &typeid(long)},
-  {"new2old", &typeid(KN< long > *)}, {"old2new", &typeid(KN< long > *)},
-  {"renum", &typeid(bool)},           {"precis_mesh", &typeid(double)},
-  {"orientation", &typeid(long)},     {"cleanmesh", &typeid(bool)},
-  {"removeduplicate", &typeid(bool)}, {"labels", &typeid(KN_<long> )},
-  {"region", &typeid(KN_<long> )},    {"flabel", &typeid(long)},
-  {"fregion", &typeid(long)}
-};
+  {"split", &typeid(long)},         {"label", &typeid(long)},       {"new2old", &typeid(KN< long > *)}, {"old2new", &typeid(KN< long > *)}, {"renum", &typeid(bool)},
+  {"precis_mesh", &typeid(double)}, {"orientation", &typeid(long)}, {"cleanmesh", &typeid(bool)},       {"removeduplicate", &typeid(bool)}, {"labels", &typeid(KN_< long >)},
+  {"region", &typeid(KN_< long >)}, {"flabel", &typeid(long)},      {"fregion", &typeid(long)}};
 
-inline SortArray< int, 2 > keyedge(const MeshS &Th,const TriangleS &K,int e)
-{
-    int e1 = Th(K[K.nvedge[e][0]]);
-    int e2 = Th(K[K.nvedge[e][1]]);
-    return SortArray< int, 2 >(e1,e2);
+inline SortArray< int, 2 > keyedge(const MeshS &Th, const TriangleS &K, int e) {
+  int e1 = Th(K[K.nvedge[e][0]]);
+  int e2 = Th(K[K.nvedge[e][1]]);
+  return SortArray< int, 2 >(e1, e2);
 }
-inline SortArray< int, 2 > keyedge(int e1,int e2)
-{
-    return SortArray< int, 2 >(e1,e2);
-}
+inline SortArray< int, 2 > keyedge(int e1, int e2) { return SortArray< int, 2 >(e1, e2); }
 
-MeshS *truncmesh(const MeshS &Th, const long &kksplit, int *split, bool WithMortar,
-                 const int newbelabel, double precis_mesh, long orientation,
-                 bool cleanmesh, bool removeduplicate)
-{
-    // computation of number of border elements and vertex without split
-    // warning the surf can be no manifold
-    int nbe = 0;
-    int nbei = 0;// not used
-    int nt = 0;
-    int nv = 0;
-    
-    int nvtrunc = 0;
-    int nedge = 0;
-    int nface = 0;
-    
-    double hmin = 1e100;
-    
-    R3 bmin, bmax;
-    // counter for edges, boundary or internal
-    int nbeee = 0;
-    int nbfi = 0;
-    
-    const int kksplit2 = kksplit * kksplit;
-    //  construct of edge
-    nedge = 0;
-    //  Attention FH  class not the stl
-    // new code sep. 24 , 2025
-    
-    //  build all edges
-    HashTable< SortArray< int, 2 >, int > edges(3 * Th.nt, Th.nt);
-    KN<int> nkie(3*Th.nt,-1);// number nkie(3*k+i)  of i  = 0,1,2 edge of triangle k ;
- 
-    for (int i = 0; i < Th.nt; i++)
-        if (split[i]) {
-            nt+=kksplit2;
-            const TriangleS &K(Th.elements[i]);
-            
-            for (int e = 0; e < 3; ++e) {
-                hmin = min(hmin, Th[i].lenEdge(e));    // calcul de .lenEdge pour un Mesh3
-                SortArray< int, 2 > key=keyedge(Th,K,e);
-                auto it = edges.find(key);
-                int nue ;
-                if (!it)  edges.add(key, nue = nedge++);
-                else nue=it->v;/// liste de tous les edges du mesh initial decoupe
-                 nkie[3*i+e]= nue;
-            }
-        }
-    KN<int> nwe(nedge,0);
-  
-    int newedge=0;//  new border edge  beetwen split and remove
-    
-    // nwe(i) == 1 => new edge , nwe(i) = 2  => edge old boundary
-        
-    // find all new edge in old edges !!
-    int nbeb =0;
-    for (int ibe = 0; ibe < Th.nbe; ibe++) {
-        int e1 = Th(Th.be(ibe)[0]);
-        int e2 = Th(Th.be(ibe)[1]);
-        SortArray< int, 2 > key = keyedge(e1,e2);
-        auto it =edges.find(key);
-        if( it  ) // edge exist
-        {
-            int nue = it->v;
-            ++nbeb;
-            nwe[nue]=2;
-        }//
-    }
-    // search edge beetwen split and non remove
-    for (int i = 0; i < Th.nt; i++)
-        if (split[i]==0) {// for unsplited face
-            const TriangleS &K(Th.elements[i]);
-            
-            for (int e = 0; e < 3; ++e) {
-                SortArray< int, 2 > key=keyedge(Th,K,e);
-                auto it = edges.find(key);
-                if(it) { // beetwen split and non split
-                    int nue = it->v;
-                    if(!nwe[nue]) {
-                        ++newedge;
-                        nwe[nue]=1;}
-                }
-            }
-        }
+MeshS *truncmesh(const MeshS &Th, const long &kksplit, int *split, bool WithMortar, const int newbelabel, double precis_mesh, long orientation, bool cleanmesh, bool removeduplicate) {
+  // computation of number of border elements and vertex without split
+  // warning the surf can be no manifold
+  int nbe = 0;
+  int nbei = 0;    // not used
+  int nt = 0;
+  int nv = 0;
 
-    int ntsplit = 0;
-    int tagb[3] = {1, 2, 4};
-    
-    KN< int > tagTonB(Th.nt), n;
-    tagTonB = 0;
-    
-    if (verbosity > 2)
-        cout << " -- trunc: initial mesh, nb vertices:  " << Th.nv << ", nb triangles: " << Th.nt
-        << ", nb boundary edges:" << Th.nbe << " split :"<< kksplit << endl
-        << "      all nbe  "<<  nedge  << " new edges  "
-        << newedge << " edge on border "<<  nbeb<< endl;
-    
-    
-    double hseuil = (hmin / kksplit) / 1000.;
-    nbe = (nbeb+newedge)*kksplit;
-    if (verbosity > 5)
-        cout << "  - Before trunc, mesh has " << Th.nbe << " new  boundary edges, " << nbeb
-        << " internal edges = "
-        << ",  all edges  =  " << nedge << ", hseuil=" << hseuil << " new nbe = " << nbe <<  endl;
-    
-   
-    /* determination de bmin, bmax et hmin */
-    
-    KN< int > takevertex(Th.nv, -1);
-    
-    for (int i = 0; i < Th.nt; i++) {
-        if (split[i]) {
-            const TriangleS &K(Th.elements[i]);
-            
-            for (int ii = 0; ii < 3; ii++) {
-                int iv = Th.operator( )(K[ii]);
-                if (takevertex[iv] == -1) {
-                    bmin = Minc(Th.vertices[iv], bmin);
-                    bmax = Maxc(Th.vertices[iv], bmax);
-                    takevertex[iv] = nvtrunc++;
-                }
-            }
-        }
-    }
-    
-    // take same numbering
-    for (int i = 0, k = 0; i < Th.nv; i++) {
-        if (takevertex[i] >= 0) {
-            takevertex[i] = k++;
-        }
-    }
-    
-    
-    
-    /* determination des vertex, triangles et tetrahedre obtenue apres splitting dans le Simplex */
-    
-    int nvmax = 0;
-    for (int i = 0; i < Th.nt; i++)
-        if (split[i]) {
-            int k = Abs(split[i]);
-            int r = (k + 2) * (k + 1) / 2;
-            split[i] < 0 ? nvmax += 3 *r - 3 : nvmax += r - 3;
-        }
-    nvmax += nvtrunc;
-    
-    int nvsub = (kksplit + 1) * (kksplit + 2) / 2;
-    int ntrisub = kksplit2;
-    int nedgesub = 3 * (kksplit + 1) * (kksplit + 2) / 2 - 3 * (kksplit + 1);
-    
-    R2 *vertexsub;
-    int *trisub;
-    int *edgesub;
-    
-    // split triangles element - fct splid on a the simplex
-    SplitSimplex< R2 >(kksplit, nvsub, vertexsub, ntrisub, trisub);
-    // split the boundary of the triangle simplex
-    SplitEdgeSimplex(kksplit, nedgesub, edgesub);
-    
-    int itt = 0;
-    int ie = 0;
-    
-    Vertex3 *vertices = new Vertex3[nvmax];
-    TriangleS *t = new TriangleS[nt];
-    TriangleS *triangles = t;
-    BoundaryEdgeS *b = new BoundaryEdgeS[nbe];
-    BoundaryEdgeS *bbedges = b;
-    R3 hh = (bmax - bmin) / 10.;
-    
-    EF23::GTree< Vertex3 > *gtree = new EF23::GTree< Vertex3 >(vertices, bmin - hh, bmax + hh, 0);
-    
-    const R3 *pP[3];
-    
-    int np = 0;    // nb of new points ..
-    
-    // first build old point to keep the numbering order for DDM ...
-    for (int i = 0, k = 0; i < Th.nv; i++) {
-        if (takevertex[i] >= 0) {
-            Vertex3 *pvi = gtree->ToClose(Th(i), hseuil);
-            if (!pvi) {
-                (R3 &)vertices[np] = Th(i);
-                vertices[np].lab = Th(i).lab;
-                gtree->Add(vertices[np]);
-                np++;
-            } else {
-                ffassert(0);
-            }
-        }
-    }
-    
-    KN< R3 > vertextrisub(nvsub);
-    KN< int > newindex(nvsub);
-    
-    for (int i = 0; i < Th.nt; i++)
-        if (split[i]) {
-            const TriangleS &K(Th.elements[i]);
-            
-            for (int ii = 0; ii < 3; ii++) pP[ii] = &K[ii];
-            for (int iv = 0; iv < nvsub; iv++) (R3 &)vertextrisub[iv] = vertexsub[iv].Bary(pP);
-            
-            // new points
-            for (int iv = 0; iv < nvsub; iv++) {
-                Vertex3 *pvi = gtree->ToClose(vertextrisub[iv], hseuil);
-                
-                if (!pvi) {
-                    vertices[np].x = vertextrisub[iv].x;
-                    vertices[np].y = vertextrisub[iv].y;
-                    vertices[np].z = vertextrisub[iv].z;
-                    vertices[np].lab = K.lab;
-                    newindex[iv] = np;
-                    gtree->Add(vertices[np]);
-                    np++;
-                } else {
-                    // assert(pvi);
-                    newindex[iv] = pvi - vertices;
-                }
-                ffassert(np <= nvmax);
-            }
-            nv = np;
-            // new triangles
-            for (int ii = 0; ii < ntrisub; ii++) {
-                int ivt[3];
-                for (int jj = 0; jj < 3; jj++) {
-                    ivt[jj] = newindex[trisub[3 * ii + jj]];
-                    assert(trisub[3 * ii + jj] < nvsub);
-                    assert(ivt[jj] < np);
-                }
-                R3 A = vertices[ivt[0]];
-                R3 B = vertices[ivt[1]];
-                R3 C = vertices[ivt[2]];
-                R3 n = (B - A) ^ (C - A);
-                // to build the vectorial area
-                R a = (Area3(A, B, C), n);
-                if (a < 0) swap(ivt[1], ivt[2]);
-                triangles[itt].set(vertices, ivt, K.lab);
-                itt++;
-                assert(itt <= nt);
-            }
-            
-            // here split  new edges not in boundary
-            for (int j = 0; j < 3; j++) {
-                int nedgesplit = 0;
-                if(verbosity>99)
-                      cout << " ** " <<i << " " << j << " " << nkie[3*i+j] << "  " << nwe[nkie[3*i+j]] << " " << ie <<  endl;
-                ffassert(nkie[3*i+j]>=0);
-                if( nwe[nkie[3*i+j]]==1) nedgesplit=kksplit;//
-                if(nedgesplit) {
-                    // new border not on boundary
-                    int ivb[2];
-                    for (int ii = 0; ii < nedgesplit; ii++) {
-                        for (int jjj = 0; jjj < 2; jjj++) {
-                            int iedge = 2 * j * nedgesplit + 2 * ii;
-                            ivb[jjj] = newindex[edgesub[iedge + jjj]];    ///// ???
-                            assert(edgesub[2 * ii + jjj] < nvsub);
-                            assert(ivb[jjj] < np);
-                        }
-                        bbedges[ie].set(vertices, ivb, newbelabel);
-                        ie++;
-                    }
-                }
-                assert(ie <= nbe);
-            }
-        }
-    
-    
-    if (verbosity > 4) cout << "    ++ np=" << np << "==  nv=" << nvmax << endl;
-    
-    ffassert(np <= nv);
-    if (verbosity > 4) cout << "   -- Number of new border face not on Border " << ie << endl;
-    
-    delete[] vertexsub;
-    delete[] trisub;
-    delete[] edgesub;
-    
-    // split border elements Edges
-    int nv1Dsub = kksplit + 1;
-    int nedge1Dsub = kksplit;
-    R1 *vertex1Dsub;
-    int *edge1Dsub;
-    
-    SplitSimplex< R1 >(kksplit, nv1Dsub, vertex1Dsub, nedge1Dsub, edge1Dsub);
-    if(verbosity>4) cout << " new nbe = "<< nbe << " old  " << Th.nbe << " ie " << ie << endl;
-    for (int ibe = 0; ibe < Th.nbe; ibe++) {
-        const BoundaryEdgeS &K(Th.be(ibe));
-        int ivv[2];
-        bool nosplit=0;
-        ivv[0] = Th.operator( )(K[0]);
-        ivv[1] = Th.operator( )(K[1]);
-        SortArray< int, 2 > key = keyedge(ivv[0],ivv[1]);
-        auto it =edges.find(key);
-        if( it  ) // edge exist
-        {
-            int nue = it->v;
-            nosplit = nwe[nue]==2;
-        }//
-        
-        
-        if( !nosplit)continue;
-        
-        R3 *vertexedgesub = new R3[nv1Dsub];
-        int *newindex = new int[nv1Dsub];
-        
-        for (int iv = 0; iv < nv1Dsub; iv++) {
-            double alpha = vertex1Dsub[iv].x;
-            
-            vertexedgesub[iv].x = alpha * Th.vertices[ivv[0]].x + (1. - alpha) * Th.vertices[ivv[1]].x;
-            vertexedgesub[iv].y = alpha * Th.vertices[ivv[0]].y + (1. - alpha) * Th.vertices[ivv[1]].y;
-            vertexedgesub[iv].z = alpha * Th.vertices[ivv[0]].z + (1. - alpha) * Th.vertices[ivv[1]].z;
-        }
-        
-        for (int iv = 0; iv < nv1Dsub; iv++) {
-            const Vertex3 &vi(vertexedgesub[iv]);
-            Vertex3 *pvi = gtree->ToClose(vi, hseuil);
-            assert(pvi);
-            newindex[iv] = pvi - vertices;
-        }
-        for (int ii = 0; ii < nedge1Dsub; ii++) {
-            int ivb[2];
-            
-            for (int jjj = 0; jjj < 2; jjj++) {
-                ivb[jjj] = newindex[edge1Dsub[2 * ii + jjj]];
-                assert(edge1Dsub[2 * ii + jjj] < nvsub);
-                if (verbosity > 199) {
-                    cout << "        " << ivb[jjj] << " np:" << np << endl;
-                }
-                
-                assert(ivb[jjj] < np);
-            }
-            bbedges[ie].set(vertices, ivb, K.lab);
-            ie++;
-            if(ie > nbe  ) cout << " Bug " << ie << " "<< nbe << endl;
-            
-        }
-        delete[] vertexedgesub;
-        delete[] newindex;
-    }
-    delete[] vertex1Dsub;
-    delete[] edge1Dsub;
-    if(nbe!=ie) cout << " nbe "<< nbe << " == "<< ie << endl;
-    ffassert(nbe==ie);
-    nbe = ie;
-    if (verbosity > 3) {
-        cout << "  - Nb of vertices       " << nv << endl;
-        cout << "  - Nb of triangle       " << nt << " == " << itt << endl;
-        cout << "  - Nb of boundary edges " << nbe << endl;
-    }
-    ffassert(itt==nt);
+  int nvtrunc = 0;
+  int nedge = 0;
+  int nface = 0;
 
-    bool rebuildboundary=false;
-    MeshS *Tht = new MeshS(nv, itt, nbe, vertices, triangles, bbedges, cleanmesh, removeduplicate, rebuildboundary, orientation, precis_mesh);
-    
-    Tht->BuildGTree( );    // Add JM. Oct 2010
-    
-    delete gtree;
-    
-    return Tht;
-}
+  double hmin = 1e100;
 
-      
-      
-      
-AnyType Op_trunc_meshS::Op::operator( )(Stack stack) const {
-    MeshS *pTh = GetAny< MeshS * >((*getmesh)(stack));
-    MeshS &Th = *pTh;
-    long kkksplit = std::max(1L, arg(0, stack, 1L));
-    long label = arg(1, stack, 2L);
-        
-    KN< long > *pn2o = arg(2, stack);
-    KN< long > *po2n = arg(3, stack);
-    bool renum = arg(4, stack, false);
-    KN< long > kempty;
-    double precis_mesh(arg(5, stack, 1e-7));
-    long orientation(arg(6, stack, 1L));
-    bool cleanmesh(arg(7, stack, true));
-    bool removeduplicate(arg(8, stack, false));
+  R3 bmin, bmax;
+  // counter for edges, boundary or internal
+  int nbeee = 0;
+  int nbfi = 0;
 
-    KN<long> nrB = arg(9,stack,kempty);
-    KN<long> nrT = arg(10,stack,kempty);
-    Expression flab = nargs[11] ;
-    Expression freg = nargs[12] ;
-    ffassert(nrT.N( ) % 2 == 0);
-    ffassert(nrB.N( ) % 2 == 0);
-      
-    KN< int > split(Th.nt);
-    split = kkksplit;
-    MeshPoint *mp = MeshPointStack(stack), mps = *mp;
-    long kk = 0;
-    long ks = kkksplit * kkksplit;
-          
-    for (int k = 0; k < Th.nt; k++) {
-        const TriangleS &K(Th.elements[k]);
-        R2 B(1. / 3., 1. / 3.);
-        mp->set(Th, K(B), B, K, 0);
-        if (GetAny< bool >((*bbb)(stack))) {
-            kk++;
+  const int kksplit2 = kksplit * kksplit;
+  //  construct of edge
+  nedge = 0;
+  //  Attention FH  class not the stl
+  // new code sep. 24 , 2025
+
+  //  build all edges
+  HashTable< SortArray< int, 2 >, int > edges(3 * Th.nt, Th.nt);
+  KN< int > nkie(3 * Th.nt, -1);    // number nkie(3*k+i)  of i  = 0,1,2 edge of triangle k ;
+
+  for (int i = 0; i < Th.nt; i++)
+    if (split[i]) {
+      nt += kksplit2;
+      const TriangleS &K(Th.elements[i]);
+
+      for (int e = 0; e < 3; ++e) {
+        hmin = min(hmin, Th[i].lenEdge(e));    // calcul de .lenEdge pour un Mesh3
+        SortArray< int, 2 > key = keyedge(Th, K, e);
+        auto it = edges.find(key);
+        int nue;
+        if (!it)
+          edges.add(key, nue = nedge++);
+        else
+          nue = it->v;    /// liste de tous les edges du mesh initial decoupe
+        nkie[3 * i + e] = nue;
+      }
+    }
+  KN< int > nwe(nedge, 0);
+
+  int newedge = 0;    //  new border edge  beetwen split and remove
+
+  // nwe(i) == 1 => new edge , nwe(i) = 2  => edge old boundary
+
+  // find all new edge in old edges !!
+  int nbeb = 0;
+  for (int ibe = 0; ibe < Th.nbe; ibe++) {
+    int e1 = Th(Th.be(ibe)[0]);
+    int e2 = Th(Th.be(ibe)[1]);
+    SortArray< int, 2 > key = keyedge(e1, e2);
+    auto it = edges.find(key);
+    if (it)    // edge exist
+    {
+      int nue = it->v;
+      ++nbeb;
+      nwe[nue] = 2;
+    }    //
+  }
+  // search edge beetwen split and non remove
+  for (int i = 0; i < Th.nt; i++)
+    if (split[i] == 0) {    // for unsplited face
+      const TriangleS &K(Th.elements[i]);
+
+      for (int e = 0; e < 3; ++e) {
+        SortArray< int, 2 > key = keyedge(Th, K, e);
+        auto it = edges.find(key);
+        if (it) {    // beetwen split and non split
+          int nue = it->v;
+          if (!nwe[nue]) {
+            ++newedge;
+            nwe[nue] = 1;
+          }
+        }
+      }
+    }
+
+  int ntsplit = 0;
+  int tagb[3] = {1, 2, 4};
+
+  KN< int > tagTonB(Th.nt), n;
+  tagTonB = 0;
+
+  if (verbosity > 2)
+    cout << " -- trunc: initial mesh, nb vertices:  " << Th.nv << ", nb triangles: " << Th.nt << ", nb boundary edges:" << Th.nbe << " split :" << kksplit << endl
+         << "      all nbe  " << nedge << " new edges  " << newedge << " edge on border " << nbeb << endl;
+
+  double hseuil = (hmin / kksplit) / 1000.;
+  nbe = (nbeb + newedge) * kksplit;
+  if (verbosity > 5)
+    cout << "  - Before trunc, mesh has " << Th.nbe << " new  boundary edges, " << nbeb << " internal edges = "
+         << ",  all edges  =  " << nedge << ", hseuil=" << hseuil << " new nbe = " << nbe << endl;
+
+  /* determination de bmin, bmax et hmin */
+
+  KN< int > takevertex(Th.nv, -1);
+
+  for (int i = 0; i < Th.nt; i++) {
+    if (split[i]) {
+      const TriangleS &K(Th.elements[i]);
+
+      for (int ii = 0; ii < 3; ii++) {
+        int iv = Th.operator( )(K[ii]);
+        if (takevertex[iv] == -1) {
+          bmin = Minc(Th.vertices[iv], bmin);
+          bmax = Maxc(Th.vertices[iv], bmax);
+          takevertex[iv] = nvtrunc++;
+        }
+      }
+    }
+  }
+
+  // take same numbering
+  for (int i = 0, k = 0; i < Th.nv; i++) {
+    if (takevertex[i] >= 0) {
+      takevertex[i] = k++;
+    }
+  }
+
+  /* determination des vertex, triangles et tetrahedre obtenue apres splitting dans le Simplex */
+
+  int nvmax = 0;
+  for (int i = 0; i < Th.nt; i++)
+    if (split[i]) {
+      int k = Abs(split[i]);
+      int r = (k + 2) * (k + 1) / 2;
+      split[i] < 0 ? nvmax += 3 *r - 3 : nvmax += r - 3;
+    }
+  nvmax += nvtrunc;
+
+  int nvsub = (kksplit + 1) * (kksplit + 2) / 2;
+  int ntrisub = kksplit2;
+  int nedgesub = 3 * (kksplit + 1) * (kksplit + 2) / 2 - 3 * (kksplit + 1);
+
+  R2 *vertexsub;
+  int *trisub;
+  int *edgesub;
+
+  // split triangles element - fct splid on a the simplex
+  SplitSimplex< R2 >(kksplit, nvsub, vertexsub, ntrisub, trisub);
+  // split the boundary of the triangle simplex
+  SplitEdgeSimplex(kksplit, nedgesub, edgesub);
+
+  int itt = 0;
+  int ie = 0;
+
+  Vertex3 *vertices = new Vertex3[nvmax];
+  TriangleS *t = new TriangleS[nt];
+  TriangleS *triangles = t;
+  BoundaryEdgeS *b = new BoundaryEdgeS[nbe];
+  BoundaryEdgeS *bbedges = b;
+  R3 hh = (bmax - bmin) / 10.;
+
+  EF23::GTree< Vertex3 > *gtree = new EF23::GTree< Vertex3 >(vertices, bmin - hh, bmax + hh, 0);
+
+  const R3 *pP[3];
+
+  int np = 0;    // nb of new points ..
+
+  // first build old point to keep the numbering order for DDM ...
+  for (int i = 0, k = 0; i < Th.nv; i++) {
+    if (takevertex[i] >= 0) {
+      Vertex3 *pvi = gtree->ToClose(Th(i), hseuil);
+      if (!pvi) {
+        (R3 &)vertices[np] = Th(i);
+        vertices[np].lab = Th(i).lab;
+        gtree->Add(vertices[np]);
+        np++;
+      } else {
+        ffassert(0);
+      }
+    }
+  }
+
+  KN< R3 > vertextrisub(nvsub);
+  KN< int > newindex(nvsub);
+
+  for (int i = 0; i < Th.nt; i++)
+    if (split[i]) {
+      const TriangleS &K(Th.elements[i]);
+
+      for (int ii = 0; ii < 3; ii++) pP[ii] = &K[ii];
+      for (int iv = 0; iv < nvsub; iv++) (R3 &)vertextrisub[iv] = vertexsub[iv].Bary(pP);
+
+      // new points
+      for (int iv = 0; iv < nvsub; iv++) {
+        Vertex3 *pvi = gtree->ToClose(vertextrisub[iv], hseuil);
+
+        if (!pvi) {
+          vertices[np].x = vertextrisub[iv].x;
+          vertices[np].y = vertextrisub[iv].y;
+          vertices[np].z = vertextrisub[iv].z;
+          vertices[np].lab = K.lab;
+          newindex[iv] = np;
+          gtree->Add(vertices[np]);
+          np++;
         } else {
-            split[k] = 0;
+          // assert(pvi);
+          newindex[iv] = pvi - vertices;
         }
-    }
-          
-          // *mp=mps;
-    if (verbosity > 1) {
-        cout << "  -- Trunc mesh: Nb of Surface Triangles = " << kk << " label=" << label << endl;
-    }
-          
-    if (pn2o) {
-        pn2o->resize(kk * ks);
-        KN< long > &n2o(*pn2o);
-        int l = 0;
-              
-        for (int k = 0; k < Th.nt; ++k) {
-            if (split[k]) {
-                for (int i = 0; i < ks; ++i) {
-                    n2o[l++] = k;
-                }
+        ffassert(np <= nvmax);
+      }
+      nv = np;
+      // new triangles
+      for (int ii = 0; ii < ntrisub; ii++) {
+        int ivt[3];
+        for (int jj = 0; jj < 3; jj++) {
+          ivt[jj] = newindex[trisub[3 * ii + jj]];
+          assert(trisub[3 * ii + jj] < nvsub);
+          assert(ivt[jj] < np);
+        }
+        R3 A = vertices[ivt[0]];
+        R3 B = vertices[ivt[1]];
+        R3 C = vertices[ivt[2]];
+        R3 n = (B - A) ^ (C - A);
+        // to build the vectorial area
+        R a = (Area3(A, B, C), n);
+        if (a < 0) swap(ivt[1], ivt[2]);
+        triangles[itt].set(vertices, ivt, K.lab);
+        itt++;
+        assert(itt <= nt);
+      }
+
+      // here split  new edges not in boundary
+      for (int j = 0; j < 3; j++) {
+        int nedgesplit = 0;
+        if (verbosity > 99) cout << " ** " << i << " " << j << " " << nkie[3 * i + j] << "  " << nwe[nkie[3 * i + j]] << " " << ie << endl;
+        ffassert(nkie[3 * i + j] >= 0);
+        if (nwe[nkie[3 * i + j]] == 1) nedgesplit = kksplit;    //
+        if (nedgesplit) {
+          // new border not on boundary
+          int ivb[2];
+          for (int ii = 0; ii < nedgesplit; ii++) {
+            for (int jjj = 0; jjj < 2; jjj++) {
+              int iedge = 2 * j * nedgesplit + 2 * ii;
+              ivb[jjj] = newindex[edgesub[iedge + jjj]];    ///// ???
+              assert(edgesub[2 * ii + jjj] < nvsub);
+              assert(ivb[jjj] < np);
             }
+            bbedges[ie].set(vertices, ivb, newbelabel);
+            ie++;
+          }
         }
+        assert(ie <= nbe);
+      }
     }
-          
-    if (po2n) {
-        po2n->resize(Th.nt);
-        KN< long > &o2n(*po2n);
-        int l = 0;
-              
-        for (int k = 0; k < Th.nt; ++k) {
-            if (split[k]) {
-                o2n[k] = l;
-                l += ks;
-            } else {
-                o2n[k] = -1;
-            }
+
+  if (verbosity > 4) cout << "    ++ np=" << np << "==  nv=" << nvmax << endl;
+
+  ffassert(np <= nv);
+  if (verbosity > 4) cout << "   -- Number of new border face not on Border " << ie << endl;
+
+  delete[] vertexsub;
+  delete[] trisub;
+  delete[] edgesub;
+
+  // split border elements Edges
+  int nv1Dsub = kksplit + 1;
+  int nedge1Dsub = kksplit;
+  R1 *vertex1Dsub;
+  int *edge1Dsub;
+
+  SplitSimplex< R1 >(kksplit, nv1Dsub, vertex1Dsub, nedge1Dsub, edge1Dsub);
+  if (verbosity > 4) cout << " new nbe = " << nbe << " old  " << Th.nbe << " ie " << ie << endl;
+  for (int ibe = 0; ibe < Th.nbe; ibe++) {
+    const BoundaryEdgeS &K(Th.be(ibe));
+    int ivv[2];
+    bool nosplit = 0;
+    ivv[0] = Th.operator( )(K[0]);
+    ivv[1] = Th.operator( )(K[1]);
+    SortArray< int, 2 > key = keyedge(ivv[0], ivv[1]);
+    auto it = edges.find(key);
+    if (it)    // edge exist
+    {
+      int nue = it->v;
+      nosplit = nwe[nue] == 2;
+    }    //
+
+    if (!nosplit) continue;
+
+    R3 *vertexedgesub = new R3[nv1Dsub];
+    int *newindex = new int[nv1Dsub];
+
+    for (int iv = 0; iv < nv1Dsub; iv++) {
+      double alpha = vertex1Dsub[iv].x;
+
+      vertexedgesub[iv].x = alpha * Th.vertices[ivv[0]].x + (1. - alpha) * Th.vertices[ivv[1]].x;
+      vertexedgesub[iv].y = alpha * Th.vertices[ivv[0]].y + (1. - alpha) * Th.vertices[ivv[1]].y;
+      vertexedgesub[iv].z = alpha * Th.vertices[ivv[0]].z + (1. - alpha) * Th.vertices[ivv[1]].z;
+    }
+
+    for (int iv = 0; iv < nv1Dsub; iv++) {
+      const Vertex3 &vi(vertexedgesub[iv]);
+      Vertex3 *pvi = gtree->ToClose(vi, hseuil);
+      assert(pvi);
+      newindex[iv] = pvi - vertices;
+    }
+    for (int ii = 0; ii < nedge1Dsub; ii++) {
+      int ivb[2];
+
+      for (int jjj = 0; jjj < 2; jjj++) {
+        ivb[jjj] = newindex[edge1Dsub[2 * ii + jjj]];
+        assert(edge1Dsub[2 * ii + jjj] < nvsub);
+        if (verbosity > 199) {
+          cout << "        " << ivb[jjj] << " np:" << np << endl;
         }
+
+        assert(ivb[jjj] < np);
+      }
+      bbedges[ie].set(vertices, ivb, K.lab);
+      ie++;
+      if (ie > nbe) cout << " Bug " << ie << " " << nbe << endl;
     }
-          
-    *mp = mps;
-    MeshS *Tht = truncmesh(Th, kkksplit, split, false, label, precis_mesh, orientation, cleanmesh, removeduplicate);
-        
-    if (renum)
-        Renumb<MeshS>(Tht);
-    
-    MeshS &pTht=*Tht;
-    map<int,int> mapB,mapT;
-    for(int i=0;i<nrB.N();i+=2)
-        mapB[nrB[i]]=nrB[i+1];
-    for(int i=0;i<nrT.N();i+=2)
-        mapT[nrT[i]]=nrT[i+1];
-    R2 PtHat(1./3.,1./3.);
-    for (int i=0;i<pTht.nt;i++) {
-        int lab=ChangeLab(mapT,pTht[i].lab);
-        if(freg) {
-            mp->set(pTht,pTht[i](PtHat),PtHat,pTht[i],lab);
-            pTht.elements[i].lab =GetAny<long>( (* freg)(stack)) ;
-            if(verbosity>5) cout << " freg "<<pTht[i].lab  << endl;
+    delete[] vertexedgesub;
+    delete[] newindex;
+  }
+  delete[] vertex1Dsub;
+  delete[] edge1Dsub;
+  if (nbe != ie) cout << " nbe " << nbe << " == " << ie << endl;
+  ffassert(nbe == ie);
+  nbe = ie;
+  if (verbosity > 3) {
+    cout << "  - Nb of vertices       " << nv << endl;
+    cout << "  - Nb of triangle       " << nt << " == " << itt << endl;
+    cout << "  - Nb of boundary edges " << nbe << endl;
+  }
+  ffassert(itt == nt);
+
+  bool rebuildboundary = false;
+  MeshS *Tht = new MeshS(nv, itt, nbe, vertices, triangles, bbedges, cleanmesh, removeduplicate, rebuildboundary, orientation, precis_mesh);
+
+  Tht->BuildGTree( );    // Add JM. Oct 2010
+
+  delete gtree;
+
+  return Tht;
+}
+
+AnyType Op_trunc_meshS::Op::operator( )(Stack stack) const {
+  MeshS *pTh = GetAny< MeshS * >((*getmesh)(stack));
+  MeshS &Th = *pTh;
+  long kkksplit = std::max(1L, arg(0, stack, 1L));
+  long label = arg(1, stack, 2L);
+
+  KN< long > *pn2o = arg(2, stack);
+  KN< long > *po2n = arg(3, stack);
+  bool renum = arg(4, stack, false);
+  KN< long > kempty;
+  double precis_mesh(arg(5, stack, 1e-7));
+  long orientation(arg(6, stack, 1L));
+  bool cleanmesh(arg(7, stack, true));
+  bool removeduplicate(arg(8, stack, false));
+
+  KN< long > nrB = arg(9, stack, kempty);
+  KN< long > nrT = arg(10, stack, kempty);
+  Expression flab = nargs[11];
+  Expression freg = nargs[12];
+  ffassert(nrT.N( ) % 2 == 0);
+  ffassert(nrB.N( ) % 2 == 0);
+
+  KN< int > split(Th.nt);
+  split = kkksplit;
+  MeshPoint *mp = MeshPointStack(stack), mps = *mp;
+  long kk = 0;
+  long ks = kkksplit * kkksplit;
+
+  for (int k = 0; k < Th.nt; k++) {
+    const TriangleS &K(Th.elements[k]);
+    R2 B(1. / 3., 1. / 3.);
+    mp->set(Th, K(B), B, K, 0);
+    if (GetAny< bool >((*bbb)(stack))) {
+      kk++;
+    } else {
+      split[k] = 0;
+    }
+  }
+
+  // *mp=mps;
+  if (verbosity > 1) {
+    cout << "  -- Trunc mesh: Nb of Surface Triangles = " << kk << " label=" << label << endl;
+  }
+
+  if (pn2o) {
+    pn2o->resize(kk * ks);
+    KN< long > &n2o(*pn2o);
+    int l = 0;
+
+    for (int k = 0; k < Th.nt; ++k) {
+      if (split[k]) {
+        for (int i = 0; i < ks; ++i) {
+          n2o[l++] = k;
         }
+      }
     }
-      R1 PtHat2(1./2.);
-    for (int i=0;i<pTht.nbe;i++) {
-        const BoundaryEdgeS &K(pTht.be(i));
-        int fk, ke = pTht.BoundaryElement(i, fk);
-        int fkk, kke = pTht.ElementAdj(ke, fkk = fk);
-        const TriangleS &KE(pTht[ke]);
-        R2 B = KE.PBord(fk, PtHat2);
-        int lab = ChangeLab(mapB, K.lab);
-        if(flab){
-            R3 NN = KE.N(fk);
-            double mes = NN.norme( );
-            NN /= mes;
-            mp->set(pTht, KE(B), B, KE, lab, NN, fk);
-            pTht.borderelements[i].lab = GetAny< long >((*flab)(stack));
-        }
+  }
+
+  if (po2n) {
+    po2n->resize(Th.nt);
+    KN< long > &o2n(*po2n);
+    int l = 0;
+
+    for (int k = 0; k < Th.nt; ++k) {
+      if (split[k]) {
+        o2n[k] = l;
+        l += ks;
+      } else {
+        o2n[k] = -1;
+      }
     }
-    Add2StackOfPtr2FreeRC(stack, Tht);    // 07/2008 FH
-          
-    return Tht;
+  }
+
+  *mp = mps;
+  MeshS *Tht = truncmesh(Th, kkksplit, split, false, label, precis_mesh, orientation, cleanmesh, removeduplicate);
+
+  if (renum) Renumb< MeshS >(Tht);
+
+  MeshS &pTht = *Tht;
+  map< int, int > mapB, mapT;
+  for (int i = 0; i < nrB.N( ); i += 2) mapB[nrB[i]] = nrB[i + 1];
+  for (int i = 0; i < nrT.N( ); i += 2) mapT[nrT[i]] = nrT[i + 1];
+  R2 PtHat(1. / 3., 1. / 3.);
+  for (int i = 0; i < pTht.nt; i++) {
+    int lab = ChangeLab(mapT, pTht[i].lab);
+    if (freg) {
+      mp->set(pTht, pTht[i](PtHat), PtHat, pTht[i], lab);
+      pTht.elements[i].lab = GetAny< long >((*freg)(stack));
+      if (verbosity > 5) cout << " freg " << pTht[i].lab << endl;
+    }
+  }
+  R1 PtHat2(1. / 2.);
+  for (int i = 0; i < pTht.nbe; i++) {
+    const BoundaryEdgeS &K(pTht.be(i));
+    int fk, ke = pTht.BoundaryElement(i, fk);
+    int fkk, kke = pTht.ElementAdj(ke, fkk = fk);
+    const TriangleS &KE(pTht[ke]);
+    R2 B = KE.PBord(fk, PtHat2);
+    int lab = ChangeLab(mapB, K.lab);
+    if (flab) {
+      R3 NN = KE.N(fk);
+      double mes = NN.norme( );
+      NN /= mes;
+      mp->set(pTht, KE(B), B, KE, lab, NN, fk);
+      pTht.borderelements[i].lab = GetAny< long >((*flab)(stack));
+    }
+  }
+  Add2StackOfPtr2FreeRC(stack, Tht);    // 07/2008 FH
+
+  return Tht;
 };
 
 // trunc for surface meshL
-MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMortar,
-                 const int newbelabel, double precis_mesh, long orientation, bool cleanmesh, bool removeduplicate);
+MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMortar, const int newbelabel, double precis_mesh, long orientation, bool cleanmesh, bool removeduplicate);
 
 struct Op_trunc_meshL : public OneOperator {
   typedef const MeshL *pmeshL;
@@ -5738,41 +5497,30 @@ struct Op_trunc_meshL : public OneOperator {
     Expression nargs[n_name_param];
     Expression getmesh, bbb;
     long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
-	bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
-	KN< long > *arg(int i, Stack stack) const { return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : 0; }
-    double arg(int i, Stack stack, double a) const {return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;  }
-    Op(const basicAC_F0 &args, Expression t, Expression b) : getmesh(t), bbb(b) {
-      args.SetNameParam(n_name_param, name_param, nargs);
-    }
+    bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+    KN< long > *arg(int i, Stack stack) const { return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : 0; }
+    double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
+    Op(const basicAC_F0 &args, Expression t, Expression b) : getmesh(t), bbb(b) { args.SetNameParam(n_name_param, name_param, nargs); }
 
     AnyType operator( )(Stack s) const;
   };
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1])); }
 
-  Op_trunc_meshL( ) : OneOperator(atype< pmeshL >( ), atype< pmeshL >( ), atype< bool >( )){};
+  Op_trunc_meshL( ) : OneOperator(atype< pmeshL >( ), atype< pmeshL >( ), atype< bool >( )) {};
 };
 
 basicAC_F0::name_and_type Op_trunc_meshL::Op::name_param[Op_trunc_meshL::Op::n_name_param] = {
-  {"split", &typeid(long)},           {"label", &typeid(long)},
-  {"new2old", &typeid(KN< long > *)}, {"old2new", &typeid(KN< long > *)},
-  {"renum", &typeid(bool)},           {"precis_mesh", &typeid(double)},
-  {"orientation", &typeid(long)},     {"cleanmesh", &typeid(bool)},
-  {"removeduplicate", &typeid(bool)}, {"labels", &typeid(KN_<long> )},
-  {"region", &typeid(KN_<long> )},    {"flabel", &typeid(long)},
-  {"fregion", &typeid(long)}
-};
+  {"split", &typeid(long)},         {"label", &typeid(long)},       {"new2old", &typeid(KN< long > *)}, {"old2new", &typeid(KN< long > *)}, {"renum", &typeid(bool)},
+  {"precis_mesh", &typeid(double)}, {"orientation", &typeid(long)}, {"cleanmesh", &typeid(bool)},       {"removeduplicate", &typeid(bool)}, {"labels", &typeid(KN_< long >)},
+  {"region", &typeid(KN_< long >)}, {"flabel", &typeid(long)},      {"fregion", &typeid(long)}};
 
-MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMortar,
-                 const int newbelabel, double precis_mesh, long orientation, bool cleanmesh, bool removeduplicate) {
-  
+MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMortar, const int newbelabel, double precis_mesh, long orientation, bool cleanmesh, bool removeduplicate) {
+
   typedef typename MeshL::Element T;
   typedef typename MeshL::BorderElement B;
   typedef typename MeshL::Vertex V;
-  
-  
+
   // computation of number of border elements and vertex without split
   int nbe = 0;
   int nbei = 0;
@@ -5788,24 +5536,19 @@ MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMort
   R3 bmin, bmax;
   int ntsplit = 0;
 
-
-  if (verbosity > 2)
-    cout << "initial mesh, nb vertices:  " << Th.nv << ", nb edge elements: " << Th.nt
-         << ", nb boundary points:" << Th.nbe << endl;
-
+  if (verbosity > 2) cout << "initial mesh, nb vertices:  " << Th.nv << ", nb edge elements: " << Th.nt << ", nb boundary points:" << Th.nbe << endl;
 
   for (int i = 0; i < Th.nt; i++) {
     if (split[i]) {
       ++ntsplit;    // number of original edges must be split
       // number of edges after trunc
-      nt = nt + (kksplit+1);
-      hmin = min(hmin, Th[i].mesure());
+      nt = nt + (kksplit + 1);
+      hmin = min(hmin, Th[i].mesure( ));
     }
   }
 
   double hseuil = (hmin / kksplit) / 1000.;
-  if (verbosity > 5)
-    cout << "Before trunc hseuil=" << hseuil << endl;
+  if (verbosity > 5) cout << "Before trunc hseuil=" << hseuil << endl;
 
   /* determination de bmin, bmax et hmin */
 
@@ -5833,15 +5576,13 @@ MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMort
     }
   }
 
-
-
   // determination des vertex, edges
 
   int nvmax = 0;
   for (int i = 0; i < Th.nt; i++)
     if (split[i]) {
       int k = Abs(split[i]);
-        int r = k + 1;
+      int r = k + 1;
       split[i] < 0 ? nvmax += 2 *r - 2 : nvmax += r - 2;
     }
   nvmax += nvtrunc;
@@ -5874,8 +5615,7 @@ MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMort
         vertices[np].lab = Th(i).lab;
         gtree->Add(vertices[np]);
         np++;
-      }
-      else
+      } else
         ffassert(0);
     }
   }
@@ -5887,10 +5627,8 @@ MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMort
     if (split[i]) {
       const T &K(Th.elements[i]);
 
-      for (int ii = 0; ii < T::nv; ii++)
-          pP[ii] = &K[ii];
-      for (int iv = 0; iv < nvsub; iv++)
-          (R3 &)vertexedgesub[iv] = vertexsub[iv].Bary(pP);
+      for (int ii = 0; ii < T::nv; ii++) pP[ii] = &K[ii];
+      for (int iv = 0; iv < nvsub; iv++) (R3 &)vertexedgesub[iv] = vertexsub[iv].Bary(pP);
 
       // new points
       for (int iv = 0; iv < nvsub; iv++) {
@@ -5904,10 +5642,9 @@ MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMort
           newindex[iv] = np;
           gtree->Add(vertices[np]);
           np++;
-        }
-        else
+        } else
           newindex[iv] = pvi - vertices;
-        
+
         ffassert(np <= nvmax);
       }
       nv = np;
@@ -5921,14 +5658,14 @@ MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMort
         }
         R3 A = vertices[ivt[0]];
         R3 B = vertices[ivt[1]];
-        edges[itt].set(vertices, ivt, K.lab);   //c est des edges
+        edges[itt].set(vertices, ivt, K.lab);    // c est des edges
         itt++;
         assert(itt <= nt);
       }
 
       // here copy of original points border
-      //B *b = new B[nbe];
-      //B *bpoints = b;
+      // B *b = new B[nbe];
+      // B *bpoints = b;
     }
   }
 
@@ -5938,27 +5675,25 @@ MeshL *truncmesh(const MeshL &Th, const long &kksplit, int *split, bool WithMort
 
   delete[] vertexsub;
   delete[] edgesub;
-  bool rebuildboundary=false;
+  bool rebuildboundary = false;
   MeshL *Tht = new MeshL(nv, itt, 0, vertices, edges, 0, cleanmesh, removeduplicate, rebuildboundary, orientation, precis_mesh);
-      
-  //Tht->BuildBdElem(); done in the constructor
+
+  // Tht->BuildBdElem(); done in the constructor
   Tht->BuildGTree( );
-    
+
   if (verbosity > 3) {
-      cout << "  - Nb of vertices       " << nv << endl;
-      cout << "  - Nb of triangle       " << nt << endl;
-      cout << "  - Nb of boundary edges " << nbe << endl;
+    cout << "  - Nb of vertices       " << nv << endl;
+    cout << "  - Nb of triangle       " << nt << endl;
+    cout << "  - Nb of boundary edges " << nbe << endl;
   }
   delete gtree;
   return Tht;
-
 }
-
 
 AnyType Op_trunc_meshL::Op::operator( )(Stack stack) const {
   MeshL *pTh = GetAny< MeshL * >((*getmesh)(stack));
   MeshL &Th = *pTh;
-    if(!pTh) return pTh;
+  if (!pTh) return pTh;
   long kkksplit = std::max(1L, arg(0, stack, 1L));
   long label = arg(1, stack, 2L);
 
@@ -5971,10 +5706,10 @@ AnyType Op_trunc_meshL::Op::operator( )(Stack stack) const {
   bool cleanmesh(arg(7, stack, true));
   bool removeduplicate(arg(8, stack, false));
 
-  KN<long> nrB = arg(9,stack,kempty);
-  KN<long> nrT = arg(10,stack,kempty);
-  Expression flab = nargs[11] ;
-  Expression freg = nargs[12] ;
+  KN< long > nrB = arg(9, stack, kempty);
+  KN< long > nrT = arg(10, stack, kempty);
+  Expression flab = nargs[11];
+  Expression freg = nargs[12];
   ffassert(nrT.N( ) % 2 == 0);
   ffassert(nrB.N( ) % 2 == 0);
   KN< int > split(Th.nt);
@@ -6029,49 +5764,44 @@ AnyType Op_trunc_meshL::Op::operator( )(Stack stack) const {
   }
 
   *mp = mps;
-  MeshL *Tht = truncmesh(Th, kkksplit, split, false, label,  precis_mesh, orientation, cleanmesh, removeduplicate);
+  MeshL *Tht = truncmesh(Th, kkksplit, split, false, label, precis_mesh, orientation, cleanmesh, removeduplicate);
 
-  if (renum)
-      Renumb<MeshL>(Tht);
-    
-  MeshL &pTht=*Tht;
-  map<int,int> mapB,mapT;
-  for(int i=0;i<nrB.N();i+=2)
-      mapB[nrB[i]]=nrB[i+1];
-  for(int i=0;i<nrT.N();i+=2)
-      mapT[nrT[i]]=nrT[i+1];
-  R1 PtHat(1./2.);
-  for (int i=0;i<pTht.nt;i++) {
-      int lab=ChangeLab(mapT,pTht[i].lab);
-      if(freg) {
-          mp->set(pTht,pTht[i](PtHat),PtHat,pTht[i],lab);
-          pTht.elements[i].lab =GetAny<long>( (* freg)(stack)) ;
-          if(verbosity>5) cout << " freg "<<pTht[i].lab  << endl;
-      }
+  if (renum) Renumb< MeshL >(Tht);
+
+  MeshL &pTht = *Tht;
+  map< int, int > mapB, mapT;
+  for (int i = 0; i < nrB.N( ); i += 2) mapB[nrB[i]] = nrB[i + 1];
+  for (int i = 0; i < nrT.N( ); i += 2) mapT[nrT[i]] = nrT[i + 1];
+  R1 PtHat(1. / 2.);
+  for (int i = 0; i < pTht.nt; i++) {
+    int lab = ChangeLab(mapT, pTht[i].lab);
+    if (freg) {
+      mp->set(pTht, pTht[i](PtHat), PtHat, pTht[i], lab);
+      pTht.elements[i].lab = GetAny< long >((*freg)(stack));
+      if (verbosity > 5) cout << " freg " << pTht[i].lab << endl;
+    }
   }
   R0 PtHat2;
-  for (int i=0;i<pTht.nbe;i++) {
-        const BoundaryPointL &K(pTht.be(i));
-        int fk, ke = pTht.BoundaryElement(i, fk);
-        int fkk, kke = pTht.ElementAdj(ke, fkk = fk);
-        const EdgeL &KE(pTht[ke]);
-        R1 B = KE.PBord(fk, PtHat2);
-        int lab = ChangeLab(mapB, K.lab);
-        if(flab){
-            R3 NN = KE.N(fk);
-            double mes = NN.norme( );
-            NN /= mes;
-            mp->set(pTht, KE(B), B, KE, lab, NN, fk);
-            pTht.borderelements[i].lab = GetAny< long >((*flab)(stack));
-        }
+  for (int i = 0; i < pTht.nbe; i++) {
+    const BoundaryPointL &K(pTht.be(i));
+    int fk, ke = pTht.BoundaryElement(i, fk);
+    int fkk, kke = pTht.ElementAdj(ke, fkk = fk);
+    const EdgeL &KE(pTht[ke]);
+    R1 B = KE.PBord(fk, PtHat2);
+    int lab = ChangeLab(mapB, K.lab);
+    if (flab) {
+      R3 NN = KE.N(fk);
+      double mes = NN.norme( );
+      NN /= mes;
+      mp->set(pTht, KE(B), B, KE, lab, NN, fk);
+      pTht.borderelements[i].lab = GetAny< long >((*flab)(stack));
     }
+  }
 
   Add2StackOfPtr2FreeRC(stack, Tht);    // 07/2008 FH
 
   return Tht;
 };
-
-
 
 // trunc volume mesh 3D
 
@@ -6087,31 +5817,22 @@ struct Op_trunc_mesh3 : public OneOperator {
     long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
     bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
     KN< long > *arg(int i, Stack stack) const { return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : 0; }
-    double arg(int i, Stack stack, double a) const {return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;  }
+    double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-    Op(const basicAC_F0 &args, Expression t, Expression b) : getmesh(t), bbb(b) {
-      args.SetNameParam(n_name_param, name_param, nargs);
-    }
+    Op(const basicAC_F0 &args, Expression t, Expression b) : getmesh(t), bbb(b) { args.SetNameParam(n_name_param, name_param, nargs); }
 
     AnyType operator( )(Stack s) const;
   };
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1])); }
 
-  Op_trunc_mesh3( ) : OneOperator(atype< pmesh3 >( ), atype< pmesh3 >( ), atype< bool >( )){};
+  Op_trunc_mesh3( ) : OneOperator(atype< pmesh3 >( ), atype< pmesh3 >( ), atype< bool >( )) {};
 };
 basicAC_F0::name_and_type Op_trunc_mesh3::Op::name_param[Op_trunc_mesh3::Op::n_name_param] = {
-  {"split", &typeid(long)},             {"label", &typeid(long)},
-  {"new2old", &typeid(KN< long > *)},   {"old2new", &typeid(KN< long > *)},   // ajout FH pour P. Jovilet jan 2014
-  {"renum", &typeid(bool)},             {"precis_mesh", &typeid(double)},
-  {"orientation", &typeid(long)},       {"cleanmesh", &typeid(bool)},
-  {"removeduplicate", &typeid(bool)},  {"labels", &typeid(KN_<long> )},
-  {"region", &typeid(KN_<long> )},      {"flabel", &typeid(long)},
-  {"fregion", &typeid(long)}
-};
-      
+  {"split", &typeid(long)},         {"label", &typeid(long)},         {"new2old", &typeid(KN< long > *)}, {"old2new", &typeid(KN< long > *)},    // ajout FH pour P. Jovilet jan 2014
+  {"renum", &typeid(bool)},         {"precis_mesh", &typeid(double)}, {"orientation", &typeid(long)},     {"cleanmesh", &typeid(bool)},       {"removeduplicate", &typeid(bool)},
+  {"labels", &typeid(KN_< long >)}, {"region", &typeid(KN_< long >)}, {"flabel", &typeid(long)},          {"fregion", &typeid(long)}};
+
 Mesh3 *truncmesh(const Mesh3 &Th, const long &kksplit, int *split, bool kk, const int newbelabel, double precis_mesh, long orientation, bool cleanmesh, bool removeduplicate) {
   static const int FaceTriangle[4] = {3, 0, 1, 2};    //= {{3,2,1}, {0,2,3},{ 3,1,0},{ 0,1,2}}
 
@@ -6179,8 +5900,7 @@ Mesh3 *truncmesh(const Mesh3 &Th, const long &kksplit, int *split, bool kk, cons
   nface = nbeee + nbfi / 2;
   double hseuil = (hmin / kksplit) / 1000.;
   if (verbosity > 5) {
-    cout << "  number of  not intern boundary faces = " << nbeee << ",  all faces  =  " << nbe
-         << ", hseuil=" << hseuil << endl;
+    cout << "  number of  not intern boundary faces = " << nbeee << ",  all faces  =  " << nbe << ", hseuil=" << hseuil << endl;
   }
 
   /* determination de bmin, bmax et hmin */
@@ -6230,8 +5950,7 @@ Mesh3 *truncmesh(const Mesh3 &Th, const long &kksplit, int *split, bool kk, cons
   }
 
   if (verbosity > 10) {
-    cout << "    -- nvertex  " << nvtrunc << ", nedges = " << nedge << ", nfaces = " << nface
-         << " ntet =" << ntsplit << endl
+    cout << "    -- nvertex  " << nvtrunc << ", nedges = " << nedge << ", nfaces = " << nface << " ntet =" << ntsplit << endl
          << "    -- Euler/Poincare constante = " << nvtrunc - nedge + nface - ntsplit << endl;
   }
 
@@ -6255,8 +5974,7 @@ Mesh3 *truncmesh(const Mesh3 &Th, const long &kksplit, int *split, bool kk, cons
   int ntnosplit = nt / kksplit3;
   int nbenosplit = nbe / kksplit2 - nbei;    // warning true bounding => remove internal border
   int nfacenosplit = (4 * ntnosplit + nbenosplit) / 2;
-  nv = ntnosplit * (nvsub - 4 * ((kksplit + 1) * (kksplit + 2) / 2 - 3 * (kksplit - 1) - 3) -
-                    6 * (kksplit - 1) - 4);
+  nv = ntnosplit * (nvsub - 4 * ((kksplit + 1) * (kksplit + 2) / 2 - 3 * (kksplit - 1) - 3) - 6 * (kksplit - 1) - 4);
   if (verbosity > 100) {
     cout << "       1) nv= " << nv << endl;
   }
@@ -6300,12 +6018,11 @@ Mesh3 *truncmesh(const Mesh3 &Th, const long &kksplit, int *split, bool kk, cons
           gtree->Add(v[np]);
           np++;
           break;
-        } else if(j == 2) {
+        } else if (j == 2) {
           ffassert(0);
         } else {
           heps /= 10.0;
-          if(verbosity > 1)
-            cout << " Problem with vertex #" << i << ", need to refine h to " << heps << endl;
+          if (verbosity > 1) cout << " Problem with vertex #" << i << ", need to refine h to " << heps << endl;
         }
       }
     }
@@ -6433,12 +6150,9 @@ Mesh3 *truncmesh(const Mesh3 &Th, const long &kksplit, int *split, bool kk, cons
       double alpha = vertex2Dsub[iv].x;
       double beta = vertex2Dsub[iv].y;
 
-      vertextrisub[iv].x = (1 - alpha - beta) * Th.vertices[ivv[0]].x +
-                           alpha * Th.vertices[ivv[1]].x + beta * Th.vertices[ivv[2]].x;
-      vertextrisub[iv].y = (1 - alpha - beta) * Th.vertices[ivv[0]].y +
-                           alpha * Th.vertices[ivv[1]].y + beta * Th.vertices[ivv[2]].y;
-      vertextrisub[iv].z = (1 - alpha - beta) * Th.vertices[ivv[0]].z +
-                           alpha * Th.vertices[ivv[1]].z + beta * Th.vertices[ivv[2]].z;
+      vertextrisub[iv].x = (1 - alpha - beta) * Th.vertices[ivv[0]].x + alpha * Th.vertices[ivv[1]].x + beta * Th.vertices[ivv[2]].x;
+      vertextrisub[iv].y = (1 - alpha - beta) * Th.vertices[ivv[0]].y + alpha * Th.vertices[ivv[1]].y + beta * Th.vertices[ivv[2]].y;
+      vertextrisub[iv].z = (1 - alpha - beta) * Th.vertices[ivv[0]].z + alpha * Th.vertices[ivv[1]].z + beta * Th.vertices[ivv[2]].z;
     }
 
     for (int iv = 0; iv < nv2Dsub; iv++) {
@@ -6487,7 +6201,7 @@ Mesh3 *truncmesh(const Mesh3 &Th, const long &kksplit, int *split, bool kk, cons
   ffassert(itt == nt);
 
   // delete gtree;
-  bool rebuildboundary=false;
+  bool rebuildboundary = false;
   Mesh3 *Tht = new Mesh3(nv, nt, nbe, v, t, b, cleanmesh, removeduplicate, rebuildboundary, orientation, precis_mesh);
   Tht->BuildGTree( );    // Add JM. Oct 2010
   delete gtree;
@@ -6579,8 +6293,7 @@ void Renumb(Fem2D::Mesh3 *&pTh) {
   Tet *tt = t;
 
   for (int i = 0; i < nbt; i++) {
-    int i0 = perm_inv[Th(i, 0)], i1 = perm_inv[Th(i, 1)], i2 = perm_inv[Th(i, 2)],
-        i3 = perm_inv[Th(i, 3)];
+    int i0 = perm_inv[Th(i, 0)], i1 = perm_inv[Th(i, 1)], i2 = perm_inv[Th(i, 2)], i3 = perm_inv[Th(i, 3)];
     int ivt[4] = {i0, i1, i2, i3};
     (*tt++).set(v, ivt, Th[i].lab);
   }
@@ -6623,14 +6336,14 @@ AnyType Op_trunc_mesh3::Op::operator( )(Stack stack) const {
   long orientation(arg(6, stack, 1L));
   bool cleanmesh(arg(7, stack, true));
   bool removeduplicate(arg(8, stack, false));
-  KN<long> kempty;
-  KN<long> nrB = arg(9,stack,kempty);
-  KN<long> nrT = arg(10,stack,kempty);
-  Expression flab = nargs[11] ;
-  Expression freg = nargs[12] ;
+  KN< long > kempty;
+  KN< long > nrB = arg(9, stack, kempty);
+  KN< long > nrT = arg(10, stack, kempty);
+  Expression flab = nargs[11];
+  Expression freg = nargs[12];
   ffassert(nrT.N( ) % 2 == 0);
   ffassert(nrB.N( ) % 2 == 0);
-      
+
   KN< int > split(Th.nt);
   split = kkksplit;
   MeshPoint *mp = MeshPointStack(stack), mps = *mp;
@@ -6684,51 +6397,40 @@ AnyType Op_trunc_mesh3::Op::operator( )(Stack stack) const {
     }
   }
 
-  if (renum)
-    Renumb(Tht);
-  
+  if (renum) Renumb(Tht);
 
-  if (renum && Tht->meshS)
-    Renumb(Tht->meshS);
-  
+  if (renum && Tht->meshS) Renumb(Tht->meshS);
 
-      
-  Mesh3 &pTht=*Tht;
-  map<int,int> mapB,mapT;
-  for(int i=0;i<nrB.N();i+=2)
-      mapB[nrB[i]]=nrB[i+1];
-  for(int i=0;i<nrT.N();i+=2)
-      mapT[nrT[i]]=nrT[i+1];
-  R3 PtHat(1./4.,1./4.,1./4.);
-  for (int i=0;i<pTht.nt;i++) {
-      int lab=ChangeLab(mapT,pTht[i].lab);
-      if(freg) {
-          mp->set(pTht,pTht[i](PtHat),PtHat,pTht[i],lab);
-          pTht.elements[i].lab =GetAny<long>( (* freg)(stack)) ;
-          if(verbosity>5) cout << " freg "<<pTht[i].lab  << endl;
-      }
-  }
-  R2 PtHat2(1./3.,1./3.);
-  for (int i=0;i<pTht.nbe;i++) {
-        const Triangle3 &K(pTht.be(i));
-        int fk, ke = pTht.BoundaryElement(i, fk);
-        int fkk, kke = pTht.ElementAdj(ke, fkk = fk);
-        const Tet &KE(pTht[ke]);
-        R3 B = KE.PBord(fk, PtHat2);
-        int lab = ChangeLab(mapB, K.lab);
-        if(flab){
-            R3 NN = KE.N(fk);
-            double mes = NN.norme( );
-            NN /= mes;
-            mp->set(pTht, KE(B), B, KE, lab, NN, fk);
-            pTht.borderelements[i].lab = GetAny< long >((*flab)(stack));
-        }
+  Mesh3 &pTht = *Tht;
+  map< int, int > mapB, mapT;
+  for (int i = 0; i < nrB.N( ); i += 2) mapB[nrB[i]] = nrB[i + 1];
+  for (int i = 0; i < nrT.N( ); i += 2) mapT[nrT[i]] = nrT[i + 1];
+  R3 PtHat(1. / 4., 1. / 4., 1. / 4.);
+  for (int i = 0; i < pTht.nt; i++) {
+    int lab = ChangeLab(mapT, pTht[i].lab);
+    if (freg) {
+      mp->set(pTht, pTht[i](PtHat), PtHat, pTht[i], lab);
+      pTht.elements[i].lab = GetAny< long >((*freg)(stack));
+      if (verbosity > 5) cout << " freg " << pTht[i].lab << endl;
     }
-      
-      
-      
-      
-      
+  }
+  R2 PtHat2(1. / 3., 1. / 3.);
+  for (int i = 0; i < pTht.nbe; i++) {
+    const Triangle3 &K(pTht.be(i));
+    int fk, ke = pTht.BoundaryElement(i, fk);
+    int fkk, kke = pTht.ElementAdj(ke, fkk = fk);
+    const Tet &KE(pTht[ke]);
+    R3 B = KE.PBord(fk, PtHat2);
+    int lab = ChangeLab(mapB, K.lab);
+    if (flab) {
+      R3 NN = KE.N(fk);
+      double mes = NN.norme( );
+      NN /= mes;
+      mp->set(pTht, KE(B), B, KE, lab, NN, fk);
+      pTht.borderelements[i].lab = GetAny< long >((*flab)(stack));
+    }
+  }
+
   Add2StackOfPtr2FreeRC(stack, Tht);    // 07/2008 FH
 
   *mp = mps;
@@ -6750,9 +6452,7 @@ class ExtractMesh_Op : public E_F0mps {
   static const int n_name_param = 10;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
   KN_< long > arg(int i, int j, Stack stack, KN_< long > a) const {
     if (nargs[i]) {
@@ -6762,18 +6462,12 @@ class ExtractMesh_Op : public E_F0mps {
     }
   }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
-  
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
-      
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
+
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+
  public:
   ExtractMesh_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {
     if (verbosity > 1) cout << "construction par ExtractMesh_Op" << endl;
@@ -6793,32 +6487,14 @@ class ExtractMesh_Op : public E_F0mps {
 // instance arguments for mesh3
 template<>
 basicAC_F0::name_and_type ExtractMesh_Op< Mesh3, MeshS >::name_param[] = {
-  {"refface", &typeid(KN_< long >)},
-  {"reftet", &typeid(KN_< long >)},
-  {"label", &typeid(KN_< long >)},
-  {"region", &typeid(KN_< long >)},
-  {"cleanmesh", &typeid(bool)},
-  {"removeduplicate", &typeid(bool)},
-  {"precismesh", &typeid(double)},
-  {"orientation", &typeid(long)},
-  {"labeledBoundary", &typeid(bool)},
-  {"angle", &typeid(double)}
-};
+  {"refface", &typeid(KN_< long >)},  {"reftet", &typeid(KN_< long >)}, {"label", &typeid(KN_< long >)}, {"region", &typeid(KN_< long >)},   {"cleanmesh", &typeid(bool)},
+  {"removeduplicate", &typeid(bool)}, {"precismesh", &typeid(double)},  {"orientation", &typeid(long)},  {"labeledBoundary", &typeid(bool)}, {"angle", &typeid(double)}};
 
 // instance arguments for meshS
 template<>
 basicAC_F0::name_and_type ExtractMesh_Op< MeshS, MeshL >::name_param[] = {
-  {"refedge", &typeid(KN_< long >)},
-  {"reftri", &typeid(KN_< long >)},
-  {"label", &typeid(KN_< long >)},
-  {"region", &typeid(KN_< long >)},
-  {"cleanmesh", &typeid(bool)},
-  {"removeduplicate", &typeid(bool)},
-  {"precismesh", &typeid(double)},
-  {"orientation", &typeid(long)},
-  {"labeledBoundary", &typeid(bool)},
-  {"angle", &typeid(double)}
-};
+  {"refedge", &typeid(KN_< long >)},  {"reftri", &typeid(KN_< long >)}, {"label", &typeid(KN_< long >)}, {"region", &typeid(KN_< long >)},   {"cleanmesh", &typeid(bool)},
+  {"removeduplicate", &typeid(bool)}, {"precismesh", &typeid(double)},  {"orientation", &typeid(long)},  {"labeledBoundary", &typeid(bool)}, {"angle", &typeid(double)}};
 
 template< class MMesh, class MMeshO >
 class ExtractMesh : public OneOperator {
@@ -6827,9 +6503,7 @@ class ExtractMesh : public OneOperator {
   typedef const MMeshO *ppmeshO;
   ExtractMesh( ) : OneOperator(atype< ppmeshO >( ), atype< ppmesh >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new ExtractMesh_Op< MMesh, MMeshO >(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new ExtractMesh_Op< MMesh, MMeshO >(args, t[0]->CastTo(args[0])); }
 };
 
 template< class MMesh, class MMeshO >
@@ -6855,39 +6529,35 @@ AnyType ExtractMesh_Op< MMesh, MMeshO >::operator( )(Stack stack) const {
   KN< long > labelelement(arg(1, 3, stack, zzempty));
   long cleanmesh(arg(4, stack, true));
   long removeduplicate(arg(5, stack, false));
-  bool rebuildboundary=false;//(arg(7, stack, false));
+  bool rebuildboundary = false;    //(arg(7, stack, false));
   double precis_mesh(arg(6, stack, 1e-7));
   long orientation(arg(7, stack, 1L));
-  bool labeledBoundary(arg(8, stack,false));
-  double angle(arg(9, stack, 9.*atan(1.)/9.));
-      
+  bool labeledBoundary(arg(8, stack, false));
+  double angle(arg(9, stack, 9. * atan(1.) / 9.));
+
   // a trier les tableaux d'entier
   int nv = 0, nt = 0, ns = 0;
-      
-  if(!labelface.N( ) && verbosity)
-    cout << " empty list label, extract all boundaries" << endl;
-      
+
+  if (!labelface.N( ) && verbosity) cout << " empty list label, extract all boundaries" << endl;
+
   if (verbosity > 9) {
     cout << " labelface.N()  " << labelface.N( ) << endl;
     for (int ii = 0; ii < labelface.N( ); ii++) cout << ii << " " << labelface[ii] << endl;
   }
-   
-  map<int,int> slf;
-  for (int ii = 0; ii < labelface.N( ); ii++)
-    slf[labelface[ii]]=ii;
+
+  map< int, int > slf;
+  for (int ii = 0; ii < labelface.N( ); ii++) slf[labelface[ii]] = ii;
 
   KN< int > takevertex(Th.nv, -1);
   KN< int > takebe(Th.nbe, -1);
 
   int nbeLab = 0;
 
-      
-      
   for (int ibe = 0; ibe < Th.nbe; ++ibe) {
     const B &K(Th.be(ibe));
-    if(labelface.N()) {
-      map<int,int>::iterator mi =slf.find(K.lab) ;
-      if( mi != slf.end()) {
+    if (labelface.N( )) {
+      map< int, int >::iterator mi = slf.find(K.lab);
+      if (mi != slf.end( )) {
         int ii = mi->second;
         nbeLab++;
         takebe[ibe] = 1;
@@ -6897,16 +6567,15 @@ AnyType ExtractMesh_Op< MMesh, MMeshO >::operator( )(Stack stack) const {
           nv++;
         }
       }
-    }
-    else {
-         nbeLab++;
-         takebe[ibe] = 1;
-         for (int jj = 0; jj < B::nv; ++jj) {
-           if (takevertex[Th.operator( )(K[jj])] != -1) continue;
-           takevertex[Th.operator( )(K[jj])] = nv;
-           nv++;
-         }
+    } else {
+      nbeLab++;
+      takebe[ibe] = 1;
+      for (int jj = 0; jj < B::nv; ++jj) {
+        if (takevertex[Th.operator( )(K[jj])] != -1) continue;
+        takevertex[Th.operator( )(K[jj])] = nv;
+        nv++;
       }
+    }
   }
 
   ns = nbeLab;
@@ -6953,153 +6622,123 @@ AnyType ExtractMesh_Op< MMesh, MMeshO >::operator( )(Stack stack) const {
 
   Add2StackOfPtr2FreeRC(stack, pThnew);
   return pThnew;
-    
 }
-
-
-            
-      
 
 class ExtractMeshLfromMesh_Op : public E_F0mps {
-public:
-	Expression eTh;
-	static const int n_name_param = 8;    //
-	static basicAC_F0::name_and_type name_param[];
-	Expression nargs[n_name_param], xx, yy, zz;
-      
-	KN_< long > arg(int i, int ii, Stack stack, KN_< long > a) const {
-		ffassert(!(nargs[i] && nargs[ii]));
-		i = nargs[i] ? i : ii;
-		return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-	}
-	double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
+ public:
+  Expression eTh;
+  static const int n_name_param = 8;    //
+  static basicAC_F0::name_and_type name_param[];
+  Expression nargs[n_name_param], xx, yy, zz;
 
-	long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
+  KN_< long > arg(int i, int ii, Stack stack, KN_< long > a) const {
+    ffassert(!(nargs[i] && nargs[ii]));
+    i = nargs[i] ? i : ii;
+    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
+  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-	bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
-		
-public:
-	ExtractMeshLfromMesh_Op(const basicAC_F0 &args, Expression tth, Expression xxx = 0, Expression yyy = 0,
-	Expression zzz = 0) 
-	: eTh(tth),xx(xxx), yy(yyy), zz(zzz)  {
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-		args.SetNameParam(n_name_param, name_param, nargs);
-		const E_Array *a1 = 0;
-		if (nargs[0]) 
-			a1 = dynamic_cast< const E_Array * >(nargs[0]);
-		
-		if (a1) {  
-		xx = to< double >((*a1)[0]);
-		if(a1->size()>1) yy = to< double >((*a1)[1]);
-		if(a1->size()>2) zz = to< double >((*a1)[2]);
-	}
-}
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
-AnyType operator( )(Stack stack) const;
+ public:
+  ExtractMeshLfromMesh_Op(const basicAC_F0 &args, Expression tth, Expression xxx = 0, Expression yyy = 0, Expression zzz = 0) : eTh(tth), xx(xxx), yy(yyy), zz(zzz) {
+
+    args.SetNameParam(n_name_param, name_param, nargs);
+    const E_Array *a1 = 0;
+    if (nargs[0]) a1 = dynamic_cast< const E_Array * >(nargs[0]);
+
+    if (a1) {
+      xx = to< double >((*a1)[0]);
+      if (a1->size( ) > 1) yy = to< double >((*a1)[1]);
+      if (a1->size( ) > 2) zz = to< double >((*a1)[2]);
+    }
+  }
+
+  AnyType operator( )(Stack stack) const;
 };
-     
 
-basicAC_F0::name_and_type ExtractMeshLfromMesh_Op::name_param[] = {
-{"transfo", &typeid(E_Array)},       // 0
-{"refedge", &typeid(KN_< long >)},
-{"label", &typeid(KN_< long >)},
-{"cleanmesh", &typeid(bool)}, 
-{"removeduplicate", &typeid(bool)},
-{"precismesh", &typeid(double)},
-{"orientation", &typeid(long)},
-{"ridgeangle", &typeid(double)}
+basicAC_F0::name_and_type ExtractMeshLfromMesh_Op::name_param[] = {{"transfo", &typeid(E_Array)},    // 0
+                                                                   {"refedge", &typeid(KN_< long >)},  {"label", &typeid(KN_< long >)}, {"cleanmesh", &typeid(bool)},
+                                                                   {"removeduplicate", &typeid(bool)}, {"precismesh", &typeid(double)}, {"orientation", &typeid(long)},
+                                                                   {"ridgeangle", &typeid(double)}
 
-    
 };
-            
- 
+
 class ExtractMeshLfromMesh : public OneOperator {
-public:
-	int cas;
-		
-	ExtractMeshLfromMesh( ) : OneOperator(atype< pmeshL >( ), atype< pmesh >( )) , cas(0) {}
-		
-	ExtractMeshLfromMesh(int) : OneOperator(atype< pmeshL >( ), atype< pmesh >( ) , atype< E_Array >( )), cas(1) {}
+ public:
+  int cas;
 
-	E_F0 *code(const basicAC_F0 &args) const {
-		if (cas == 0) {
-			return new ExtractMeshLfromMesh_Op(args, t[0]->CastTo(args[0]));
-		} else if (cas == 1) {
-			const E_Array *a = dynamic_cast< const E_Array * >(args[1].LeftValue( ));
-			ffassert(a);
-			Expression X = to< double >((*a)[0]); 
-			Expression Y=0 ; if(a->size( )>1) Y=to< double >((*a)[1]); 
-			Expression Z=0 ; if(a->size( )>2) Z= to< double >((*a)[2]);
-			return new ExtractMeshLfromMesh_Op(args, t[0]->CastTo(args[0]), X, Y, Z);
-		} 
-		CompileError("ExtractMeshLfromMesh case unknown  ");
-		return 0; 
-	}
+  ExtractMeshLfromMesh( ) : OneOperator(atype< pmeshL >( ), atype< pmesh >( )), cas(0) {}
+
+  ExtractMeshLfromMesh(int) : OneOperator(atype< pmeshL >( ), atype< pmesh >( ), atype< E_Array >( )), cas(1) {}
+
+  E_F0 *code(const basicAC_F0 &args) const {
+    if (cas == 0) {
+      return new ExtractMeshLfromMesh_Op(args, t[0]->CastTo(args[0]));
+    } else if (cas == 1) {
+      const E_Array *a = dynamic_cast< const E_Array * >(args[1].LeftValue( ));
+      ffassert(a);
+      Expression X = to< double >((*a)[0]);
+      Expression Y = 0;
+      if (a->size( ) > 1) Y = to< double >((*a)[1]);
+      Expression Z = 0;
+      if (a->size( ) > 2) Z = to< double >((*a)[2]);
+      return new ExtractMeshLfromMesh_Op(args, t[0]->CastTo(args[0]), X, Y, Z);
+    }
+    CompileError("ExtractMeshLfromMesh case unknown  ");
+    return 0;
+  }
 };
 
-    
 AnyType ExtractMeshLfromMesh_Op::operator( )(Stack stack) const {
-	MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
-	Mesh *pTh = GetAny< Mesh * >((*eTh)(stack));
-	Mesh &Th = *pTh;
-	MeshPoint *mpp(MeshPointStack(stack));
-	ffassert(pTh);
+  MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
+  Mesh *pTh = GetAny< Mesh * >((*eTh)(stack));
+  Mesh &Th = *pTh;
+  MeshPoint *mpp(MeshPointStack(stack));
+  ffassert(pTh);
 
-	typedef typename Mesh::Element T;
-	typedef typename Mesh::BorderElement B;
-	typedef typename Mesh::Vertex V;
+  typedef typename Mesh::Element T;
+  typedef typename Mesh::BorderElement B;
+  typedef typename Mesh::Vertex V;
 
-	typedef typename MeshL::Element TL;
-	typedef typename MeshL::BorderElement BL;
-	typedef typename MeshL::Vertex VL;
+  typedef typename MeshL::Element TL;
+  typedef typename MeshL::BorderElement BL;
+  typedef typename MeshL::Vertex VL;
 
-	int nbv = Th.nv;    // nombre de sommet
-	int nbe = Th.neb;
+  int nbv = Th.nv;    // nombre de sommet
+  int nbe = Th.neb;
 
-	KN< long > zzempty(0);
-	KN< long > labelface(arg(1, 2, stack, zzempty));
-	long cleanmesh(arg(3, stack, true));
-	long removeduplicate(arg(4, stack, false));
-	bool rebuildboundary=false;//(arg(7, stack, false));
-	double precis_mesh(arg(5, stack, 1e-7));
-	long orientation(arg(6, stack, 1L));
-        double ridgeangle(arg(7, stack, Pi/4.));
-	
-    if(!labelface.N( ) && verbosity)
-      cout << " empty list label, extract all boundaries" << endl;
-      
-      
-	// a trier les tableaux d'entier
-        map<int,int> slf;
-         for (int ii = 0; ii < labelface.N( ); ii++)
-             slf[labelface[ii]]=ii;
-	if (verbosity > 9) {
-		cout << " labelface.N()  " << labelface.N( ) << endl;
-		for (int ii = 0; ii < labelface.N( ); ii++) 
-			cout << ii << " " << labelface[ii] << endl;
-	}
-		
+  KN< long > zzempty(0);
+  KN< long > labelface(arg(1, 2, stack, zzempty));
+  long cleanmesh(arg(3, stack, true));
+  long removeduplicate(arg(4, stack, false));
+  bool rebuildboundary = false;    //(arg(7, stack, false));
+  double precis_mesh(arg(5, stack, 1e-7));
+  long orientation(arg(6, stack, 1L));
+  double ridgeangle(arg(7, stack, Pi / 4.));
 
-	KN< int > takevertex(Th.nv, -1);
-	KN< int > takebe(Th.neb, -1);
+  if (!labelface.N( ) && verbosity) cout << " empty list label, extract all boundaries" << endl;
 
-	int nbeLab = 0, nvL=0;
-	for (int ibe = 0; ibe < Th.neb; ++ibe) {
-      const B &K(Th.be(ibe));
-      if(labelface.N()) {
-        map<int,int>::iterator mi =slf.find(K.lab) ;
-        if( mi != slf.end()) {
-          int ii = mi->second;
-		  nbeLab++;
-		  takebe[ibe] = 1;
-          for (int jj = 0; jj < 2; ++jj) {
-		    if (takevertex[Th.operator( )(K[jj])] != -1) continue;
-		    takevertex[Th.operator( )(K[jj])] = nvL;
-		    nvL++;
-		  }
-        }
-      }
-	  else {
+  // a trier les tableaux d'entier
+  map< int, int > slf;
+  for (int ii = 0; ii < labelface.N( ); ii++) slf[labelface[ii]] = ii;
+  if (verbosity > 9) {
+    cout << " labelface.N()  " << labelface.N( ) << endl;
+    for (int ii = 0; ii < labelface.N( ); ii++) cout << ii << " " << labelface[ii] << endl;
+  }
+
+  KN< int > takevertex(Th.nv, -1);
+  KN< int > takebe(Th.neb, -1);
+
+  int nbeLab = 0, nvL = 0;
+  for (int ibe = 0; ibe < Th.neb; ++ibe) {
+    const B &K(Th.be(ibe));
+    if (labelface.N( )) {
+      map< int, int >::iterator mi = slf.find(K.lab);
+      if (mi != slf.end( )) {
+        int ii = mi->second;
         nbeLab++;
         takebe[ibe] = 1;
         for (int jj = 0; jj < 2; ++jj) {
@@ -7108,55 +6747,65 @@ AnyType ExtractMeshLfromMesh_Op::operator( )(Stack stack) const {
           nvL++;
         }
       }
-	}
-	VL *v = new VL[nvL];
-	TL *b = new TL[nbeLab];
-	TL *bb = b;
+    } else {
+      nbeLab++;
+      takebe[ibe] = 1;
+      for (int jj = 0; jj < 2; ++jj) {
+        if (takevertex[Th.operator( )(K[jj])] != -1) continue;
+        takevertex[Th.operator( )(K[jj])] = nvL;
+        nvL++;
+      }
+    }
+  }
+  VL *v = new VL[nvL];
+  TL *b = new TL[nbeLab];
+  TL *bb = b;
 
-	for (int ii = 0; ii < Th.nv; ++ii) {
-		if (takevertex[ii] == -1) {
-			continue;
-		}
-		int iv = takevertex[ii];
-			
-		mpp->set(Th.vertices[ii].x, Th.vertices[ii].y);
-		if (xx) v[iv].x = GetAny< double >((*xx)(stack)); 
-		else v[iv].x = mpp->P.x;
-		if (yy) v[iv].y = GetAny< double >((*yy)(stack)); 
-		else v[iv].y = mpp->P.y;
-		if (zz) v[iv].z = GetAny< double >((*zz)(stack));
-		else v[iv].z = 0.;			
-			
-		v[iv].lab = Th.vertices[ii].lab;
-	}
+  for (int ii = 0; ii < Th.nv; ++ii) {
+    if (takevertex[ii] == -1) {
+      continue;
+    }
+    int iv = takevertex[ii];
 
-	for (int ibe = 0; ibe < Th.neb; ibe++) {
-		if (takebe[ibe] != 1) continue;
-		const B &K(Th.be(ibe));
-		int ivv[2];
-		for (int jj = 0; jj < 2; jj++) ivv[jj] = takevertex[Th.operator( )(K[jj])];
-		int ie, i = Th.BoundaryElement(ibe, ie);
-		if (&(Th[i].Edge(0,ie)) != &(K[0]))
-		  swap(ivv[0],ivv[1]);
-		(bb++)->set(v, ivv, K.lab);
-	}
-      ffassert(nvL>0);
-    
-	// build the moved mesh and apply option
-	MeshL *T_Th = new MeshL(nvL, nbeLab, 0, v, b, 0, cleanmesh, removeduplicate, rebuildboundary, orientation, precis_mesh,false,ridgeangle);
+    mpp->set(Th.vertices[ii].x, Th.vertices[ii].y);
+    if (xx)
+      v[iv].x = GetAny< double >((*xx)(stack));
+    else
+      v[iv].x = mpp->P.x;
+    if (yy)
+      v[iv].y = GetAny< double >((*yy)(stack));
+    else
+      v[iv].y = mpp->P.y;
+    if (zz)
+      v[iv].z = GetAny< double >((*zz)(stack));
+    else
+      v[iv].z = 0.;
 
+    v[iv].lab = Th.vertices[ii].lab;
+  }
 
-	T_Th->BuildGTree( );
-	Add2StackOfPtr2FreeRC(stack, T_Th);
-	*mp = mps;
-	return T_Th;
-    
+  for (int ibe = 0; ibe < Th.neb; ibe++) {
+    if (takebe[ibe] != 1) continue;
+    const B &K(Th.be(ibe));
+    int ivv[2];
+    for (int jj = 0; jj < 2; jj++) ivv[jj] = takevertex[Th.operator( )(K[jj])];
+    int ie, i = Th.BoundaryElement(ibe, ie);
+    if (&(Th[i].Edge(0, ie)) != &(K[0])) swap(ivv[0], ivv[1]);
+    (bb++)->set(v, ivv, K.lab);
+  }
+  ffassert(nvL > 0);
+
+  // build the moved mesh and apply option
+  MeshL *T_Th = new MeshL(nvL, nbeLab, 0, v, b, 0, cleanmesh, removeduplicate, rebuildboundary, orientation, precis_mesh, false, ridgeangle);
+
+  T_Th->BuildGTree( );
+  Add2StackOfPtr2FreeRC(stack, T_Th);
+  *mp = mps;
+  return T_Th;
 }
 
-
-template<class MT>
-bool AddLayers(MT const *const &pTh, KN< double > *const &psupp, long const &nlayer,
-               KN< double > *const &pphi) {
+template< class MT >
+bool AddLayers(MT const *const &pTh, KN< double > *const &psupp, long const &nlayer, KN< double > *const &pphi) {
   ffassert(pTh && psupp && pphi);
   const int nve = MT::Element::nv;
   const MT &Th = *pTh;
@@ -7177,9 +6826,8 @@ bool AddLayers(MT const *const &pTh, KN< double > *const &psupp, long const &nla
     u = 0.;
 
     for (int k = 0; k < nt; ++k) {
-      if(s[k] > 0.0)
-        for (int i = 0; i < nve; ++i)
-          u[Th(k, i)] = 1.0;
+      if (s[k] > 0.0)
+        for (int i = 0; i < nve; ++i) u[Th(k, i)] = 1.0;
     }
 
     phi += u;
@@ -7188,8 +6836,7 @@ bool AddLayers(MT const *const &pTh, KN< double > *const &psupp, long const &nla
 
     for (int k = 0; k < nt; ++k) {
       for (int i = 0; i < nve; ++i) {
-        if(u[Th(k,i)] > 0.0)
-          s[k] = 1.0;
+        if (u[Th(k, i)] > 0.0) s[k] = 1.0;
       }
     }
 
@@ -7202,9 +6849,6 @@ bool AddLayers(MT const *const &pTh, KN< double > *const &psupp, long const &nla
   // supp =s;
   return true;
 }
-      
-      
-      
 
 Mesh3 *GluMesh3tab(KN< pmesh3 > *const &tab, long const &lab_delete, bool const &legacy) {
   int flagsurfaceall = 0;
@@ -7233,8 +6877,7 @@ Mesh3 *GluMesh3tab(KN< pmesh3 > *const &tab, long const &lab_delete, bool const 
     const Mesh3 &Th3(*tab->operator[](i));
     th0 = &Th3;
     if (verbosity > 4) {
-      cout << " determination of hmin : GluMesh3D + " << Th3.nv << " " << Th3.nt << " " << Th3.nbe
-           << endl;
+      cout << " determination of hmin : GluMesh3D + " << Th3.nv << " " << Th3.nt << " " << Th3.nbe << endl;
     }
     nbt += Th3.nt;
     nbvx += Th3.nv;
@@ -7362,20 +7005,19 @@ Mesh3 *GluMesh3tab(KN< pmesh3 > *const &tab, long const &lab_delete, bool const 
       cout << "     Nb of glu3D  point " << nbvx - nbv;
       cout << "     Nb of glu3D  Boundary faces " << nbex - nbe << endl;
     }
-  }
-  else {
-    int** idx;
-    idx = new int*[tab->n + 1];
+  } else {
+    int **idx;
+    idx = new int *[tab->n + 1];
     *idx = new int[nbvx];
     std::fill_n(*idx, nbvx, -1);
     nbvx = 0;
     for (int i = 0; i < tab->n; i++) {
-      const Mesh3& Th3(*tab->operator[](i));
-      idx[i+1] = idx[i] + Th3.nv;
+      const Mesh3 &Th3(*tab->operator[](i));
+      idx[i + 1] = idx[i] + Th3.nv;
       for (int k = 0; k < Th3.nbe; k++) {
-        const Triangle3& K(Th3.be(k));
+        const Triangle3 &K(Th3.be(k));
         for (int p = 0; p < 3; p++) {
-          const int iv = Th3.operator()(K[p]);
+          const int iv = Th3.operator( )(K[p]);
           const Vertex3 &vi(Th3.vertices[iv]);
           Vertex3 *pvi = gtree->ToClose(vi, hseuil);
           if (!pvi) {
@@ -7385,14 +7027,15 @@ Mesh3 *GluMesh3tab(KN< pmesh3 > *const &tab, long const &lab_delete, bool const 
             v[nbv].lab = vi.lab;
             gtree->Add(v[nbv]);
             idx[i][iv] = nbv++;
-          } else idx[i][iv] = pvi - v;
+          } else
+            idx[i][iv] = pvi - v;
         }
       }
     }
-    std::unordered_set<std::array<int, 3>> boundary;
+    std::unordered_set< std::array< int, 3 > > boundary;
     boundary.reserve(nbex);
     for (int i = 0; i < tab->n; i++) {
-      const Mesh3& Th3(*tab->operator[](i));
+      const Mesh3 &Th3(*tab->operator[](i));
       for (int j = 0; j < Th3.nv; j++) {
         if (idx[i][j] == -1) {
           const Vertex3 &vi(Th3.vertices[j]);
@@ -7405,20 +7048,20 @@ Mesh3 *GluMesh3tab(KN< pmesh3 > *const &tab, long const &lab_delete, bool const 
         }
       }
       for (int k = 0; k < Th3.nt; k++) {
-        const Tet& K(Th3.elements[k]);
+        const Tet &K(Th3.elements[k]);
         int iv[4];
-        for (int iea = 0; iea < 4; iea++) iv[iea] = idx[i][Th3.operator()(K[iea])];
+        for (int iea = 0; iea < 4; iea++) iv[iea] = idx[i][Th3.operator( )(K[iea])];
         (t++)->set(v, iv, K.lab);
       }
       for (int k = 0; k < Th3.nbe; k++) {
-        const Triangle3& K(Th3.be(k));
+        const Triangle3 &K(Th3.be(k));
         if (K.lab != lab_delete) {
           int iv[3];
-          for (int p = 0; p < 3; p++) iv[p] = idx[i][Th3.operator()(K[p])];
-          std::array<int, 3> sort;
-          std::copy_n(iv, 3, sort.begin());
-          std::sort(sort.begin(), sort.end());
-          if(boundary.find(sort) == boundary.end()) {
+          for (int p = 0; p < 3; p++) iv[p] = idx[i][Th3.operator( )(K[p])];
+          std::array< int, 3 > sort;
+          std::copy_n(iv, 3, sort.begin( ));
+          std::sort(sort.begin( ), sort.end( ));
+          if (boundary.find(sort) == boundary.end( )) {
             (bb++)->set(v, iv, K.lab);
             boundary.insert(sort);
           }
@@ -7447,61 +7090,48 @@ struct Op_GluMesh3tab : public OneOperator {
     static const int n_name_param = 2;
     Expression nargs[n_name_param];
     Expression getmeshtab;
-    long arg(int i, Stack stack, long a) const {
-      return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-    }
-    bool arg(int i, Stack stack, bool a) const {
-      return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-    }
+    long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
+    bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
-    Op(const basicAC_F0 &args, Expression t) : getmeshtab(t) {
-      args.SetNameParam(n_name_param, name_param, nargs);
-    }
+    Op(const basicAC_F0 &args, Expression t) : getmeshtab(t) { args.SetNameParam(n_name_param, name_param, nargs); }
 
     AnyType operator( )(Stack s) const;
   };
 
   E_F0 *code(const basicAC_F0 &args) const { return new Op(args, t[0]->CastTo(args[0])); }
 
-  Op_GluMesh3tab( ) : OneOperator(atype< const pmesh3 >( ), atype< KN< pmesh3 > * >( )){};
+  Op_GluMesh3tab( ) : OneOperator(atype< const pmesh3 >( ), atype< KN< pmesh3 > * >( )) {};
 };
 
-template<class MeshT>
+template< class MeshT >
 struct Op_GluMeshTtab : public OneOperator {
 
   typedef const MeshT *pmeshT;
   class Op : public E_F0mps {
    public:
-    //static basicAC_F0::name_and_type name_param[];
+    // static basicAC_F0::name_and_type name_param[];
     static const int n_name_param = 0;
-    Expression nargs[1];//  use
+    Expression nargs[1];    //  use
     Expression getmeshtab;
-    long arg(int i, Stack stack, long a) const {
-      return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-    }
+    long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-    Op(const basicAC_F0 &args, Expression t) : getmeshtab(t) {
-      args.SetNameParam(n_name_param);
-    }
+    Op(const basicAC_F0 &args, Expression t) : getmeshtab(t) { args.SetNameParam(n_name_param); }
 
     AnyType operator( )(Stack s) const {
-        KN< const MeshT * > *tab = GetAny< KN< const MeshT * > * >((*getmeshtab)(s));
-        listMeshT<MeshT> lst(s,tab);
-        MeshT *Tht = GluMesh(lst);
-        Add2StackOfPtr2FreeRC(s, Tht);
-        return Tht;
-      }
+      KN< const MeshT * > *tab = GetAny< KN< const MeshT * > * >((*getmeshtab)(s));
+      listMeshT< MeshT > lst(s, tab);
+      MeshT *Tht = GluMesh(lst);
+      Add2StackOfPtr2FreeRC(s, Tht);
+      return Tht;
+    }
   };
 
   E_F0 *code(const basicAC_F0 &args) const { return new Op(args, t[0]->CastTo(args[0])); }
 
-    Op_GluMeshTtab( ) : OneOperator(atype< const pmeshT >( ), atype< KN< pmeshT > * >( )){};
+  Op_GluMeshTtab( ) : OneOperator(atype< const pmeshT >( ), atype< KN< pmeshT > * >( )) {};
 };
 
-
-basicAC_F0::name_and_type Op_GluMesh3tab::Op::name_param[Op_GluMesh3tab::Op::n_name_param] = {
-  {"labtodel", &typeid(long)},
-  {"legacy", &typeid(bool)}};
+basicAC_F0::name_and_type Op_GluMesh3tab::Op::name_param[Op_GluMesh3tab::Op::n_name_param] = {{"labtodel", &typeid(long)}, {"legacy", &typeid(bool)}};
 AnyType Op_GluMesh3tab::Op::operator( )(Stack stack) const {
   KN< const Mesh3 * > *tab = GetAny< KN< const Mesh3 * > * >((*getmeshtab)(stack));
   long labtodel = arg(0, stack, LONG_MIN);
@@ -7511,8 +7141,6 @@ AnyType Op_GluMesh3tab::Op::operator( )(Stack stack) const {
   Add2StackOfPtr2FreeRC(stack, Tht);
   return Tht;
 }
-
-
 
 // return nbc the number of conex componants
 long BuildBoundaryElementAdj(const MeshS &Th, bool check = 0, KN< long > *pborder = 0) {
@@ -7552,9 +7180,8 @@ long BuildBoundaryElementAdj(const MeshS &Th, bool check = 0, KN< long > *pborde
           int firstVertex = Th(K[T::nvadj[i][0]]) + 1;
           int secondVertex = Th(K[T::nvadj[i][1]]) + 1;
           if (err < 100 && check) {
-            cout << " The edges defined by vertex is " << firstVertex << "-" << secondVertex
-                 << ", is oriented in the same direction in element " << k + 1 << " and in element "
-                 << 1 + (p->v / T::nea) << endl;
+            cout << " The edges defined by vertex is " << firstVertex << "-" << secondVertex << ", is oriented in the same direction in element " << k + 1 << " and in element " << 1 + (p->v / T::nea)
+                 << endl;
           }
 
           err++;
@@ -7565,9 +7192,8 @@ long BuildBoundaryElementAdj(const MeshS &Th, bool check = 0, KN< long > *pborde
           int firstVertex = Th(K[T::nvadj[i][0]]) + 1;
           int secondVertex = Th(K[T::nvadj[i][1]]) + 1;
           if (err3 < 100 && check) {
-            cout << " The edges defined by vertex is " << firstVertex << "-" << secondVertex
-                 << "belong to the three border elements ::" << 1 + (p->v) / T::nea << ", " << k + 1
-                 << " and " << 1 + (abs(TheElementAdjacencesLink[p->v]) - 1) / T::nea << endl;
+            cout << " The edges defined by vertex is " << firstVertex << "-" << secondVertex << "belong to the three border elements ::" << 1 + (p->v) / T::nea << ", " << k + 1 << " and "
+                 << 1 + (abs(TheElementAdjacencesLink[p->v]) - 1) / T::nea << endl;
             cout << " The Surface contains these edges is not a manifold" << endl;
           }
 
@@ -7696,66 +7322,33 @@ long ShowBorder(const MeshS *pth) { return BuildBoundaryElementAdj(*pth); }
 // FH   July 2017 a cartienne cube
 // genere with split-Hexa-simplexe.cpp (Thank to D. Bernardi)
 const int nbsimplexes = 58;
-const int simplexes[nbsimplexes][4] = {
-  {/* -   0 */ 5, 3, 6, 7}, {/* -   1 */ 5, 2, 6, 7}, {/* -   2 */ 5, 1, 6, 7},
-  {/* -   3 */ 5, 0, 6, 7}, {/* -   4 */ 4, 3, 6, 7}, {/* -   5 */ 4, 2, 6, 7},
-  {/* -   6 */ 4, 1, 6, 7}, {/* -   7 */ 4, 0, 6, 7}, {/* +   8 */ 1, 3, 6, 7},
-  {/* +   9 */ 0, 3, 6, 7}, {/* +  10 */ 1, 2, 6, 7}, {/* +  11 */ 0, 2, 6, 7},
-  {/* +  12 */ 3, 4, 5, 7}, {/* +  13 */ 2, 4, 5, 7}, {/* +  14 */ 1, 4, 5, 7},
-  {/* +  15 */ 0, 4, 5, 7}, {/* -  16 */ 3, 2, 5, 7}, {/* -  17 */ 3, 0, 5, 7},
-  {/* +  18 */ 1, 2, 5, 7}, {/* -  19 */ 1, 0, 5, 7}, {/* -  20 */ 3, 2, 4, 7},
-  {/* +  21 */ 1, 3, 4, 7}, {/* +  22 */ 1, 2, 4, 7}, {/* +  23 */ 0, 2, 4, 7},
-  {/* -  24 */ 1, 0, 4, 7}, {/* -  25 */ 2, 1, 3, 7}, {/* -  26 */ 2, 0, 3, 7},
-  {/* +  27 */ 0, 1, 3, 7}, {/* +  28 */ 0, 1, 2, 7}, {/* +  29 */ 3, 4, 5, 6},
-  {/* +  30 */ 2, 4, 5, 6}, {/* +  31 */ 1, 4, 5, 6}, {/* +  32 */ 0, 4, 5, 6},
-  {/* -  33 */ 3, 2, 5, 6}, {/* -  34 */ 3, 1, 5, 6}, {/* -  35 */ 3, 0, 5, 6},
-  {/* -  36 */ 2, 0, 5, 6}, {/* -  37 */ 1, 0, 5, 6}, {/* -  38 */ 3, 2, 4, 6},
-  {/* -  39 */ 3, 0, 4, 6}, {/* +  40 */ 1, 2, 4, 6}, {/* -  41 */ 1, 0, 4, 6},
-  {/* -  42 */ 2, 1, 3, 6}, {/* -  43 */ 2, 0, 3, 6}, {/* +  44 */ 0, 1, 3, 6},
-  {/* +  45 */ 0, 1, 2, 6}, {/* +  46 */ 1, 3, 4, 5}, {/* +  47 */ 0, 3, 4, 5},
-  {/* +  48 */ 1, 2, 4, 5}, {/* +  49 */ 0, 2, 4, 5}, {/* -  50 */ 2, 1, 3, 5},
-  {/* -  51 */ 2, 0, 3, 5}, {/* +  52 */ 0, 1, 3, 5}, {/* +  53 */ 0, 1, 2, 5},
-  {/* -  54 */ 2, 1, 3, 4}, {/* -  55 */ 2, 0, 3, 4}, {/* +  56 */ 0, 1, 3, 4},
-  {/* +  57 */ 0, 1, 2, 4}};
+const int simplexes[nbsimplexes][4] = {{/* -   0 */ 5, 3, 6, 7}, {/* -   1 */ 5, 2, 6, 7}, {/* -   2 */ 5, 1, 6, 7}, {/* -   3 */ 5, 0, 6, 7}, {/* -   4 */ 4, 3, 6, 7}, {/* -   5 */ 4, 2, 6, 7},
+                                       {/* -   6 */ 4, 1, 6, 7}, {/* -   7 */ 4, 0, 6, 7}, {/* +   8 */ 1, 3, 6, 7}, {/* +   9 */ 0, 3, 6, 7}, {/* +  10 */ 1, 2, 6, 7}, {/* +  11 */ 0, 2, 6, 7},
+                                       {/* +  12 */ 3, 4, 5, 7}, {/* +  13 */ 2, 4, 5, 7}, {/* +  14 */ 1, 4, 5, 7}, {/* +  15 */ 0, 4, 5, 7}, {/* -  16 */ 3, 2, 5, 7}, {/* -  17 */ 3, 0, 5, 7},
+                                       {/* +  18 */ 1, 2, 5, 7}, {/* -  19 */ 1, 0, 5, 7}, {/* -  20 */ 3, 2, 4, 7}, {/* +  21 */ 1, 3, 4, 7}, {/* +  22 */ 1, 2, 4, 7}, {/* +  23 */ 0, 2, 4, 7},
+                                       {/* -  24 */ 1, 0, 4, 7}, {/* -  25 */ 2, 1, 3, 7}, {/* -  26 */ 2, 0, 3, 7}, {/* +  27 */ 0, 1, 3, 7}, {/* +  28 */ 0, 1, 2, 7}, {/* +  29 */ 3, 4, 5, 6},
+                                       {/* +  30 */ 2, 4, 5, 6}, {/* +  31 */ 1, 4, 5, 6}, {/* +  32 */ 0, 4, 5, 6}, {/* -  33 */ 3, 2, 5, 6}, {/* -  34 */ 3, 1, 5, 6}, {/* -  35 */ 3, 0, 5, 6},
+                                       {/* -  36 */ 2, 0, 5, 6}, {/* -  37 */ 1, 0, 5, 6}, {/* -  38 */ 3, 2, 4, 6}, {/* -  39 */ 3, 0, 4, 6}, {/* +  40 */ 1, 2, 4, 6}, {/* -  41 */ 1, 0, 4, 6},
+                                       {/* -  42 */ 2, 1, 3, 6}, {/* -  43 */ 2, 0, 3, 6}, {/* +  44 */ 0, 1, 3, 6}, {/* +  45 */ 0, 1, 2, 6}, {/* +  46 */ 1, 3, 4, 5}, {/* +  47 */ 0, 3, 4, 5},
+                                       {/* +  48 */ 1, 2, 4, 5}, {/* +  49 */ 0, 2, 4, 5}, {/* -  50 */ 2, 1, 3, 5}, {/* -  51 */ 2, 0, 3, 5}, {/* +  52 */ 0, 1, 3, 5}, {/* +  53 */ 0, 1, 2, 5},
+                                       {/* -  54 */ 2, 1, 3, 4}, {/* -  55 */ 2, 0, 3, 4}, {/* +  56 */ 0, 1, 3, 4}, {/* +  57 */ 0, 1, 2, 4}};
 const int nhex_decoupe = 74;
 const int hex_decoupe[74][7] = {    // 74
-  {/* 1 */ 5, 57, 22, 25, 14, 5, -1},  {/* 2 */ 5, 32, 35, 52, 43, 0, -1},
-  {/* 1 */ 6, 57, 54, 46, 29, 38, 0},  {/* 2 */ 6, 57, 54, 46, 12, 20, 5},
-  {/* 3 */ 6, 57, 54, 46, 12, 4, 38},  {/* 4 */ 6, 57, 54, 21, 14, 20, 5},
-  {/* 5 */ 6, 57, 54, 21, 14, 4, 38},  {/* 6 */ 6, 57, 48, 50, 33, 30, 0},
-  {/* 7 */ 6, 57, 48, 50, 16, 13, 5},  {/* 8 */ 6, 57, 48, 50, 16, 1, 30},
-  {/* 9 */ 6, 57, 48, 18, 25, 13, 5},  {/* 10 */ 6, 57, 48, 18, 25, 1, 30},
-  {/* 11 */ 6, 57, 40, 42, 34, 31, 0}, {/* 12 */ 6, 57, 40, 42, 8, 6, 14},
-  {/* 13 */ 6, 57, 40, 42, 8, 2, 31},  {/* 14 */ 6, 57, 40, 10, 25, 6, 14},
-  {/* 15 */ 6, 57, 40, 10, 25, 2, 31}, {/* 16 */ 6, 55, 56, 46, 29, 38, 0},
-  {/* 17 */ 6, 55, 56, 46, 12, 20, 5}, {/* 18 */ 6, 55, 56, 46, 12, 4, 38},
-  {/* 19 */ 6, 55, 56, 21, 14, 20, 5}, {/* 20 */ 6, 55, 56, 21, 14, 4, 38},
-  {/* 21 */ 6, 55, 47, 52, 29, 38, 0}, {/* 22 */ 6, 55, 47, 52, 12, 20, 5},
-  {/* 23 */ 6, 55, 47, 52, 12, 4, 38}, {/* 24 */ 6, 49, 53, 50, 33, 30, 0},
-  {/* 25 */ 6, 49, 53, 50, 16, 13, 5}, {/* 26 */ 6, 49, 53, 50, 16, 1, 30},
-  {/* 27 */ 6, 49, 53, 18, 25, 13, 5}, {/* 28 */ 6, 49, 53, 18, 25, 1, 30},
-  {/* 29 */ 6, 49, 51, 52, 33, 30, 0}, {/* 30 */ 6, 49, 51, 52, 16, 13, 5},
-  {/* 31 */ 6, 49, 51, 52, 16, 1, 30}, {/* 32 */ 6, 41, 45, 42, 34, 31, 0},
-  {/* 33 */ 6, 41, 45, 42, 8, 6, 14},  {/* 34 */ 6, 41, 45, 42, 8, 2, 31},
-  {/* 35 */ 6, 41, 45, 10, 25, 6, 14}, {/* 36 */ 6, 41, 45, 10, 25, 2, 31},
-  {/* 37 */ 6, 41, 44, 43, 34, 31, 0}, {/* 38 */ 6, 41, 44, 43, 8, 6, 14},
-  {/* 39 */ 6, 41, 44, 43, 8, 2, 31},  {/* 40 */ 6, 39, 56, 46, 29, 0, 43},
-  {/* 41 */ 6, 39, 56, 46, 12, 4, 43}, {/* 42 */ 6, 39, 56, 21, 14, 4, 43},
-  {/* 43 */ 6, 39, 47, 52, 29, 0, 43}, {/* 44 */ 6, 39, 47, 52, 12, 4, 43},
-  {/* 45 */ 6, 32, 37, 45, 42, 34, 0}, {/* 46 */ 6, 32, 37, 45, 42, 8, 2},
-  {/* 47 */ 6, 32, 37, 45, 10, 25, 2}, {/* 48 */ 6, 32, 37, 44, 43, 34, 0},
-  {/* 49 */ 6, 32, 37, 44, 43, 8, 2},  {/* 50 */ 6, 32, 36, 53, 50, 33, 0},
-  {/* 51 */ 6, 32, 36, 53, 50, 16, 1}, {/* 52 */ 6, 32, 36, 53, 18, 25, 1},
-  {/* 53 */ 6, 32, 36, 51, 52, 33, 0}, {/* 54 */ 6, 32, 36, 51, 52, 16, 1},
-  {/* 55 */ 6, 32, 3, 19, 28, 11, 25}, {/* 56 */ 6, 32, 3, 19, 27, 26, 11},
-  {/* 57 */ 6, 32, 3, 19, 27, 9, 43},  {/* 58 */ 6, 32, 3, 17, 52, 26, 11},
-  {/* 59 */ 6, 32, 3, 17, 52, 9, 43},  {/* 60 */ 6, 23, 28, 24, 14, 25, 5},
-  {/* 61 */ 6, 23, 28, 19, 15, 25, 5}, {/* 62 */ 6, 23, 26, 27, 24, 14, 5},
-  {/* 63 */ 6, 23, 26, 27, 19, 15, 5}, {/* 64 */ 6, 23, 26, 17, 52, 15, 5},
-  {/* 65 */ 6, 7, 24, 28, 11, 25, 14}, {/* 66 */ 6, 7, 24, 27, 26, 11, 14},
-  {/* 67 */ 6, 7, 24, 27, 9, 43, 14},  {/* 68 */ 6, 7, 15, 19, 28, 11, 25},
-  {/* 69 */ 6, 7, 15, 19, 27, 26, 11}, {/* 70 */ 6, 7, 15, 19, 27, 9, 43},
-  {/* 71 */ 6, 7, 15, 17, 52, 26, 11}, {/* 72 */ 6, 7, 15, 17, 52, 9, 43}};
+  {/* 1 */ 5, 57, 22, 25, 14, 5, -1},  {/* 2 */ 5, 32, 35, 52, 43, 0, -1},  {/* 1 */ 6, 57, 54, 46, 29, 38, 0},  {/* 2 */ 6, 57, 54, 46, 12, 20, 5},  {/* 3 */ 6, 57, 54, 46, 12, 4, 38},
+  {/* 4 */ 6, 57, 54, 21, 14, 20, 5},  {/* 5 */ 6, 57, 54, 21, 14, 4, 38},  {/* 6 */ 6, 57, 48, 50, 33, 30, 0},  {/* 7 */ 6, 57, 48, 50, 16, 13, 5},  {/* 8 */ 6, 57, 48, 50, 16, 1, 30},
+  {/* 9 */ 6, 57, 48, 18, 25, 13, 5},  {/* 10 */ 6, 57, 48, 18, 25, 1, 30}, {/* 11 */ 6, 57, 40, 42, 34, 31, 0}, {/* 12 */ 6, 57, 40, 42, 8, 6, 14},  {/* 13 */ 6, 57, 40, 42, 8, 2, 31},
+  {/* 14 */ 6, 57, 40, 10, 25, 6, 14}, {/* 15 */ 6, 57, 40, 10, 25, 2, 31}, {/* 16 */ 6, 55, 56, 46, 29, 38, 0}, {/* 17 */ 6, 55, 56, 46, 12, 20, 5}, {/* 18 */ 6, 55, 56, 46, 12, 4, 38},
+  {/* 19 */ 6, 55, 56, 21, 14, 20, 5}, {/* 20 */ 6, 55, 56, 21, 14, 4, 38}, {/* 21 */ 6, 55, 47, 52, 29, 38, 0}, {/* 22 */ 6, 55, 47, 52, 12, 20, 5}, {/* 23 */ 6, 55, 47, 52, 12, 4, 38},
+  {/* 24 */ 6, 49, 53, 50, 33, 30, 0}, {/* 25 */ 6, 49, 53, 50, 16, 13, 5}, {/* 26 */ 6, 49, 53, 50, 16, 1, 30}, {/* 27 */ 6, 49, 53, 18, 25, 13, 5}, {/* 28 */ 6, 49, 53, 18, 25, 1, 30},
+  {/* 29 */ 6, 49, 51, 52, 33, 30, 0}, {/* 30 */ 6, 49, 51, 52, 16, 13, 5}, {/* 31 */ 6, 49, 51, 52, 16, 1, 30}, {/* 32 */ 6, 41, 45, 42, 34, 31, 0}, {/* 33 */ 6, 41, 45, 42, 8, 6, 14},
+  {/* 34 */ 6, 41, 45, 42, 8, 2, 31},  {/* 35 */ 6, 41, 45, 10, 25, 6, 14}, {/* 36 */ 6, 41, 45, 10, 25, 2, 31}, {/* 37 */ 6, 41, 44, 43, 34, 31, 0}, {/* 38 */ 6, 41, 44, 43, 8, 6, 14},
+  {/* 39 */ 6, 41, 44, 43, 8, 2, 31},  {/* 40 */ 6, 39, 56, 46, 29, 0, 43}, {/* 41 */ 6, 39, 56, 46, 12, 4, 43}, {/* 42 */ 6, 39, 56, 21, 14, 4, 43}, {/* 43 */ 6, 39, 47, 52, 29, 0, 43},
+  {/* 44 */ 6, 39, 47, 52, 12, 4, 43}, {/* 45 */ 6, 32, 37, 45, 42, 34, 0}, {/* 46 */ 6, 32, 37, 45, 42, 8, 2},  {/* 47 */ 6, 32, 37, 45, 10, 25, 2}, {/* 48 */ 6, 32, 37, 44, 43, 34, 0},
+  {/* 49 */ 6, 32, 37, 44, 43, 8, 2},  {/* 50 */ 6, 32, 36, 53, 50, 33, 0}, {/* 51 */ 6, 32, 36, 53, 50, 16, 1}, {/* 52 */ 6, 32, 36, 53, 18, 25, 1}, {/* 53 */ 6, 32, 36, 51, 52, 33, 0},
+  {/* 54 */ 6, 32, 36, 51, 52, 16, 1}, {/* 55 */ 6, 32, 3, 19, 28, 11, 25}, {/* 56 */ 6, 32, 3, 19, 27, 26, 11}, {/* 57 */ 6, 32, 3, 19, 27, 9, 43},  {/* 58 */ 6, 32, 3, 17, 52, 26, 11},
+  {/* 59 */ 6, 32, 3, 17, 52, 9, 43},  {/* 60 */ 6, 23, 28, 24, 14, 25, 5}, {/* 61 */ 6, 23, 28, 19, 15, 25, 5}, {/* 62 */ 6, 23, 26, 27, 24, 14, 5}, {/* 63 */ 6, 23, 26, 27, 19, 15, 5},
+  {/* 64 */ 6, 23, 26, 17, 52, 15, 5}, {/* 65 */ 6, 7, 24, 28, 11, 25, 14}, {/* 66 */ 6, 7, 24, 27, 26, 11, 14}, {/* 67 */ 6, 7, 24, 27, 9, 43, 14},  {/* 68 */ 6, 7, 15, 19, 28, 11, 25},
+  {/* 69 */ 6, 7, 15, 19, 27, 26, 11}, {/* 70 */ 6, 7, 15, 19, 27, 9, 43},  {/* 71 */ 6, 7, 15, 17, 52, 26, 11}, {/* 72 */ 6, 7, 15, 17, 52, 9, 43}};
 
 class Cube_Op : public E_F0mps {
  public:
@@ -7765,9 +7358,7 @@ class Cube_Op : public E_F0mps {
   Expression nargs[n_name_param], enx, eny, enz, xx, yy, zz;
 
  public:
-  Cube_Op(const basicAC_F0 &args, Expression nx, Expression ny, Expression nz,
-          Expression transfo = 0)
-    : enx(nx), eny(ny), enz(nz), xx(0), yy(0), zz(0) {
+  Cube_Op(const basicAC_F0 &args, Expression nx, Expression ny, Expression nz, Expression transfo = 0) : enx(nx), eny(ny), enz(nz), xx(0), yy(0), zz(0) {
     args.SetNameParam(n_name_param, name_param, nargs);
     if (transfo) {
       const E_Array *a2 = dynamic_cast< const E_Array * >(transfo);
@@ -7788,56 +7379,44 @@ class Cube_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type Cube_Op::name_param[] = {
-  {"region", &typeid(long)}, {"label", &typeid(KN_< long >)}, {"flags", &typeid(long)}};
+basicAC_F0::name_and_type Cube_Op::name_param[] = {{"region", &typeid(long)}, {"label", &typeid(KN_< long >)}, {"flags", &typeid(long)}};
 
 class Cube : public OneOperator {
  public:
   int cas;
-  Cube( )
-    : OneOperator(atype< pmesh3 >( ), atype< long >( ), atype< long >( ), atype< long >( )),
-      cas(0) {}
+  Cube( ) : OneOperator(atype< pmesh3 >( ), atype< long >( ), atype< long >( ), atype< long >( )), cas(0) {}
 
-  Cube(int)
-    : OneOperator(atype< pmesh3 >( ), atype< long >( ), atype< long >( ), atype< long >( ),
-                  atype< E_Array >( )),
-      cas(1) {}
+  Cube(int) : OneOperator(atype< pmesh3 >( ), atype< long >( ), atype< long >( ), atype< long >( ), atype< E_Array >( )), cas(1) {}
 
   E_F0 *code(const basicAC_F0 &args) const {
     if (cas == 0) {
       return new Cube_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]));
     } else {
-      return new Cube_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]),
-                         t[3]->CastTo(args[3]));
+      return new Cube_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]), t[3]->CastTo(args[3]));
     }
   }
 };
 
 class Square_Op : public E_F0mps {
- public:  static const int n_name_param = 7;    //
+ public:
+  static const int n_name_param = 7;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param], enx, eny, xx, yy, zz;
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
+
  public:
-  Square_Op(const basicAC_F0 &args, Expression nx, Expression ny, Expression transfo = 0)
-    : enx(nx), eny(ny), xx(0), yy(0), zz(0) {
+  Square_Op(const basicAC_F0 &args, Expression nx, Expression ny, Expression transfo = 0) : enx(nx), eny(ny), xx(0), yy(0), zz(0) {
     args.SetNameParam(n_name_param, name_param, nargs);
     if (transfo) {
       const E_Array *a2 = dynamic_cast< const E_Array * >(transfo);
       int err = 0;
       if (a2) {
-        if (a2->size( )<1) CompileError("Square (n1,n2, [X,Y,Z]) ");
+        if (a2->size( ) < 1) CompileError("Square (n1,n2, [X,Y,Z]) ");
         xx = to< double >((*a2)[0]);
         yy = to< double >((*a2)[1]);
-        if(a2->size()>2) zz = to< double >((*a2)[2]);
+        if (a2->size( ) > 2) zz = to< double >((*a2)[2]);
       }
     }
   }
@@ -7846,10 +7425,8 @@ class Square_Op : public E_F0mps {
 };
 
 basicAC_F0::name_and_type Square_Op::name_param[] = {
-  {"region", &typeid(long)},         {"label", &typeid(KN_< long >)},
-  {"flags", &typeid(long)},          {"orientation", &typeid(long)},
-  {"cleanmesh", &typeid(bool)},      {"removeduplicate", &typeid(bool)},
-  {"precismesh", &typeid(double)}
+  {"region", &typeid(long)},    {"label", &typeid(KN_< long >)},    {"flags", &typeid(long)},       {"orientation", &typeid(long)},
+  {"cleanmesh", &typeid(bool)}, {"removeduplicate", &typeid(bool)}, {"precismesh", &typeid(double)}
   //{"rebuildboundary", &typeid(bool)},
 };
 
@@ -7858,16 +7435,13 @@ class Square : public OneOperator {
   int cas;
   Square( ) : OneOperator(atype< pmeshS >( ), atype< long >( ), atype< long >( )), cas(0) {}
 
-  Square(int)
-    : OneOperator(atype< pmeshS >( ), atype< long >( ), atype< long >( ), atype< E_Array >( )),
-      cas(1) {}
+  Square(int) : OneOperator(atype< pmeshS >( ), atype< long >( ), atype< long >( ), atype< E_Array >( )), cas(1) {}
 
   E_F0 *code(const basicAC_F0 &args) const {
     if (cas == 0) {
       return new Square_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]));
     } else {
-      return new Square_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                           t[2]->CastTo(args[2]));
+      return new Square_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]));
     }
   }
 };
@@ -7876,8 +7450,7 @@ struct MovePoint {
   Stack stack;
   Expression xx, yy, zz;
   MeshPoint *mp, mps;
-  MovePoint(Stack ss, Expression x, Expression y, Expression z)
-    : stack(ss), xx(x), yy(y), zz(z), mp(MeshPointStack(ss)), mps(*mp) {}
+  MovePoint(Stack ss, Expression x, Expression y, Expression z) : stack(ss), xx(x), yy(y), zz(z), mp(MeshPointStack(ss)), mps(*mp) {}
 
   ~MovePoint( ) { *mp = mps; }
 
@@ -7892,13 +7465,12 @@ struct MovePoint {
   }
 };
 
-Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind,
-                 MovePoint *tf = 0) {
-  const int(*const nvface)[3] = Tet::nvface;
-  int debug =  verbosity / 10;
+Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind, MovePoint *tf = 0) {
+  const int (*const nvface)[3] = Tet::nvface;
+  int debug = verbosity / 10;
   int codesb[64], kcode[20];
   int kstable = 0;
-  double cpu0 = ((double) clock())/CLOCKS_PER_SEC;
+  double cpu0 = ((double)clock( )) / CLOCKS_PER_SEC;
 
   if (debug) {
     cout << "  Enter: BuildCube: " << kind << endl;
@@ -7933,8 +7505,7 @@ Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind,
     for (int c = 0; c < 2; ++c) {
       for (int b = 0; b < 2; ++b) {
         for (int a = 0; a < 2; ++a) {
-          l8[a + 2 * b + 4 * c] = 1 * (a == 0) + 2 * (a == 1) + 4 * (b == 0) + 8 * (b == 1) +
-                                  16 * (c == 0) + 32 * (c == 1);
+          l8[a + 2 * b + 4 * c] = 1 * (a == 0) + 2 * (a == 1) + 4 * (b == 0) + 8 * (b == 1) + 16 * (c == 0) + 32 * (c == 1);
         }
       }
     }
@@ -7981,9 +7552,8 @@ Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind,
                   }
 
                   if (debug > 5) {
-                    cout << d << " f " << f << " k " << k << " i =" << i0 << " " << i1
-                         << " fc =" << i4[0] << " " << i4[1] << " " << i4[2] << " " << i4[3]
-                         << " J=  " << j1 << " " << j2 << " di = " << di << endl;
+                    cout << d << " f " << f << " k " << k << " i =" << i0 << " " << i1 << " fc =" << i4[0] << " " << i4[1] << " " << i4[2] << " " << i4[3] << " J=  " << j1 << " " << j2
+                         << " di = " << di << endl;
                   }
 
                   if (dd[k] < 0) {
@@ -8024,14 +7594,12 @@ Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind,
     code6 = kcode[abs(kind) % kstable];
   }
 
-  if (verbosity>1) {
-      cout << "   Cube:  kind = " << kind << " n tet Cube = " << ntetcube << " / n slip 6 " << code6
-         << endl;
+  if (verbosity > 1) {
+    cout << "   Cube:  kind = " << kind << " n tet Cube = " << ntetcube << " / n slip 6 " << code6 << endl;
   }
 
   int nc = (nx) * (ny) * (nz);
-  int nv = (nx + 1) * (ny + 1) * (nz + 1), nt = nc * ntetcube,
-      nbe = 4 * (nx * ny + nx * nz + ny * nz);
+  int nv = (nx + 1) * (ny + 1) * (nz + 1), nt = nc * ntetcube, nbe = 4 * (nx * ny + nx * nz + ny * nz);
   int nj = nx + 1;
   int nk = nj * (ny + 1);
   Vertex3 *vff = new Vertex3[nv];
@@ -8044,8 +7612,7 @@ Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind,
         vff[p].x = x0 + xd * i;
         vff[p].y = y0 + yd * j;
         vff[p].z = z0 + zd * k;
-        vff[p].lab = 1 * (i == 0) + 2 * (i == nx) + 4 * (j == 0) + 8 * (j == ny) + 16 * (k == 0) +
-                     32 * (k == nz);
+        vff[p].lab = 1 * (i == 0) + 2 * (i == nx) + 4 * (j == 0) + 8 * (j == ny) + 16 * (k == 0) + 32 * (k == nz);
         if (tf) {
           (R3 &)vff[p] = tf->eval(vff[p]);
         }
@@ -8058,7 +7625,7 @@ Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind,
       }
     }
   }
-   double cpu1 = ((double) clock())/CLOCKS_PER_SEC;
+  double cpu1 = ((double)clock( )) / CLOCKS_PER_SEC;
 
   Tet *tff = new Tet[nt];
   Triangle3 *bff = new Triangle3[nbe];
@@ -8081,8 +7648,7 @@ Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind,
         }
 
         if (debug > 9) {
-          cout << "  h " << n[0] << " " << n[1] << " " << n[2] << " " << n[3] << " " << n[4] << " "
-               << n[5] << " " << n[6] << " " << n[7] << endl;
+          cout << "  h " << n[0] << " " << n[1] << " " << n[2] << " " << n[3] << " " << n[4] << " " << n[5] << " " << n[6] << " " << n[7] << endl;
         }
 
         for (int d = 0; d < ntetcube; ++d) {
@@ -8097,8 +7663,7 @@ Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind,
           tff[p].set(vff, nu, region);
 
           if (debug > 4) {
-            cout << " tet = " << p << " " << nu[0] << " " << nu[1] << " " << nu[2] << " " << nu[3]
-                 << " / " << kt << " " << tff[p].mesure( ) << endl;
+            cout << " tet = " << p << " " << nu[0] << " " << nu[1] << " " << nu[2] << " " << nu[3] << " / " << kt << " " << tff[p].mesure( ) << endl;
           }
 
           for (int f = 0; f < 4; ++f) {    // pour le 4 face
@@ -8110,8 +7675,7 @@ Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind,
               int lk = 1 << k;    // 2^k
               if (l == lk) {
                 if (debug > 9) {
-                  cout << kf << " " << l << " " << k << " :" << nf[0] << " " << nf[1] << " "
-                       << nf[2] << " / " << nff[k] << endl;
+                  cout << kf << " " << l << " " << k << " :" << nf[0] << " " << nf[1] << " " << nf[2] << " / " << nff[k] << endl;
                 }
 
                 int lf = label[nff[k]];
@@ -8137,14 +7701,12 @@ Mesh3 *BuildCube(long nx, long ny, long nz, long region, long *label, long kind,
   if (debug) {
     cout << "  Out:  BuildCube" << endl;
   }
-  double cpu2 = ((double) clock())/CLOCKS_PER_SEC;
+  double cpu2 = ((double)clock( )) / CLOCKS_PER_SEC;
 
-  Mesh3 * Th3= new Mesh3(nv, nt, nbe, vff, tff, bff);
-    double cpu3 = ((double) clock())/CLOCKS_PER_SEC;
-    if(verbosity>1)
-        cout << " cube timers "<< cpu1-cpu0 << " " <<cpu2-cpu1 
-        << "   Mesh3  " <<cpu3-cpu2  << endl;
-   return Th3;
+  Mesh3 *Th3 = new Mesh3(nv, nt, nbe, vff, tff, bff);
+  double cpu3 = ((double)clock( )) / CLOCKS_PER_SEC;
+  if (verbosity > 1) cout << " cube timers " << cpu1 - cpu0 << " " << cpu2 - cpu1 << "   Mesh3  " << cpu3 - cpu2 << endl;
+  return Th3;
 }
 
 AnyType Cube_Op::operator( )(Stack stack) const {
@@ -8198,17 +7760,15 @@ AnyType Square_Op::operator( )(Stack stack) const {
   long orientation(arg(3, stack, 1L));
   long cleanmesh(arg(4, stack, true));
   long removeduplicate(arg(5, stack, false));
-  bool rebuildboundary=false;//(arg(7, stack, false));
+  bool rebuildboundary = false;    //(arg(7, stack, false));
   double precis_mesh(arg(6, stack, 1e-7));
-      
+
   Mesh *pTh = Carre_(nx, ny, 0, 0, stack, region, label, 0L);
   Mesh &Th = *pTh;
 
   KN< int > takemesh(Th.nv);
   takemesh = 0;
-  if (verbosity > 2)
-    cout << "  -- SquareMesh_Op input: nv" << Th.nv << "  nt: " << Th.nt << " nbe " << Th.neb
-         << endl;
+  if (verbosity > 2) cout << "  -- SquareMesh_Op input: nv" << Th.nv << "  nt: " << Th.nt << " nbe " << Th.neb << endl;
   typedef typename MeshS::Element T;
   typedef typename MeshS::BorderElement B;
   typedef typename MeshS::Vertex V;
@@ -8251,8 +7811,7 @@ AnyType Square_Op::operator( )(Stack stack) const {
     b[ibe].set(v, iv, K.lab);
   }
   // build the moved mesh and apply option
-  MeshS *T_Th = new MeshS(Th.nv, Th.nt, Th.neb, v, t, b, cleanmesh, removeduplicate,
-                          rebuildboundary, orientation, precis_mesh);
+  MeshS *T_Th = new MeshS(Th.nv, Th.nt, Th.neb, v, t, b, cleanmesh, removeduplicate, rebuildboundary, orientation, precis_mesh);
   T_Th->BuildGTree( );
 
   delete pTh;
@@ -8270,25 +7829,17 @@ class BuildMeshS_Op : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
  public:
-  BuildMeshS_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {
-    args.SetNameParam(n_name_param, name_param, nargs);
-  }
+  BuildMeshS_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) { args.SetNameParam(n_name_param, name_param, nargs); }
   AnyType operator( )(Stack stack) const;
 };
 
 basicAC_F0::name_and_type BuildMeshS_Op::name_param[] = {
 
-  {"angle", &typeid(double)},
-  {"sublabBd", &typeid(bool)}
-};
+  {"angle", &typeid(double)}, {"sublabBd", &typeid(bool)}};
 
 AnyType BuildMeshS_Op::operator( )(Stack stack) const {
 
@@ -8304,15 +7855,15 @@ AnyType BuildMeshS_Op::operator( )(Stack stack) const {
   // criteria = arcsin(2/3) = 42 deg
   const double angle(arg(0, stack, 8. * atan(1.) / 9.));    // default angle = 40 deg));
   if (atan(1) * 4 <= angle) ExecError(" the criteria angle must be inferior to pi alpha");
-  bool labeledBoundary(arg(1, stack,false));
-      
-  //double tolerance = cos(angle);
+  bool labeledBoundary(arg(1, stack, false));
+
+  // double tolerance = cos(angle);
 
   if (verbosity > 5) cout << "Angle criteria to determine an edge:" << angle << endl;
 
   if (Th.meshS) {
     cout << "Caution, Mesh3::meshS previously created, don't use builBdMesh operator " << endl;
-	return pTh;
+    return pTh;
   }
 
   else {
@@ -8327,8 +7878,7 @@ AnyType BuildMeshS_Op::operator( )(Stack stack) const {
     Triangle3 *bb = b;
     double mes = 0, mesb = 0;
 
-    if (verbosity > 5)
-      cout << "copy the original mesh3... nv= " << nv << " nt= " << nt << " nbe= " << nbe << endl;
+    if (verbosity > 5) cout << "copy the original mesh3... nv= " << nv << " nt= " << nt << " nbe= " << nbe << endl;
     int i_som = 0, i_elem = 0, i_border = 0;
 
     for (int i = 0; i < nv; i++) {
@@ -8378,12 +7928,9 @@ class BuildMeshSFromMesh3 : public OneOperator {
  public:
   BuildMeshSFromMesh3( ) : OneOperator(atype< pmesh3 >( ), atype< pmesh3 >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new BuildMeshS_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new BuildMeshS_Op(args, t[0]->CastTo(args[0])); }
 };
 
-      
 class BuildMeshL_Op : public E_F0mps {
  public:
   Expression eTh;
@@ -8391,27 +7938,18 @@ class BuildMeshL_Op : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
  public:
-  BuildMeshL_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {
-    args.SetNameParam(n_name_param, name_param, nargs);
-  }
+  BuildMeshL_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) { args.SetNameParam(n_name_param, name_param, nargs); }
   AnyType operator( )(Stack stack) const;
 };
 
 basicAC_F0::name_and_type BuildMeshL_Op::name_param[] = {
 
-  {"angle", &typeid(double)},
-  {"labeledBoundary", &typeid(bool)}
-};
+  {"angle", &typeid(double)}, {"labeledBoundary", &typeid(bool)}};
 
-      
 AnyType BuildMeshL_Op::operator( )(Stack stack) const {
 
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
@@ -8419,10 +7957,10 @@ AnyType BuildMeshL_Op::operator( )(Stack stack) const {
   MeshS &Th = *pTh;
   ffassert(pTh);
 
-  double angle(arg(0, stack, 8.*atan(1.)/9.));    // default angle = 40 deg));
+  double angle(arg(0, stack, 8. * atan(1.) / 9.));    // default angle = 40 deg));
   if (atan(1) * 4 <= angle) ExecError(" the criteria angle must be inferior to pi alpha");
-  bool labeledBoundary(arg(1, stack,false));
-        
+  bool labeledBoundary(arg(1, stack, false));
+
   if (verbosity > 5) cout << "Enter in BuildMesh_Op.... " << endl;
 
   if (Th.meshL) {
@@ -8440,8 +7978,7 @@ AnyType BuildMeshL_Op::operator( )(Stack stack) const {
     BoundaryEdgeS *bb = b;
     double mes = 0, mesb = 0;
 
-    if (verbosity > 5)
-      cout << "copy the original meshS... nv= " << nv << " nt= " << nt << " nbe= " << nbe << endl;
+    if (verbosity > 5) cout << "copy the original meshS... nv= " << nv << " nt= " << nt << " nbe= " << nbe << endl;
     int i_som = 0, i_elem = 0, i_border = 0;
 
     for (int i = 0; i < nv; i++) {
@@ -8480,7 +8017,7 @@ AnyType BuildMeshL_Op::operator( )(Stack stack) const {
     MeshS *Th_t = new MeshS(nv, nt, nbe, v, t, b);
     Th_t->BuildGTree( );
     // build the meshS and the edges list
-    Th_t->BuildMeshL(labeledBoundary,angle);
+    Th_t->BuildMeshL(labeledBoundary, angle);
     *mp = mps;
     Add2StackOfPtr2FreeRC(stack, Th_t);
     return Th_t;
@@ -8490,9 +8027,7 @@ class BuildMeshLFromMeshS : public OneOperator {
  public:
   BuildMeshLFromMeshS( ) : OneOperator(atype< pmeshS >( ), atype< pmeshS >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new BuildMeshL_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new BuildMeshL_Op(args, t[0]->CastTo(args[0])); }
 };
 
 // movemesh
@@ -8511,29 +8046,25 @@ class Movemesh_Op : public E_F0mps {
     return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
   }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
  public:
-  Movemesh_Op(const basicAC_F0 &args, Expression tth, Expression xxx = 0, Expression yyy = 0,
-              Expression zzz = 0)
-    : eTh(tth), xx(xxx), yy(yyy), zz(zzz) {
-	
-		int size;
-	if(is_same< MMesh, Mesh >::value) size=3;
-	else if(is_same< MMesh, Mesh3 >::value) size=3;	
-    else if(is_same< MMesh, MeshS >::value) size=2;
-	else if(is_same< MMesh, MeshL >::value) size=1;
-		
+  Movemesh_Op(const basicAC_F0 &args, Expression tth, Expression xxx = 0, Expression yyy = 0, Expression zzz = 0) : eTh(tth), xx(xxx), yy(yyy), zz(zzz) {
+
+    int size;
+    if (is_same< MMesh, Mesh >::value)
+      size = 3;
+    else if (is_same< MMesh, Mesh3 >::value)
+      size = 3;
+    else if (is_same< MMesh, MeshS >::value)
+      size = 2;
+    else if (is_same< MMesh, MeshL >::value)
+      size = 1;
+
     args.SetNameParam(n_name_param, name_param, nargs);
     const E_Array *a1 = 0;
     if (nargs[0]) {
@@ -8549,14 +8080,14 @@ class Movemesh_Op : public E_F0mps {
       CompileError("uncompatible movemesh (Th, label= , refface=  ");
     }
 
-	if (a1) {
+    if (a1) {
       if (a1->size( ) < size || xx || yy || zz) {
         CompileError("movemesh (Th,transfo=[X,Y,Z],) ");
       }
 
       xx = to< double >((*a1)[0]);
-      if(a1->size()>1) yy = to< double >((*a1)[1]);
-      if(a1->size()>2) zz = to< double >((*a1)[2]);
+      if (a1->size( ) > 1) yy = to< double >((*a1)[1]);
+      if (a1->size( ) > 2) zz = to< double >((*a1)[2]);
     }
   }
 
@@ -8566,48 +8097,42 @@ class Movemesh_Op : public E_F0mps {
 // instance arguments for mesh3
 template<>
 basicAC_F0::name_and_type Movemesh_Op< Mesh3 >::name_param[] = {
-  {"transfo", &typeid(E_Array)},       // 0
-  {"reftet", &typeid(KN_< long >)},    // 1
-  {"refface", &typeid(KN_< long >)},
-  {"precismesh", &typeid(double)},
-  {"orientation", &typeid(long)},        // 4
-  {"region", &typeid(KN_< long >)},      // 5
-  {"label", &typeid(KN_< long >)},       // 6
-  {"cleanmesh", &typeid(bool)},          // 7
-  {"removeduplicate", &typeid(bool)}    // 8
+  {"transfo", &typeid(E_Array)},                                                                         // 0
+  {"reftet", &typeid(KN_< long >)},                                                                      // 1
+  {"refface", &typeid(KN_< long >)}, {"precismesh", &typeid(double)}, {"orientation", &typeid(long)},    // 4
+  {"region", &typeid(KN_< long >)},                                                                      // 5
+  {"label", &typeid(KN_< long >)},                                                                       // 6
+  {"cleanmesh", &typeid(bool)},                                                                          // 7
+  {"removeduplicate", &typeid(bool)}                                                                     // 8
   //{"rebuildboundary", &typeid(bool)}     // 9
 };
 
 // instance arguments for meshS
 template<>
 basicAC_F0::name_and_type Movemesh_Op< MeshS >::name_param[] = {
-  {"transfo", &typeid(E_Array)},       // 0
-  {"reftri", &typeid(KN_< long >)},    // 1
-  {"refedge", &typeid(KN_< long >)},
-  {"precismesh", &typeid(double)},
-  {"orientation", &typeid(long)},        // 4
-  {"region", &typeid(KN_< long >)},      // 5
-  {"label", &typeid(KN_< long >)},       // 6
-  {"cleanmesh", &typeid(bool)},          // 7
-  {"removeduplicate", &typeid(bool)}    // 8
+  {"transfo", &typeid(E_Array)},                                                                         // 0
+  {"reftri", &typeid(KN_< long >)},                                                                      // 1
+  {"refedge", &typeid(KN_< long >)}, {"precismesh", &typeid(double)}, {"orientation", &typeid(long)},    // 4
+  {"region", &typeid(KN_< long >)},                                                                      // 5
+  {"label", &typeid(KN_< long >)},                                                                       // 6
+  {"cleanmesh", &typeid(bool)},                                                                          // 7
+  {"removeduplicate", &typeid(bool)}                                                                     // 8
   //{"rebuildboundary", &typeid(bool)}     // 9
 };
 
-      // instance arguments for meshS
+// instance arguments for meshS
 template<>
 basicAC_F0::name_and_type Movemesh_Op< MeshL >::name_param[] = {
-    {"transfo", &typeid(E_Array)},       // 0
-    {"refedge", &typeid(KN_< long >)},    // 1
-    {"refpoint", &typeid(KN_< long >)},
-    {"precismesh", &typeid(double)},
-    {"orientation", &typeid(long)},        // 4
-    {"region", &typeid(KN_< long >)},      // 5
-    {"label", &typeid(KN_< long >)},       // 6
-    {"cleanmesh", &typeid(bool)},          // 7
-    {"removeduplicate", &typeid(bool)}    // 8
-    //{"rebuildboundary", &typeid(bool)}     // 9
+  {"transfo", &typeid(E_Array)},                                                                          // 0
+  {"refedge", &typeid(KN_< long >)},                                                                      // 1
+  {"refpoint", &typeid(KN_< long >)}, {"precismesh", &typeid(double)}, {"orientation", &typeid(long)},    // 4
+  {"region", &typeid(KN_< long >)},                                                                       // 5
+  {"label", &typeid(KN_< long >)},                                                                        // 6
+  {"cleanmesh", &typeid(bool)},                                                                           // 7
+  {"removeduplicate", &typeid(bool)}                                                                      // 8
+                                                                                                          //{"rebuildboundary", &typeid(bool)}     // 9
 };
-      
+
 template< class MMesh >
 AnyType Movemesh_Op< MMesh >::operator( )(Stack stack) const {
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
@@ -8628,13 +8153,11 @@ AnyType Movemesh_Op< MMesh >::operator( )(Stack stack) const {
   long orientation(arg(4, stack, 1L));
   bool cleanmesh(arg(7, stack, true));
   bool removeduplicate(arg(8, stack, false));
-  bool rebuildboundary=false;//(arg(9, stack, false));
+  bool rebuildboundary = false;    //(arg(9, stack, false));
 
   KN< int > takemesh(Th.nv);
   takemesh = 0;
-  if (verbosity > 5)
-    cout << "before movemesh: Vertex " << Th.nv << " Triangles " << Th.nt << " Edges " << Th.nbe
-         << endl;
+  if (verbosity > 5) cout << "before movemesh: Vertex " << Th.nv << " Triangles " << Th.nt << " Edges " << Th.nbe << endl;
 
   // map to change lab
   ffassert(nrT.N( ) % 2 == 0);
@@ -8654,37 +8177,59 @@ AnyType Movemesh_Op< MMesh >::operator( )(Stack stack) const {
   B *b = new B[Th.nbe];
 
   // apply the geometric transfo and copy vertices
-  if( Th.nt ==0 && Th.nbe==0)
-  { // mesh with only vertex
-      for (int iv = 0; iv < Th.nv; ++iv)
-      {
-    
-          R3 P;
-          P = Th(iv);
-          mpp->set(P.x,P.y,P.z);
+  if (Th.nt == 0 && Th.nbe == 0) {    // mesh with only vertex
+    for (int iv = 0; iv < Th.nv; ++iv) {
+
+      R3 P;
+      P = Th(iv);
+      mpp->set(P.x, P.y, P.z);
+      if (xx)
+        v[iv].x = GetAny< double >((*xx)(stack));
+      else
+        v[iv].x = mpp->P.x;
+      if (yy)
+        v[iv].y = GetAny< double >((*yy)(stack));
+      else
+        v[iv].y = mpp->P.y;
+      if (zz)
+        v[iv].z = GetAny< double >((*zz)(stack));
+      else
+        v[iv].z = mpp->P.z;
+    }
+  } else {
+    // loop over elements
+    for (int it = 0; it < Th.nt; ++it) {
+      const T &K(Th.elements[it]);
+      for (int iv = 0; iv < T::nv; iv++) {
+        int i = Th.operator( )(K[iv]);
+        if (takemesh[i] == 0) {
+          mpp->setP(&Th, it, iv);
           if (xx)
-              v[iv].x = GetAny< double >((*xx)(stack));
+            v[i].x = GetAny< double >((*xx)(stack));
           else
-              v[iv].x = mpp->P.x;
+            v[i].x = mpp->P.x;
           if (yy)
-              v[iv].y = GetAny< double >((*yy)(stack));
+            v[i].y = GetAny< double >((*yy)(stack));
           else
-              v[iv].y = mpp->P.y;
+            v[i].y = mpp->P.y;
           if (zz)
-              v[iv].z = GetAny< double >((*zz)(stack));
+            v[i].z = GetAny< double >((*zz)(stack));
           else
-              v[iv].z = mpp->P.z;
+            v[i].z = mpp->P.z;
+          v[i].lab = Th.vertices[i].lab;
+          takemesh[i] = takemesh[i] + 1;
+        }
       }
+    }
   }
-  else
-  {
-  // loop over elements
-  for (int it = 0; it < Th.nt; ++it) {
-    const T &K(Th.elements[it]);
-    for (int iv = 0; iv < T::nv; iv++) {
-      int i = Th.operator( )(K[iv]);
+
+  // loop over border elements
+  for (int ibe = 0; ibe < Th.nbe; ++ibe) {
+    const B &K(Th.be(ibe));
+    for (int j = 0; j < B::nv; j++) {
+      int i = Th.operator( )(K[j]);
       if (takemesh[i] == 0) {
-        mpp->setP(&Th, it, iv);
+        mpp->set(Th.vertices[i].x, Th.vertices[i].y, Th.vertices[i].z);
         if (xx)
           v[i].x = GetAny< double >((*xx)(stack));
         else
@@ -8697,26 +8242,6 @@ AnyType Movemesh_Op< MMesh >::operator( )(Stack stack) const {
           v[i].z = GetAny< double >((*zz)(stack));
         else
           v[i].z = mpp->P.z;
-        v[i].lab = Th.vertices[i].lab;
-        takemesh[i] = takemesh[i] + 1;
-      }
-    }
-  }
-  }
-
-  // loop over border elements
-  for (int ibe = 0; ibe < Th.nbe; ++ibe) {
-    const B &K(Th.be(ibe));
-    for (int j = 0; j < B::nv; j++) {
-      int i = Th.operator( )(K[j]);
-      if (takemesh[i] == 0) {
-        mpp->set(Th.vertices[i].x, Th.vertices[i].y, Th.vertices[i].z);
-        if (xx) v[i].x = GetAny< double >((*xx)(stack));
-        else v[i].x = mpp->P.x;
-        if (yy) v[i].y = GetAny< double >((*yy)(stack));
-        else v[i].y = mpp->P.y;
-        if (zz) v[i].z = GetAny< double >((*zz)(stack));
-        else v[i].z = mpp->P.z;
         v[i].lab = Th.vertices[i].lab;
         takemesh[i] = takemesh[i] + 1;
       }
@@ -8740,8 +8265,7 @@ AnyType Movemesh_Op< MMesh >::operator( )(Stack stack) const {
     b[ibe].set(v, iv, K.lab);
   }
   // build the moved mesh and apply option
-  MMesh *T_Th = new MMesh(Th.nv, Th.nt, Th.nbe, v, t, b, cleanmesh, removeduplicate,
-                          rebuildboundary, orientation, precis_mesh);
+  MMesh *T_Th = new MMesh(Th.nv, Th.nt, Th.nbe, v, t, b, cleanmesh, removeduplicate, rebuildboundary, orientation, precis_mesh);
 
   // apply the change of elements and borderelements references
   if (nrT.N( ) > 0)
@@ -8760,7 +8284,7 @@ AnyType Movemesh_Op< MMesh >::operator( )(Stack stack) const {
   // case MeshS: T_Th->mapSurf2Vol=0;_Th->mapVol2Surf=0;
   // case Mesh3: if(Th.meshS) T_Th->BuildMeshS();
   finalize(T_Th);
-    if(verbosity>5) cout << " bb box "<< T_Th->Pmin << " ; " << T_Th->Pmax <<endl; 
+  if (verbosity > 5) cout << " bb box " << T_Th->Pmin << " ; " << T_Th->Pmax << endl;
   Add2StackOfPtr2FreeRC(stack, T_Th);
   *mp = mps;
   return T_Th;
@@ -8773,17 +8297,20 @@ class Movemesh : public OneOperator {
   typedef const MMesh *ppmesh;
   Movemesh( ) : OneOperator(atype< ppmesh >( ), atype< ppmesh >( )), cas(0) {}
 
-  Movemesh(int)
-    : OneOperator(atype< ppmesh >( ), atype< ppmesh >( ), atype< E_Array >( )), cas(1) {}
+  Movemesh(int) : OneOperator(atype< ppmesh >( ), atype< ppmesh >( ), atype< E_Array >( )), cas(1) {}
 
   E_F0 *code(const basicAC_F0 &args) const {
-	  
-	int size;
-	if(is_same< MMesh, Mesh >::value) size=3;
-	else if(is_same< MMesh, Mesh3 >::value) size=3;	
-	else if(is_same< MMesh, MeshS >::value) size=2;
-	else if(is_same< MMesh, MeshL >::value) size=1;
-	
+
+    int size;
+    if (is_same< MMesh, Mesh >::value)
+      size = 3;
+    else if (is_same< MMesh, Mesh3 >::value)
+      size = 3;
+    else if (is_same< MMesh, MeshS >::value)
+      size = 2;
+    else if (is_same< MMesh, MeshL >::value)
+      size = 1;
+
     if (cas == 0) {
       return new Movemesh_Op< MMesh >(args, t[0]->CastTo(args[0]));
     } else if (cas == 1) {
@@ -8794,9 +8321,11 @@ class Movemesh : public OneOperator {
         CompileError("movemesh(Th,[ ],...) bad reequired componatenumber in array ", atype< ppmesh >( ));
       }
 
-      Expression X = to< double >((*a)[0]); 
-      Expression Y=0 ; if(a->size( )>1) Y=to< double >((*a)[1]); 
-      Expression Z=0 ; if(a->size( )>2) Z= to< double >((*a)[2]);
+      Expression X = to< double >((*a)[0]);
+      Expression Y = 0;
+      if (a->size( ) > 1) Y = to< double >((*a)[1]);
+      Expression Z = 0;
+      if (a->size( ) > 2) Z = to< double >((*a)[2]);
       return new Movemesh_Op< MMesh >(args, t[0]->CastTo(args[0]), X, Y, Z);
     } else {
       return 0;
@@ -8807,15 +8336,13 @@ class Movemesh : public OneOperator {
 // special instance movemesh from 2D to 3D surface
 template<>
 basicAC_F0::name_and_type Movemesh_Op< Mesh >::name_param[] = {
-  {"transfo", &typeid(E_Array)},       // 0
-  {"reftri", &typeid(KN_< long >)},    // 1
-  {"refedge", &typeid(KN_< long >)},
-  {"precismesh", &typeid(double)},
-  {"orientation", &typeid(long)},        // 4
-  {"region", &typeid(KN_< long >)},      // 5
-  {"label", &typeid(KN_< long >)},       // 6
-  {"cleanmesh", &typeid(bool)},          // 7
-  {"removeduplicate", &typeid(bool)}    // 8
+  {"transfo", &typeid(E_Array)},                                                                         // 0
+  {"reftri", &typeid(KN_< long >)},                                                                      // 1
+  {"refedge", &typeid(KN_< long >)}, {"precismesh", &typeid(double)}, {"orientation", &typeid(long)},    // 4
+  {"region", &typeid(KN_< long >)},                                                                      // 5
+  {"label", &typeid(KN_< long >)},                                                                       // 6
+  {"cleanmesh", &typeid(bool)},                                                                          // 7
+  {"removeduplicate", &typeid(bool)}                                                                     // 8
   //{"rebuildboundary", &typeid(bool)}     // 9
 };
 
@@ -8842,11 +8369,9 @@ AnyType Movemesh_Op< Mesh >::operator( )(Stack stack) const {
   long orientation(arg(4, stack, 1L));
   bool cleanmesh(arg(7, stack, true));
   bool removeduplicate(arg(8, stack, false));
-  bool rebuildboundary=false;//(arg(9, stack, false));
+  bool rebuildboundary = false;    //(arg(9, stack, false));
 
-  if (verbosity > 5)
-    cout << "before movemesh: Vertex " << Th.nv << " Triangles " << Th.nt << " Edges " << Th.neb
-         << endl;
+  if (verbosity > 5) cout << "before movemesh: Vertex " << Th.nv << " Triangles " << Th.nt << " Edges " << Th.neb << endl;
 
   // map to change lab
   ffassert(nrT.N( ) % 2 == 0);
@@ -8900,8 +8425,7 @@ AnyType Movemesh_Op< Mesh >::operator( )(Stack stack) const {
   }
 
   // build the moved mesh and apply option
-  MeshS *T_Th = new MeshS(Th.nv, Th.nt, Th.neb, vS, tS, bS, cleanmesh, removeduplicate,
-                          rebuildboundary, orientation, precis_mesh);
+  MeshS *T_Th = new MeshS(Th.nv, Th.nt, Th.neb, vS, tS, bS, cleanmesh, removeduplicate, rebuildboundary, orientation, precis_mesh);
 
   // apply the change of elements and borderelements references
   if (nrT.N( ) > 0)
@@ -8924,144 +8448,132 @@ AnyType Movemesh_Op< Mesh >::operator( )(Stack stack) const {
   return T_Th;
 }
 
-const Mesh * MoveTheMesh(const MeshS &Th,const KN_<double> & U,const KN_<double> &V,bool orientation)
-{
-  using  Fem2D::Triangle;
-  using  Fem2D::Vertex;
-  using  Fem2D::R2;
-  using  Fem2D::BoundaryEdge;
-  using  Fem2D::Mesh;
- // using  Fem2D::R;
-  using  Fem2D::MeshPointStack;
-  int nbv=Th.nv;
-  int nbt=Th.nt;
-  int neb=Th.nbe;
-  Vertex * v= new Vertex[nbv];
-  Triangle *t= new Triangle[nbt];
-  BoundaryEdge *b= new BoundaryEdge[neb];
-  Vertex *vv=v;
-  for (int i=0;i<nbv;i++)
-   {
-     R2 P(U[i],V[i]);
-     vv->x=P.x;
-     vv->y=P.y;
-     vv->lab = Th(i).lab;
-     vv++;
-    }
-  Triangle *tt= t;
-  int nberr=0;
-  double atotal=0,atotal0=0;
-  double amax=-1e100,amin=1e100;
-    int ineg=0, ipos =0;
-  for (int i=0;i<nbt;i++)
-    {
-       atotal0 += Th[i].mesure();
-      int i0=Th(i,0), i1=Th(i,1),i2=Th(i,2);
-      double a= Area2(v[i0],v[i1],v[i2])/2;
-        if( a<0 ) ineg++;
-        else if (a>0) ipos++;
-      atotal +=  a;
-      amax=max(a,amax);
-      amin=min(a,amin);
-    }
-  double  eps = 1e-6 * max(abs(atotal),1e-100)/atotal0;
-  bool rev=(atotal<0);
-  if(ipos + ineg != nbt || (ipos >0 && ineg >0))
-  {
-      cout << " Error " << ipos << " triangle positif " << endl;
-      cout << " Error " << ineg << " triangle negatif " << endl;
-      cout << " Error " << nbt-ineg-ipos << " triangle nulle " << endl;
-      nberr++;
+const Mesh *MoveTheMesh(const MeshS &Th, const KN_< double > &U, const KN_< double > &V, bool orientation) {
+  using Fem2D::BoundaryEdge;
+  using Fem2D::Mesh;
+  using Fem2D::R2;
+  using Fem2D::Triangle;
+  using Fem2D::Vertex;
+  // using  Fem2D::R;
+  using Fem2D::MeshPointStack;
+  int nbv = Th.nv;
+  int nbt = Th.nt;
+  int neb = Th.nbe;
+  Vertex *v = new Vertex[nbv];
+  Triangle *t = new Triangle[nbt];
+  BoundaryEdge *b = new BoundaryEdge[neb];
+  Vertex *vv = v;
+  for (int i = 0; i < nbv; i++) {
+    R2 P(U[i], V[i]);
+    vv->x = P.x;
+    vv->y = P.y;
+    vv->lab = Th(i).lab;
+    vv++;
   }
-  if(verbosity>2 && rev) cout <<  "  -- movemesh negatif tranfomation => reverse all triangle (old area " << atotal0 << ") ( new area  " << atotal << ") "<< endl;
-  for (int i=0;i<nbt;i++)
-    {
-      int i0=Th(i,0), i1=Th(i,1),i2=Th(i,2);
-      if(rev) swap(i1,i2);
-      R a= Area2(v[i0],v[i1],v[i2])/2;
-      if ( a < Th[i].mesure()*eps)
-       { nberr++;
-        if (verbosity>1)
-         {
-          if (nberr==1) { cerr << "Erreur: MoveMesh "; }
-      cerr << " T = " << Th[i] <<  endl;
-          }
-          if (nberr < verbosity*5) {
-            cerr << " " <<i;
-            if ( nberr % 5 )  cerr << "\n\t";}
-         }
-       else
-        (*tt++).set(v,i0,i1,i2,Th[i].lab,a);
-
-   }
-    if (nberr)
-      { if (verbosity)
-      cerr << "Error movemesh: " << nberr << " triangles was reverse  (=> no move)" <<  endl;
-      cout << " u min " << U.min() << " max " << U.max() << endl;
-      cout << " v min " << V.min() << " max " << V.max() << endl;
-
-      delete []v;
-      delete []t;
-      delete []b;
-      throw(ErrorExec("Error move mesh triangles was reverse",1));
-      return 0;
+  Triangle *tt = t;
+  int nberr = 0;
+  double atotal = 0, atotal0 = 0;
+  double amax = -1e100, amin = 1e100;
+  int ineg = 0, ipos = 0;
+  for (int i = 0; i < nbt; i++) {
+    atotal0 += Th[i].mesure( );
+    int i0 = Th(i, 0), i1 = Th(i, 1), i2 = Th(i, 2);
+    double a = Area2(v[i0], v[i1], v[i2]) / 2;
+    if (a < 0)
+      ineg++;
+    else if (a > 0)
+      ipos++;
+    atotal += a;
+    amax = max(a, amax);
+    amin = min(a, amin);
+  }
+  double eps = 1e-6 * max(abs(atotal), 1e-100) / atotal0;
+  bool rev = (atotal < 0);
+  if (ipos + ineg != nbt || (ipos > 0 && ineg > 0)) {
+    cout << " Error " << ipos << " triangle positif " << endl;
+    cout << " Error " << ineg << " triangle negatif " << endl;
+    cout << " Error " << nbt - ineg - ipos << " triangle nulle " << endl;
+    nberr++;
+  }
+  if (verbosity > 2 && rev) cout << "  -- movemesh negatif tranfomation => reverse all triangle (old area " << atotal0 << ") ( new area  " << atotal << ") " << endl;
+  for (int i = 0; i < nbt; i++) {
+    int i0 = Th(i, 0), i1 = Th(i, 1), i2 = Th(i, 2);
+    if (rev) swap(i1, i2);
+    R a = Area2(v[i0], v[i1], v[i2]) / 2;
+    if (a < Th[i].mesure( ) * eps) {
+      nberr++;
+      if (verbosity > 1) {
+        if (nberr == 1) {
+          cerr << "Erreur: MoveMesh ";
+        }
+        cerr << " T = " << Th[i] << endl;
       }
+      if (nberr < verbosity * 5) {
+        cerr << " " << i;
+        if (nberr % 5) cerr << "\n\t";
+      }
+    } else
+      (*tt++).set(v, i0, i1, i2, Th[i].lab, a);
+  }
+  if (nberr) {
+    if (verbosity) cerr << "Error movemesh: " << nberr << " triangles was reverse  (=> no move)" << endl;
+    cout << " u min " << U.min( ) << " max " << U.max( ) << endl;
+    cout << " v min " << V.min( ) << " max " << V.max( ) << endl;
 
-    BoundaryEdge * bb=b;
-  for (int i=0;i<neb;i++)
-    {
-     int i1=Th(Th.be(i)[0]);
-     int i2=Th(Th.be(i)[1]);
-     int lab=Th.be(i).lab;
-     if(rev) swap(i1,i2);
-     *bb++ = BoundaryEdge(v,i1,i2,lab);
-    }
- {
-  Mesh * m = new Mesh(nbv,nbt,neb,v,t,b);
-  R2 Pn,Px;
-  m->BoundingBox(Pn,Px);
-  m->quadtree=new Fem2D::FQuadTree(m,Pn,Px,m->nv);
-  return m;
+    delete[] v;
+    delete[] t;
+    delete[] b;
+    throw(ErrorExec("Error move mesh triangles was reverse", 1));
+    return 0;
+  }
 
-}
+  BoundaryEdge *bb = b;
+  for (int i = 0; i < neb; i++) {
+    int i1 = Th(Th.be(i)[0]);
+    int i2 = Th(Th.be(i)[1]);
+    int lab = Th.be(i).lab;
+    if (rev) swap(i1, i2);
+    *bb++ = BoundaryEdge(v, i1, i2, lab);
+  }
+  {
+    Mesh *m = new Mesh(nbv, nbt, neb, v, t, b);
+    R2 Pn, Px;
+    m->BoundingBox(Pn, Px);
+    m->quadtree = new Fem2D::FQuadTree(m, Pn, Px, m->nv);
+    return m;
+  }
 }
 // movemesh
 
 class Movemesh_OpS2 : public E_F0mps {
  public:
   Expression eTh;
-  Expression X, Y , Z;
+  Expression X, Y, Z;
   // Expression  lab,reg;
   static const int n_name_param = 3;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN< double >* arg(int i, Stack stack, KN< double > *a) const {
-    return nargs[i] ? GetAny< KN< double >* >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-      return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-    }
+  KN< double > *arg(int i, Stack stack, KN< double > *a) const { return nargs[i] ? GetAny< KN< double > * >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
  public:
-    Movemesh_OpS2(const basicAC_F0 &args, Expression tth, Expression xxx = 0, Expression yyy = 0, Expression zzz = 0)
-    : eTh(tth), X(xxx), Y(yyy),Z(zzz) {
-    
-  //      int size;
-         
+  Movemesh_OpS2(const basicAC_F0 &args, Expression tth, Expression xxx = 0, Expression yyy = 0, Expression zzz = 0) : eTh(tth), X(xxx), Y(yyy), Z(zzz) {
+
+    //      int size;
+
     args.SetNameParam(n_name_param, name_param, nargs);
-     if( nargs[0]){
-        
-        const E_Array *a = dynamic_cast< const E_Array * >(nargs[0]);
-        ffassert(a);
-        //cout << " a size "<< a->size() << endl;
-        if ( a->size( ) != 2 && a->size( ) != 3  ) {
-          CompileError("movemesh(Th,transfo=[X,Y],...) need 2 or 3 componates in array ", atype< pmeshS >( ));
-        }
-        ffassert(!X && !Y && !Z);//  verif X,Y,Z == 0
-         X = to< double >((*a)[0]);
-         Y = to< double >((*a)[1]);
-         if (a->size( ) == 3 )
-          Z=to< double >((*a)[2]);
+    if (nargs[0]) {
+
+      const E_Array *a = dynamic_cast< const E_Array * >(nargs[0]);
+      ffassert(a);
+      // cout << " a size "<< a->size() << endl;
+      if (a->size( ) != 2 && a->size( ) != 3) {
+        CompileError("movemesh(Th,transfo=[X,Y],...) need 2 or 3 componates in array ", atype< pmeshS >( ));
+      }
+      ffassert(!X && !Y && !Z);    //  verif X,Y,Z == 0
+      X = to< double >((*a)[0]);
+      Y = to< double >((*a)[1]);
+      if (a->size( ) == 3) Z = to< double >((*a)[2]);
     }
   }
 
@@ -9074,73 +8586,68 @@ class MovemeshS2 : public OneOperator {
   typedef const MeshS *pmeshS;
   MovemeshS2( ) : OneOperator(atype< pmesh >( ), atype< pmeshS >( )), cas(0) {}
 
- // MovemeshS2(int) : OneOperator(atype< pmesh >( ), atype< pmeshS >( ), atype< E_Array >( )), cas(1) {}
+  // MovemeshS2(int) : OneOperator(atype< pmesh >( ), atype< pmeshS >( ), atype< E_Array >( )), cas(1) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-      return new Movemesh_OpS2(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new Movemesh_OpS2(args, t[0]->CastTo(args[0])); }
 };
 
 AnyType Movemesh_OpS2::operator( )(Stack stack) const {
-    typedef const Mesh *pmesh;
-    typedef const MeshS *pmeshS;
+  typedef const Mesh *pmesh;
+  typedef const MeshS *pmeshS;
 
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
   MeshS *pTh = GetAny< MeshS * >((*eTh)(stack));
-  bool orientation= arg(2,stack,true);
+  bool orientation = arg(2, stack, true);
 
   ffassert(pTh);
   MeshPoint *mpp(MeshPointStack(stack));
 
-   MeshS &Th = *pTh;
-    int nv = Th.nv;
-    int nt = Th.nt;
-    KN<double> U(nv),V(nv);
-    KN<double> *gz=0;
-    gz = arg(1,stack,gz);
-    cout << " gz " << gz  << endl;
-    double infini=DBL_MAX;
-    U=infini;
-    V=infini;
-    if(gz) gz->resize(nv);
-    for (int it=0;it<nt;it++)
-        for (int iv=0;iv<3;iv++)
-        {
-            int i=(Th)(it,iv);
-            if ( U[i]==infini) { // if nuset the set
-                
-                mp->setP(&Th,it,iv);
-                if(X)
-                    U[i]=GetAny<double>((*X)(stack));
-                else
-                    U[i] = Th[it][iv].x;
-                if(Y)
-                    V[i]=GetAny<double>((*Y)(stack));
-                else
-                    V[i] = Th[it][iv].y;
-                if(gz )
-                {
-                    if(Z)
-                        (*gz)[i]=GetAny<double>((*Z)(stack));
-                    else
-                        (*gz)[i] = Th[it][iv].z;
+  MeshS &Th = *pTh;
+  int nv = Th.nv;
+  int nt = Th.nt;
+  KN< double > U(nv), V(nv);
+  KN< double > *gz = 0;
+  gz = arg(1, stack, gz);
+  cout << " gz " << gz << endl;
+  double infini = DBL_MAX;
+  U = infini;
+  V = infini;
+  if (gz) gz->resize(nv);
+  for (int it = 0; it < nt; it++)
+    for (int iv = 0; iv < 3; iv++) {
+      int i = (Th)(it, iv);
+      if (U[i] == infini) {    // if nuset the set
 
-                }
-            }
+        mp->setP(&Th, it, iv);
+        if (X)
+          U[i] = GetAny< double >((*X)(stack));
+        else
+          U[i] = Th[it][iv].x;
+        if (Y)
+          V[i] = GetAny< double >((*Y)(stack));
+        else
+          V[i] = Th[it][iv].y;
+        if (gz) {
+          if (Z)
+            (*gz)[i] = GetAny< double >((*Z)(stack));
+          else
+            (*gz)[i] = Th[it][iv].z;
         }
+      }
+    }
 
-  const Mesh *pThr= MoveTheMesh(Th,U,V,orientation);
-  *mp=mps;
-  Add2StackOfPtr2FreeRC(stack,pThr);
-  return SetAny<pmesh>(pThr);
+  const Mesh *pThr = MoveTheMesh(Th, U, V, orientation);
+  *mp = mps;
+  Add2StackOfPtr2FreeRC(stack, pThr);
+  return SetAny< pmesh >(pThr);
 }
 
 // instance arguments for meshS
 
 basicAC_F0::name_and_type Movemesh_OpS2::name_param[] = {
-  {"transfo", &typeid(E_Array)},       // 0
-  {"getZ", &typeid(KN< double >*)},     // 1
-  {"orientation", &typeid(bool)}    // 2
+  {"transfo", &typeid(E_Array)},        // 0
+  {"getZ", &typeid(KN< double > *)},    // 1
+  {"orientation", &typeid(bool)}        // 2
 };
 
 template<>
@@ -9183,44 +8690,28 @@ class CheckMesh_Op : public E_F0mps {
   static const int n_name_param = 3;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
  public:
-  CheckMesh_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {
-    args.SetNameParam(n_name_param, name_param, nargs);
-  }
+  CheckMesh_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) { args.SetNameParam(n_name_param, name_param, nargs); }
 
   AnyType operator( )(Stack stack) const;
 };
 
 template<>
-basicAC_F0::name_and_type CheckMesh_Op< Mesh3 >::name_param[] = {
-  {"precisvertice", &typeid(double)},
-  {"removeduplicate", &typeid(bool)},
-  {"rebuildboundary", &typeid(bool)}
+basicAC_F0::name_and_type CheckMesh_Op< Mesh3 >::name_param[] = {{"precisvertice", &typeid(double)}, {"removeduplicate", &typeid(bool)}, {"rebuildboundary", &typeid(bool)}
 
 };
 
 template<>
-basicAC_F0::name_and_type CheckMesh_Op< MeshS >::name_param[] = {
-  {"precisvertice", &typeid(double)},
-  {"removeduplicate", &typeid(bool)},
-  {"rebuildboundary", &typeid(bool)}
+basicAC_F0::name_and_type CheckMesh_Op< MeshS >::name_param[] = {{"precisvertice", &typeid(double)}, {"removeduplicate", &typeid(bool)}, {"rebuildboundary", &typeid(bool)}
 
 };
 
 template<>
-basicAC_F0::name_and_type CheckMesh_Op< MeshL >::name_param[] = {
-   {"precisvertice", &typeid(double)},
-   {"removeduplicate", &typeid(bool)},
-   {"rebuildboundary", &typeid(bool)}
- };
-      
+basicAC_F0::name_and_type CheckMesh_Op< MeshL >::name_param[] = {{"precisvertice", &typeid(double)}, {"removeduplicate", &typeid(bool)}, {"rebuildboundary", &typeid(bool)}};
+
 template< class MMesh >
 AnyType CheckMesh_Op< MMesh >::operator( )(Stack stack) const {
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
@@ -9233,26 +8724,26 @@ AnyType CheckMesh_Op< MMesh >::operator( )(Stack stack) const {
   bool removeduplicate(arg(1, stack, false));
   bool rebuildboundary(arg(2, stack, false));
   int orientation = 1;
-  if (verbosity > 10)
-    cout << "call cleanmesh function, precis_mesh:" << precis_mesh
-         << " removeduplicate:" << removeduplicate << endl;
+  if (verbosity > 10) cout << "call cleanmesh function, precis_mesh:" << precis_mesh << " removeduplicate:" << removeduplicate << endl;
   // compute number of border elements
-  int nbet=0;
+  int nbet = 0;
   for (int i = 0; i < Th.nt; ++i) {
     for (int j = 0; j < T::nea; ++j) {
       int jt = j, it = Th.ElementAdj(i, jt);
-      if (it == i || it < 0)
-        nbet++;
+      if (it == i || it < 0) nbet++;
     }
   }
-  if(verbosity>10) cout << "number of true border elements: " << nbet << " number of given border elements: " << Th.nbe << endl;
-    if(Th.nbe!=nbet) {
-      if(!rebuildboundary) cout << " WARNING: incomplete list of true border elements, use argument rebuildboundary=true " << endl;
-      else {Th.nbe=0;Th.borderelements=0;
-      if(verbosity>10) cout << "rebuild true border elements: " << endl;}
+  if (verbosity > 10) cout << "number of true border elements: " << nbet << " number of given border elements: " << Th.nbe << endl;
+  if (Th.nbe != nbet) {
+    if (!rebuildboundary)
+      cout << " WARNING: incomplete list of true border elements, use argument rebuildboundary=true " << endl;
+    else {
+      Th.nbe = 0;
+      Th.borderelements = 0;
+      if (verbosity > 10) cout << "rebuild true border elements: " << endl;
+    }
   }
-  Th.clean_mesh(precis_mesh, Th.nv, Th.nt, Th.nbe, Th.vertices, Th.elements, Th.borderelements,
-                removeduplicate, rebuildboundary, orientation);
+  Th.clean_mesh(precis_mesh, Th.nv, Th.nt, Th.nbe, Th.vertices, Th.elements, Th.borderelements, removeduplicate, rebuildboundary, orientation);
 
   *mp = mps;
   return pTh;
@@ -9264,92 +8755,71 @@ class CheckMesh : public OneOperator {
   typedef const MMesh *ppmesh;
   CheckMesh( ) : OneOperator(atype< ppmesh >( ), atype< ppmesh >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new CheckMesh_Op< MMesh >(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new CheckMesh_Op< MMesh >(args, t[0]->CastTo(args[0])); }
 };
 
 template< class MMesh >
 class RebuildBorder_Op : public E_F0mps {
  public:
-   Expression eTh;
-   static const int n_name_param = 2;
-   static basicAC_F0::name_and_type name_param[];
-   Expression nargs[n_name_param];
-      
-   double arg(int i, Stack stack, double a) const {return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
-   bool arg(int i, Stack stack, bool a) const {return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
-      
-   public:
-      RebuildBorder_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {
-      args.SetNameParam(n_name_param, name_param, nargs);
-    }
-   AnyType operator( )(Stack stack) const;
+  Expression eTh;
+  static const int n_name_param = 2;
+  static basicAC_F0::name_and_type name_param[];
+  Expression nargs[n_name_param];
+
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+
+ public:
+  RebuildBorder_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) { args.SetNameParam(n_name_param, name_param, nargs); }
+  AnyType operator( )(Stack stack) const;
 };
-      
+
 template<>
-basicAC_F0::name_and_type RebuildBorder_Op< MeshS >::name_param[] = {
-   {"angle", &typeid(double)},
-   {"labeledBoundary", &typeid(bool)}
-};
-      
+basicAC_F0::name_and_type RebuildBorder_Op< MeshS >::name_param[] = {{"angle", &typeid(double)}, {"labeledBoundary", &typeid(bool)}};
+
 template<>
-basicAC_F0::name_and_type RebuildBorder_Op< MeshL >::name_param[] = {
-    {"angle", &typeid(double)},
-    {"labeledBoundary", &typeid(bool)}
-};
-      
+basicAC_F0::name_and_type RebuildBorder_Op< MeshL >::name_param[] = {{"angle", &typeid(double)}, {"labeledBoundary", &typeid(bool)}};
+
 template< class MMesh >
 AnyType RebuildBorder_Op< MMesh >::operator( )(Stack stack) const {
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
-      
+
   MMesh *pTh = GetAny< MMesh * >((*eTh)(stack));
   MMesh &Th = *pTh;
   ffassert(pTh);
-  double angle(arg(0, stack, 8.*atan(1.)/9.));
-  bool labeledBoundary(arg(1, stack,false));
-  int nbe_back= Th.nbe;Th.nbe=0;
+  double angle(arg(0, stack, 8. * atan(1.) / 9.));
+  bool labeledBoundary(arg(1, stack, false));
+  int nbe_back = Th.nbe;
+  Th.nbe = 0;
   Th.BuildBdElem(labeledBoundary, angle);
-  Th.BuildGTree();
-  if (verbosity > 10)
-      cout << "RebuildBorder function, before nbe: " <<nbe_back << " after: " << Th.nbe << " with the angular criteria ridgeangledetection=" << angle << endl;
-      
+  Th.BuildGTree( );
+  if (verbosity > 10) cout << "RebuildBorder function, before nbe: " << nbe_back << " after: " << Th.nbe << " with the angular criteria ridgeangledetection=" << angle << endl;
+
   *mp = mps;
   return pTh;
 }
-      
+
 template< class MMesh >
 class RebuildBorder : public OneOperator {
  public:
   typedef const MMesh *ppmesh;
   RebuildBorder( ) : OneOperator(atype< ppmesh >( ), atype< ppmesh >( )) {}
-      
-   E_F0 *code(const basicAC_F0 &args) const {
-      return new RebuildBorder_Op< MMesh >(args, t[0]->CastTo(args[0]));
-   }
+
+  E_F0 *code(const basicAC_F0 &args) const { return new RebuildBorder_Op< MMesh >(args, t[0]->CastTo(args[0])); }
 };
-       
+
 class Line_Op : public E_F0mps {
  public:
   static const int n_name_param = 6;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param], enx, xx, yy, zz;
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
-  KN<long>  arg(int i, Stack stack,KN_<long> a) const {
-      return nargs[i] ? GetAny< KN_<long>  >((*nargs[i])(stack)) : a;
-      }
-      
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
+  KN< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
+
  public:
-  Line_Op(const basicAC_F0 &args, Expression nx, Expression transfo = 0)
-    : enx(nx), xx(0), yy(0), zz(0) {
+  Line_Op(const basicAC_F0 &args, Expression nx, Expression transfo = 0) : enx(nx), xx(0), yy(0), zz(0) {
     args.SetNameParam(n_name_param, name_param, nargs);
     if (transfo) {
       const E_Array *a1 = dynamic_cast< const E_Array * >(transfo);
@@ -9357,10 +8827,10 @@ class Line_Op : public E_F0mps {
 
       if (a1) {
         if (xx || yy || zz) CompileError("line (nx,[X,Y,Z]) ");
-		int size = a1->size( ); 
+        int size = a1->size( );
         xx = to< double >((*a1)[0]);
-        if(size>1) yy = to< double >((*a1)[1]);
-        if(size>2) zz = to< double >((*a1)[2]);
+        if (size > 1) yy = to< double >((*a1)[1]);
+        if (size > 2) zz = to< double >((*a1)[2]);
       }
     }
   }
@@ -9369,13 +8839,8 @@ class Line_Op : public E_F0mps {
 };
 
 basicAC_F0::name_and_type Line_Op::name_param[] = {
-  {"orientation", &typeid(long)},
-  {"cleanmesh", &typeid(bool)},
-  {"removeduplicate", &typeid(bool)},
-  {"precismesh", &typeid(double)},
-  {"label", &typeid(KN_<long>)},
-  {"region", &typeid(long)}
-
+  {"orientation", &typeid(long)},  {"cleanmesh", &typeid(bool)}, {"removeduplicate", &typeid(bool)}, {"precismesh", &typeid(double)},
+  {"label", &typeid(KN_< long >)}, {"region", &typeid(long)}
 
   // {"rebuildboundary", &typeid(double)}
 };
@@ -9410,18 +8875,19 @@ AnyType Line_Op::operator( )(Stack stack) const {
   int nv = nt + 1, nbe = 2;
   long orientation(arg(0, stack, 1L));
   bool cleanmesh(arg(1, stack, true));
-  if(nt==1) cleanmesh=false;
+  if (nt == 1) cleanmesh = false;
   long removeduplicate(arg(2, stack, false));
   double precis_mesh(arg(3, stack, 1e-7));
-  KN<long> lab(2);
-  lab[0]=1; lab[1]=2;
-  long reg = arg(5,stack,0L);
-  lab=arg(4,stack,lab);
+  KN< long > lab(2);
+  lab[0] = 1;
+  lab[1] = 2;
+  long reg = arg(5, stack, 0L);
+  lab = arg(4, stack, lab);
 
   //    cout << " lab =" << lab << endl;
-  ffassert(lab.N()==2) ;// erif 2 lab ..
-  bool rebuildboundary=false; //(arg(4, stack, false));
-      
+  ffassert(lab.N( ) == 2);         // erif 2 lab ..
+  bool rebuildboundary = false;    //(arg(4, stack, false));
+
   V *v = new V[nv];
   T *t = new T[nt];
   B *b = new B[nbe];
@@ -9432,9 +8898,6 @@ AnyType Line_Op::operator( )(Stack stack) const {
     vv[i].y = P.y;
     vv[i].z = P.z;
     vv[i].lab = 0;
-    
-    
-      
 
     mpp->set(vv[i].x, vv[i].y, vv[i].z);
     if (xx)
@@ -9450,15 +8913,15 @@ AnyType Line_Op::operator( )(Stack stack) const {
     else
       vv[i].z = mpp->P.z;
   }
-      vv[0].lab = lab[0];
-      vv[nv-1].lab = lab[1];
+  vv[0].lab = lab[0];
+  vv[nv - 1].lab = lab[1];
 
   T *tt = t;
   for (int i = 0; i < nt; ++i) {
     int iv[2];
     iv[0] = i, iv[1] = i + 1;
     int lab = 0;
-    (tt++)->set(v, iv, reg);// correct 6 oct 2023 FH..
+    (tt++)->set(v, iv, reg);    // correct 6 oct 2023 FH..
   }
   B *bb = b;
   int ibeg[1], iend[1];
@@ -9467,8 +8930,7 @@ AnyType Line_Op::operator( )(Stack stack) const {
   (bb++)->set(v, ibeg, lab1);
   (bb++)->set(v, iend, lab2);
 
-  MeshL *ThL = new MeshL(nv, nt, nbe, v, t, b, cleanmesh,  removeduplicate,
-                         rebuildboundary, orientation, precis_mesh);
+  MeshL *ThL = new MeshL(nv, nt, nbe, v, t, b, cleanmesh, removeduplicate, rebuildboundary, orientation, precis_mesh);
   ThL->BuildGTree( );
 
   Add2StackOfPtr2FreeRC(stack, ThL);
@@ -9477,7 +8939,7 @@ AnyType Line_Op::operator( )(Stack stack) const {
   return ThL;
 }
 
-template <class MMesh>
+template< class MMesh >
 class OrientNormal_Op : public E_F0mps {
  public:
   Expression eTh;
@@ -9485,43 +8947,35 @@ class OrientNormal_Op : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
  public:
-  OrientNormal_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {
-    args.SetNameParam(n_name_param, name_param, nargs);
-  }
+  OrientNormal_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) { args.SetNameParam(n_name_param, name_param, nargs); }
   AnyType operator( )(Stack stack) const;
 };
 
-inline double SolidAngle(const Fem2D::R3& p, const EdgeL& e){
+inline double SolidAngle(const Fem2D::R3 &p, const EdgeL &e) {
   double M[2][2];
-  for(int j=0; j<2; j++)
-  for(int k=0;k<2;k++)
-    M[j][k] = e[k][j] - p[j];
-  return (1./2)*( M[0][0]*M[1][1]-M[1][0]*M[0][1] );
+  for (int j = 0; j < 2; j++)
+    for (int k = 0; k < 2; k++) M[j][k] = e[k][j] - p[j];
+  return (1. / 2) * (M[0][0] * M[1][1] - M[1][0] * M[0][1]);
 }
 
-inline double SolidAngle(const Fem2D::R3& p, const TriangleS& e){
+inline double SolidAngle(const Fem2D::R3 &p, const TriangleS &e) {
   double M[3][3];
-  for(int j=0; j<3; j++)
-  for(int k=0;k<3;k++)
-    M[j][k] = e[k][j] - p[j];
-  return (-1./6)*( M[0][0]*( M[1][1]*M[2][2]-M[2][1]*M[1][2] )
-               - M[0][1]*( M[1][0]*M[2][2]-M[2][0]*M[1][2] )
-               + M[0][2]*( M[1][0]*M[2][1]-M[2][0]*M[1][1] ) );
+  for (int j = 0; j < 3; j++)
+    for (int k = 0; k < 3; k++) M[j][k] = e[k][j] - p[j];
+  return (-1. / 6) * (M[0][0] * (M[1][1] * M[2][2] - M[2][1] * M[1][2]) - M[0][1] * (M[1][0] * M[2][2] - M[2][0] * M[1][2]) + M[0][2] * (M[1][0] * M[2][1] - M[2][0] * M[1][1]));
 }
 
-template <class MMesh>
-basicAC_F0::name_and_type OrientNormal_Op<MMesh>::name_param[] = {
+template< class MMesh >
+basicAC_F0::name_and_type OrientNormal_Op< MMesh >::name_param[] = {
 
   {"unbounded", &typeid(bool)},
 };
 
-template <class Mesh>
-void ComputeOrientation(const Mesh& Th, std::vector<bool>& orientation, bool unbounded) {
+template< class Mesh >
+void ComputeOrientation(const Mesh &Th, std::vector< bool > &orientation, bool unbounded) {
   typedef typename Mesh::RdHat RdHat;
   typedef typename Mesh::Element T;
 
@@ -9530,51 +8984,54 @@ void ComputeOrientation(const Mesh& Th, std::vector<bool>& orientation, bool unb
   // de chaque composante.
   // num[j][k] est le no du k ieme elt du
   // la composante no. j
-  std::vector< std::vector<int> >  num;
+  std::vector< std::vector< int > > num;
   int nbc = 1;
   num.resize(nbc);
   int nb_visited = 0;
-  std::queue<int> visit;
-  int  nbelt = Th.nt;
-  std::vector<bool> visited(nbelt,false);
+  std::queue< int > visit;
+  int nbelt = Th.nt;
+  std::vector< bool > visited(nbelt, false);
 
   // Initialisation de l'algo
   int j0 = 0;
   visit.push(j0);
-  visited[j0]=true;
+  visited[j0] = true;
   nb_visited++;
-  num[nbc-1].push_back(j0);
+  num[nbc - 1].push_back(j0);
 
   // Lancement de l'algo
-  while(nb_visited<nbelt){
+  while (nb_visited < nbelt) {
     // Reinitialisation dans le cas
     // de plusieurs composantes connexes
-    if(visit.empty()){
-      nbc++; num.resize(nbc);
-      j0=0; while(visited[j0]){j0++;}
-      visit.push(j0);
-      if(!visited[j0]){
-        visited[j0]=true;
-        nb_visited++;
-        num[nbc-1].push_back(j0);
+    if (visit.empty( )) {
+      nbc++;
+      num.resize(nbc);
+      j0 = 0;
+      while (visited[j0]) {
+        j0++;
       }
-    }
-    else{
-      j0 = visit.front();
-      visit.pop();
+      visit.push(j0);
+      if (!visited[j0]) {
+        visited[j0] = true;
+        nb_visited++;
+        num[nbc - 1].push_back(j0);
+      }
+    } else {
+      j0 = visit.front( );
+      visit.pop( );
     }
 
     // Boucle sur les voisins de
     // l'element courant
-    for(int k0=0; k0<RdHat::d+1; k0++){
+    for (int k0 = 0; k0 < RdHat::d + 1; k0++) {
       int k0a = k0;
-      const int& j1 = Th.ElementAdj(j0, k0a);
+      const int &j1 = Th.ElementAdj(j0, k0a);
       const T &K1(Th[j1]);
-      if(!visited[j1]){
+      if (!visited[j1]) {
         nb_visited++;
         visit.push(j1);
-        visited[j1]=true;
-        num[nbc-1].push_back(j1);
+        visited[j1] = true;
+        num[nbc - 1].push_back(j1);
       }
     }
   }
@@ -9583,64 +9040,69 @@ void ComputeOrientation(const Mesh& Th, std::vector<bool>& orientation, bool unb
   // int  nbelt = Th.nt;
   int nt = Th.nt;
   bool ok = true;
-  orientation.resize(nbelt,ok);
-  std::fill(visited.begin(),visited.end(),false);
-  std::vector<double> global_orientation(nbc);
+  orientation.resize(nbelt, ok);
+  std::fill(visited.begin( ), visited.end( ), false);
+  std::vector< double > global_orientation(nbc);
   // std::vector<bool> visited(nbelt,false);
 
   //====================================
   // initialisation  de la recherche
   // d'un point extremal du maillage
-  int  Iext = 0;
-  RdHat bary = RdHat::diag(1./(RdHat::d+1));
-  double Ext = Th[0](bary).norme2();
+  int Iext = 0;
+  RdHat bary = RdHat::diag(1. / (RdHat::d + 1));
+  double Ext = Th[0](bary).norme2( );
   //===============================//
   //   Breadth First Search sur    //
   //   chaque composante connexe   //
   //===============================//
 
-  for(int I=0; I<nbc; I++){
-    int nbe = num[I].size();
+  for (int I = 0; I < nbc; I++) {
+    int nbe = num[I].size( );
     int nb_visited = 0;
-    std::queue<int> visit;
+    std::queue< int > visit;
 
     int j0 = num[I][0];
     visit.push(j0);
-    visited[j0]=true;
+    visited[j0] = true;
 
-    while(nb_visited < nbe){
+    while (nb_visited < nbe) {
 
-      j0 = visit.front();
+      j0 = visit.front( );
       const T &K(Th[j0]);
-      visit.pop();
+      visit.pop( );
       nb_visited++;
 
-      if( K(bary).norme2() > Ext){
-        Ext = K(bary).norme2();
+      if (K(bary).norme2( ) > Ext) {
+        Ext = K(bary).norme2( );
         Iext = I;
       }
 
-      for(int k0=0; k0<RdHat::d+1; k0++){
+      for (int k0 = 0; k0 < RdHat::d + 1; k0++) {
         int k0a = k0;
-        const int& j1 = Th.ElementAdj(j0, k0a);
+        const int &j1 = Th.ElementAdj(j0, k0a);
         const T &K1(Th[j1]);
-        if(!visited[j1]){
+        if (!visited[j1]) {
           bool same = RdHat::d == 2 ? (K.EdgeOrientation(k0) != K1.EdgeOrientation(k0a)) : (k0 != k0a);
-          if(same){orientation[j1]=orientation[j0];}
-          else{orientation[j1]=!orientation[j0];}
-          visited[j1]=true;
+          if (same) {
+            orientation[j1] = orientation[j0];
+          } else {
+            orientation[j1] = !orientation[j0];
+          }
+          visited[j1] = true;
           visit.push(j1);
         }
       }
     }
 
     global_orientation[I] = 0.;
-    const Fem2D::R3& p = Th.vertices[num[I][0]];
-    for(int j=0; j<nbe; j++){
+    const Fem2D::R3 &p = Th.vertices[num[I][0]];
+    for (int j = 0; j < nbe; j++) {
       j0 = num[I][j];
       const T &K1(Th[j0]);
-      double r = SolidAngle(p,K1);
-      if(!orientation[j0]){r = -r;}
+      double r = SolidAngle(p, K1);
+      if (!orientation[j0]) {
+        r = -r;
+      }
       global_orientation[I] += r;
     }
 
@@ -9651,8 +9113,8 @@ void ComputeOrientation(const Mesh& Th, std::vector<bool>& orientation, bool unb
     //     orientation[j] = !orientation[j];
     // }
 
-    if(global_orientation[I] > 0){
-      for(int j=0; j<nbe; j++) {
+    if (global_orientation[I] > 0) {
+      for (int j = 0; j < nbe; j++) {
         j0 = num[I][j];
         orientation[j0] = !orientation[j0];
       }
@@ -9672,23 +9134,23 @@ void ComputeOrientation(const Mesh& Th, std::vector<bool>& orientation, bool unb
   // Si le domaine est borne la
   // composante exterieure du bord
   // doit etre orientee dans l'autre sens
-  if(!unbounded){
-    for(int j=0; j<num[Iext].size(); j++){
+  if (!unbounded) {
+    for (int j = 0; j < num[Iext].size( ); j++) {
       int jj = num[Iext][j];
       orientation[j] = !orientation[j];
     }
   }
 }
 
-template <class MMesh>
-AnyType OrientNormal_Op<MMesh>::operator( )(Stack stack) const {
+template< class MMesh >
+AnyType OrientNormal_Op< MMesh >::operator( )(Stack stack) const {
   typedef typename MMesh::Element T;
   typedef typename MMesh::BorderElement B;
   typedef typename MMesh::Vertex V;
 
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
   MMesh *pTh = GetAny< MMesh * >((*eTh)(stack));
-  if( !pTh) return pTh; // 
+  if (!pTh) return pTh;    //
   MMesh &Th = *pTh;
   ffassert(pTh);
 
@@ -9705,8 +9167,7 @@ AnyType OrientNormal_Op<MMesh>::operator( )(Stack stack) const {
   B *bb = b;
   double mes = 0, mesb = 0;
 
-  if (verbosity > 5)
-    cout << "copy the original mesh ... nv= " << nv << " nt= " << nt << " nbe= " << nbe << endl;
+  if (verbosity > 5) cout << "copy the original mesh ... nv= " << nv << " nt= " << nt << " nbe= " << nbe << endl;
 
   for (int i = 0; i < nv; i++) {
     const V &K(Th.vertices[i]);
@@ -9716,7 +9177,7 @@ AnyType OrientNormal_Op<MMesh>::operator( )(Stack stack) const {
     v[i].lab = K.lab;
   }
 
-  std::vector<bool> orientation;
+  std::vector< bool > orientation;
   ComputeOrientation(Th, orientation, unbounded);
   //=====================================
   // Add elements, with correct orientation
@@ -9730,10 +9191,9 @@ AnyType OrientNormal_Op<MMesh>::operator( )(Stack stack) const {
       iv[jj] = Th.operator( )(K[jj]);
       assert(iv[jj] >= 0 && iv[jj] < nv);
     }
-    if (!orientation[i])
-        swap(iv[0], iv[1]);
+    if (!orientation[i]) swap(iv[0], iv[1]);
     (tt)->set(v, iv, lab);
-    mes += tt++->mesure();
+    mes += tt++->mesure( );
   }
 
   for (int i = 0; i < nbe; i++) {
@@ -9750,20 +9210,18 @@ AnyType OrientNormal_Op<MMesh>::operator( )(Stack stack) const {
 
   MMesh *Th_t = new MMesh(nv, nt, nbe, v, t, b);
   Th_t->BuildGTree( );
-  //Th_t->BuildMeshL( );
+  // Th_t->BuildMeshL( );
   *mp = mps;
   Add2StackOfPtr2FreeRC(stack, Th_t);
   return Th_t;
 }
 
-template <class MMesh>
+template< class MMesh >
 class OrientNormal : public OneOperator {
  public:
-  OrientNormal( ) : OneOperator(atype< const MMesh* >( ), atype< const MMesh* >( )) {}
+  OrientNormal( ) : OneOperator(atype< const MMesh * >( ), atype< const MMesh * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new OrientNormal_Op<MMesh>(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new OrientNormal_Op< MMesh >(args, t[0]->CastTo(args[0])); }
 };
 
 #ifndef WITH_NO_INIT
@@ -9771,8 +9229,8 @@ class OrientNormal : public OneOperator {
 // <<dynamic_loading>>
 
 static void Load_Init_msh3( ) {
- typedef listMeshT<MeshL> listMeshL;
- typedef listMeshT<MeshS> listMeshS;
+  typedef listMeshT< MeshL > listMeshL;
+  typedef listMeshT< MeshS > listMeshS;
 
   Dcl_Type< listMesh3 >( );
   Dcl_Type< listMeshS >( );
@@ -9782,7 +9240,6 @@ static void Load_Init_msh3( ) {
   typedef const MeshS *pmeshS;
   typedef const MeshL *pmeshL;
 
-
   if (verbosity > 1 && mpirank == 0) {
     cout << " init msh3  " << endl;
   }
@@ -9790,10 +9247,8 @@ static void Load_Init_msh3( ) {
   // operators for Mesh3
   TheOperators->Add("+", new OneBinaryOperator_st< Op3_addmesh< listMesh3, pmesh3, pmesh3 > >);
   TheOperators->Add("+", new OneBinaryOperator_st< Op3_addmesh< listMesh3, listMesh3, pmesh3 > >);
-  TheOperators->Add(
-    "=", new OneBinaryOperator_st< Op3_setmesh< false, pmesh3 *, pmesh3 *, listMesh3 > >);
-  TheOperators->Add("<-",
-                    new OneBinaryOperator_st< Op3_setmesh< true, pmesh3 *, pmesh3 *, listMesh3 > >);
+  TheOperators->Add("=", new OneBinaryOperator_st< Op3_setmesh< false, pmesh3 *, pmesh3 *, listMesh3 > >);
+  TheOperators->Add("<-", new OneBinaryOperator_st< Op3_setmesh< true, pmesh3 *, pmesh3 *, listMesh3 > >);
 
   Global.Add("deplacement", "(", new DeplacementTab);       // movemesh ?
   Global.Add("checkbemesh", "(", new CheckManifoldMesh);    // ??
@@ -9801,16 +9256,14 @@ static void Load_Init_msh3( ) {
 
   Global.Add("trunc", "(", new Op_trunc_mesh3);
   Global.Add("gluemesh", "(", new Op_GluMesh3tab);
-  Global.Add("gluemesh", "(", new Op_GluMeshTtab<MeshL>);
-  Global.Add("gluemesh", "(", new Op_GluMeshTtab<MeshS>);
-  Global.Add("extract", "(",new ExtractMesh< Mesh3, MeshS >);    // take a Mesh3 in arg and return a part of MeshS
+  Global.Add("gluemesh", "(", new Op_GluMeshTtab< MeshL >);
+  Global.Add("gluemesh", "(", new Op_GluMeshTtab< MeshS >);
+  Global.Add("extract", "(", new ExtractMesh< Mesh3, MeshS >);    // take a Mesh3 in arg and return a part of MeshS
 
   // for a mesh3 Th3, if Th3->meshS=NULL, build the meshS associated
   Global.Add("buildBdMesh", "(", new BuildMeshSFromMesh3);
-    
-  Global.Add(
-    "AddLayers", "(",
-    new OneOperator4_< bool, const Mesh3 *, KN< double > *, long, KN< double > * >(AddLayers<Mesh3>));
+
+  Global.Add("AddLayers", "(", new OneOperator4_< bool, const Mesh3 *, KN< double > *, long, KN< double > * >(AddLayers< Mesh3 >));
 
   Global.Add("bcube", "(", new cubeMesh);
   Global.Add("bcube", "(", new cubeMesh(1));
@@ -9823,7 +9276,7 @@ static void Load_Init_msh3( ) {
   TheOperators->Add("=", new OneBinaryOperator_st< Op3_setmeshS< false, pmeshS *, pmeshS *, listMeshS > >);
   TheOperators->Add("<-", new OneBinaryOperator_st< Op3_setmeshS< true, pmeshS *, pmeshS *, listMeshS > >);
   // operators for MeshL
-   
+
   TheOperators->Add("+", new OneBinaryOperator_st< Op3_addmeshL< listMeshL, pmeshL, pmeshL > >);
   TheOperators->Add("+", new OneBinaryOperator_st< Op3_addmeshL< listMeshL, listMeshL, pmeshL > >);
   TheOperators->Add("=", new OneBinaryOperator_st< Op3_setmeshL< false, pmeshL *, pmeshL *, listMeshL > >);
@@ -9835,15 +9288,15 @@ static void Load_Init_msh3( ) {
   Global.Add("showborder", "(", new OneOperator1< long, const MeshS * >(ShowBorder));
   Global.Add("getborder", "(", new OneOperator2< long, const MeshS *, KN< long > * >(GetBorder));
 
-  Global.Add("AddLayers", "(", new OneOperator4_< bool, const MeshS *, KN< double > *, long, KN< double > * >(AddLayers<MeshS>));
-  Global.Add("AddLayers", "(", new OneOperator4_< bool, const MeshL *, KN< double > *, long, KN< double > * >(AddLayers<MeshL>));
-    
+  Global.Add("AddLayers", "(", new OneOperator4_< bool, const MeshS *, KN< double > *, long, KN< double > * >(AddLayers< MeshS >));
+  Global.Add("AddLayers", "(", new OneOperator4_< bool, const MeshL *, KN< double > *, long, KN< double > * >(AddLayers< MeshL >));
+
   Global.Add("square3", "(", new Square);
   Global.Add("square3", "(", new Square(1));
 
   Global.Add("movemeshL", "(", new Movemesh< MeshL >);
   Global.Add("movemesh", "(", new Movemesh< MeshL >(1));
-    
+
   Global.Add("movemeshS", "(", new Movemesh< MeshS >);
   Global.Add("movemesh", "(", new Movemesh< MeshS >(1));
 
@@ -9853,9 +9306,8 @@ static void Load_Init_msh3( ) {
   Global.Add("movemesh23", "(", new Movemesh< Mesh >);
   // Global.Add("movemesh", "(", new Movemesh<Mesh>(1));
   //  Global.Add("movemesh", "(", new MovemeshS2(1)); genere un ambiguete on vide ...
-    Global.Add("movemesh", "(", new MovemeshS2);
+  Global.Add("movemesh", "(", new MovemeshS2);
 
-      
   Global.Add("change", "(", new SetMesh< MeshL >);
   Global.Add("change", "(", new SetMesh< MeshS >);
   Global.Add("change", "(", new SetMesh< Mesh3 >);
@@ -9869,29 +9321,26 @@ static void Load_Init_msh3( ) {
 
   Global.Add("Sline", "(", new Line);
   Global.Add("Sline", "(", new Line(1));
-  
+
   Global.Add("buildBdMesh", "(", new BuildMeshLFromMeshS);
 
   Global.Add("extract", "(", new ExtractMesh< MeshS, MeshL >);    // take a MeshS in arg and return a part of MeshL
-  Global.Add("extract", "(", new ExtractMeshLfromMesh);    // take a Mesh in arg and return a part of MeshL
-  Global.Add("extract", "(", new ExtractMeshLfromMesh(1));    
-  
-  Global.Add("OrientNormal", "(", new OrientNormal<MeshS>);
-  Global.Add("OrientNormal", "(", new OrientNormal<MeshL>);
-   
-  Global.Add("rebuildBorder", "(", new RebuildBorder<MeshS>);
-  Global.Add("rebuildBorder", "(", new RebuildBorder<MeshL>);
-      
+  Global.Add("extract", "(", new ExtractMeshLfromMesh);           // take a Mesh in arg and return a part of MeshL
+  Global.Add("extract", "(", new ExtractMeshLfromMesh(1));
+
+  Global.Add("OrientNormal", "(", new OrientNormal< MeshS >);
+  Global.Add("OrientNormal", "(", new OrientNormal< MeshL >);
+
+  Global.Add("rebuildBorder", "(", new RebuildBorder< MeshS >);
+  Global.Add("rebuildBorder", "(", new RebuildBorder< MeshL >);
 }
 
 // <<msh3_load_init>> static loading: calling Load_Init() from a function which is accessible from
 // [[file:~/ff/src/fflib/load.cpp::static_load_msh3]]
 
-void msh3_Load_Init( ) {
-    Load_Init_msh3( );
-}
+void msh3_Load_Init( ) { Load_Init_msh3( ); }
 
 // dynamic loading: calling [[file:../src/fflib/InitFunct.hpp::LOADFUNC]] on [[Load_Init]]
-//LOADFUNC(Load_Init_msh3)
+// LOADFUNC(Load_Init_msh3)
 
 #endif    // [[WITH_NO_INIT]]

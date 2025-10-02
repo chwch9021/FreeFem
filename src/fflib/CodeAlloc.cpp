@@ -39,60 +39,71 @@ bool  CodeAlloc::cleanning=false;
 */
 static long kerr = 0;
 static long nbsort = 0;
-template<class T>
+template< class T >
 static void HeapSort(T *c, long n) {
   long l, j, r, i;
   T crit;
-  c--; // on decale de 1 pour que le tableau commence a 1
+  c--;    // on decale de 1 pour que le tableau commence a 1
   if (n <= 1) return;
-  l = n/2 + 1;
+  l = n / 2 + 1;
   r = n;
-  while (1) { // label 2
-    if (l <= 1 ) { // label 20
+  while (1) {        // label 2
+    if (l <= 1) {    // label 20
       crit = c[r];
       c[r--] = c[1];
-      if ( r == 1 ) { c[1] = crit; return; }
-    } else crit = c[--l];
+      if (r == 1) {
+        c[1] = crit;
+        return;
+      }
+    } else
+      crit = c[--l];
     j = l;
-    while (1) { // label 4
+    while (1) {    // label 4
       i = j;
-      j = 2*j;
-      if (j > r) { c[i] = crit; break; } // L8 -> G2
-      if ((j < r) && (c[j] < c[j+1])) j++; // L5
-      if (crit < c[j]) c[i] = c[j]; // L6+1 G4
-      else { c[i] = crit; break; } //L8 -> G2
+      j = 2 * j;
+      if (j > r) {
+        c[i] = crit;
+        break;
+      }                                         // L8 -> G2
+      if ((j < r) && (c[j] < c[j + 1])) j++;    // L5
+      if (crit < c[j])
+        c[i] = c[j];    // L6+1 G4
+      else {
+        c[i] = crit;
+        break;
+      }    // L8 -> G2
     }
   }
 }
 
- void CodeAlloc::resize() {
-  Sort_mem();
-  if (nbt*1.5 + 10 >= nbpx ) {
+void CodeAlloc::resize( ) {
+  Sort_mem( );
+  if (nbt * 1.5 + 10 >= nbpx) {
     nbpx = chunk;
-    mem = (CodeAlloc**)realloc(mem, chunk*sizeof(void*));
-    if (mem) nbpx = chunk;
-    else ErrorExec("Alloc problem", 0);
+    mem = (CodeAlloc **)realloc(mem, chunk * sizeof(void *));
+    if (mem)
+      nbpx = chunk;
+    else
+      ErrorExec("Alloc problem", 0);
     chunk *= 3;
     chunk /= 2;
     assert(chunk > nbpx);
   }
 }
 
-void CodeAlloc::Sort_mem() {
+void CodeAlloc::Sort_mem( ) {
   size_t i, j;
   if (nbt == 0) return;
   nbsort++;
   HeapSort(mem, nbt);
 
   for (i = 0, j = 0; i < nbt; i++)
-    if (!isdel(i))
-      mem[j++] = mem[i];
+    if (!isdel(i)) mem[j++] = mem[i];
   nbt = j;
-  if (nbt != nb)
-    assert(nbt == nb);
+  if (nbt != nb) assert(nbt == nb);
 }
 
-void CodeAlloc::clear() {
+void CodeAlloc::clear( ) {
   return;
 
   // cleanning=true;
@@ -123,19 +134,23 @@ void CodeAlloc::ErrorDel(void *pp) {
   kerr++;
 }
 
-void CodeAlloc::operator delete(void * pp) {
+void CodeAlloc::operator delete(void *pp) {
   //  return ; // FH
-  if (!sort && (nb*2 > nbt)) Sort_mem();
-  int ib = 0, ie = nbt-1, im;
+  if (!sort && (nb * 2 > nbt)) Sort_mem( );
+  int ib = 0, ie = nbt - 1, im;
   if (pp < mem[ib]) ErrorDel(pp);
   if (pp > mem[ie]) ErrorDel(pp);
   int p = -1;
   while (ib < ie) {
-    im = (ib + ie)/2;
+    im = (ib + ie) / 2;
     {
-      if (pp < mem[im]) ie = im - 1; // in [ib , im-1]
-      else if (mem[im] == pp) { p = im; break; }
-      else ib = im + 1;// in [im+1 , ie]
+      if (pp < mem[im])
+        ie = im - 1;    // in [ib , im-1]
+      else if (mem[im] == pp) {
+        p = im;
+        break;
+      } else
+        ib = im + 1;    // in [im+1 , ie]
     }
   }
   if (p < 0 && mem[ib] == pp) p = ib;
@@ -143,8 +158,9 @@ void CodeAlloc::operator delete(void * pp) {
   if (p < 0)
     ErrorDel(pp);
   else {
-    setdel(p); //le tableau est detruit
-    nbdl++; nb--;
+    setdel(p);    // le tableau est detruit
+    nbdl++;
+    nb--;
     ::operator delete(pp);
   }
 }

@@ -80,12 +80,12 @@ void NewHandler( ) {
   exit(1);
 }
 
-void MeshErrorIO(ios&) {
+void MeshErrorIO(ios &) {
   MeshError(999);
   exit(1);
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
   Real8 cutoffradian = 30.0 * Pi / 180.0;
   char *fin = 0, *fout = 0, *fgeom = 0;
   verbosity = 2;

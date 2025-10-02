@@ -91,10 +91,7 @@
 #define max(a, b) (((b) > (a)) ? (b) : (a))
 
 /* check if numbers are equal */
-#define egal(x, y)      \
-  ((((x) == 0.0f)       \
-      ? (fabs(y) < EPS) \
-      : (((y) == 0.0f) ? (fabs(x) < EPS) : (fabs((x) - (y)) / (fabs(x) + fabs(y)) < EPS2))))
+#define egal(x, y) ((((x) == 0.0f) ? (fabs(y) < EPS) : (((y) == 0.0f) ? (fabs(x) < EPS) : (fabs((x) - (y)) / (fabs(x) + fabs(y)) < EPS2))))
 
 /* options */
 enum { STANDARD = 1, SEQUENCE, VERYBIG, MORPHING, SCHNAUZER, ISOSURF, PARTICLE };

@@ -23,11 +23,11 @@
 #ifndef ASSERTION_HPP_
 #define ASSERTION_HPP_
 // to compile all assertion
-//#define ASSERTION
+// #define ASSERTION
 // to remove all the assert
-//#define NDEBUG
+// #define NDEBUG
 #ifndef ASSERTION
-#define ASSERTION(i) ((void ) 0)
+#define ASSERTION(i) ((void)0)
 #else
 #include <cassert>
 #undef ASSERTION

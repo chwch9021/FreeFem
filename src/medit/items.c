@@ -81,8 +81,7 @@ void drawAxis(pScene sc, int dim) {
   mesh = cv.mesh[sc->idmesh];
 
   glPushMatrix( );
-  glTranslatef(1.01 * (mesh->xmin - mesh->xtra), 1.01 * (mesh->ymin - mesh->ytra),
-               1.01 * (mesh->zmin - mesh->ztra));
+  glTranslatef(1.01 * (mesh->xmin - mesh->xtra), 1.01 * (mesh->ymin - mesh->ytra), 1.01 * (mesh->zmin - mesh->ztra));
   glScalef(0.6 * sc->dmin, 0.6 * sc->dmin, 0.6 * sc->dmin);
   glLineWidth(max(2, sc->par.linewidth));
   glColor3f(1.0, 0., 0.);
@@ -157,8 +156,7 @@ void drawBox(pScene sc, pMesh mesh, int mode) {
 
   glDisable(GL_LIGHTING);
   glPushMatrix( );
-  glScalef(1.01 * fabs(mesh->xmax - mesh->xmin), 1.01 * fabs(mesh->ymax - mesh->ymin),
-           1.01 * fabs(mesh->zmax - mesh->zmin));
+  glScalef(1.01 * fabs(mesh->xmax - mesh->xmin), 1.01 * fabs(mesh->ymax - mesh->ymin), 1.01 * fabs(mesh->zmax - mesh->zmin));
   glColor3f(1.0, 0.0, 0.5);
   glutWireCube(1.0);
   glPopMatrix( );

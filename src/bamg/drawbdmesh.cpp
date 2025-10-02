@@ -45,7 +45,7 @@ bool withrgraphique = true;
 #else
 bool withrgraphique = false;
 #endif
-//#include <fstream.h>
+// #include <fstream.h>
 int initgraph = 0;
 void NewHandler( );
 void NewHandler( ) {

@@ -47,21 +47,15 @@
 namespace renumb {
   void i4vec_print(int n, int a[], string title);
   void adj_print(int node_num, int adj_num, int adj_row[], int adj[], string title);
-  void adj_print_some(int node_num, int node_lo, int node_hi, int adj_num, int adj_row[], int adj[],
-                      string title);
+  void adj_print_some(int node_num, int node_lo, int node_hi, int adj_num, int adj_row[], int adj[], string title);
   int adj_bandwidth(int node_num, int adj_num, int adj_row[], int adj[]);
-  int adj_perm_bandwidth(int node_num, int adj_num, int adj_row[], int adj[], int perm[],
-                         int perm_inv[]);
+  int adj_perm_bandwidth(int node_num, int adj_num, int adj_row[], int adj[], int perm[], int perm_inv[]);
   int *genrcm(int node_num, int adj_num, int adj_row[], int adj[]);
-  void rcm(int root, int adj_num, int adj_row[], int adj[], int mask[], int perm[], int *iccsze,
-           int node_num);
-  void root_find(int *root, int adj_num, int adj_row[], int adj[], int mask[], int *level_num,
-                 int level_row[], int level[], int node_num);
+  void rcm(int root, int adj_num, int adj_row[], int adj[], int mask[], int perm[], int *iccsze, int node_num);
+  void root_find(int *root, int adj_num, int adj_row[], int adj[], int mask[], int *level_num, int level_row[], int level[], int node_num);
   void i4vec_reverse(int n, int a[]);
-  void level_set(int root, int adj_num, int adj_row[], int adj[], int mask[], int *level_num,
-                 int level_row[], int level[], int node_num);
-  void degree(int root, int adj_num, int adj_row[], int adj[], int mask[], int deg[], int *iccsze,
-              int ls[], int node_num);
+  void level_set(int root, int adj_num, int adj_row[], int adj[], int mask[], int *level_num, int level_row[], int level[], int node_num);
+  void degree(int root, int adj_num, int adj_row[], int adj[], int mask[], int deg[], int *iccsze, int ls[], int node_num);
   int *perm_inverse3(int n, int perm[]);
 
   void i4vec_print(int n, int a[], string title) {
@@ -217,8 +211,7 @@ namespace renumb {
     return value;
   }
 
-  int adj_perm_bandwidth(int node_num, int adj_num, int adj_row[], int adj[], int perm[],
-                         int perm_inv[]) {
+  int adj_perm_bandwidth(int node_num, int adj_num, int adj_row[], int adj[], int perm[], int perm_inv[]) {
     // ****************************************************************************80
     //
     // Purpose:
@@ -384,8 +377,7 @@ namespace renumb {
         // Find a pseudo-peripheral node ROOT.  The level structure found by
         // ROOT_FIND is stored starting at PERM(NUM).
         //
-        root_find(&root, adj_num, adj_row, adj, mask, &level_num, level_row, perm + num - 1,
-                  node_num);
+        root_find(&root, adj_num, adj_row, adj, mask, &level_num, level_row, perm + num - 1, node_num);
         //
         // RCM orders the component using ROOT as the starting node.
         //
@@ -427,8 +419,7 @@ namespace renumb {
     return perm;
   }
 
-  void adj_print_some(int node_num, int node_lo, int node_hi, int adj_num, int adj_row[], int adj[],
-                      string title) {
+  void adj_print_some(int node_num, int node_lo, int node_hi, int adj_num, int adj_row[], int adj[], string title) {
     // ****************************************************************************80
     //
     // Purpose:
@@ -505,8 +496,7 @@ namespace renumb {
           jhi = std::min(jlo + 4, jmax);
 
           if (jlo == jmin) {
-            cout << "  " << setw(4) << i << "  " << setw(4) << jmin << "  " << setw(4) << jmax
-                 << "   ";
+            cout << "  " << setw(4) << i << "  " << setw(4) << jmin << "  " << setw(4) << jmax << "   ";
 
             for (j = jlo; j <= jhi; j++) {
               cout << setw(8) << adj[j];
@@ -529,8 +519,7 @@ namespace renumb {
     return;
   }
 
-  void rcm(int root, int adj_num, int adj_row[], int adj[], int mask[], int perm[], int *iccsze,
-           int node_num) {
+  void rcm(int root, int adj_num, int adj_row[], int adj[], int mask[], int perm[], int *iccsze, int node_num) {
     // ****************************************************************************80
     //
     // Purpose:
@@ -710,8 +699,7 @@ namespace renumb {
     return;
   }
 
-  void root_find(int *root, int adj_num, int adj_row[], int adj[], int mask[], int *level_num,
-                 int level_row[], int level[], int node_num) {
+  void root_find(int *root, int adj_num, int adj_row[], int adj[], int mask[], int *level_num, int level_row[], int level[], int node_num) {
     // ****************************************************************************80
     //
     // Purpose:
@@ -940,8 +928,7 @@ namespace renumb {
     return;
   }
 
-  void level_set(int root, int adj_num, int adj_row[], int adj[], int mask[], int *level_num,
-                 int level_row[], int level[], int node_num) {
+  void level_set(int root, int adj_num, int adj_row[], int adj[], int mask[], int *level_num, int level_row[], int level[], int node_num) {
     // ****************************************************************************80
     //
     // Purpose:
@@ -1073,8 +1060,7 @@ namespace renumb {
     return;
   }
 
-  void degree(int root, int adj_num, int adj_row[], int adj[], int mask[], int deg[], int *iccsze,
-              int ls[], int node_num) {
+  void degree(int root, int adj_num, int adj_row[], int adj[], int mask[], int deg[], int *iccsze, int ls[], int node_num) {
     // ****************************************************************************80
     //
     // Purpose:

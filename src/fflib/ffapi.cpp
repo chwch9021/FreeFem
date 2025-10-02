@@ -6,17 +6,17 @@
 /// http://www.ljll.math.upmc.fr/lehyaric
 /// ======================================================================
 /// This file is part of Freefem++
-/// 
+///
 /// Freefem++ is free software; you can redistribute it and/or modify
 /// it under the terms of the GNU Lesser General Public License as
 /// published by the Free Software Foundation; either version 2.1 of
 /// the License, or (at your option) any later version.
-/// 
+///
 /// Freefem++  is distributed in the hope that it will be useful,
 /// but WITHOUT ANY WARRANTY; without even the implied warranty of
 /// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 /// GNU Lesser General Public License for more details.
-/// 
+///
 /// You should have received a copy of the GNU Lesser General Public
 /// License along with Freefem++; if not, write to the Free Software
 /// Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
@@ -32,12 +32,12 @@
 #endif
 
 // headerfilter [[shell:headerfilter '../../ff/src/fflib/ffapi.cpp']] [[file:~/alh/bin/headerfilter]]
-#include "ffapi.hpp" // [[file:ffapi.hpp]] found by [[file:~/alh/bin/headerfilter]]
-#include <cstdlib> 
+#include "ffapi.hpp"    // [[file:ffapi.hpp]] found by [[file:~/alh/bin/headerfilter]]
+#include <cstdlib>
 #ifdef FFLANG
 #include "socket.hpp"
 #include "spawn.hpp"
-#include "buffer.hpp" // [[file:~/ffcs/src/buffer.hpp::Buffer]]
+#include "buffer.hpp"    // [[file:~/ffcs/src/buffer.hpp::Buffer]]
 #endif
 #include <iostream>
 #include <cstdio>
@@ -59,8 +59,7 @@
 #endif
 #endif
 
-extern long verbosity ;
-
+extern long verbosity;
 
 // FFCS-specific implementations for the FF API
 // --------------------------------------------
@@ -74,42 +73,42 @@ extern long verbosity ;
 /// if FFCS is around, we need to bufferize all communications to avoid mixing up CMD_FFG and CMD_STDOUT messages
 #ifdef FFLANG
 
-void bufferwrite(const char *b,const int l){
-  Socket::dialoglock->WAIT(); // need #include "socket.hpp"
+void bufferwrite(const char *b, const int l) {
+  Socket::dialoglock->WAIT( );    // need #include "socket.hpp"
 
   // thank to the buffering, there is only one CMD_FFG tag for multiple visualization data items.
-  onlyffsock()<<CMD_FFG; // need #include "spawn.hpp"
-  onlyffsock()<<l;
+  onlyffsock( ) << CMD_FFG;    // need #include "spawn.hpp"
+  onlyffsock( ) << l;
 
   // this call contains the socket MAGIC number
-  onlyffsock().bufferedwrite(static_cast<const char*>(b),l);
+  onlyffsock( ).bufferedwrite(static_cast< const char * >(b), l);
 
-  Socket::dialoglock->Free();
+  Socket::dialoglock->Free( );
 }
 
-Buffer buffer(NULL,bufferwrite); // need #include "buffer.hpp" // [[file:~/ffcs/src/buffer.hpp::Buffer]]
+Buffer buffer(NULL, bufferwrite);    // need #include "buffer.hpp" // [[file:~/ffcs/src/buffer.hpp::Buffer]]
 #endif
 //  allocation/definition of all ffapi in Global.cpp
 
-namespace ffapi{
-    
+namespace ffapi {
+
   // Get a pointer to the local cin/cout (which is distinct from ffcs's stdin/stdout under Windows because each DLL owns
   // separate cin/cout objects).
 
   // need #include <iostream>
- static  std::istream *ffapi_cin(){return &std::cin;}
- static std::ostream *ffapi_cout(){return &std::cout;}
- static  std::ostream *ffapi_cerr(){return &std::cerr;}
+  static std::istream *ffapi_cin( ) { return &std::cin; }
+  static std::ostream *ffapi_cout( ) { return &std::cout; }
+  static std::ostream *ffapi_cerr( ) { return &std::cerr; }
 
   // FFCS - ::stdout not accepted under mingw32
   // need #include <cstdio>
-static  FILE *ffapi_ffstdout(){return stdout;}
-static  FILE *ffapi_ffstderr(){return stderr;}
-static  FILE *ffapi_ffstdin(){return stdin;}
+  static FILE *ffapi_ffstdout( ) { return stdout; }
+  static FILE *ffapi_ffstderr( ) { return stderr; }
+  static FILE *ffapi_ffstdin( ) { return stdin; }
 
-static  void ffapi_newplot(){}
+  static void ffapi_newplot( ) {}
 
-  FILE *ffapi_ff_popen(const char *command, const char *type){
+  FILE *ffapi_ff_popen(const char *command, const char *type) {
 #ifdef FFLANG
 
     // this happens right at the begining of FF, so the socket
@@ -117,30 +116,31 @@ static  void ffapi_newplot(){}
     // visualization data needs to be transfered).
 
     PROGRESS;
-    return (FILE*)FFAPISTREAM;
+    return (FILE *)FFAPISTREAM;
 #else
 
     // need #include <cstdio>
-      FILE *f= popen(command,type);
-      if( f!=0) {
-//     ne marche pas car ffglut plante si flux  vide  
-//          int ppok=pclose(f);
-//	f =0;
-//	if(ppok==0)
-//	  f= popen(command,type);
-//	else
-//	  std::cerr << " fopen ok but plose bug ! =" << ppok <<  "\n";
-      }
-      if( f==0) { 
-	std::cerr << "Error: popen " << f << " " << command << " " << type << std::endl;
-	exit(1); }
+    FILE *f = popen(command, type);
+    if (f != 0) {
+      //     ne marche pas car ffglut plante si flux  vide
+      //          int ppok=pclose(f);
+      //	f =0;
+      //	if(ppok==0)
+      //	  f= popen(command,type);
+      //	else
+      //	  std::cerr << " fopen ok but plose bug ! =" << ppok <<  "\n";
+    }
+    if (f == 0) {
+      std::cerr << "Error: popen " << f << " " << command << " " << type << std::endl;
+      exit(1);
+    }
 
-      return f;
+    return f;
 #endif
   }
 
   // <<ffapi_ff_pclose>>
-static  int ffapi_ff_pclose(FILE *stream){
+  static int ffapi_ff_pclose(FILE *stream) {
 #ifdef FFLANG
     // nothing to close in FFCS
     return 0;
@@ -149,7 +149,7 @@ static  int ffapi_ff_pclose(FILE *stream){
 #endif
   }
 
-static  size_t ffapi_fwriteinit(const void *ptr, size_t size, size_t nmemb,FILE *stream){
+  static size_t ffapi_fwriteinit(const void *ptr, size_t size, size_t nmemb, FILE *stream) {
 
     // printf() is useful for debug because it is not redirected through
     // the FFCS socket. But it is asynchronous with cout so it may end up
@@ -160,22 +160,22 @@ static  size_t ffapi_fwriteinit(const void *ptr, size_t size, size_t nmemb,FILE 
     printf("debug: ffapi: using TCP sockets\n");
 #else
     printf("debug: ffapi: using an anonymous pipe\n");
-#endif // FFLANG
-#endif // DEBUG_FFAPI
+#endif    // FFLANG
+#endif    // DEBUG_FFAPI
 
 #ifdef FFLANG
 
     // Ask FFCS to analyze the visualization flux header. I could just skip this stage, but it will be useful to check
     // the coherency between FFCS and FF when FF evolves in the future.
 
-    Socket::dialoglock->WAIT();
-    onlyffsock()<<CMD_FFGINIT;
-    Socket::dialoglock->Free();
+    Socket::dialoglock->WAIT( );
+    onlyffsock( ) << CMD_FFGINIT;
+    Socket::dialoglock->Free( );
 #endif
-    return ff_fwrite(ptr,size,nmemb,stream);
+    return ff_fwrite(ptr, size, nmemb, stream);
   }
 
-static  size_t ffapi_ff_fwrite(const void *ptr, size_t size, size_t nmemb,FILE *stream){
+  static size_t ffapi_ff_fwrite(const void *ptr, size_t size, size_t nmemb, FILE *stream) {
 #ifdef FFLANG
 
     // if the ffsock pointer is null here, it means that the pointer exported from the FFCS shared library is not a
@@ -183,36 +183,36 @@ static  size_t ffapi_ff_fwrite(const void *ptr, size_t size, size_t nmemb,FILE *
 
     // we won't make use of the stream, but make sure that the call from
     // FF is coherent with what we know.
-    assert(stream==(FILE*)FFAPISTREAM);
+    assert(stream == (FILE *)FFAPISTREAM);
 
-    buffer.write(static_cast<const char*>(ptr),size*nmemb);
+    buffer.write(static_cast< const char * >(ptr), size * nmemb);
 
     // stops the server flux at one precise point (point value expressed during a previous crash while reading server
     // data in the client in visudata.cpp). Use abort() to call the debugger (which can display the call stack and show
     // where the problematic pipe value came from).
 
     // need #include "options.hpp"
-    if(options->AbortFFGraphicsDataAt==buffer.getpoint())abort(); // need #include <cstdlib>
+    if (options->AbortFFGraphicsDataAt == buffer.getpoint( )) abort( );    // need #include <cstdlib>
 
 #else
-    fwrite(ptr,size,nmemb,stream);
+    fwrite(ptr, size, nmemb, stream);
 #endif
     return 0;
   }
 
-static  int ffapi_ff_fflush(FILE *stream){
+  static int ffapi_ff_fflush(FILE *stream) {
 #ifdef FFLANG
-    assert(stream==(FILE*)FFAPISTREAM);
+    assert(stream == (FILE *)FFAPISTREAM);
 
     // we need to flush both the buffer and the socket to avoid a separate callback for flush in the buffer
-    buffer.flush();
+    buffer.flush( );
 
     // ff_fflush() is used by FF only at the end of a plot, so we can use this location to send a marker for the
     // sequential java client to deal with one complete plot at a time.
-    Socket::dialoglock->WAIT();
-    onlyffsock()<<CMD_FFGEND;
-    onlyffsock().writeflush();
-    Socket::dialoglock->Free();
+    Socket::dialoglock->WAIT( );
+    onlyffsock( ) << CMD_FFGEND;
+    onlyffsock( ).writeflush( );
+    Socket::dialoglock->Free( );
 
 #else
     fflush(stream);
@@ -220,7 +220,7 @@ static  int ffapi_ff_fflush(FILE *stream){
     return 0;
   }
 
-static  int ffapi_ff_ferror(FILE *stream){
+  static int ffapi_ff_ferror(FILE *stream) {
 #ifndef FFLANG
     return ferror(stream);
 #else
@@ -228,7 +228,7 @@ static  int ffapi_ff_ferror(FILE *stream){
 #endif
   }
 
-static  int ffapi_ff_feof(FILE *stream){
+  static int ffapi_ff_feof(FILE *stream) {
 #ifndef FFLANG
     return feof(stream);
 #else
@@ -236,34 +236,33 @@ static  int ffapi_ff_feof(FILE *stream){
 #endif
   }
 
-static  void ffapi_wintextmode(FILE *f){
+  static void ffapi_wintextmode(FILE *f) {
 #ifndef FFLANG
 #ifdef _WIN32
     // need #include <fcntl.h>
-    _setmode(fileno(f),O_TEXT);	
+    _setmode(fileno(f), O_TEXT);
 #endif
 #endif
   }
 
-static  void ffapi_winbinmode(FILE *f){
+  static void ffapi_winbinmode(FILE *f) {
 #ifndef FFLANG
 #ifdef _WIN32
-    _setmode(fileno(f),O_BINARY);	
+    _setmode(fileno(f), O_BINARY);
 #endif
 #endif
   }
 
-static  void ffapi_mpi_init(int &argc, char** &argv){
+  static void ffapi_mpi_init(int &argc, char **&argv) {
     /// only call MPI_Init() if this has not already been done in [[file:~/ffcs/src/server.cpp]]
 #ifndef FFLANG
 #ifdef PARALLELE
     // need #include "mpi.h"
     int provided;
     MPI_Init_thread(&argc, &argv, MPI_THREAD_MULTIPLE, &provided);
-    if(provided < MPI_THREAD_SERIALIZED) {
-        MPI_Comm_rank(MPI_COMM_WORLD, &provided);
-        if(provided == 0)
-            std::cout << "MPI_THREAD_SERIALIZED not supported !" << std::endl;
+    if (provided < MPI_THREAD_SERIALIZED) {
+      MPI_Comm_rank(MPI_COMM_WORLD, &provided);
+      if (provided == 0) std::cout << "MPI_THREAD_SERIALIZED not supported !" << std::endl;
     }
 #ifdef WITH_PETSCxxxxx
     PetscInitialize(&argc, &argv, 0, "");
@@ -273,18 +272,18 @@ static  void ffapi_mpi_init(int &argc, char** &argv){
 #endif
   }
 
- static void ffapi_mpi_finalize(){
+  static void ffapi_mpi_finalize( ) {
 #ifndef FFLANG
 #ifdef PARALLELE
 #ifdef WITH_PETSCxxxxxxxx
-    PetscFinalize();
+    PetscFinalize( );
 #endif
-    MPI_Finalize();
+    MPI_Finalize( );
 #endif
 #endif
   }
 
-static  bool ffapi_protectedservermode(){
+  static bool ffapi_protectedservermode( ) {
 #ifdef FFLANG
     return !options->LocalClient;
 #else
@@ -293,7 +292,7 @@ static  bool ffapi_protectedservermode(){
   }
 
   // <<init>> [[file:ffapi.hpp::init]] called by [[file:../lglib/mymain.cpp::ffapi::init]]
-  void init(){
+  void init( ) {
     ffapi::cin = ffapi::ffapi_cin;
     ffapi::cout = ffapi::ffapi_cout;
     ffapi::cerr = ffapi::ffapi_cerr;
@@ -302,7 +301,7 @@ static  bool ffapi_protectedservermode(){
     ffapi::ffstdin = ffapi::ffapi_ffstdin;
     ffapi::newplot = ffapi::ffapi_newplot;
     ffapi::ff_popen = ffapi::ffapi_ff_popen;
-    ffapi::ff_pclose = ffapi::ffapi_ff_pclose; // <<ff_pclose>>
+    ffapi::ff_pclose = ffapi::ffapi_ff_pclose;    // <<ff_pclose>>
     ffapi::fwriteinit = ffapi::ffapi_fwriteinit;
     ffapi::ff_fwrite = ffapi::ffapi_ff_fwrite;
     ffapi::ff_fflush = ffapi::ffapi_ff_fflush;
@@ -314,7 +313,7 @@ static  bool ffapi_protectedservermode(){
     ffapi::mpi_finalize = ffapi::ffapi_mpi_finalize;
     ffapi::protectedservermode = ffapi::ffapi_protectedservermode;
   }
-}
+}    // namespace ffapi
 
 /// Local Variables:
 /// mode:c++

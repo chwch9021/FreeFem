@@ -108,8 +108,7 @@ void dumpCube(pScene sc, pMesh mesh, pCube cube) {
     u[2] = cube->cmi[2] - mesh->ztra;
     u[3] = 1.0;
     transformPoint2(v, u, tr);
-    fprintf(out, "\n%f %f %f   %f\n", v[0] + mesh->xtra, v[1] + mesh->ytra, v[2] + mesh->ztra,
-            v[3]);
+    fprintf(out, "\n%f %f %f   %f\n", v[0] + mesh->xtra, v[1] + mesh->ytra, v[2] + mesh->ztra, v[3]);
 
     u[0] = cube->cma[0] - mesh->xtra;
     u[1] = cube->cma[1] - mesh->ytra;
@@ -117,11 +116,9 @@ void dumpCube(pScene sc, pMesh mesh, pCube cube) {
     transformPoint2(v, u, tr);
     fprintf(out, "%f %f %f   %f\n", v[0] + mesh->xtra, v[1] + mesh->ytra, v[2] + mesh->ztra, v[3]);
 
-    fprintf(out, "\n%f %f %f\n", cube->cubetr->tra[12], cube->cubetr->tra[13],
-            cube->cubetr->tra[14]);
+    fprintf(out, "\n%f %f %f\n", cube->cubetr->tra[12], cube->cubetr->tra[13], cube->cubetr->tra[14]);
 
-    fprintf(out, "%f   %f %f %f\n", cube->cubetr->angle, cube->cubetr->axis[0],
-            cube->cubetr->axis[1], cube->cubetr->axis[2]);
+    fprintf(out, "%f   %f %f %f\n", cube->cubetr->angle, cube->cubetr->axis[0], cube->cubetr->axis[1], cube->cubetr->axis[2]);
     fclose(out);
   }
 }

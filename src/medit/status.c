@@ -53,8 +53,7 @@ void initTexture(void) {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, imgtex->sizeX, imgtex->sizeY, 0, GL_RGB, GL_UNSIGNED_BYTE,
-               imgtex->data);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, imgtex->sizeX, imgtex->sizeY, 0, GL_RGB, GL_UNSIGNED_BYTE, imgtex->data);
   free(imgtex);
 }
 
@@ -151,15 +150,13 @@ void redrawStatusBar(pScene sc) {
     if (fabs(clip->eqn[2]) > EPS) sprintf(buf, "%s %+.2gz", tmpbuf, clip->eqn[2]);
 
     strcpy(tmpbuf, buf);
-    dd = clip->eqn[3] - clip->eqn[0] * mesh->xtra - clip->eqn[1] * mesh->ytra -
-         clip->eqn[2] * mesh->ztra;
+    dd = clip->eqn[3] - clip->eqn[0] * mesh->xtra - clip->eqn[1] * mesh->ytra - clip->eqn[2] * mesh->ztra;
     if (dd) sprintf(buf, "%s %+.2g", tmpbuf, dd);
 
     if (sc->par.xs > 180) output2(150, 8, "%s = 0", buf);
   }
 
-  if ((sc->picklist) && (sc->par.xs > 390) && (!sc->isotyp) & (S_PARTICLE))
-    output2(350, 8, "%15s", sc->material[refmat].name);
+  if ((sc->picklist) && (sc->par.xs > 390) && (!sc->isotyp) & (S_PARTICLE)) output2(350, 8, "%15s", sc->material[refmat].name);
 
   if (sc->persp->pmode == PERSPECTIVE && sc->item & S_PALETTE) drawPalette(sc);
 

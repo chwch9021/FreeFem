@@ -62,17 +62,17 @@ namespace bamg {
   extern int hinterpole;
 
   typedef P2< Icoor1, Icoor2 > I2;
-int myrand(void);
+  int myrand(void);
   inline int BinaryRand( ) {
-      return myrand() < (1<<30) ;
-      /*
+    return myrand( ) < (1 << 30);
+    /*
 #ifdef RAND_MAX
-    const long HalfRandMax = RAND_MAX / 2;
-    return rand( ) < HalfRandMax;
+  const long HalfRandMax = RAND_MAX / 2;
+  return rand( ) < HalfRandMax;
 #else
-    return rand( ) & 16384;    // 2^14 (for sun because RAND_MAX is not def in stdlib.h)
+  return rand( ) & 16384;    // 2^14 (for sun because RAND_MAX is not def in stdlib.h)
 #endif
-       */
+     */
   }
 
   typedef P2< Real8, Real8 > R2;
@@ -130,8 +130,7 @@ namespace bamg {
   class ErrorMesh : public Error {
    public:
     const Triangles *Th;
-    ErrorMesh(const char *Text, int l, const Triangles *TTh = 0, const char *t2 = "")
-      : Error(MESH_ERROR, "Meshing error: ", Text, "\n number : ", l, ", ", t2), Th(TTh) {}
+    ErrorMesh(const char *Text, int l, const Triangles *TTh = 0, const char *t2 = "") : Error(MESH_ERROR, "Meshing error: ", Text, "\n number : ", l, ", ", t2), Th(TTh) {}
   };
 #endif
 
@@ -140,7 +139,7 @@ namespace bamg {
     Icoor1 dir;
 
    public:
-    Direction( ) : dir(MaxICoor){};    //  no direction set
+    Direction( ) : dir(MaxICoor) {};    //  no direction set
     Direction(Icoor1 i, Icoor1 j) {
       Icoor2 n2 = 2 * (Abs(i) + Abs(j));
       Icoor2 r = MaxICoor * (Icoor2)i;
@@ -183,7 +182,7 @@ namespace bamg {
       Vertex *onbv;          // if vint == 16 on Background vertex Triangles::SetVertexFieldOnBTh()
       VertexOnEdge *onbe;    // if vint == 32 on Background edge
     };
-    Int1 vint;    // the vertex number in triangle; varies between 0 and 2 in t
+    Int1 vint;                                    // the vertex number in triangle; varies between 0 and 2 in t
     operator I2( ) const { return i; }            // operator de cast
     operator const R2 &( ) const { return r; }    // operator de cast
     //  operator  R2 & () {return r;}// operator de cast
@@ -223,8 +222,8 @@ namespace bamg {
     Triangle *t;    // le triangle
     int a;          // le numero de l arete
 
-    TriangleAdjacent(Triangle *tt, int aa) : t(tt), a(aa & 3){};
-    TriangleAdjacent( ){};
+    TriangleAdjacent(Triangle *tt, int aa) : t(tt), a(aa & 3) {};
+    TriangleAdjacent( ) {};
 
     operator Triangle *( ) const { return t; }
     operator Triangle &( ) const { return *t; }
@@ -271,8 +270,7 @@ namespace bamg {
     //                                on the curve edge a t in [0:1]
     Edge *adj[2];    // the 2 adj edges if on the same curve
     int Intersection(const Edge &e) const {
-      if (!(adj[0] == &e || adj[1] == &e))
-        cerr << "Bug : Intersection " << (void *)&e << "  " << adj[0] << " " << adj[1] << endl;
+      if (!(adj[0] == &e || adj[1] == &e)) cerr << "Bug : Intersection " << (void *)&e << "  " << adj[0] << " " << adj[1] << endl;
       assert(adj[0] == &e || adj[1] == &e);
       return adj[0] == &e ? 0 : 1;
     }
@@ -302,7 +300,7 @@ namespace bamg {
       t = v.t;
       vint = v.vint;
     }
-    GeometricalVertex( ) : cas(0), link(this){};
+    GeometricalVertex( ) : cas(0), link(this) {};
     GeometricalVertex *The( ) {
       assert(link);
       return link;
@@ -386,9 +384,8 @@ namespace bamg {
     friend class TriangleAdjacent;
     friend ostream &operator<<(ostream &f, const Triangle &ta);
 
-   private:    // les arete sont opposes a un sommet
-    Vertex
-      *ns[3];    // 3 vertices if t is triangle, t[i] allowed by access function, (*t)[i] if pointer
+   private:             // les arete sont opposes a un sommet
+    Vertex *ns[3];      // 3 vertices if t is triangle, t[i] allowed by access function, (*t)[i] if pointer
     Triangle *at[3];    // nu triangle adjacent
     Int1 aa[3];         // les nu des arete dans le triangles (mod 4)
    public:
@@ -434,9 +431,7 @@ namespace bamg {
     };
 
     Triangle *TriangleAdj(int i) const { return at[i & 3]; }    // triangle adjacent + arete
-    Int1 NuEdgeTriangleAdj(int i) const {
-      return aa[i & 3] & 3;
-    }    // Number of the  adjacent edge in adj tria
+    Int1 NuEdgeTriangleAdj(int i) const { return aa[i & 3] & 3; }    // Number of the  adjacent edge in adj tria
 
     inline Real8 qualite( );
 
@@ -559,11 +554,8 @@ namespace bamg {
    public:
     IntersectionTriangles &operator[](int i) { return lIntTria[i]; }
     operator int &( ) { return Size; }
-    ListofIntersectionTriangles(int n = 256, int m = 16)
-      : MaxSize(n), Size(0), len(-1), state(-1), lIntTria(new IntersectionTriangles[n]), NbSeg(0),
-        MaxNbSeg(m), lSegsI(new SegInterpolation[m]) {
-      if (verbosity > 9)
-        cout << "      construct ListofIntersectionTriangles" << MaxSize << " " << MaxNbSeg << endl;
+    ListofIntersectionTriangles(int n = 256, int m = 16) : MaxSize(n), Size(0), len(-1), state(-1), lIntTria(new IntersectionTriangles[n]), NbSeg(0), MaxNbSeg(m), lSegsI(new SegInterpolation[m]) {
+      if (verbosity > 9) cout << "      construct ListofIntersectionTriangles" << MaxSize << " " << MaxNbSeg << endl;
     };
     ~ListofIntersectionTriangles( ) {
       if (lIntTria) delete[] lIntTria, lIntTria = 0;
@@ -604,9 +596,7 @@ namespace bamg {
       assert(nw);
       for (int i = 0; i < MaxSize; i++)    // recopy
         nw[i] = lIntTria[i];
-      if (verbosity > 3)
-        cout << " ListofIntersectionTriangles  ReShape MaxSize " << MaxSize << " -> " << newsize
-             << endl;
+      if (verbosity > 3) cout << " ListofIntersectionTriangles  ReShape MaxSize " << MaxSize << " -> " << newsize << endl;
       MaxSize = newsize;
       delete[] lIntTria;    // remove old
       lIntTria = nw;        // copy pointer
@@ -674,7 +664,7 @@ namespace bamg {
    public:
     Vertex *v, *bv;
     VertexOnVertex(Vertex *w, Vertex *bw) : v(w), bv(bw) {}
-    VertexOnVertex( ){};
+    VertexOnVertex( ) {};
     inline void Set(const Triangles &, Int4, Triangles &);
     void SetOnBTh( ) {
       v->onbv = bv;
@@ -747,8 +737,8 @@ namespace bamg {
    public:
     CrackedTriangle a, b;
     CrackedEdge( ) : a( ), b( ) {}
-    CrackedEdge(Edge *start, Int4 i, Int4 j) : a(start + i), b(start + j){};
-    CrackedEdge(Edge *e0, Edge *e1) : a(e0), b(e1){};
+    CrackedEdge(Edge *start, Int4 i, Int4 j) : a(start + i), b(start + j) {};
+    CrackedEdge(Edge *e0, Edge *e1) : a(e0), b(e1) {};
 
     void Crack( ) {
       a.Crack( );
@@ -829,7 +819,7 @@ namespace bamg {
     int warning;
     // end of variable
 
-    Triangles(Int4 i);    //:BTh(*this),Gh(*new Geometry()){PreInit(i);}
+    Triangles(Int4 i);    //: BTh(*this),Gh(*new Geometry()){PreInit(i);}
     void clear( );
     ~Triangles( ) {
       if (NbRef == 0) {
@@ -873,12 +863,8 @@ namespace bamg {
     Vertex &operator[](Int4 i) { return vertices[i]; };
     const Triangle &operator( )(Int4 i) const { return triangles[i]; };
     Triangle &operator( )(Int4 i) { return triangles[i]; };
-    I2 toI2(const R2 &P) const {
-      return I2((Icoor1)(coefIcoor * (P.x - pmin.x)), (Icoor1)(coefIcoor * (P.y - pmin.y)));
-    }
-    R2 toR2(const I2 &P) const {
-      return R2((double)P.x / coefIcoor + pmin.x, (double)P.y / coefIcoor + pmin.y);
-    }
+    I2 toI2(const R2 &P) const { return I2((Icoor1)(coefIcoor * (P.x - pmin.x)), (Icoor1)(coefIcoor * (P.y - pmin.y))); }
+    R2 toR2(const I2 &P) const { return R2((double)P.x / coefIcoor + pmin.x, (double)P.y / coefIcoor + pmin.y); }
     void Add(Vertex &s, Triangle *t, Icoor2 * = 0);
     void Insert( );
     //  void InsertOld();
@@ -911,17 +897,16 @@ namespace bamg {
     void ReNumberingVertex(Int4 *renu);
     void SmoothingVertex(int = 3, Real8 = 0.3);
     Metric MetricAt(const R2 &) const;
-    GeometricalEdge *ProjectOnCurve(Edge &AB, Vertex &A, Vertex &B, Real8 theta, Vertex &R,
-                                    VertexOnEdge &BR, VertexOnGeom &GR);
+    GeometricalEdge *ProjectOnCurve(Edge &AB, Vertex &A, Vertex &B, Real8 theta, Vertex &R, VertexOnEdge &BR, VertexOnGeom &GR);
 
     void WriteElements(ostream &f, Int4 *reft, Int4 nbInT) const;
 
     Int4 Number(const Triangle &t) const { return &t - triangles; }
-    Int4 Number(const Triangle *t) const { return t ?t - triangles:-1; }
+    Int4 Number(const Triangle *t) const { return t ? t - triangles : -1; }
     Int4 Number(const Vertex &t) const { return &t - vertices; }
-    Int4 Number(const Vertex *t) const { return t ? t - vertices:-1; }
+    Int4 Number(const Vertex *t) const { return t ? t - vertices : -1; }
     Int4 Number(const Edge &t) const { return &t - edges; }
-    Int4 Number(const Edge *t) const { return t ? t - edges:-1; }
+    Int4 Number(const Edge *t) const { return t ? t - edges : -1; }
     Int4 Number2(const Triangle *t) const {
       //   if(t>= triangles && t < triangles + nbt )
       return t - triangles;
@@ -950,11 +935,8 @@ namespace bamg {
     void Read_msh(MeshIstream &);
 
     void ReadMetric(const char *fmetrix, const Real8 hmin, const Real8 hmax, const Real8 coef);
-    void IntersectConsMetric(const double *s, const Int4 nbsol, const int *typsols,
-                             const Real8 hmin, const Real8 hmax, const Real8 coef,
-                             const Real8 anisomax, const Real8 CutOff = 1.e-4,
-                             const int NbJacobi = 1, const int DoNormalisation = 1,
-                             const double power = 1.0, const int choise = 0);
+    void IntersectConsMetric(const double *s, const Int4 nbsol, const int *typsols, const Real8 hmin, const Real8 hmax, const Real8 coef, const Real8 anisomax, const Real8 CutOff = 1.e-4,
+                             const int NbJacobi = 1, const int DoNormalisation = 1, const double power = 1.0, const int choise = 0);
     void IntersectGeomMetric(const Real8 err, const int iso);
 
     int isCracked( ) const { return NbCrackedVertices != 0; }
@@ -981,8 +963,7 @@ namespace bamg {
     void GeomToTriangles0(Int4 nbvx);                   // the  real constructor mesh generator
     void PreInit(Int4, char * = 0);
     //
-    void Write_nop5(OFortranUnFormattedFile *f, Int4 &lnop5, Int4 &nef, Int4 &lgpdn,
-                    Int4 ndsr) const;
+    void Write_nop5(OFortranUnFormattedFile *f, Int4 &lnop5, Int4 &nef, Int4 &lgpdn, Int4 ndsr) const;
 
   };    // End Class Triangles
   /////////////////////////////////////////////////////////////////////////////////////
@@ -1016,9 +997,7 @@ namespace bamg {
 
     //  end of data
 
-    I2 toI2(const R2 &P) const {
-      return I2((Icoor1)(coefIcoor * (P.x - pmin.x)), (Icoor1)(coefIcoor * (P.y - pmin.y)));
-    }
+    I2 toI2(const R2 &P) const { return I2((Icoor1)(coefIcoor * (P.x - pmin.x)), (Icoor1)(coefIcoor * (P.y - pmin.y))); }
 
     Real8 MinimalHmin( ) { return 2.0 / coefIcoor; }
     Real8 MaximalHmax( ) { return Max(pmax.x - pmin.x, pmax.y - pmin.y); }
@@ -1110,8 +1089,7 @@ namespace bamg {
         q = -1;    // because we do 2 times
       else if (!t->link)
         q = -1;
-      else if (aa[0] & 16 || aa[1] & 16 || aa[2] & 16 || t->aa[0] & 16 || t->aa[1] & 16 ||
-               t->aa[2] & 16)
+      else if (aa[0] & 16 || aa[1] & 16 || aa[2] & 16 || t->aa[0] & 16 || t->aa[1] & 16 || t->aa[2] & 16)
         q = -1;
       else if (option) {
         const Vertex &v2 = *ns[VerticesOfTriangularEdge[a][0]];
@@ -1126,10 +1104,7 @@ namespace bamg {
   }
 
   inline void Vertex::Set(const Vertex &rec, const Triangles &, Triangles &) { *this = rec; }
-  inline void GeometricalVertex::Set(const GeometricalVertex &rec, const Geometry &,
-                                     const Geometry &) {
-    *this = rec;
-  }
+  inline void GeometricalVertex::Set(const GeometricalVertex &rec, const Geometry &, const Geometry &) { *this = rec; }
   inline void Edge::Set(const Triangles &Th, Int4 i, Triangles &ThNew) {
     *this = Th.edges[i];
     v[0] = ThNew.vertices + Th.Number(v[0]);
@@ -1138,8 +1113,7 @@ namespace bamg {
     if (adj[0]) adj[0] = ThNew.edges + Th.Number(adj[0]);
     if (adj[1]) adj[1] = ThNew.edges + Th.Number(adj[1]);
   }
-  inline void GeometricalEdge::Set(const GeometricalEdge &rec, const Geometry &Gh,
-                                   Geometry &GhNew) {
+  inline void GeometricalEdge::Set(const GeometricalEdge &rec, const Geometry &Gh, Geometry &GhNew) {
     *this = rec;
     v[0] = GhNew.vertices + Gh.Number(v[0]);
     v[1] = GhNew.vertices + Gh.Number(v[1]);
@@ -1162,8 +1136,7 @@ namespace bamg {
     if (at[0]) at[0] = ThNew.triangles + Th.Number(at[0]);
     if (at[1]) at[1] = ThNew.triangles + Th.Number(at[1]);
     if (at[2]) at[2] = ThNew.triangles + Th.Number(at[2]);
-    if (link >= Th.triangles && link < Th.triangles + Th.nbt)
-      link = ThNew.triangles + Th.Number(link);
+    if (link >= Th.triangles && link < Th.triangles + Th.nbt) link = ThNew.triangles + Th.Number(link);
   }
   inline void VertexOnVertex::Set(const Triangles &Th, Int4 i, Triangles &ThNew) {
     *this = Th.VertexOnBThVertex[i];
@@ -1176,8 +1149,7 @@ namespace bamg {
     assert(edge - Th.edges >= 0 && edge - Th.edges < Th.nbe);
     edge = ThNew.edges + Th.Number(edge);
   }
-  inline void GeometricalSubDomain::Set(const GeometricalSubDomain &rec, const Geometry &Gh,
-                                        const Geometry &GhNew) {
+  inline void GeometricalSubDomain::Set(const GeometricalSubDomain &rec, const Geometry &Gh, const Geometry &GhNew) {
     *this = rec;
     edge = Gh.Number(edge) + GhNew.edges;
   }
@@ -1196,9 +1168,7 @@ namespace bamg {
         ge = ThNew.Gh.edges + Th.Gh.Number(ge);
     }
   }
-  inline Real8 Edge::MetricLength( ) const {
-    return LengthInterpole(v[0]->m, v[1]->m, v[1]->r - v[0]->r);
-  }
+  inline Real8 Edge::MetricLength( ) const { return LengthInterpole(v[0]->m, v[1]->m, v[1]->r - v[0]->r); }
 
   inline void Triangles::ReMakeTriangleContainingTheVertex( ) {
     Int4 i;
@@ -1240,9 +1210,7 @@ namespace bamg {
 
   inline int TriangleAdjacent::Locked( ) const { return t->aa[a] & 4; }
   inline int TriangleAdjacent::Cracked( ) const { return t->aa[a] & 32; }
-  inline int TriangleAdjacent::GetAllFlag_UnSwap( ) const {
-    return t->aa[a] & 1012;
-  }    // take all flag except MarkUnSwap
+  inline int TriangleAdjacent::GetAllFlag_UnSwap( ) const { return t->aa[a] & 1012; }    // take all flag except MarkUnSwap
 
   inline int TriangleAdjacent::MarkUnSwap( ) const { return t->aa[a] & 8; }
 
@@ -1252,22 +1220,14 @@ namespace bamg {
 
   inline TriangleAdjacent TriangleAdjacent::Adj( ) const { return t->Adj(a); }
 
-  inline Vertex *TriangleAdjacent::EdgeVertex(const int &i) const {
-    return t->ns[VerticesOfTriangularEdge[a][i]];
-  }
-  inline Vertex *TriangleAdjacent::OppositeVertex( ) const {
-    return t->ns[bamg::OppositeVertex[a]];
-  }
+  inline Vertex *TriangleAdjacent::EdgeVertex(const int &i) const { return t->ns[VerticesOfTriangularEdge[a][i]]; }
+  inline Vertex *TriangleAdjacent::OppositeVertex( ) const { return t->ns[bamg::OppositeVertex[a]]; }
   inline Icoor2 &TriangleAdjacent::det( ) const { return t->det; }
   inline TriangleAdjacent Adj(const TriangleAdjacent &a) { return a.Adj( ); }
 
-  inline TriangleAdjacent Next(const TriangleAdjacent &ta) {
-    return TriangleAdjacent(ta.t, NextEdge[ta.a]);
-  }
+  inline TriangleAdjacent Next(const TriangleAdjacent &ta) { return TriangleAdjacent(ta.t, NextEdge[ta.a]); }
 
-  inline TriangleAdjacent Previous(const TriangleAdjacent &ta) {
-    return TriangleAdjacent(ta.t, PreviousEdge[ta.a]);
-  }
+  inline TriangleAdjacent Previous(const TriangleAdjacent &ta) { return TriangleAdjacent(ta.t, PreviousEdge[ta.a]); }
 
   inline void Adj(GeometricalEdge *&on, int &i) {
     int j = i;
@@ -1283,8 +1243,7 @@ namespace bamg {
     if (deta <= 0)
       ret = -1;
     else {
-      Real8 a = sqrt((Real8)(ac, ac)), b = sqrt((Real8)(bc, bc)), c = sqrt((Real8)(ab, ab)),
-            p = a + b + c;
+      Real8 a = sqrt((Real8)(ac, ac)), b = sqrt((Real8)(bc, bc)), c = sqrt((Real8)(ab, ab)), p = a + b + c;
       Real8 h = Max(Max(a, b), c), ro = deta / p;
       ret = ro / h;
     }
@@ -1338,13 +1297,11 @@ namespace bamg {
     return bax * cay - bay * cax;
   }
 
-  void swap(Triangle *t1, Int1 a1, Triangle *t2, Int1 a2, Vertex *s1, Vertex *s2, Icoor2 det1,
-            Icoor2 det2);
+  void swap(Triangle *t1, Int1 a1, Triangle *t2, Int1 a2, Vertex *s1, Vertex *s2, Icoor2 det1, Icoor2 det2);
 
   int inline TriangleAdjacent::swap( ) { return t->swap(a); }
 
-  int SwapForForcingEdge(Vertex *&pva, Vertex *&pvb, TriangleAdjacent &tt1, Icoor2 &dets1,
-                         Icoor2 &detsa, Icoor2 &detsb, int &nbswap);
+  int SwapForForcingEdge(Vertex *&pva, Vertex *&pvb, TriangleAdjacent &tt1, Icoor2 &dets1, Icoor2 &detsa, Icoor2 &detsb, int &nbswap);
 
   int ForceEdge(Vertex &a, Vertex &b, TriangleAdjacent &taret);
 
@@ -1412,27 +1369,14 @@ namespace bamg {
     Int2 a1 = a, a2 = aa[a] % 4;
 
     assert(a2 < 3 && a2 >= 0);
-    if (t2 &&
-        (((*t1).ns[VerticesOfTriangularEdge[a1][0]] != (*t2).ns[VerticesOfTriangularEdge[a2][1]]) ||
-         ((*t1).ns[VerticesOfTriangularEdge[a1][1]] !=
-          (*t2).ns[VerticesOfTriangularEdge[a2][0]]))) {
-      if (CurrentTh)
-        cerr << " In Triangles between Triangle " << CurrentTh->Number(t1) << " and "
-             << CurrentTh->Number(t2) << endl;
+    if (t2 && (((*t1).ns[VerticesOfTriangularEdge[a1][0]] != (*t2).ns[VerticesOfTriangularEdge[a2][1]]) || ((*t1).ns[VerticesOfTriangularEdge[a1][1]] != (*t2).ns[VerticesOfTriangularEdge[a2][0]]))) {
+      if (CurrentTh) cerr << " In Triangles between Triangle " << CurrentTh->Number(t1) << " and " << CurrentTh->Number(t2) << endl;
       cerr << "---- t1=" << t1 << " " << a1 << ",  t2=" << t2 << " " << a2 << endl;
-      cerr << "t1=" << t1 << " " << a1 << " " << t1->ns[VerticesOfTriangularEdge[a1][0]] << " "
-           << t1->ns[VerticesOfTriangularEdge[a1][1]] << endl;
-      if (CurrentTh)
-        cerr << "t1=" << t1 << " " << a1 << " "
-             << CurrentTh->Number(t1->ns[VerticesOfTriangularEdge[a1][0]]) << " "
-             << CurrentTh->Number(t1->ns[VerticesOfTriangularEdge[a1][1]]) << endl;
-      if (t2)
-        cerr << "t2=" << t2 << " " << a2 << " " << t2->ns[VerticesOfTriangularEdge[a2][0]] << " "
-             << t2->ns[VerticesOfTriangularEdge[a2][1]] << endl;
+      cerr << "t1=" << t1 << " " << a1 << " " << t1->ns[VerticesOfTriangularEdge[a1][0]] << " " << t1->ns[VerticesOfTriangularEdge[a1][1]] << endl;
+      if (CurrentTh) cerr << "t1=" << t1 << " " << a1 << " " << CurrentTh->Number(t1->ns[VerticesOfTriangularEdge[a1][0]]) << " " << CurrentTh->Number(t1->ns[VerticesOfTriangularEdge[a1][1]]) << endl;
+      if (t2) cerr << "t2=" << t2 << " " << a2 << " " << t2->ns[VerticesOfTriangularEdge[a2][0]] << " " << t2->ns[VerticesOfTriangularEdge[a2][1]] << endl;
       if (t2 && CurrentTh)
-        cerr << "t2=" << t2 << " " << a2 << " "
-             << CurrentTh->Number(t2->ns[VerticesOfTriangularEdge[a2][0]]) << " "
-             << CurrentTh->Number(t2->ns[VerticesOfTriangularEdge[a2][1]]) << endl;
+        cerr << "t2=" << t2 << " " << a2 << " " << CurrentTh->Number(t2->ns[VerticesOfTriangularEdge[a2][0]]) << " " << CurrentTh->Number(t2->ns[VerticesOfTriangularEdge[a2][1]]) << endl;
       assert(0);
     }
     if (t2) assert(t1->aa[a1] / 4 == t2->aa[a2] / 4);    // lock compatibite

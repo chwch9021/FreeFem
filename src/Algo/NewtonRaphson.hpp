@@ -106,8 +106,7 @@ typename Newt< LS >::Param Newt< LS >::optimizer(Param& model0) {
 
     if (this->isVerbose)
       cerr << "Iteration (" << this->iterNum << ") : "
-           << "current value of the objective function: " << this->ls->currentValue( )
-           << "\t current this->residue: " << err << endl;
+           << "current value of the objective function: " << this->ls->currentValue( ) << "\t current this->residue: " << err << endl;
 
     this->appendResidue(err);    // residual
 

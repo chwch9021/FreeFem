@@ -81,9 +81,8 @@ void init_by_array(unsigned long init_key[], int key_length) {
   j = 0;
   k = (N > key_length ? N : key_length);
   for (; k; k--) {
-    mt[i] =
-      (mt[i] ^ ((mt[i - 1] ^ (mt[i - 1] >> 30)) * 1664525UL)) + init_key[j] + j; /* non linear */
-    mt[i] &= 0xffffffffUL; /* for WORDSIZE > 32 machines */
+    mt[i] = (mt[i] ^ ((mt[i - 1] ^ (mt[i - 1] >> 30)) * 1664525UL)) + init_key[j] + j; /* non linear */
+    mt[i] &= 0xffffffffUL;                                                             /* for WORDSIZE > 32 machines */
     i++;
     j++;
     if (i >= N) {
@@ -94,7 +93,7 @@ void init_by_array(unsigned long init_key[], int key_length) {
   }
   for (k = N - 1; k; k--) {
     mt[i] = (mt[i] ^ ((mt[i - 1] ^ (mt[i - 1] >> 30)) * 1566083941UL)) - i; /* non linear */
-    mt[i] &= 0xffffffffUL; /* for WORDSIZE > 32 machines */
+    mt[i] &= 0xffffffffUL;                                                  /* for WORDSIZE > 32 machines */
     i++;
     if (i >= N) {
       mt[0] = mt[N - 1];

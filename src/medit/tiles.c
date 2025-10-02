@@ -66,8 +66,7 @@ int imgTiling(pScene sc, char *data, char key) {
 
   glPixelStorei(GL_PACK_ALIGNMENT, 1);
 
-  bckbyte =
-    (ubyte)(255 * (0.30 * sc->par.back[0] + 0.59 * sc->par.back[1] + 0.11 * sc->par.back[2]) + 0.5);
+  bckbyte = (ubyte)(255 * (0.30 * sc->par.back[0] + 0.59 * sc->par.back[1] + 0.11 * sc->par.back[2]) + 0.5);
 
   /* compute image size */
   ratio = (double)sc->par.xs / (double)sc->par.ys;
@@ -90,8 +89,7 @@ int imgTiling(pScene sc, char *data, char key) {
   if (ddebug) {
     fprintf(stdout, "   Generating %d by %d image\n", imgWidth, imgHeight);
     fprintf(stdout, "   tile %d x %d\n", tileWidth, tileHeight);
-    fprintf(stdout, "   image size %f x %f cm\n", sc->par.cm,
-            (double)imgHeight / sc->par.dpi / CM2IN);
+    fprintf(stdout, "   image size %f x %f cm\n", sc->par.cm, (double)imgHeight / sc->par.dpi / CM2IN);
   }
 
   /* buffer to store one tile */
@@ -218,8 +216,7 @@ int imgTiling(pScene sc, char *data, char key) {
       bitsTileOffset = 0;
 
       for (i = 0; i < th; i++) {
-        memcpy(buffer + i * imgRowSize + bitsImgOffset, tile + i * bitsTileRow + bitsTileOffset,
-               bitsCurTileRow);
+        memcpy(buffer + i * imgRowSize + bitsImgOffset, tile + i * bitsTileRow + bitsTileOffset, bitsCurTileRow);
       }
 
       deblarg = finlarg + 1;

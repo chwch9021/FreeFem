@@ -12,8 +12,7 @@ int debug_w = 0;
 // Le nom des fichiers solution doit se finir par .sol.h5
 // L'interface ne prend en compte que les elements de type triangle et tetraedre.
 
-WriteXdmf::WriteXdmf(const char *ffname, Int4 nbelem, Int4 nbvertex)
-  : WXffname(ffname), nbofelem(nbelem), nbofvertex(nbvertex) {
+WriteXdmf::WriteXdmf(const char *ffname, Int4 nbelem, Int4 nbvertex) : WXffname(ffname), nbofelem(nbelem), nbofvertex(nbvertex) {
   // constructeur
   // recuperation du nom de fichier passe dans l'input
   // pour creation du nom de fichier xdmf
@@ -49,17 +48,14 @@ void WriteXdmf::WriteXdmfMeshFile2D( ) {
   xdmf_file << "    <Grid Name=\""
             << "full mesh"
             << "\" GridType=\"Uniform\">\n";
-  xdmf_file << "      <Topology TopologyType=\"" << Elemtype << "\"  NumberOfElements=\""
-            << nbofelem << "\">\n";
+  xdmf_file << "      <Topology TopologyType=\"" << Elemtype << "\"  NumberOfElements=\"" << nbofelem << "\">\n";
   // nb nodes per element, ici classe triangle donc =3
-  xdmf_file << "	<DataItem Format=\"HDF\" NumberType=\"Int\" Dimensions=\"" << nbofelem
-            << " " << nbvperelem << "\">\n";
+  xdmf_file << "	<DataItem Format=\"HDF\" NumberType=\"Int\" Dimensions=\"" << nbofelem << " " << nbvperelem << "\">\n";
   xdmf_file << "           " << WXffname << ":/Connectivity/ELEM2NODE\n";
   xdmf_file << "        </DataItem>\n";
   xdmf_file << "      </Topology>\n";
   xdmf_file << "      <Geometry GeometryType=\"XY\">\n";
-  xdmf_file << "	<DataItem NumberType=\"Float\" Precision=\"8\" Dimensions=\"" << nbofvertex
-            << " " << dimension << "\" Format=\"HDF\">\n";
+  xdmf_file << "	<DataItem NumberType=\"Float\" Precision=\"8\" Dimensions=\"" << nbofvertex << " " << dimension << "\" Format=\"HDF\">\n";
   xdmf_file << "           " << WXffname << ":/Coordinates/XY\n";
   xdmf_file << "        </DataItem>\n";
   xdmf_file << "      </Geometry>\n";
@@ -132,24 +128,20 @@ void WriteXdmf::WriteXdmfSolFile2DInit( ) {
   xdmf_file << "    <Grid Name=\""
             << "full mesh"
             << "\" GridType=\"Uniform\">\n";
-  xdmf_file << "      <Topology TopologyType=\"" << Elemtype << "\"  NumberOfElements=\""
-            << nbofelem << "\">\n";
+  xdmf_file << "      <Topology TopologyType=\"" << Elemtype << "\"  NumberOfElements=\"" << nbofelem << "\">\n";
   // nb nodes per element, ici classe triangle donc =3
-  xdmf_file << "	<DataItem Format=\"HDF\" NumberType=\"Int\" Dimensions=\"" << nbofelem
-            << " " << nbvperelem << "\">\n";
+  xdmf_file << "	<DataItem Format=\"HDF\" NumberType=\"Int\" Dimensions=\"" << nbofelem << " " << nbvperelem << "\">\n";
   xdmf_file << "           " << str_h5_mesh_filename.c_str( ) << ":/Connectivity/ELEM2NODE\n";
   xdmf_file << "        </DataItem>\n";
   xdmf_file << "      </Topology>\n";
   xdmf_file << "      <Geometry GeometryType=\"XY\">\n";
-  xdmf_file << "	<DataItem NumberType=\"Float\" Precision=\"8\" Dimensions=\"" << nbofvertex
-            << " " << dimension << "\" Format=\"HDF\">\n";
+  xdmf_file << "	<DataItem NumberType=\"Float\" Precision=\"8\" Dimensions=\"" << nbofvertex << " " << dimension << "\" Format=\"HDF\">\n";
   xdmf_file << "           " << str_h5_mesh_filename.c_str( ) << ":/Coordinates/XY\n";
   xdmf_file << "        </DataItem>\n";
   xdmf_file << "      </Geometry>\n";
 }
 
-void WriteXdmf::WriteXdmfSolFile2DAddField(string *fieldname, int data_type, int result_order,
-                                           int trans_dim) {
+void WriteXdmf::WriteXdmfSolFile2DAddField(string *fieldname, int data_type, int result_order, int trans_dim) {
   vector< string > type_char(3);
   vector< string > res_char(2);
 
@@ -160,16 +152,13 @@ void WriteXdmf::WriteXdmfSolFile2DAddField(string *fieldname, int data_type, int
   res_char[1] = "Node";
 
   // ecriture des descriptions du ou des champs solution 2D
-  xdmf_file << "      <Attribute Name=\"" << fieldname->c_str( ) << "\" AttributeType=\""
-            << type_char[data_type] << "\" Center=\"" << res_char[result_order] << "\">\n";
+  xdmf_file << "      <Attribute Name=\"" << fieldname->c_str( ) << "\" AttributeType=\"" << type_char[data_type] << "\" Center=\"" << res_char[result_order] << "\">\n";
   if (result_order == 0) {
-    xdmf_file << "        <DataItem Dimensions=\" " << nbofelem << " " << trans_dim
-              << " \" NumberType=\""
+    xdmf_file << "        <DataItem Dimensions=\" " << nbofelem << " " << trans_dim << " \" NumberType=\""
               << "Float"
               << "\" Format=\"HDF\">\n";
   } else {
-    xdmf_file << "        <DataItem Dimensions=\" " << nbofvertex << " " << trans_dim
-              << " \" NumberType=\""
+    xdmf_file << "        <DataItem Dimensions=\" " << nbofvertex << " " << trans_dim << " \" NumberType=\""
               << "Float"
               << "\" Format=\"HDF\">\n";
   }
@@ -209,24 +198,20 @@ void WriteXdmf::WriteXdmfSolFile3DInit( ) {
   xdmf_file << "    <Grid Name=\""
             << "full mesh"
             << "\" GridType=\"Uniform\">\n";
-  xdmf_file << "      <Topology TopologyType=\"" << Elemtype << "\"  NumberOfElements=\""
-            << nbofelem << "\">\n";
+  xdmf_file << "      <Topology TopologyType=\"" << Elemtype << "\"  NumberOfElements=\"" << nbofelem << "\">\n";
   // nb nodes per element, ici classe tetrahedre donc =4
-  xdmf_file << "	<DataItem Format=\"HDF\" NumberType=\"Int\" Dimensions=\"" << nbofelem
-            << " " << nbvperelem << "\">\n";
+  xdmf_file << "	<DataItem Format=\"HDF\" NumberType=\"Int\" Dimensions=\"" << nbofelem << " " << nbvperelem << "\">\n";
   xdmf_file << "           " << str_h5_mesh_filename.c_str( ) << ":/Connectivity/ELEM2NODE\n";
   xdmf_file << "        </DataItem>\n";
   xdmf_file << "      </Topology>\n";
   xdmf_file << "      <Geometry GeometryType=\"XYZ\">\n";
-  xdmf_file << "	<DataItem NumberType=\"Float\" Precision=\"8\" Dimensions=\"" << nbofvertex
-            << " " << dimension << "\" Format=\"HDF\">\n";
+  xdmf_file << "	<DataItem NumberType=\"Float\" Precision=\"8\" Dimensions=\"" << nbofvertex << " " << dimension << "\" Format=\"HDF\">\n";
   xdmf_file << "           " << str_h5_mesh_filename.c_str( ) << ":/Coordinates/XYZ\n";
   xdmf_file << "        </DataItem>\n";
   xdmf_file << "      </Geometry>\n";
 }
 
-void WriteXdmf::WriteXdmfSolFile3DAddField(string *fieldname, int data_type, int result_order,
-                                           int trans_dim) {
+void WriteXdmf::WriteXdmfSolFile3DAddField(string *fieldname, int data_type, int result_order, int trans_dim) {
   vector< string > type_char(3);
   vector< string > res_char(2);
   type_char[0] = "Scalar";
@@ -236,16 +221,13 @@ void WriteXdmf::WriteXdmfSolFile3DAddField(string *fieldname, int data_type, int
   res_char[1] = "Node";
 
   // ecriture des descriptions du ou des champs solution 3D
-  xdmf_file << "      <Attribute Name=\"" << fieldname->c_str( ) << "\" AttributeType=\""
-            << type_char[data_type] << "\" Center=\"" << res_char[result_order] << "\">\n";
+  xdmf_file << "      <Attribute Name=\"" << fieldname->c_str( ) << "\" AttributeType=\"" << type_char[data_type] << "\" Center=\"" << res_char[result_order] << "\">\n";
   if (result_order == 0) {
-    xdmf_file << "        <DataItem Dimensions=\" " << nbofelem << " " << trans_dim
-              << " \" NumberType=\""
+    xdmf_file << "        <DataItem Dimensions=\" " << nbofelem << " " << trans_dim << " \" NumberType=\""
               << "Float"
               << "\" Format=\"HDF\">\n";
   } else {
-    xdmf_file << "        <DataItem Dimensions=\" " << nbofvertex << " " << trans_dim
-              << " \" NumberType=\""
+    xdmf_file << "        <DataItem Dimensions=\" " << nbofvertex << " " << trans_dim << " \" NumberType=\""
               << "Float"
               << "\" Format=\"HDF\">\n";
   }

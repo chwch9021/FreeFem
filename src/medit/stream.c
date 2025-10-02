@@ -552,8 +552,7 @@ double sizeHexa(pMesh mesh, int k) {
   pPoint p[8];
   double hmin;
   int i;
-  static int idire[12][2] = {{0, 1}, {1, 2}, {2, 3}, {0, 3}, {4, 5}, {5, 6},
-                             {6, 7}, {4, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+  static int idire[12][2] = {{0, 1}, {1, 2}, {2, 3}, {0, 3}, {4, 5}, {5, 6}, {6, 7}, {4, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
 
   ph = &mesh->hexa[k];
 
@@ -1017,8 +1016,7 @@ int parseStream(pScene sc, pMesh mesh) {
   }
 
   k = 1;
-  printf("fin proc %f %f %f\n", sc->stream->listp[k], sc->stream->listp[k + 1],
-         sc->stream->listp[k + 2]);
+  printf("fin proc %f %f %f\n", sc->stream->listp[k], sc->stream->listp[k + 1], sc->stream->listp[k + 2]);
 
   return (1);
 }
@@ -1070,9 +1068,7 @@ int listTetraStream(pScene sc, pMesh mesh, float *pp, int squiet) {
   nbp = 0;
   nsdep = mesh->ntet / 2;
   nbar = 0;
-  if (ddebug)
-    printf("   start point %d: %f %f %f\n", 3 * k / 3, st->listp[k], st->listp[k + 1],
-           st->listp[k + 2]);
+  if (ddebug) printf("   start point %d: %f %f %f\n", 3 * k / 3, st->listp[k], st->listp[k + 1], st->listp[k + 2]);
 
   for (i = 1; i < mesh->ntet; i++) {
     pt = &mesh->tetra[i];
@@ -1119,8 +1115,7 @@ int listTetraStream(pScene sc, pMesh mesh, float *pp, int squiet) {
     step = min(0.05 * sc->par.dt, step);
     out = fopen("particules.dat", "a+");
     assert(out);
-    fprintf(out, "\n%8.2f  %f %f %f\n", sc->par.cumtim, p[0] + mesh->xtra, p[1] + mesh->ytra,
-            p[2] + mesh->ztra);
+    fprintf(out, "\n%8.2f  %f %f %f\n", sc->par.cumtim, p[0] + mesh->xtra, p[1] + mesh->ytra, p[2] + mesh->ztra);
   }
 
   do {
@@ -1137,8 +1132,7 @@ int listTetraStream(pScene sc, pMesh mesh, float *pp, int squiet) {
       p[2] += step * v[2];
     }
 
-    if (p[0] < st->xmin || p[1] < st->ymin || p[2] < st->zmin || p[0] > st->xmax ||
-        p[1] > st->ymax || p[2] > st->zmax) {
+    if (p[0] < st->xmin || p[1] < st->ymin || p[2] < st->zmin || p[0] > st->xmax || p[1] > st->ymax || p[2] > st->zmax) {
       break;
     } else if (sc->par.maxtime < FLT_MAX) {
       ox -= p[0];
@@ -1150,8 +1144,7 @@ int listTetraStream(pScene sc, pMesh mesh, float *pp, int squiet) {
       if (sc->par.cumtim > sc->par.maxtime) break;
 
       if (ldt > sc->par.dt) {
-        fprintf(out, "%8.2f  %f %f %f\n", sc->par.cumtim, p[0] + mesh->xtra, p[1] + mesh->ytra,
-                p[2] + mesh->ztra);
+        fprintf(out, "%8.2f  %f %f %f\n", sc->par.cumtim, p[0] + mesh->xtra, p[1] + mesh->ytra, p[2] + mesh->ztra);
         ldt = fabs(sc->par.dt - ldt);
       }
     }
@@ -1192,8 +1185,7 @@ int listTetraStream(pScene sc, pMesh mesh, float *pp, int squiet) {
     }
 
     if (sc->par.maxtime < FLT_MAX) {
-      fprintf(out, "%8.2f  %f %f %f\n", sc->par.cumtim, p[0] + mesh->xtra, p[1] + mesh->ytra,
-              p[2] + mesh->ztra);
+      fprintf(out, "%8.2f  %f %f %f\n", sc->par.cumtim, p[0] + mesh->xtra, p[1] + mesh->ytra, p[2] + mesh->ztra);
       fclose(out);
     }
 
@@ -1225,9 +1217,7 @@ int listTetraStream(pScene sc, pMesh mesh, float *pp, int squiet) {
       p[2] -= step * v[2];
     }
 
-    if (p[0] < st->xmin || p[1] < st->ymin || p[2] < st->zmin || p[0] > st->xmax ||
-        p[1] > st->ymax || p[2] > st->zmax)
-      break;
+    if (p[0] < st->xmin || p[1] < st->ymin || p[2] < st->zmin || p[0] > st->xmax || p[1] > st->ymax || p[2] > st->zmax) break;
 
     /* find tet containing p */
     nsfin = locateTetra(mesh, nsdep, ++mesh->mark, p, cb);
@@ -1317,9 +1307,7 @@ int listHexaStream(pScene sc, pMesh mesh, float *pp, int squiet) {
   nsdep = mesh->nhex / 2;
   step = 0.0f;
   nbar = 0;
-  if (ddebug)
-    printf("   start point %d: %f %f %f\n", 3 * k / 3, st->listp[k], st->listp[k + 1],
-           st->listp[k + 2]);
+  if (ddebug) printf("   start point %d: %f %f %f\n", 3 * k / 3, st->listp[k], st->listp[k + 1], st->listp[k + 2]);
 
   for (i = 1; i < mesh->nhex; i++) {
     ph = &mesh->hexa[i];
@@ -1331,8 +1319,7 @@ int listHexaStream(pScene sc, pMesh mesh, float *pp, int squiet) {
   depart = locateHexa(mesh, nsdep, ++mesh->mark, p, cb, pt);
   printf("DEPART %d\n", depart);
   ph = &mesh->hexa[depart];
-  printf("sommets %d %d %d %d %d %d %d %d\n", ph->v[0], ph->v[1], ph->v[2], ph->v[3], ph->v[4],
-         ph->v[5], ph->v[6], ph->v[7]);
+  printf("sommets %d %d %d %d %d %d %d %d\n", ph->v[0], ph->v[1], ph->v[2], ph->v[3], ph->v[4], ph->v[5], ph->v[6], ph->v[7]);
 
   if (!depart) {
     for (depart = 1; depart <= mesh->nhex; depart++) {
@@ -1368,9 +1355,7 @@ int listHexaStream(pScene sc, pMesh mesh, float *pp, int squiet) {
       p[2] += step * v[2];
     }
 
-    if (p[0] < st->xmin || p[1] < st->ymin || p[2] < st->zmin || p[0] > st->xmax ||
-        p[1] > st->ymax || p[2] > st->zmax)
-      break;
+    if (p[0] < st->xmin || p[1] < st->ymin || p[2] < st->zmin || p[0] > st->xmax || p[1] > st->ymax || p[2] > st->zmax) break;
 
     /* find tet containing p */
     nsfin = locateHexa(mesh, nsdep, ++mesh->mark, p, cb, pt);
@@ -1436,9 +1421,7 @@ int listHexaStream(pScene sc, pMesh mesh, float *pp, int squiet) {
       p[2] -= step * v[2];
     }
 
-    if (p[0] < st->xmin || p[1] < st->ymin || p[2] < st->zmin || p[0] > st->xmax ||
-        p[1] > st->ymax || p[2] > st->zmax)
-      break;
+    if (p[0] < st->xmin || p[1] < st->ymin || p[2] < st->zmin || p[0] > st->xmax || p[1] > st->ymax || p[2] > st->zmax) break;
 
     /* find tet containing p */
     nsfin = locateHexa(mesh, nsdep, ++mesh->mark, p, cb, pt);

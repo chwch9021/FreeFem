@@ -24,12 +24,9 @@
 #include <limits.h>
 #include "Client.h"
 
-int main(int argc, char* argv[])
-{
-  try
-  {
-    if (argc != 3)
-    {
+int main(int argc, char* argv[]) {
+  try {
+    if (argc != 3) {
       std::cerr << "Usage: client <host> <port>\n";
       return 1;
     }
@@ -40,11 +37,9 @@ int main(int argc, char* argv[])
 
     c.start(r.resolve(argv[1], argv[2]));
 
-    io_context.run();
-  }
-  catch (std::exception& e)
-  {
-    std::cerr << "Exception: " << e.what() << "\n";
+    io_context.run( );
+  } catch (std::exception& e) {
+    std::cerr << "Exception: " << e.what( ) << "\n";
   }
 
   return 0;

@@ -138,9 +138,8 @@ int medit0( ) {
 
     fprintf(stdout, "  File name(s) missing. Please enter : ");
     fflush(stdout);
-    while (fgetc(stdin) != EOF)
-      ;    // fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
-           // systems
+    while (fgetc(stdin) != EOF);    // fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
+                                    // systems
     res = fgets(data, 120, stdin);
     if (res == NULL) printf("fgets error\n");
     if (!strlen(data)) {
@@ -168,9 +167,8 @@ int medit0( ) {
   if (!cv.nbm) {
     fprintf(stdout, "  Number of mesh missing:. Please enter : ");
     fflush(stdout);
-    while (fgetc(stdin) != EOF)
-      ;    // fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
-           // systems
+    while (fgetc(stdin) != EOF);    // fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
+                                    // systems
     res = fgets(data, 120, stdin);
     if (res == NULL) printf("fgets error\n");
     cv.nbm = atoi(data);
@@ -245,9 +243,8 @@ int medit0_popen( ) {
 
     fprintf(stdout, "  Number of mesh missing:. Please enter : ");
     fflush(stdout);
-    while (fgetc(stdin) != EOF)
-      ;    // fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
-           // systems
+    while (fgetc(stdin) != EOF);    // fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
+                                    // systems
     res = fgets(data, 128, stdin);
     if (res == NULL) printf("fgets error\n");
     cv.nbm = atoi(data);

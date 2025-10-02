@@ -35,64 +35,64 @@
 
 /* Tokens.  */
 #ifndef YYTOKENTYPE
-# define YYTOKENTYPE
-   /* Put the tokens into the symbol table, so that GDB and other debuggers
-      know about them.  */
-   enum yytokentype {
-     IF = 258,
-     ELSE = 259,
-     SET = 260,
-     GTGT = 261,
-     LTLT = 262,
-     OR = 263,
-     AND = 264,
-     NE = 265,
-     EQ = 266,
-     GE = 267,
-     LE = 268,
-     DOTSLASH = 269,
-     DOTSTAR = 270,
-     MOINSMOINS = 271,
-     PLUSPLUS = 272,
-     UNARY = 273,
-     LNUM = 274,
-     DNUM = 275,
-     CNUM = 276,
-     ID = 277,
-     FESPACEID = 278,
-     IDPARAM = 279,
-     STRING = 280,
-     ENDOFFILE = 281,
-     INCLUDE = 282,
-     LOAD = 283,
-     BIDON = 284,
-     FOR = 285,
-     WHILE = 286,
-     BREAK = 287,
-     CONTINUE = 288,
-     RETURN = 289,
-     TRY = 290,
-     CATCH = 291,
-     THROW = 292,
-     TYPE = 293,
-     FUNCTION = 294,
-     FESPACE = 295,
-     FESPACE1 = 296,
-     FESPACE3 = 297,
-     FESPACES = 298,
-     FESPACEL = 299,
-     VGFESPACE = 300,
-     GFESPACE = 301,
-     PLUSEQ = 302,
-     MOINSEQ = 303,
-     MULEQ = 304,
-     DIVEQ = 305,
-     DOTMULEQ = 306,
-     DOTDIVEQ = 307,
-     ARROW = 308,
-     BORDER = 309,
-     SOLVE = 310
-   };
+#define YYTOKENTYPE
+/* Put the tokens into the symbol table, so that GDB and other debuggers
+   know about them.  */
+enum yytokentype {
+  IF = 258,
+  ELSE = 259,
+  SET = 260,
+  GTGT = 261,
+  LTLT = 262,
+  OR = 263,
+  AND = 264,
+  NE = 265,
+  EQ = 266,
+  GE = 267,
+  LE = 268,
+  DOTSLASH = 269,
+  DOTSTAR = 270,
+  MOINSMOINS = 271,
+  PLUSPLUS = 272,
+  UNARY = 273,
+  LNUM = 274,
+  DNUM = 275,
+  CNUM = 276,
+  ID = 277,
+  FESPACEID = 278,
+  IDPARAM = 279,
+  STRING = 280,
+  ENDOFFILE = 281,
+  INCLUDE = 282,
+  LOAD = 283,
+  BIDON = 284,
+  FOR = 285,
+  WHILE = 286,
+  BREAK = 287,
+  CONTINUE = 288,
+  RETURN = 289,
+  TRY = 290,
+  CATCH = 291,
+  THROW = 292,
+  TYPE = 293,
+  FUNCTION = 294,
+  FESPACE = 295,
+  FESPACE1 = 296,
+  FESPACE3 = 297,
+  FESPACES = 298,
+  FESPACEL = 299,
+  VGFESPACE = 300,
+  GFESPACE = 301,
+  PLUSEQ = 302,
+  MOINSEQ = 303,
+  MULEQ = 304,
+  DIVEQ = 305,
+  DOTMULEQ = 306,
+  DOTDIVEQ = 307,
+  ARROW = 308,
+  BORDER = 309,
+  SOLVE = 310
+};
 #endif
 /* Tokens.  */
 #define IF 258
@@ -149,52 +149,48 @@
 #define BORDER 309
 #define SOLVE 310
 
-
-
-
-#if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
+#if !defined YYSTYPE && !defined YYSTYPE_IS_DECLARED
 typedef union YYSTYPE
 #line 170 "lg.ypp"
 {
- double dnum;
+  double dnum;
 
- /* <<YYSTYPE_lnum>> */
- long   lnum;// to read long long number !!!! FH dec 2022
+  /* <<YYSTYPE_lnum>> */
+  long lnum;    // to read long long number !!!! FH dec 2022
 
- /* <<YYSTYPE_str>> */
- char * str;
- char oper[8];
+  /* <<YYSTYPE_str>> */
+  char *str;
+  char oper[8];
 
- /* <<YYSTYPE_cexp>> [[file:../fflib/AFunction.hpp::CC_F0]] */
- CC_F0 cexp;
+  /* <<YYSTYPE_cexp>> [[file:../fflib/AFunction.hpp::CC_F0]] */
+  CC_F0 cexp;
 
- Routine   *routine;
+  Routine *routine;
 
- /* <<YYSTYPE_args>> [[file:~/ff/src/fflib/AFunction.hpp::AC_F0]] */
- AC_F0 args;
+  /* <<YYSTYPE_args>> [[file:~/ff/src/fflib/AFunction.hpp::AC_F0]] */
+  AC_F0 args;
 
- /* <<YYSTYPE_type>> refers to [[file:~/ff/src/fflib/AnyType.hpp::aType]] */
- aType type;
+  /* <<YYSTYPE_type>> refers to [[file:~/ff/src/fflib/AnyType.hpp::aType]] */
+  aType type;
 
- /* <<YYSTYPE_cinst>> refers to [[file:~/ff/src/fflib/AFunction.hpp::CListOfInst]] */
- CListOfInst cinst;
+  /* <<YYSTYPE_cinst>> refers to [[file:~/ff/src/fflib/AFunction.hpp::CListOfInst]] */
+  CListOfInst cinst;
 
- Block * block;
+  Block *block;
 
- /* <<YYSTYPE_clist_id>> [[file:~/ff/src/fflib/AFunction.hpp::ListOfId]] */
- ListOfId *clist_id;
+  /* <<YYSTYPE_clist_id>> [[file:~/ff/src/fflib/AFunction.hpp::ListOfId]] */
+  ListOfId *clist_id;
 
-/* ListCatch * clist_Catchs;*/
+  /* ListCatch * clist_Catchs;*/
 
- vectorOfInst * endb;
+  vectorOfInst *endb;
 }
 /* Line 1529 of yacc.c.  */
 #line 193 "lg.tab.hpp"
-	YYSTYPE;
-# define yystype YYSTYPE /* obsolescent; will be withdrawn */
-# define YYSTYPE_IS_DECLARED 1
-# define YYSTYPE_IS_TRIVIAL 1
+YYSTYPE;
+#define yystype YYSTYPE /* obsolescent; will be withdrawn */
+#define YYSTYPE_IS_DECLARED 1
+#define YYSTYPE_IS_TRIVIAL 1
 #endif
 
 extern YYSTYPE lglval;
-

@@ -129,8 +129,7 @@ BrentLineSearch< LS >::~BrentLineSearch( ) {
 
 // Code for the BrentBrent line search
 template< class LS >
-typename BrentLineSearch< LS >::Param BrentLineSearch< LS >::search(Param &model0, Vect &direction,
-                                                                    Real tol, double delta) {
+typename BrentLineSearch< LS >::Param BrentLineSearch< LS >::search(Param &model0, Vect &direction, Real tol, double delta) {
   this->iterNum = 0;
   KN< double > steps(3);    // brackets
   Vect of_values(3);        // OF evaluated inside bracket
@@ -170,8 +169,7 @@ typename BrentLineSearch< LS >::Param BrentLineSearch< LS >::search(Param &model
   while (of_values[1] > of_values[2]) {
     r = (steps[1] - steps[0]) * (of_values[1] - of_values[2]);
     q = (steps[1] - steps[2]) * (of_values[1] - of_values[0]);
-    u = steps[1] - ((steps[1] - steps[2]) * q - (steps[1] - steps[0]) * r) /
-                     (2. * Abs(Max(Abs(q - r), TINY)) / Sgn(q - r));
+    u = steps[1] - ((steps[1] - steps[2]) * q - (steps[1] - steps[0]) * r) / (2. * Abs(Max(Abs(q - r), TINY)) / Sgn(q - r));
     ulim = steps[1] + GLIMIT * (steps[2] - steps[1]);
 
     if ((steps[1] - u) * (u - steps[2]) > 0.) {
@@ -283,8 +281,7 @@ typename BrentLineSearch< LS >::Param BrentLineSearch< LS >::search(Param &model
       q = Abs(q);
       etemp = e;
       e = d;
-      if (Abs(p) >= Abs(.5 * q * etemp) || p <= q * (steps[0] - x) ||
-          p >= q * (steps[2] - x)) {    // parabolic fit
+      if (Abs(p) >= Abs(.5 * q * etemp) || p <= q * (steps[0] - x) || p >= q * (steps[2] - x)) {    // parabolic fit
         if (x >= xm)
           e = steps[0] - x;
         else

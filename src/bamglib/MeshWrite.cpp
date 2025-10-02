@@ -64,7 +64,7 @@ namespace bamg {
     const char *gsuffix = ".gmsh";
     int ls = 0;
     int lll = strlen(filename);
-    int bin=0;
+    int bin = 0;
     if (type == AutoMesh) {
       type = BDMesh;
       if (!strcmp(filename + lll - (ls = 7), ".am_fmt"))
@@ -72,14 +72,14 @@ namespace bamg {
       else if (!strcmp(filename + lll - (ls = 6), ".amdba"))
         type = amdbaMesh;
       else if (!strcmp(filename + lll - (ls = 3), ".am"))
-          bin=1,type = amMesh;
+        bin = 1, type = amMesh;
       else if (!strcmp(filename + lll - (ls = 5), ".nopo"))
-          bin=1,type = NOPOMesh;
+        bin = 1, type = NOPOMesh;
       else if (!strcmp(filename + lll - (ls = 4), ".msh"))
         type = mshMesh;
       //-----------------------------ajout format hdf5-----------------------------//
       else if (!strcmp(filename + lll - (ls = 3), ".h5"))
-          bin=1,type = hdf5Mesh;
+        bin = 1, type = hdf5Mesh;
       //-----------------------------ajout format hdf5-----------------------------//
       else if (!strcmp(filename + lll - (ls = 4), ".ftq"))
         type = ftqMesh;
@@ -88,7 +88,7 @@ namespace bamg {
       else if (!strcmp(filename + lll - (ls = 6), ".AMDBA"))
         type = amdbaMesh;
       else if (!strcmp(filename + lll - (ls = 3), ".AM"))
-          bin=1,type = amMesh;
+        bin = 1, type = amMesh;
       else if (!strcmp(filename + lll - (ls = 5), ".NOPO"))
         type = NOPOMesh;
       else if (!strcmp(filename + lll - (ls = 4), ".MSH"))
@@ -99,7 +99,7 @@ namespace bamg {
         ls = 0;
     }
     if (verbosity > 1) {
-      cout << "  -- Writing the file " << filename << " binary:" << bin <<"  of type " ;
+      cout << "  -- Writing the file " << filename << " binary:" << bin << "  of type ";
       switch (type) {
         case BDMesh:
           cout << " BD Mesh ";
@@ -128,8 +128,7 @@ namespace bamg {
           break;
           //-----------------------------ajout format hdf5-----------------------------//
         default:
-          cerr << endl
-               << " Unknown type mesh file " << (int)type << " for Writing " << filename << endl;
+          cerr << endl << " Unknown type mesh file " << (int)type << " for Writing " << filename << endl;
           MeshError(1);
       }
       Int4 NbOfTria = nbt - 2 * NbOfQuad - NbOutT;
@@ -138,10 +137,10 @@ namespace bamg {
       if (nbe) cout << " NbOfRefEdge = " << nbe;
       cout << endl;
     }
-      ios_base::openmode mode = ios_base::out;
-      if(bin) mode |=ios_base::binary;
-      if(verbosity>9) cout << "     mode = " << mode << " bin: " << ios_base::binary << " out: s" << ios_base::out << endl;
-      ofstream f(filename,mode  /*,ios::trunc*/);
+    ios_base::openmode mode = ios_base::out;
+    if (bin) mode |= ios_base::binary;
+    if (verbosity > 9) cout << "     mode = " << mode << " bin: " << ios_base::binary << " out: s" << ios_base::out << endl;
+    ofstream f(filename, mode /*,ios::trunc*/);
     f.precision(17);
 
     if (f) switch (type) {
@@ -154,7 +153,7 @@ namespace bamg {
               strcpy(Gh.name + lll - ls, gsuffix + 1);
             else
               strcpy(Gh.name + lll - ls, gsuffix);
-            if(verbosity > 1) cout << " write geo in " << Gh.name << endl;
+            if (verbosity > 1) cout << " write geo in " << Gh.name << endl;
             ofstream f(Gh.name);
             f << Gh;
             Gh.OnDisk = true;
@@ -195,8 +194,7 @@ namespace bamg {
     }
     if (verbosity > 5) cout << "end write" << endl;
   }
-  void Triangles::Write_nop5(OFortranUnFormattedFile *f, Int4 &lnop5, Int4 &nef, Int4 &lgpdn,
-                             Int4 ndsr) const {
+  void Triangles::Write_nop5(OFortranUnFormattedFile *f, Int4 &lnop5, Int4 &nef, Int4 &lgpdn, Int4 ndsr) const {
     ndsr = 0;
     Int4 *reft = new Int4[nbt];
     // Int4 nbInT = ;
@@ -409,10 +407,8 @@ namespace bamg {
     cout << " nef        = " << nef << endl;
     cout << " np         = " << nbv << endl;
     cout << " ndsr       = " << ndsr << endl;
-    f << Int4(27) << Int4(2) << ndsr << ndsd << Int4(1) << nbtria + nbquad << Int4(0) << Int4(0)
-      << nbtria << nbquad << Int4(0) << Int4(0) << Int4(0) << Int4(0) << nef << Int4(nbv) << Int4(0)
-      << Int4(0) << Int4(0) << Int4(0) << Int4(0) << Int4(0) << nbv << Int4(2) << lpgdn << Int4(0)
-      << lnop5 << Int4(1);
+    f << Int4(27) << Int4(2) << ndsr << ndsd << Int4(1) << nbtria + nbquad << Int4(0) << Int4(0) << nbtria << nbquad << Int4(0) << Int4(0) << Int4(0) << Int4(0) << nef << Int4(nbv) << Int4(0)
+      << Int4(0) << Int4(0) << Int4(0) << Int4(0) << Int4(0) << nbv << Int4(2) << lpgdn << Int4(0) << lnop5 << Int4(1);
     f.Record( );
     f << (Int4)2 * nbv;
     for (i = 0; i < nbv; i++) f << (float)vertices[i].r.x << (float)vertices[i].r.y;
@@ -491,20 +487,17 @@ namespace bamg {
       if (reft[i] < 0) continue;
       ta = t.Quadrangle(v0, v1, v2, v3);
       if (!ta) {    // a triangles
-        f << "3 " << Number(triangles[i][0]) + 1 << " " << Number(triangles[i][1]) + 1 << " "
-          << Number(triangles[i][2]) + 1 << " " << subdomains[reft[i]].ref << endl;
+        f << "3 " << Number(triangles[i][0]) + 1 << " " << Number(triangles[i][1]) + 1 << " " << Number(triangles[i][2]) + 1 << " " << subdomains[reft[i]].ref << endl;
         k++;
       }
       if (&t < ta) {
         k++;
-        f << "4 " << Number(v0) + 1 << " " << Number(v1) + 1 << " " << Number(v2) + 1 << " "
-          << Number(v3) + 1 << " " << subdomains[reft[i]].ref << endl;
+        f << "4 " << Number(v0) + 1 << " " << Number(v1) + 1 << " " << Number(v2) + 1 << " " << Number(v3) + 1 << " " << subdomains[reft[i]].ref << endl;
       }
     }
     assert(k == nele);
 
-    for (i = 0; i < nbv; i++)
-      f << vertices[i].r.x << " " << vertices[i].r.y << " " << vertices[i].ref( ) << endl;
+    for (i = 0; i < nbv; i++) f << vertices[i].r.x << " " << vertices[i].r.y << " " << vertices[i].ref( ) << endl;
     delete[] reft;
   }
   void Triangles::Write_msh(ostream &f) const {
@@ -515,16 +508,12 @@ namespace bamg {
     f.precision(17);
     f << nbv << " " << nbInT << " " << nbe << endl;
 
-    for (i = 0; i < nbv; i++)
-      f << vertices[i].r.x << " " << vertices[i].r.y << " " << vertices[i].ref( ) << endl;
+    for (i = 0; i < nbv; i++) f << vertices[i].r.x << " " << vertices[i].r.y << " " << vertices[i].ref( ) << endl;
 
     for (i = 0; i < nbt; i++)
-      if (reft[i] >= 0)
-        f << Number(triangles[i][0]) + 1 << " " << Number(triangles[i][1]) + 1 << " "
-          << Number(triangles[i][2]) + 1 << " " << subdomains[reft[i]].ref << endl;
+      if (reft[i] >= 0) f << Number(triangles[i][0]) + 1 << " " << Number(triangles[i][1]) + 1 << " " << Number(triangles[i][2]) + 1 << " " << subdomains[reft[i]].ref << endl;
 
-    for (i = 0; i < nbe; i++)
-      f << Number(edges[i][0]) + 1 << " " << Number(edges[i][1]) + 1 << " " << edges[i].ref << endl;
+    for (i = 0; i < nbe; i++) f << Number(edges[i][0]) + 1 << " " << Number(edges[i][1]) + 1 << " " << edges[i].ref << endl;
 
     delete[] reft;
   }
@@ -537,10 +526,10 @@ namespace bamg {
     Int4 *reft = new Int4[nbt];
     Int4 nbInT = ConsRefTriangle(reft);
     float coord[nbv][2];
-    //int Connectivity[nbInT][3];
-      
-      typedef int int3[3];
-      int3 *Connectivity =new int3[nbInT];
+    // int Connectivity[nbInT][3];
+
+    typedef int int3[3];
+    int3 *Connectivity = new int3[nbInT];
 
     for (i = 0; i < nbv; i++) {
       coord[i][0] = vertices[i].r.x;
@@ -563,7 +552,7 @@ namespace bamg {
     WriteXdmf *XdmfMeshFile2D = new WriteXdmf(f, nbInT, nbv);
     XdmfMeshFile2D->WriteXdmfMeshFile2D( );
     delete XdmfMeshFile2D;
-    delete []  Connectivity;
+    delete[] Connectivity;
 
     delete[] reft;
 #else
@@ -581,14 +570,10 @@ namespace bamg {
     Int4 nbInT = ConsRefTriangle(reft);
     f << nbv << " " << nbInT << endl;
     cout.precision(17);
-    for (i = 0; i < nbv; i++)
-      f << i + 1 << " " << vertices[i].r.x << " " << vertices[i].r.y << " " << vertices[i].ref( )
-        << endl;
+    for (i = 0; i < nbv; i++) f << i + 1 << " " << vertices[i].r.x << " " << vertices[i].r.y << " " << vertices[i].ref( ) << endl;
     j = 1;
     for (i = 0; i < nbt; i++)
-      if (reft[i] >= 0)
-        f << j++ << " " << Number(triangles[i][0]) + 1 << " " << Number(triangles[i][1]) + 1 << " "
-          << Number(triangles[i][2]) + 1 << " " << subdomains[reft[i]].ref << endl;
+      if (reft[i] >= 0) f << j++ << " " << Number(triangles[i][0]) + 1 << " " << Number(triangles[i][1]) + 1 << " " << Number(triangles[i][2]) + 1 << " " << subdomains[reft[i]].ref << endl;
     f << endl;
     delete[] reft;
   }
@@ -620,8 +605,7 @@ namespace bamg {
         Triangle &t = Th.triangles[i];
         if (reft[i] >= 0 && !(t.Hidden(0) || t.Hidden(1) || t.Hidden(2))) {
           k--;
-          f << Th.Number(t[0]) + 1 << " " << Th.Number(t[1]) + 1 << " " << Th.Number(t[2]) + 1
-            << " " << Th.subdomains[reft[i]].ref << endl;
+          f << Th.Number(t[0]) + 1 << " " << Th.Number(t[1]) + 1 << " " << Th.Number(t[2]) + 1 << " " << Th.subdomains[reft[i]].ref << endl;
           reft[i] = ++num;
         }
       }
@@ -636,8 +620,7 @@ namespace bamg {
         if (reft[i] < 0) continue;
         if ((ta = t.Quadrangle(v0, v1, v2, v3)) != 0 && &t < ta) {
           k--;
-          f << Th.Number(v0) + 1 << " " << Th.Number(v1) + 1 << " " << Th.Number(v2) + 1 << " "
-            << Th.Number(v3) + 1 << " " << Th.subdomains[reft[i]].ref << endl;
+          f << Th.Number(v0) + 1 << " " << Th.Number(v1) + 1 << " " << Th.Number(v2) + 1 << " " << Th.Number(v3) + 1 << " " << Th.subdomains[reft[i]].ref << endl;
           reft[i] = ++num;
           reft[Number(ta)] = num;
         }
@@ -664,10 +647,8 @@ namespace bamg {
         WriteStr(f, Th.Gh.name), f << endl;
       else {    // empty file name -> geom in same file
         f << "\"\"" << endl << endl;
-        f << "# BEGIN of the include geometry file because geometry is not on the disk" << Th.Gh
-          << endl;
-        f << "End" << endl
-          << "# END of the include geometry file because geometry is not on the disk" << endl;
+        f << "# BEGIN of the include geometry file because geometry is not on the disk" << Th.Gh << endl;
+        f << "End" << endl << "# END of the include geometry file because geometry is not on the disk" << endl;
       }
     }
     {
@@ -700,15 +681,12 @@ namespace bamg {
     Th.WriteElements(f, reft, nbInT);
     {
       f << "\nSubDomainFromMesh\n" << Th.NbSubDomains << endl;
-      for (Int4 i = 0; i < Th.NbSubDomains; i++)
-        f << 3 << " " << reft[Th.Number(Th.subdomains[i].head)] << " " << 1 << " "
-          << Th.subdomains[i].ref << endl;
+      for (Int4 i = 0; i < Th.NbSubDomains; i++) f << 3 << " " << reft[Th.Number(Th.subdomains[i].head)] << " " << 1 << " " << Th.subdomains[i].ref << endl;
     }
     if (Th.Gh.NbSubDomains) {
       f << "\nSubDomainFromGeom\n" << Th.Gh.NbSubDomains << endl;
       for (Int4 i = 0; i < Th.NbSubDomains; i++) {
-        f << 2 << " " << Th.Number(Th.subdomains[i].edge) + 1 << " " << Th.subdomains[i].sens << " "
-          << Th.Gh.subdomains[i].ref << endl;
+        f << 2 << " " << Th.Number(Th.subdomains[i].edge) + 1 << " " << Th.subdomains[i].sens << " " << Th.Gh.subdomains[i].ref << endl;
       }
     }
     {
@@ -716,8 +694,7 @@ namespace bamg {
       for (Int4 i0 = 0; i0 < Th.NbVerticesOnGeomVertex; i0++) {
         VertexOnGeom &v = Th.VerticesOnGeomVertex[i0];
         assert(v.OnGeomVertex( ));
-        f << " " << Th.Number((Vertex *)v) + 1 << " " << Th.Gh.Number((GeometricalVertex *)v) + 1
-          << endl;
+        f << " " << Th.Number((Vertex *)v) + 1 << " " << Th.Gh.Number((GeometricalVertex *)v) + 1 << endl;
       }
     }
     {
@@ -905,9 +882,7 @@ namespace bamg {
       Int4 i;
       f << "\nSubDomainFromGeom\n";
       f << Gh.NbSubDomains << endl;
-      for (i = 0; i < Gh.NbSubDomains; i++)
-        f << "2 " << Gh.Number(Gh.subdomains[i].edge) + 1 << " " << Gh.subdomains[i].sens << " "
-          << Gh.subdomains[i].ref << endl;
+      for (i = 0; i < Gh.NbSubDomains; i++) f << "2 " << Gh.Number(Gh.subdomains[i].edge) + 1 << " " << Gh.subdomains[i].sens << " " << Gh.subdomains[i].ref << endl;
     }
     {
       Int4 n = 0, i;
@@ -919,10 +894,8 @@ namespace bamg {
       if (n) {
         f << "TangentAtEdges " << n << endl;
         for (i = 0; i < Gh.nbe; i++) {
-          if (Gh.edges[i].TgA( ) && Gh.edges[i][0].Corner( ))
-            f << i + 1 << " 1 " << Gh.edges[i].tg[0].x << " " << Gh.edges[i].tg[0].y << endl;
-          if (Gh.edges[i].TgB( ) && Gh.edges[i][1].Corner( ))
-            f << i + 1 << " 2 " << Gh.edges[i].tg[1].x << " " << Gh.edges[i].tg[1].y << endl;
+          if (Gh.edges[i].TgA( ) && Gh.edges[i][0].Corner( )) f << i + 1 << " 1 " << Gh.edges[i].tg[0].x << " " << Gh.edges[i].tg[0].y << endl;
+          if (Gh.edges[i].TgB( ) && Gh.edges[i][1].Corner( )) f << i + 1 << " 2 " << Gh.edges[i].tg[1].x << " " << Gh.edges[i].tg[1].y << endl;
         }
       }
     }

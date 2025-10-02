@@ -119,8 +119,7 @@ typename BFGS< LS >::Param BFGS< LS >::optimizer(Param& model0) {
   err = (Real)sqrt((g1, g1));
   if (this->isVerbose)
     cerr << "Iteration (" << this->iterNum << ") : "
-         << "current value of the objective function: " << this->ls->currentValue( )
-         << "\t current residue: " << err << endl;
+         << "current value of the objective function: " << this->ls->currentValue( ) << "\t current residue: " << err << endl;
 
   this->appendResidue(err);    // residual
   this->iterNum++;
@@ -172,8 +171,7 @@ typename BFGS< LS >::Param BFGS< LS >::optimizer(Param& model0) {
 
     if (this->isVerbose)
       cerr << "Iteration (" << this->iterNum << ") : "
-           << "current value of the objective function: " << this->ls->currentValue( )
-           << "\t current residue: " << err << endl;
+           << "current value of the objective function: " << this->ls->currentValue( ) << "\t current residue: " << err << endl;
 
     this->appendResidue(err);    // residual
     this->iterNum++;

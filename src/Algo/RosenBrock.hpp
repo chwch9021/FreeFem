@@ -3,8 +3,8 @@
 
 #include "NRJ.hpp"
 #include "Param.hpp"
-//#include "mvvtp.h"
-//#include "mvblas.h"
+// #include "mvvtp.h"
+// #include "mvblas.h"
 
 template< class Real, class Mat >
 class RosenBrock : public tNRJ< Param< Real >, KN< Real >, Mat, Real > {
@@ -21,8 +21,7 @@ class RosenBrock : public tNRJ< Param< Real >, KN< Real >, Mat, Real > {
 };
 
 template< class Real, class Mat >
-RosenBrock< Real, Mat >::RosenBrock(int n)
-  : tNRJ< Param< Real >, KN< Real >, Mat, Real >(n) {    // On initialise le gradient
+RosenBrock< Real, Mat >::RosenBrock(int n) : tNRJ< Param< Real >, KN< Real >, Mat, Real >(n) {    // On initialise le gradient
   this->grad = new KN< Real >(n);
   // On initialise le hessien
   // Si on utlise pas le hessien, il suffit qu'il existe un constructeur

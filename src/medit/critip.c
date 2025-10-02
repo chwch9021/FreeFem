@@ -162,8 +162,7 @@ GLuint listCritPoint(pScene sc, pMesh mesh) {
       p[1] = dd * (vv[0][1] * vv[2][0] - vv[0][0] * vv[2][1]);
       p[2] = 0.0;
 
-      if (p[0] < mesh->xmin - mesh->xtra || p[0] > mesh->xmax - mesh->xtra ||
-          p[1] < mesh->ymin - mesh->ytra || p[1] > mesh->ymax - mesh->ytra) {
+      if (p[0] < mesh->xmin - mesh->xtra || p[0] > mesh->xmax - mesh->xtra || p[1] < mesh->ymin - mesh->ytra || p[1] > mesh->ymax - mesh->ytra) {
         k = pt->nxt;
         continue;
       } else if (!inTria(mesh, k, p, bc)) {

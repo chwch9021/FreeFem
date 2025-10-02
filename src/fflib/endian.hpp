@@ -28,20 +28,25 @@
 // the order of the bytes is the same order of
 // a shift operator << in a integer.
 // --------------------------------------------
-template<int L>
-inline void w_endian(const unsigned char *c, unsigned char *k) { cerr << " L = " << L << endl; assert(0); }
-template<int L>
-inline void r_endian(const unsigned char *c, unsigned char *k) { assert(0); }
+template< int L >
+inline void w_endian(const unsigned char *c, unsigned char *k) {
+  cerr << " L = " << L << endl;
+  assert(0);
+}
+template< int L >
+inline void r_endian(const unsigned char *c, unsigned char *k) {
+  assert(0);
+}
 
 template<>
-inline void w_endian<1>(const unsigned char *c, unsigned char *k) { *k = *c; }
+inline void w_endian< 1 >(const unsigned char *c, unsigned char *k) {
+  *k = *c;
+}
 
 template<>
-inline void w_endian<8>(const unsigned char *c, unsigned char *k) {
-  static const unsigned long long ull =
-    ( 0ULL + (1ULL << 8) + (2ULL << 16) + (3ULL << 24)
-    + (4ULL << 32) + (5ULL << 40) + (6ULL << 48) + (7ULL << 56) );
-  static const unsigned char *o = reinterpret_cast<const unsigned char *>(&ull);
+inline void w_endian< 8 >(const unsigned char *c, unsigned char *k) {
+  static const unsigned long long ull = (0ULL + (1ULL << 8) + (2ULL << 16) + (3ULL << 24) + (4ULL << 32) + (5ULL << 40) + (6ULL << 48) + (7ULL << 56));
+  static const unsigned char *o = reinterpret_cast< const unsigned char * >(&ull);
   // cout << " ++++ " << ull << " .. ";
   // for (int i = 0; i < 8; ++i) cout << (int)o[i];
   assert(8 == sizeof(ull));
@@ -70,9 +75,9 @@ template<class T> std::ostream &dump(std::ostream & f, const T &t) {
 */
 
 template<>
-inline void w_endian<4>(const unsigned char *c, unsigned char *k) {
+inline void w_endian< 4 >(const unsigned char *c, unsigned char *k) {
   static const unsigned int u0123 = 0U + (1U << 8) + (2U << 16) + (3U << 24);
-  static const unsigned char *o = reinterpret_cast<const unsigned char *>(&u0123);
+  static const unsigned char *o = reinterpret_cast< const unsigned char * >(&u0123);
   // order c[o^-1]: if o: 0123 -> 2130
   // if c == 1U + (2U << 8) + (3U << 16) + (4U << 24);
   // then k[0] = 1, k[1] = 2, k[2] = 3, k[3] = 4
@@ -84,23 +89,23 @@ inline void w_endian<4>(const unsigned char *c, unsigned char *k) {
 }
 
 template<>
-inline void w_endian<2>(const unsigned char *c, unsigned char *k) {
+inline void w_endian< 2 >(const unsigned char *c, unsigned char *k) {
   static const unsigned short int u01 = 0U + (1U << 8);
-  static const unsigned char *o = reinterpret_cast<const unsigned char *>(&u01);
+  static const unsigned char *o = reinterpret_cast< const unsigned char * >(&u01);
   assert(2 == sizeof(u01));
   k[o[0]] = c[0];
   k[o[1]] = c[1];
 }
 
 template<>
-inline void r_endian<1>(const unsigned char *c, unsigned char *k) { *k = *c; }
+inline void r_endian< 1 >(const unsigned char *c, unsigned char *k) {
+  *k = *c;
+}
 
 template<>
-inline void r_endian<8>(const unsigned char *c, unsigned char *k) {
-  static const unsigned long long ull =
-    ( 0ULL + (1ULL << 8) + (2ULL << 16) + (3ULL << 24)
-    + (4ULL << 32) + (5ULL << 40) + (6ULL << 48) + (7ULL << 56) );
-  static const unsigned char *o = reinterpret_cast<const unsigned char *>(&ull);
+inline void r_endian< 8 >(const unsigned char *c, unsigned char *k) {
+  static const unsigned long long ull = (0ULL + (1ULL << 8) + (2ULL << 16) + (3ULL << 24) + (4ULL << 32) + (5ULL << 40) + (6ULL << 48) + (7ULL << 56));
+  static const unsigned char *o = reinterpret_cast< const unsigned char * >(&ull);
   assert(8 == sizeof(ull));
 
   k[0] = c[o[0]];
@@ -114,9 +119,9 @@ inline void r_endian<8>(const unsigned char *c, unsigned char *k) {
 }
 
 template<>
-inline void r_endian<4>(const unsigned char c[4], unsigned char k[4]) {
+inline void r_endian< 4 >(const unsigned char c[4], unsigned char k[4]) {
   static const unsigned int u0123 = 0U + (1U << 8) + (2U << 16) + (3U << 24);
-  static const unsigned char *o = reinterpret_cast<const unsigned char *>(&u0123);
+  static const unsigned char *o = reinterpret_cast< const unsigned char * >(&u0123);
   assert(4 == sizeof(u0123));
 
   k[0] = c[o[0]];
@@ -126,25 +131,25 @@ inline void r_endian<4>(const unsigned char c[4], unsigned char k[4]) {
 }
 
 template<>
-inline void r_endian<2>(const unsigned char c[2], unsigned char k[2]) {
-  static const unsigned short u01 = 0U + (1U << 8) ;
-  static const unsigned char *o = reinterpret_cast<const unsigned char *>(&u01);
+inline void r_endian< 2 >(const unsigned char c[2], unsigned char k[2]) {
+  static const unsigned short u01 = 0U + (1U << 8);
+  static const unsigned char *o = reinterpret_cast< const unsigned char * >(&u01);
   assert(2 == sizeof(u01));
   k[0] = c[o[0]];
   k[1] = c[o[1]];
 }
 
-template<class T>
-inline T r_endian(const T & t ) {
+template< class T >
+inline T r_endian(const T &t) {
   T r;
-  r_endian<sizeof(t)>(reinterpret_cast<const unsigned char *>(&t), reinterpret_cast<unsigned char *>(&r));
+  r_endian< sizeof(t) >(reinterpret_cast< const unsigned char * >(&t), reinterpret_cast< unsigned char * >(&r));
   return r;
 }
 
-template<class T>
-inline T w_endian(const T & t ) {
+template< class T >
+inline T w_endian(const T &t) {
   T r;
-  w_endian<sizeof(t)>(reinterpret_cast<const unsigned char *>(&t), reinterpret_cast<unsigned char *>(&r));
+  w_endian< sizeof(t) >(reinterpret_cast< const unsigned char * >(&t), reinterpret_cast< unsigned char * >(&r));
   return r;
 }
 

@@ -9,8 +9,7 @@ extern long verbosity;
 using std::max;
 using std::min;
 
-WriteHdf5::WriteHdf5(const char *ffname, Int4 nbelem, Int4 nbvertex)
-  : hdf5_filename(ffname), nbofelem(nbelem), nbofvertex(nbvertex) {
+WriteHdf5::WriteHdf5(const char *ffname, Int4 nbelem, Int4 nbvertex) : hdf5_filename(ffname), nbofelem(nbelem), nbofvertex(nbvertex) {
   // constructeur
   // creation du fichier hdf5
   file_id = H5Fcreate(hdf5_filename, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
@@ -70,35 +69,30 @@ void WriteHdf5::WriteHdf5MeshFile2D(float coordinates[][2], int connec[][3]) {
   // ecriture des coordonnees 2D X et Y des noeuds
   group_id_coord = H5Gcreate2(file_id, "/Coordinates", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
   dataspace_id_coord = H5Screate_simple(2, dims_coord, NULL);
-  dataset_id_coord = H5Dcreate2(file_id, "/Coordinates/XY", H5T_IEEE_F32LE, dataspace_id_coord,
-                                H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+  dataset_id_coord = H5Dcreate2(file_id, "/Coordinates/XY", H5T_IEEE_F32LE, dataspace_id_coord, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Dwrite(dataset_id_coord, H5T_NATIVE_FLOAT, H5S_ALL, H5S_ALL, H5P_DEFAULT, coordinates);
 
   // ecriture des valeurs max des coordonnees
   aid_max_x = H5Screate_simple(1, dims_x_max, NULL);
-  attr_max_x =
-    H5Acreate2(dataset_id_coord, "X_MAX", H5T_IEEE_F32LE, aid_max_x, H5P_DEFAULT, H5P_DEFAULT);
+  attr_max_x = H5Acreate2(dataset_id_coord, "X_MAX", H5T_IEEE_F32LE, aid_max_x, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Awrite(attr_max_x, H5T_NATIVE_FLOAT, &x_max);
   status = H5Aclose(attr_max_x);
   status = H5Sclose(aid_max_x);
 
   aid_min_x = H5Screate_simple(1, dims_x_min, NULL);
-  attr_min_x =
-    H5Acreate2(dataset_id_coord, "X_MIN", H5T_IEEE_F32LE, aid_min_x, H5P_DEFAULT, H5P_DEFAULT);
+  attr_min_x = H5Acreate2(dataset_id_coord, "X_MIN", H5T_IEEE_F32LE, aid_min_x, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Awrite(attr_min_x, H5T_NATIVE_FLOAT, &x_min);
   status = H5Aclose(attr_min_x);
   status = H5Sclose(aid_min_x);
 
   aid_max_y = H5Screate_simple(1, dims_y_max, NULL);
-  attr_max_y =
-    H5Acreate2(dataset_id_coord, "Y_MAX", H5T_IEEE_F32LE, aid_max_y, H5P_DEFAULT, H5P_DEFAULT);
+  attr_max_y = H5Acreate2(dataset_id_coord, "Y_MAX", H5T_IEEE_F32LE, aid_max_y, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Awrite(attr_max_y, H5T_NATIVE_FLOAT, &y_max);
   status = H5Aclose(attr_max_y);
   status = H5Sclose(aid_max_y);
 
   aid_min_y = H5Screate_simple(1, dims_y_min, NULL);
-  attr_min_y =
-    H5Acreate2(dataset_id_coord, "Y_MIN", H5T_IEEE_F32LE, aid_min_y, H5P_DEFAULT, H5P_DEFAULT);
+  attr_min_y = H5Acreate2(dataset_id_coord, "Y_MIN", H5T_IEEE_F32LE, aid_min_y, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Awrite(attr_min_y, H5T_NATIVE_FLOAT, &y_min);
   status = H5Aclose(attr_min_y);
   status = H5Sclose(aid_min_y);
@@ -111,8 +105,7 @@ void WriteHdf5::WriteHdf5MeshFile2D(float coordinates[][2], int connec[][3]) {
   group_id_connec = H5Gcreate2(file_id, "/Connectivity", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
 
   dataspace_id_elem2node = H5Screate_simple(2, dims_elem2node, NULL);
-  dataset_id_elem2node = H5Dcreate2(file_id, "/Connectivity/ELEM2NODE", H5T_STD_I32LE,
-                                    dataspace_id_elem2node, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+  dataset_id_elem2node = H5Dcreate2(file_id, "/Connectivity/ELEM2NODE", H5T_STD_I32LE, dataspace_id_elem2node, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Dwrite(dataset_id_elem2node, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, connec);
   status = H5Dclose(dataset_id_elem2node);
   status = H5Sclose(dataspace_id_elem2node);
@@ -124,22 +117,19 @@ void WriteHdf5::WriteHdf5MeshFile2D(float coordinates[][2], int connec[][3]) {
   type_id = H5Tcopy(H5T_C_S1);
   status = H5Tset_size(type_id, 8);
   dataspace_id_elemtype = H5Screate(H5S_SCALAR);
-  dataset_id_elemtype = H5Dcreate2(file_id, "/Connectivity/ELEMTYPE", type_id,
-                                   dataspace_id_elemtype, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+  dataset_id_elemtype = H5Dcreate2(file_id, "/Connectivity/ELEMTYPE", type_id, dataspace_id_elemtype, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Dwrite(dataset_id_elemtype, type_id, H5S_ALL, H5S_ALL, H5P_DEFAULT, elemtype);
   status = H5Dclose(dataset_id_elemtype);
   status = H5Sclose(dataspace_id_elemtype);
 
   dataspace_id_nelem = H5Screate_simple(1, dims_nelem, NULL);
-  dataset_id_nelem = H5Dcreate2(file_id, "/Connectivity/NELEM", H5T_STD_I32LE, dataspace_id_nelem,
-                                H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+  dataset_id_nelem = H5Dcreate2(file_id, "/Connectivity/NELEM", H5T_STD_I32LE, dataspace_id_nelem, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Dwrite(dataset_id_nelem, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, &nbofelem);
   status = H5Dclose(dataset_id_nelem);
   status = H5Sclose(dataspace_id_nelem);
 
   dataspace_id_nnode = H5Screate_simple(1, dims_nnode, NULL);
-  dataset_id_nnode = H5Dcreate2(file_id, "/Connectivity/NNODE", H5T_STD_I32LE, dataspace_id_nnode,
-                                H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+  dataset_id_nnode = H5Dcreate2(file_id, "/Connectivity/NNODE", H5T_STD_I32LE, dataspace_id_nnode, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Dwrite(dataset_id_nnode, H5T_NATIVE_INT, H5S_ALL, H5S_ALL, H5P_DEFAULT, &nbofvertex);
   status = H5Dclose(dataset_id_nnode);
   status = H5Sclose(dataspace_id_nnode);
@@ -150,8 +140,7 @@ void WriteHdf5::WriteHdf5MeshFile2D(float coordinates[][2], int connec[][3]) {
   type_mesh_id = H5Tcopy(H5T_C_S1);
   status = H5Tset_size(type_mesh_id, 7);
   dataspace_id_meshtype = H5Screate(H5S_SCALAR);
-  dataset_id_meshtype = H5Dcreate2(file_id, "/Connectivity/TYPE", type_mesh_id,
-                                   dataspace_id_meshtype, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+  dataset_id_meshtype = H5Dcreate2(file_id, "/Connectivity/TYPE", type_mesh_id, dataspace_id_meshtype, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Dwrite(dataset_id_meshtype, type_mesh_id, H5S_ALL, H5S_ALL, H5P_DEFAULT, meshtype);
   status = H5Dclose(dataset_id_meshtype);
   status = H5Sclose(dataspace_id_meshtype);
@@ -345,8 +334,7 @@ void WriteHdf5::WriteHdf5SolFile2DInit( ) {
   group_id_data = H5Gcreate2(file_id, "/Data", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
 }
 
-void WriteHdf5::WriteHdf5SolFile2DAddField(string *fieldname, int result_order, int trans_dim,
-                                           int what_type, float *field) {
+void WriteHdf5::WriteHdf5SolFile2DAddField(string *fieldname, int result_order, int trans_dim, int what_type, float *field) {
   // ajout des champs solution dans le groupe /Data
 
   string str_data = "/Data/";
@@ -393,8 +381,7 @@ void WriteHdf5::WriteHdf5SolFile2DAddField(string *fieldname, int result_order, 
   strncat(data_type, type_char[what_type].c_str( ), ldata_type);
   assert(strnlen(data_type, ldata_type) < ldata_type - 2);    // verif data_type is long enough
   dataspace_id_data = H5Screate_simple(2, dims_data, NULL);
-  dataset_id_data = H5Dcreate2(file_id, char_datafieldname_tot, H5T_IEEE_F32LE, dataspace_id_data,
-                               H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+  dataset_id_data = H5Dcreate2(file_id, char_datafieldname_tot, H5T_IEEE_F32LE, dataspace_id_data, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Dwrite(dataset_id_data, H5T_NATIVE_FLOAT, H5S_ALL, H5S_ALL, H5P_DEFAULT, field);
   type_id = H5Tcopy(H5T_C_S1);
   status = H5Tset_size(type_id, 17);
@@ -422,8 +409,7 @@ void WriteHdf5::WriteHdf5SolFile3DInit( ) {
   group_id_data = H5Gcreate2(file_id, "/Data", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
 }
 
-void WriteHdf5::WriteHdf5SolFile3DAddField(string *fieldname, int result_order, int trans_dim,
-                                           int what_type, float *field) {
+void WriteHdf5::WriteHdf5SolFile3DAddField(string *fieldname, int result_order, int trans_dim, int what_type, float *field) {
   // ajout des champs solution dans le groupe /Data
 
   string str_data = "/Data/";
@@ -470,8 +456,7 @@ void WriteHdf5::WriteHdf5SolFile3DAddField(string *fieldname, int result_order, 
   strncat(data_type, type_char[what_type].c_str( ), ldata_type);
   assert(strnlen(data_type, ldata_type) < ldata_type - 2);
   dataspace_id_data = H5Screate_simple(2, dims_data, NULL);
-  dataset_id_data = H5Dcreate2(file_id, char_datafieldname_tot, H5T_IEEE_F32LE, dataspace_id_data,
-                               H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+  dataset_id_data = H5Dcreate2(file_id, char_datafieldname_tot, H5T_IEEE_F32LE, dataspace_id_data, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
   status = H5Dwrite(dataset_id_data, H5T_NATIVE_FLOAT, H5S_ALL, H5S_ALL, H5P_DEFAULT, field);
   type_id = H5Tcopy(H5T_C_S1);
   status = H5Tset_size(type_id, 18);

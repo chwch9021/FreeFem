@@ -79,26 +79,22 @@ void drawVector3D(float p[3], double u[3], double scale) {
 
   /* M^-1 . X */
   glVertex3dv(c);
-  glVertex3d(c[0] + (m[0] * cc[0] + m[6] * cc[2]), c[1] + (m[1] * cc[0] + m[7] * cc[2]),
-             c[2] + (m[2] * cc[0] + m[8] * cc[2]));
+  glVertex3d(c[0] + (m[0] * cc[0] + m[6] * cc[2]), c[1] + (m[1] * cc[0] + m[7] * cc[2]), c[2] + (m[2] * cc[0] + m[8] * cc[2]));
 
   cc[0] = -COSPI15 * scal5;
   cc[2] = -cc[2];
   glVertex3dv(c);
-  glVertex3d(c[0] + (m[0] * cc[0] + m[6] * cc[2]), c[1] + (m[1] * cc[0] + m[7] * cc[2]),
-             c[2] + (m[2] * cc[0] + m[8] * cc[2]));
+  glVertex3d(c[0] + (m[0] * cc[0] + m[6] * cc[2]), c[1] + (m[1] * cc[0] + m[7] * cc[2]), c[2] + (m[2] * cc[0] + m[8] * cc[2]));
 
   cc[0] = -COSPI15 * scal5;
   cc[1] = SINPI15 * scal5;
   cc[2] = 0.0;
   glVertex3dv(c);
-  glVertex3d(c[0] + (m[0] * cc[0] + m[3] * cc[1]), c[1] + (m[1] * cc[0] + m[4] * cc[1]),
-             c[2] + (m[2] * cc[0] + m[5] * cc[1]));
+  glVertex3d(c[0] + (m[0] * cc[0] + m[3] * cc[1]), c[1] + (m[1] * cc[0] + m[4] * cc[1]), c[2] + (m[2] * cc[0] + m[5] * cc[1]));
 
   cc[1] = -cc[1];
   glVertex3dv(c);
-  glVertex3d(c[0] + (m[0] * cc[0] + m[3] * cc[1]), c[1] + (m[1] * cc[0] + m[4] * cc[1]),
-             c[2] + (m[2] * cc[0] + m[5] * cc[1]));
+  glVertex3d(c[0] + (m[0] * cc[0] + m[3] * cc[1]), c[1] + (m[1] * cc[0] + m[4] * cc[1]), c[2] + (m[2] * cc[0] + m[5] * cc[1]));
 }
 
 void drawVector2D(float p[2], double u[2], double scale) {

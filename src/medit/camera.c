@@ -100,10 +100,8 @@ void updateCamera(pScene sc, pCamera c, double azim, double elev) {
   c->speed[1] = sin(lelev);
   c->speed[2] = cos(lazim) * cos(lelev);
 
-  d = (double)c->speed[0] * sc->par.sunpos[0] + c->speed[1] * sc->par.sunpos[1] +
-      c->speed[2] * sc->par.sunpos[2];
-  d = d / sqrt((double)sc->par.sunpos[0] * sc->par.sunpos[0] +
-               sc->par.sunpos[1] * sc->par.sunpos[1] + sc->par.sunpos[2] * sc->par.sunpos[2]);
+  d = (double)c->speed[0] * sc->par.sunpos[0] + c->speed[1] * sc->par.sunpos[1] + c->speed[2] * sc->par.sunpos[2];
+  d = d / sqrt((double)sc->par.sunpos[0] * sc->par.sunpos[0] + sc->par.sunpos[1] * sc->par.sunpos[1] + sc->par.sunpos[2] * sc->par.sunpos[2]);
   d = acos(d);
   if (fabs(d) > 0.10 * sc->persp->fovy * DTOR) updateSun(sc, c);
 }

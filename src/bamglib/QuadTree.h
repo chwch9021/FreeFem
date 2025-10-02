@@ -61,9 +61,7 @@ namespace bamg {
         if (n) delete n;
         delete[] b;
       }
-      long SizeOf( ) const {
-        return len * sizeof(QuadTreeBox) + sizeof(StorageQuadTreeBox) + (n ? n->SizeOf( ) : 0);
-      }
+      long SizeOf( ) const { return len * sizeof(QuadTreeBox) + sizeof(StorageQuadTreeBox) + (n ? n->SizeOf( ) : 0); }
     };    // end class  StorageQuadTreeBox
 
     StorageQuadTreeBox *sb;
@@ -101,6 +99,6 @@ namespace bamg {
     friend ostream &operator<<(ostream &f, const QuadTree &qt);
   };
 }    // namespace bamg
-//#undef IJ
+// #undef IJ
 
 #endif    // QUAD_TREE_H

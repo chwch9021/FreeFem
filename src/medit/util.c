@@ -30,8 +30,7 @@ extern "C" {
 #include "extern.h"
 #include "sproto.h"
 
-static GLfloat IdMatrix[16] = {1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
-                               0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
+static GLfloat IdMatrix[16] = {1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
 
 /* set font style and size */
 void setFont(char *name, int size) {

@@ -28,7 +28,7 @@
 
 // #define TRACETRIANGLE 3
 extern long verbosity;
-//#define strcasecmp strcmp
+// #define strcasecmp strcmp
 #include <cstdio>
 #include <cstring>
 #include <cmath>
@@ -84,23 +84,20 @@ namespace bamg {
       edge4->addtrie(Number(edges[i][0]), Number(edges[i][1]), orientedgeold + i);
     }
     if (nbe != edge4->nb( )) {
-      cerr << " Some Double edge in the mesh, the number is " << nbe << " nbe4=" << edge4->nb( )
-           << endl;
+      cerr << " Some Double edge in the mesh, the number is " << nbe << " nbe4=" << edge4->nb( ) << endl;
       MeshError(1002);
     }
     for (i = 0; i < nbt; i++)
       for (j = 0; j < 3; j++) {
-          int orienij;
+        int orienij;
         // Int4 i0,i1;
-        Int4 k = edge4->addtrie(Number(triangles[i][VerticesOfTriangularEdge[j][0]]),
-                                Number(triangles[i][VerticesOfTriangularEdge[j][1]]),&orienij);
-          if(k< nbe) orientedgeold[k]  *= orienij; // Add FH. 30/09/2024 PB orientation of internal edge !!!
+        Int4 k = edge4->addtrie(Number(triangles[i][VerticesOfTriangularEdge[j][0]]), Number(triangles[i][VerticesOfTriangularEdge[j][1]]), &orienij);
+        if (k < nbe) orientedgeold[k] *= orienij;    // Add FH. 30/09/2024 PB orientation of internal edge !!!
         Int4 invisible = triangles[i].Hidden(j);
         if (st[k] == -1)
           st[k] = 3 * i + j;
         else if (st[k] >= 0) {
-          assert(!triangles[i].TriangleAdj(j) &&
-                 !triangles[st[k] / 3].TriangleAdj((int)(st[k] % 3)));
+          assert(!triangles[i].TriangleAdj(j) && !triangles[st[k] / 3].TriangleAdj((int)(st[k] % 3)));
 
           triangles[i].SetAdj2(j, triangles + st[k] / 3, (int)(st[k] % 3));
           if (invisible) triangles[i].SetHidden(j);
@@ -109,14 +106,12 @@ namespace bamg {
           }
           st[k] = -2 - st[k];
         } else {
-          cerr << " The edge (" << Number(triangles[i][VerticesOfTriangularEdge[j][0]]) << " , "
-               << Number(triangles[i][VerticesOfTriangularEdge[j][1]])
-               << " ) is in more than 2 triangles " << k << endl;
+          cerr << " The edge (" << Number(triangles[i][VerticesOfTriangularEdge[j][0]]) << " , " << Number(triangles[i][VerticesOfTriangularEdge[j][1]]) << " ) is in more than 2 triangles " << k
+               << endl;
           cerr << " Edge " << j << " Of Triangle " << i << endl;
           cerr << " Edge " << (-st[k] + 2) % 3 << " Of Triangle " << (-st[k] + 2) / 3 << endl;
-          cerr << " Edge " << triangles[(-st[k] + 2) / 3].NuEdgeTriangleAdj((int)((-st[k] + 2) % 3))
-               << " Of Triangle "
-               << Number(triangles[(-st[k] + 2) / 3].TriangleAdj((int)((-st[k] + 2) % 3))) << endl;
+          cerr << " Edge " << triangles[(-st[k] + 2) / 3].NuEdgeTriangleAdj((int)((-st[k] + 2) % 3)) << " Of Triangle " << Number(triangles[(-st[k] + 2) / 3].TriangleAdj((int)((-st[k] + 2) % 3)))
+               << endl;
           MeshError(9999);
         }
       }
@@ -146,8 +141,7 @@ namespace bamg {
         Triangle &tt = *triangles[it].TriangleAdj(j);
         // cout << it << " c="  << triangles[it].color <<  " " << Number(tt) << " c="  << tt.color
         // << endl;
-        if (triangles[it].color != tt.color ||
-            i < nbeold)    // Modif FH 06122055 // between 2 sub domai
+        if (triangles[it].color != tt.color || i < nbeold)    // Modif FH 06122055 // between 2 sub domai
           k++;
       } else if (st[i] >= 0)    // edge alone
                                 // if (i >= nbeold)
@@ -197,20 +191,18 @@ namespace bamg {
         }
 
         if (add >= 0 && add < nbe) {
-        
+
           edges[add].v[0] = &triangles[it][VerticesOfTriangularEdge[j][0]];
           edges[add].v[1] = &triangles[it][VerticesOfTriangularEdge[j][1]];
           edges[add].on = 0;
           if (add < nbeold)    // in file edge // Modif FH 06122055
           {
-//  Error in periodic adapt 2d !!!! FH, je ne comprend pas 10/10/24 !!!!!!!
-           //   if(orientedgeold[add]<0) std::swap(edges[add].v[0],edges[add].v[1]);// add modif F.H. 30 sep. 24 !!!!!
+            //  Error in periodic adapt 2d !!!! FH, je ne comprend pas 10/10/24 !!!!!!!
+            //   if(orientedgeold[add]<0) std::swap(edges[add].v[0],edges[add].v[1]);// add modif F.H. 30 sep. 24 !!!!!
             edges[add].ref = edgessave[i].ref;
-            edges[add].on =
-              edgessave[i].on;    //  HACK pour recuperer les aretes requise midf FH avril 2006 ????
+            edges[add].on = edgessave[i].on;    //  HACK pour recuperer les aretes requise midf FH avril 2006 ????
           } else
-            edges[add].ref =
-              Min(edges[add].v[0]->ref( ), edges[add].v[1]->ref( ));    // no a good choice
+            edges[add].ref = Min(edges[add].v[0]->ref( ), edges[add].v[1]->ref( ));    // no a good choice
         }
       }
       assert(k == nbe);
@@ -276,9 +268,7 @@ namespace bamg {
               }
             } else
               level -= 2;
-          if (verbosity > 5)
-            cout << "   Nb of triangles " << k << " of Subdomain " << NbSubDomains << " " << kolor
-                 << endl;
+          if (verbosity > 5) cout << "   Nb of triangles " << k << " of Subdomain " << NbSubDomains << " " << kolor << endl;
           NbSubDomains++;
         }
       }
@@ -293,8 +283,7 @@ namespace bamg {
       for (it = 0; it < nbt; it++)
         for (int j = 0; j < 3; j++) {
           tt = triangles[it].TriangleAdj(j);
-          if ((!tt || triangles[it].Locked(j) || tt->color != triangles[it].color) &&
-              !subdomains[isd = colorT[it]].head) {
+          if ((!tt || triangles[it].Locked(j) || tt->color != triangles[it].color) && !subdomains[isd = colorT[it]].head) {
             subdomains[isd].head = triangles + it;
             subdomains[isd].ref = triangles[it].color;
             subdomains[isd].sens = j;    // hack
@@ -323,8 +312,7 @@ namespace bamg {
     Gh.edges = new GeometricalEdge[nbe];
     Gh.NbSubDomains = NbSubDomains;
     Gh.subdomains = new GeometricalSubDomain[NbSubDomains];
-    if (verbosity > 3)
-      cout << "    Nb of  vertices  = " << Gh.nbv << " Nb of edges = " << Gh.nbe << endl;
+    if (verbosity > 3) cout << "    Nb of  vertices  = " << Gh.nbv << " Nb of edges = " << Gh.nbe << endl;
     NbVerticesOnGeomVertex = Gh.nbv;
     VerticesOnGeomVertex = new VertexOnGeom[NbVerticesOnGeomVertex];
     NbVerticesOnGeomEdge = 0;
@@ -399,8 +387,7 @@ namespace bamg {
         int j = equiedges[i] / 2;
         int sens = equiedges[i] % 2;
         if (i != j && equiedges[i] >= 0) {
-          if (verbosity > 9)
-            cout << " Edges Equi " << i << " <=> " << j << " sens = " << sens << endl;
+          if (verbosity > 9) cout << " Edges Equi " << i << " <=> " << j << " sens = " << sens << endl;
           if (sens == 0)
             Gh.edges[i].SetEqui( );
           else
@@ -436,8 +423,7 @@ namespace bamg {
       int nbr = 0;
       for (i = 0; i < Gh.nbv; i++)
         if (Gh.vertices[i].Required( )) nbr++;
-      cout << " --11 nb  require  v in Gh " << nbr << " on " << Gh.nbv << " kreq =" << kreq
-           << " kkreq=" << kkreq << endl;
+      cout << " --11 nb  require  v in Gh " << nbr << " on " << Gh.nbv << " kreq =" << kreq << " kkreq=" << kkreq << endl;
     }
 
     for (i = 0; i < Gh.nbv; i++)
@@ -544,8 +530,7 @@ namespace bamg {
     }
     return on;
   }
-  GeometricalEdge *Geometry::ProjectOnCurve(const Edge &e, Real8 s, Vertex &V,
-                                            VertexOnGeom &GV) const {
+  GeometricalEdge *Geometry::ProjectOnCurve(const Edge &e, Real8 s, Vertex &V, VertexOnGeom &GV) const {
     Real8 save_s = s;
     int NbTry = 0;
   retry:
@@ -571,13 +556,11 @@ namespace bamg {
     //    GeometricalEdge * eg0 = e.on,* eg1 = e.on, *eg=NULL;
     GeometricalEdge *eg0 = on, *eg1 = on;
     R2 Ag = (R2)(*on)[0], Bg = (R2)(*on)[1], AB = Bg - Ag;
-    if (NbTry)
-      cout << " G edge= " << Ag << Bg << endl
-           << " v edge" << V01 << " v geom " << AB << (V01, AB) << endl;
+    if (NbTry) cout << " G edge= " << Ag << Bg << endl << " v edge" << V01 << " v geom " << AB << (V01, AB) << endl;
     int OppositeSens = (V01, AB) < 0;
     int sens0 = 0, sens1 = 1;
     if (OppositeSens) s = 1 - s, Exchange(vg0, vg1), Exchange(V0, V1);
-      // find all the discretisation of the egde
+    // find all the discretisation of the egde
 #ifdef DEBUG
     // we supposee  edge on=[Ag,Bg]  intersect edge [V0,V1];
     // =>   V0Ag.V0V1 > 0 ||  V0Bg.V0V1 >0
@@ -589,8 +572,7 @@ namespace bamg {
     Real8 cos1B = ((Bg - V1), V0V1);
     if ((cos0A < 0 && cos0B < 0) || (cos1A > 0 && cos1B > 0)) {
       cerr << "  Bug on pointer edge  [" << V0 << " , " << V1 << " ] "
-           << "  on geometrical edge " << Number(on) << " = [" << Ag << " , " << Bg << " ] "
-           << endl;
+           << "  on geometrical edge " << Number(on) << " = [" << Ag << " , " << Bg << " ] " << endl;
       cerr << cos0A << "> 0  ||  " << cos0B << " >  0  and  ";
       cerr << cos1A << "< 0  ||  " << cos1B << " <  0  " << endl;
 
@@ -607,66 +589,48 @@ namespace bamg {
         //          int kkk;
         // if (NbTry) cout <<"Read (int) to Show Sioux window", cin >> kkk ;
         if (NbTry) {
-          cerr << " -- Fatal Error: on the class triangles before call Geometry::ProjectOnCurve"
-               << endl;
+          cerr << " -- Fatal Error: on the class triangles before call Geometry::ProjectOnCurve" << endl;
           cerr << "   The mesh of the  Geometry is to fine: ";
-          cerr << "     1)  a mesh edge  contening more than " << mxe / 2 << " geometrical edges."
-               << endl;
-          cerr << "     2)  code bug : be sure that we call   Triangles::SetVertexFieldOn() before "
-               << endl;
+          cerr << "     1)  a mesh edge  contening more than " << mxe / 2 << " geometrical edges." << endl;
+          cerr << "     2)  code bug : be sure that we call   Triangles::SetVertexFieldOn() before " << endl;
           cerr << "   To solve the problem do a coarsening of the geometrical mesh " << endl;
-          cerr << " or change the constant value of mxe in " << __FILE__ << " line " << MXE__LINE
-               << "( dangerous way )" << endl;
+          cerr << " or change the constant value of mxe in " << __FILE__ << " line " << MXE__LINE << "( dangerous way )" << endl;
           MeshError(222);
         }
         NbTry++;
         goto retry;
       }
       GeometricalEdge *tmpge = eg0;
-      if (NbTry)
-        cout << "bug: --Edge @" << Number(tmpge) << " = " << Number(eg0) << ":"
-             << Number(eg0->Adj[0]) << "," << Number(eg0->Adj[1]) << ",";
+      if (NbTry) cout << "bug: --Edge @" << Number(tmpge) << " = " << Number(eg0) << ":" << Number(eg0->Adj[0]) << "," << Number(eg0->Adj[1]) << ",";
       ge[--bge] = eg0 = eg0->Adj[sens0];
       assert(bge >= 0 && bge <= mxe);
       sens0 = 1 - (sensge[bge] = tmpge->SensAdj[sens0]);
       if (NbTry)
-        cout << "bug: Edge " << Number(eg0) << " " << 1 - sens0 << " S "
-             << Number((*eg0)[1 - sens0]) << ":" << Number(eg0->Adj[0]) << ","
-             << Number(eg0->Adj[1]) << "," << endl
-             << Number(eg0) << (*eg0)[sens0].r << "v = " << Number((*eg1)(sens0)) << " e = " << eg0
-             << endl;
+        cout << "bug: Edge " << Number(eg0) << " " << 1 - sens0 << " S " << Number((*eg0)[1 - sens0]) << ":" << Number(eg0->Adj[0]) << "," << Number(eg0->Adj[1]) << "," << endl
+             << Number(eg0) << (*eg0)[sens0].r << "v = " << Number((*eg1)(sens0)) << " e = " << eg0 << endl;
     }
-    if (NbTry)
-      cout << Number((GeometricalEdge *)vg1) << " " << Number((GeometricalVertex *)vg1) << endl;
+    if (NbTry) cout << Number((GeometricalEdge *)vg1) << " " << Number((GeometricalVertex *)vg1) << endl;
     while (eg1 != (GeometricalEdge *)vg1 && (*eg1)(sens1) != (GeometricalVertex *)vg1) {
       if (tge >= mxe) {
-        cerr << " --Fatal Error: on the class triangles before call Geometry::ProjectOnCurve"
-             << endl;
+        cerr << " --Fatal Error: on the class triangles before call Geometry::ProjectOnCurve" << endl;
         NbTry++;
         if (NbTry < 2) goto retry;
         cerr << "   The mesh of the  Geometry is to fine:";
-        cerr << "     1)  a mesh edge  contening more than " << mxe / 2 << " geometrical edges."
-             << endl;
-        cerr << "     2)  code bug : be sure that we call   Triangles::SetVertexFieldOn() before "
-             << endl;
+        cerr << "     1)  a mesh edge  contening more than " << mxe / 2 << " geometrical edges." << endl;
+        cerr << "     2)  code bug : be sure that we call   Triangles::SetVertexFieldOn() before " << endl;
         cerr << "   To solve the problem do a coarsening of the geometrical mesh " << endl;
-        cerr << " or change the constant value of mxe in " << __FILE__ << " line " << MXE__LINE
-             << "( dangerous way )" << endl;
+        cerr << " or change the constant value of mxe in " << __FILE__ << " line " << MXE__LINE << "( dangerous way )" << endl;
         MeshError(223);
       }
 
       GeometricalEdge *tmpge = eg1;
-      if (NbTry)
-        cout << "++Edge @" << tmpge << " = " << Number(eg1) << "%" << Number(eg1->Adj[0]) << ","
-             << Number(eg1->Adj[1]) << ",";
+      if (NbTry) cout << "++Edge @" << tmpge << " = " << Number(eg1) << "%" << Number(eg1->Adj[0]) << "," << Number(eg1->Adj[1]) << ",";
       ge[++tge] = eg1 = eg1->Adj[sens1];
       sensge[tge] = sens1 = 1 - tmpge->SensAdj[sens1];
       assert(tge >= 0 && tge <= mxe);
       if (NbTry)
-        cout << "  Edge " << Number(eg1) << " " << sens1 << " S " << Number((*eg1)[sens1]) << "%"
-             << Number(eg1->Adj[0]) << "," << Number(eg1->Adj[1]) << "," << Number(eg1)
-             << (*eg1)[sens1].r << "v = " << Number((*eg1)(sens1)) << " e = " << Number(eg1)
-             << endl;
+        cout << "  Edge " << Number(eg1) << " " << sens1 << " S " << Number((*eg1)[sens1]) << "%" << Number(eg1->Adj[0]) << "," << Number(eg1->Adj[1]) << "," << Number(eg1) << (*eg1)[sens1].r
+             << "v = " << Number((*eg1)(sens1)) << " e = " << Number(eg1) << endl;
     }
 
     if (NbTry) cout << endl;
@@ -767,8 +731,7 @@ namespace bamg {
         {
           cout << " The duplicate vertex " << endl;
           for (i = 0; i < nbv; i++)
-            if (!vertices[i].IsThe( ))
-              cout << " " << i << " and " << Number(vertices[i].The( )) << endl;
+            if (!vertices[i].IsThe( )) cout << " " << i << " and " << Number(vertices[i].The( )) << endl;
           MeshError(102);
           // throw(ErrorExec("exit",1));
         }
@@ -781,13 +744,10 @@ namespace bamg {
           //    verification of crack
           GeometricalEdge &e1 = edges[i];
           GeometricalEdge &e2 = *e1.link;
-          cerr << i << " " << e1[0].The( ) << " " << e2[0].The( ) << " " << e1[1].The( ) << " "
-               << e2[1].The( ) << endl;
-          if (!((e1[0].The( ) == e2[0].The( ) && e1[1].The( ) == e2[1].The( )) || 
-                (e1[0].The( ) == e2[1].The( ) && e1[1].The( ) == e2[0].The( )))) {
+          cerr << i << " " << e1[0].The( ) << " " << e2[0].The( ) << " " << e1[1].The( ) << " " << e2[1].The( ) << endl;
+          if (!((e1[0].The( ) == e2[0].The( ) && e1[1].The( ) == e2[1].The( )) || (e1[0].The( ) == e2[1].The( ) && e1[1].The( ) == e2[0].The( )))) {
             err++;
-            cerr << " Cracked edges with no same vertex " << &e1 - edges << " " << &e2 - edges
-                 << endl;
+            cerr << " Cracked edges with no same vertex " << &e1 - edges << " " << &e2 - edges << endl;
           }
         }
       if (err) {
@@ -797,8 +757,7 @@ namespace bamg {
     }
     if (verbosity > 7)
       for (i = 0; i < nbv; i++)
-        if (vertices[i].Required( ))
-          cout << "     The geo vertices  " << i << " is required" << endl;
+        if (vertices[i].Required( )) cout << "     The geo vertices  " << i << " is required" << endl;
 
     for (i = 0; i < nbv; i++) hv[i] = -1;    // empty list
 
@@ -810,8 +769,7 @@ namespace bamg {
         MeshError(1);
       }
       eangle[i] = atan2(v10.y, v10.x);    // angle in [ -Pi,Pi ]
-      if (verbosity > 9)
-        cout << "     angle edge " << i << " " << eangle[i] * 180 / Pi << v10 << endl;
+      if (verbosity > 9) cout << "     angle edge " << i << " " << eangle[i] * 180 / Pi << v10 << endl;
       for (jj = 0; jj < 2; jj++) {    // generation of list
         Int4 v = Number(edges[i].v[jj]);
         ev[k] = hv[v];
@@ -858,23 +816,17 @@ namespace bamg {
         float angle1 = j1 ? OppositeAngle(eangle[i1]) : eangle[i1];
         float angle2 = !j2 ? OppositeAngle(eangle[i2]) : eangle[i2];
         float da12 = Abs(angle2 - angle1);
-        if (verbosity > 9)
-          cout << "     check angle " << i << " " << i1 << " " << i2 << " " << 180 * (da12) / Pi
-               << " " << 180 * MaximalAngleOfCorner / Pi << vertices[i] << endl;
+        if (verbosity > 9) cout << "     check angle " << i << " " << i1 << " " << i2 << " " << 180 * (da12) / Pi << " " << 180 * MaximalAngleOfCorner / Pi << vertices[i] << endl;
 
         if ((da12 >= MaximalAngleOfCorner) && (da12 <= 2 * Pi - MaximalAngleOfCorner)) {
           vertices[i].SetCorner( );
-          if (verbosity > 7)
-            cout << "     The vertex " << i << " is a corner (angle) " << 180 * (da12) / Pi << " "
-                 << 180 * MaximalAngleOfCorner / Pi << endl;
+          if (verbosity > 7) cout << "     The vertex " << i << " is a corner (angle) " << 180 * (da12) / Pi << " " << 180 * MaximalAngleOfCorner / Pi << endl;
         }
         // if the ref a changing then is     SetRequired();
 
         if (edges[i1].flag != edges[i2].flag || edges[i1].Required( )) {
           vertices[i].SetRequired( );
-          if (verbosity > 7)
-            cout << "     The vertex " << i
-                 << " is Required the flag change (crack or equi, or require)" << endl;
+          if (verbosity > 7) cout << "     The vertex " << i << " is Required the flag change (crack or equi, or require)" << endl;
         }
 
         if (edges[i1].ref != edges[i2].ref) {
@@ -885,8 +837,7 @@ namespace bamg {
 
       if (ord != 2) {
         vertices[i].SetCorner( );
-        if (verbosity > 7)
-          cout << "     the vertex " << i << " is a corner ordre = " << ord << endl;
+        if (verbosity > 7) cout << "     the vertex " << i << " is a corner ordre = " << ord << endl;
       }
       // close the liste around the vertex
       {
@@ -911,8 +862,7 @@ namespace bamg {
         }
         edges[i1].Adj[j1] = edges + i;
         edges[i1].SensAdj[j1] = jj;
-        if (verbosity > 10)
-          cout << " edges. Adj " << i1 << " " << j1 << " <--- " << i << " " << jj << endl;
+        if (verbosity > 10) cout << " edges. Adj " << i1 << " " << j1 << " <--- " << i << " " << jj << endl;
       }
 
     // generation of  all the tangente
@@ -954,8 +904,7 @@ namespace bamg {
 
     if (verbosity > 7)
       for (i = 0; i < nbv; i++)
-        if (vertices[i].Required( ))
-          cout << "     The  geo  vertices " << i << " is required " << endl;
+        if (vertices[i].Required( )) cout << "     The  geo  vertices " << i << " is required " << endl;
 
     for (int step = 0; step < 2; step++) {
       for (i = 0; i < nbe; i++) edges[i].SetUnMark( );
@@ -963,8 +912,7 @@ namespace bamg {
       NbOfCurves = 0;
       Int4 nbgem = 0;
       for (int level = 0; level < 2 && nbgem != nbe; level++)
-        for (jj = 0; jj < 2;
-             jj++)    //  change the sens of loop to keep interior normal in general..  feb. 2017
+        for (jj = 0; jj < 2; jj++)    //  change the sens of loop to keep interior normal in general..  feb. 2017
           for (i = 0; i < nbe; i++)
           //        for(jj=0;jj<2;jj++)  // old code
           {
@@ -996,8 +944,7 @@ namespace bamg {
                 e = e->Adj[k1];         // next edge
 
               }    // for(;;)
-              if (verbosity > 10 && curves == 0)
-                cout << NbOfCurves << " curve :  nb edges=  " << nee << endl;
+              if (verbosity > 10 && curves == 0) cout << NbOfCurves << " curve :  nb edges=  " << nee << endl;
               NbOfCurves++;
               if (level) {
                 if (verbosity > 4)
@@ -1045,22 +992,17 @@ namespace bamg {
         if (reverse) curves[i].Reverse( );
         if (verbosity > 9) {
           cout << " --  curve equi /reverse=" << reverse << " sens: " << sens << endl;
-          cout << "    curve  " << i << ": " << Number(be) << " <=> " << Number(eqbe) << " "
-               << be->Equi( ) << be->ReverseEqui( ) << " -->  " << Number(ee) << " <=>"
-               << Number(eqee) << " " << ee->Equi( ) << ee->ReverseEqui( ) << endl;
-          cout << "    curve eq: " << nc << ": " << Number(bee) << " " << bee->Equi( )
-               << bee->ReverseEqui( ) << " -->  " << Number(eee) << " !" << eee->Equi( )
-               << eee->ReverseEqui( ) << endl;
+          cout << "    curve  " << i << ": " << Number(be) << " <=> " << Number(eqbe) << " " << be->Equi( ) << be->ReverseEqui( ) << " -->  " << Number(ee) << " <=>" << Number(eqee) << " "
+               << ee->Equi( ) << ee->ReverseEqui( ) << endl;
+          cout << "    curve eq: " << nc << ": " << Number(bee) << " " << bee->Equi( ) << bee->ReverseEqui( ) << " -->  " << Number(eee) << " !" << eee->Equi( ) << eee->ReverseEqui( ) << endl;
         }
       }
     }
 
-    if (verbosity > 3)
-      cout << "    End ReadGeometry: Number of curves in geometry is " << NbOfCurves << endl;
+    if (verbosity > 3) cout << "    End ReadGeometry: Number of curves in geometry is " << NbOfCurves << endl;
     if (verbosity > 9)
       for (int i = 0; i < NbOfCurves; i++) {
-        cout << " Curve " << i << " begin e=" << Number(curves[i].be) << " k=" << curves[i].kb
-             << "  end e= " << Number(curves[i].ee) << " k=" << curves[i].ke << endl;
+        cout << " Curve " << i << " begin e=" << Number(curves[i].be) << " k=" << curves[i].kb << "  end e= " << Number(curves[i].ee) << " k=" << curves[i].ke << endl;
       }
     delete[] ev;
     delete[] hv;

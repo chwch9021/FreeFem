@@ -52,10 +52,8 @@ namespace bamg {
 
   void WriteStr(ostream &out, char *str);
 
-  double *ReadbbFile(const char *file, long &nbsol, long &lsol, const int dim = 2,
-                     const int typesol = 2);
-  double *ReadBBFile(const char *file, long &nbsol, long &lsol, int *&typesols, const int dim = 2,
-                     const int typesol = 2);
+  double *ReadbbFile(const char *file, long &nbsol, long &lsol, const int dim = 2, const int typesol = 2);
+  double *ReadBBFile(const char *file, long &nbsol, long &lsol, int *&typesols, const int dim = 2, const int typesol = 2);
   // solution at vertex (P1)
 
   union Char4orLong {
@@ -74,11 +72,7 @@ namespace bamg {
     {
       char c;
       int cmm = 0;
-      while (in.get(c) &&
-             (isspace(c)
-                ? (((c == '\n' || c == char(12) || c == char(15)) && (LineNumber++, cmm = 0)), 1)
-                : (cmm || (c == '#' && (cmm = 1)))))
-        ((void)0);
+      while (in.get(c) && (isspace(c) ? (((c == '\n' || c == char(12) || c == char(15)) && (LineNumber++, cmm = 0)), 1) : (cmm || (c == '#' && (cmm = 1))))) ((void)0);
       if (in.good( )) in.putback(c);
       return in;
     }
@@ -97,8 +91,7 @@ namespace bamg {
     }
     //  MeshIstream(istream & i): in(i),CurrentFile(0),LineNumber(1),LineError(0) {}
 
-    MeshIstream(const char *file_name)
-      : in(*new ifstream(file_name)), CurrentFile(file_name), LineNumber(1), LineError(0) {
+    MeshIstream(const char *file_name) : in(*new ifstream(file_name)), CurrentFile(file_name), LineNumber(1), LineError(0) {
       if (!in) {
         cerr << " Error Opening file " << file_name, CurrentFile = 0;
         ShowIoErr(1);
@@ -153,15 +146,11 @@ namespace bamg {
     int to_close;
 
    public:
-    IFortranUnFormattedFile(char *name)
-      : f(new ifstream(name)), i(0), l(0), n((long)-sizeof(long)), nb_rec(0), file_name(name),
-        to_close(1) {
+    IFortranUnFormattedFile(char *name) : f(new ifstream(name)), i(0), l(0), n((long)-sizeof(long)), nb_rec(0), file_name(name), to_close(1) {
       if (!*f) Error(0);
     }
 
-    IFortranUnFormattedFile(MeshIstream &ff)
-      : f(&ff.in), i(0), l(0), n((long)-sizeof(long)), nb_rec(0), file_name(ff.CurrentFile),
-        to_close(0) {
+    IFortranUnFormattedFile(MeshIstream &ff) : f(&ff.in), i(0), l(0), n((long)-sizeof(long)), nb_rec(0), file_name(ff.CurrentFile), to_close(0) {
       if (!*f) Error(0);
     }
 
@@ -183,13 +172,10 @@ namespace bamg {
     int to_close;
 
    public:
-    OFortranUnFormattedFile(const char *name, IOS_OPENMODE mm = ios::trunc)
-      : f(new ofstream(name, mm)), i(0), l(0), n((long)-sizeof(long)), nb_rec(0), file_name(name),
-        to_close(1) {
+    OFortranUnFormattedFile(const char *name, IOS_OPENMODE mm = ios::trunc) : f(new ofstream(name, mm)), i(0), l(0), n((long)-sizeof(long)), nb_rec(0), file_name(name), to_close(1) {
       if (!*f) Error(0);
     }
-    OFortranUnFormattedFile(ostream &ff)
-      : f(&ff), i(0), l(0), n((long)-sizeof(long)), nb_rec(0), file_name(unkown), to_close(0) {
+    OFortranUnFormattedFile(ostream &ff) : f(&ff), i(0), l(0), n((long)-sizeof(long)), nb_rec(0), file_name(unkown), to_close(0) {
       if (!*f) Error(0);
     }
 

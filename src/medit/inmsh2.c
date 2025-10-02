@@ -171,11 +171,9 @@ int inmsh2(pMesh mesh) {
       pp1->tag = M_NOTAG;
     } else if (degree == 3) {
       pt1 = &mesh->tria[++mesh->nt];
-      ret = fscanf(inf, "%d %d %d %d %d %d %d\n", &pt1->v[0], &pt1->v[1], &pt1->v[2], &ref, &dum,
-                   &dum, &dum);
+      ret = fscanf(inf, "%d %d %d %d %d %d %d\n", &pt1->v[0], &pt1->v[1], &pt1->v[2], &ref, &dum, &dum, &dum);
       if (ret == EOF) printf("fscanf error\n");
-      if (pt1->v[0] <= 0 || pt1->v[0] > mesh->np || pt1->v[1] <= 0 || pt1->v[1] > mesh->np ||
-          pt1->v[2] <= 0 || pt1->v[2] > mesh->np) {
+      if (pt1->v[0] <= 0 || pt1->v[0] > mesh->np || pt1->v[1] <= 0 || pt1->v[1] > mesh->np || pt1->v[2] <= 0 || pt1->v[2] > mesh->np) {
         ret = fprintf(stdout, "  ## Wrong index\n");
         if (ret == EOF) printf("fscanf error\n");
         disc++;
@@ -196,8 +194,7 @@ int inmsh2(pMesh mesh) {
       if (ret == EOF) printf("fscanf error\n");
       ret = fscanf(inf, "%d %d %d %d %d", &ref, &dum, &dum, &dum, &dum);
       if (ret == EOF) printf("fscanf error\n");
-      if (pq1->v[0] <= 0 || pq1->v[0] > mesh->np || pq1->v[1] <= 0 || pq1->v[1] > mesh->np ||
-          pq1->v[2] <= 0 || pq1->v[2] > mesh->np || pq1->v[3] <= 0 || pq1->v[3] > mesh->np) {
+      if (pq1->v[0] <= 0 || pq1->v[0] > mesh->np || pq1->v[1] <= 0 || pq1->v[1] > mesh->np || pq1->v[2] <= 0 || pq1->v[2] > mesh->np || pq1->v[3] <= 0 || pq1->v[3] > mesh->np) {
         fprintf(stdout, "  ## Wrong index\n");
         disc++;
         pq1->v[0] = 0;

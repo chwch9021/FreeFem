@@ -72,32 +72,30 @@ namespace bamg {
 
   void Edge::Draw(Int4 i) const {
     if (!withrgraphique) return;
-    if (InRecScreen(Min(v[0]->r.x, v[1]->r.x), Max(v[0]->r.y, v[1]->r.y), Min(v[0]->r.x, v[1]->r.x),
-                    Max(v[0]->r.y, v[1]->r.y))) {
+    if (InRecScreen(Min(v[0]->r.x, v[1]->r.x), Max(v[0]->r.y, v[1]->r.y), Min(v[0]->r.x, v[1]->r.x), Max(v[0]->r.y, v[1]->r.y))) {
       v[0]->MoveTo( );
       v[1]->LineTo( );
       R2 M = ((R2)*v[0] + (R2)*v[1]) * 0.5;
       Move(M);
       char VertexDraw_i10[20];
       if (i < 0)
-        snprintf(VertexDraw_i10,20, "%p", this);
+        snprintf(VertexDraw_i10, 20, "%p", this);
       else
-        snprintf(VertexDraw_i10,20, "%ld", i);
+        snprintf(VertexDraw_i10, 20, "%ld", i);
       if (i >= 0) plotstring(&VertexDraw_i10[0]);
     }
   }
   void Vertex::Draw(Int4 i) const {
     if (!withrgraphique) return;
     if (CurrentTh && i < 0 && i != -2) {
-      if (CurrentTh->vertices <= this && this < CurrentTh->vertices + CurrentTh->nbv)
-        i = CurrentTh->Number(this);
+      if (CurrentTh->vertices <= this && this < CurrentTh->vertices + CurrentTh->nbv) i = CurrentTh->Number(this);
     }
     if (InPtScreen(r.x, r.y)) {
       char VertexDraw_i10[20];
       if (i < 0)
-        snprintf(VertexDraw_i10,20, "%p", this);
+        snprintf(VertexDraw_i10, 20, "%p", this);
       else
-        snprintf(VertexDraw_i10,20, "%ld", i);
+        snprintf(VertexDraw_i10, 20, "%ld", i);
 
       showgraphic( );
       //  float eps = (MaxICoor/yGrafCoef)/100;
@@ -122,29 +120,23 @@ namespace bamg {
     if (!withrgraphique) return;
     //  int cc=LaCouleur();
     if (CurrentTh && i < 0 && i != -2) {
-      if (CurrentTh->triangles <= this && this < CurrentTh->triangles + CurrentTh->nbt)
-        i = CurrentTh->Number(this);
+      if (CurrentTh->triangles <= this && this < CurrentTh->triangles + CurrentTh->nbt) i = CurrentTh->Number(this);
     }
     char i10[20];
     if (i < 0)
-      snprintf(i10,20, "%p", this);
+      snprintf(i10, 20, "%p", this);
     else
-      snprintf(i10,20, "%ld", i);
+      snprintf(i10, 20, "%ld", i);
     showgraphic( );
 
     if (ns[0] == 0) {
-      if (InRecScreen(Min(ns[1]->r.x, ns[2]->r.x), Min(ns[1]->r.y, ns[2]->r.y),
-                      Max(ns[1]->r.x, ns[2]->r.x), Max(ns[1]->r.y, ns[2]->r.y))) {
+      if (InRecScreen(Min(ns[1]->r.x, ns[2]->r.x), Min(ns[1]->r.y, ns[2]->r.y), Max(ns[1]->r.x, ns[2]->r.x), Max(ns[1]->r.y, ns[2]->r.y))) {
         rmoveto(ns[1]->r.x, ns[1]->r.y);
         rlineto(ns[2]->r.x, ns[2]->r.y);
-        rmoveto((ns[1]->r.x + ns[2]->r.x) / 2.0 + (ns[1]->r.y - ns[2]->r.y) * 0.1,
-                (ns[1]->r.y + ns[2]->r.y) / 2.0 - (ns[1]->r.x - ns[2]->r.x) * 0.1);
+        rmoveto((ns[1]->r.x + ns[2]->r.x) / 2.0 + (ns[1]->r.y - ns[2]->r.y) * 0.1, (ns[1]->r.y + ns[2]->r.y) / 2.0 - (ns[1]->r.x - ns[2]->r.x) * 0.1);
         if (i >= 0) plotstring(&i10[0]);
       }
-    } else if (InRecScreen(Min3(ns[0]->r.x, ns[1]->r.x, ns[2]->r.x),
-                           Min3(ns[0]->r.y, ns[1]->r.y, ns[2]->r.y),
-                           Max3(ns[0]->r.x, ns[1]->r.x, ns[2]->r.x),
-                           Max3(ns[0]->r.y, ns[1]->r.y, ns[2]->r.y))) {
+    } else if (InRecScreen(Min3(ns[0]->r.x, ns[1]->r.x, ns[2]->r.x), Min3(ns[0]->r.y, ns[1]->r.y, ns[2]->r.y), Max3(ns[0]->r.x, ns[1]->r.x, ns[2]->r.x), Max3(ns[0]->r.y, ns[1]->r.y, ns[2]->r.y))) {
       {
         const int i0 = 0, j01 = EdgesVertexTriangle[i0][1];    //     j01==2
         const int i1 = VerticesOfTriangularEdge[j01][1],
@@ -166,8 +158,7 @@ namespace bamg {
         else
           rlineto(ns[i0]->r.x, ns[i0]->r.y);
 
-        rmoveto((ns[0]->r.x + ns[1]->r.x + ns[2]->r.x) / 3.0,
-                (ns[0]->r.y + ns[1]->r.y + ns[2]->r.y) / 3.0);
+        rmoveto((ns[0]->r.x + ns[1]->r.x + ns[2]->r.x) / 3.0, (ns[0]->r.y + ns[1]->r.y + ns[2]->r.y) / 3.0);
       }
 
       if (i >= 0) plotstring(&i10[0]);
@@ -227,8 +218,7 @@ namespace bamg {
     // **********************************************************************"<<endl ;
     if (verbosity > 2) cout << "inquire: Nb de Triangle reel = " << ConsRefTriangle(reft) << endl;
 
-    while (Show("Enter ? for help", PS == 0), c = ::Getxyc(x, y),
-           (c && c != 'F' && c != 'f') && c < 250) {
+    while (Show("Enter ? for help", PS == 0), c = ::Getxyc(x, y), (c && c != 'F' && c != 'f') && c < 250) {
       rd = 0;
       couleur(1);
       //  cout << " #"<< c << "# " << (int) c << " xy=" << x << " "<< y  <<endl ;
@@ -287,8 +277,7 @@ namespace bamg {
       if (c == '-') Grafh *= 2., rd = 1, cadreortho(x, y, Grafh);
       if (c == 'r') rd = 1;
       if (c == 'Q') CurrentTh = 0, MeshError(1);
-      if (c == 'q' && quadtree)
-        penthickness(2), couleur(6), quadtree->Draw( ), couleur(1), penthickness(1);
+      if (c == 'q' && quadtree) penthickness(2), couleur(6), quadtree->Draw( ), couleur(1), penthickness(1);
       if (c == 'g') couleur(6), Gh.Draw( );
       if (c == 'n') {
         for (int i = 0; i < nbv; i++) {
@@ -372,8 +361,7 @@ namespace bamg {
             d = dd;
           }
         }
-        cout << " sommet " << j << "= " << vertices[j] << ", d = " << d << " " << vertices[j].m
-             << endl;
+        cout << " sommet " << j << "= " << vertices[j] << ", d = " << d << " " << vertices[j].m << endl;
         vertices[j].Draw(j);
         DrawMark(vertices[j].r);
         if (c == 's') vertices[j].m.Draw(vertices[j]);
@@ -408,12 +396,9 @@ namespace bamg {
             Vertex *v1 = tta.EdgeVertex(1);
             tta.EdgeVertex(0)->MoveTo( );
             tta.EdgeVertex(1)->LineTo( );
-            cout << " Edge " << Number(tta.EdgeVertex(0)) << " " << Number(tta.EdgeVertex(1))
-                 << endl;
+            cout << " Edge " << Number(tta.EdgeVertex(0)) << " " << Number(tta.EdgeVertex(1)) << endl;
             for (Int4 k = 0; k < nbe; k++)
-              if ((edges[k](0) == v0 && edges[k](1) == v1) ||
-                  (edges[k](0) == v1 && edges[k](1) == v0))
-                cout << " Edge " << k << "  on Geo = " << Gh.Number(edges[k].on) << endl;
+              if ((edges[k](0) == v0 && edges[k](1) == v1) || (edges[k](0) == v1 && edges[k](1) == v0)) cout << " Edge " << k << "  on Geo = " << Gh.Number(edges[k].on) << endl;
 
             if (c == 'e') {
               triangles[i].SetUnMarkUnSwap(ie);
@@ -510,10 +495,10 @@ namespace bamg {
     return c;
   }
 
-void Draw(long i, long j) {
+  void Draw(long i, long j) {
     if (!withrgraphique) return;
-    Draw((float) (i / xGrafCoef + xGrafOffSet), (float)(j / yGrafCoef + yGrafOffSet));
-}
+    Draw((float)(i / xGrafCoef + xGrafOffSet), (float)(j / yGrafCoef + yGrafOffSet));
+  }
   int Triangle::swapDRAW(Int2 a) {
     int NbUnSwap = 0;
     if (a / 4 != 0) {
@@ -564,21 +549,15 @@ void Draw(long i, long j) {
           while (1)
             if (kopt) {
               // critere de Delaunay pure
-              Real8 xb1 = sb->i.x - s1->i.x, x21 = s2->i.x - s1->i.x, yb1 = sb->i.y - s1->i.y,
-                    y21 = s2->i.y - s1->i.y, xba = sb->i.x - sa->i.x, x2a = s2->i.x - sa->i.x,
-                    yba = sb->i.y - sa->i.y, y2a = s2->i.y - sa->i.y,
-                    cosb12 = xb1 * x21 + yb1 * y21, cosba2 = xba * x2a + yba * y2a, sinb12 = det2,
-                    sinba2 = t2->det,
+              Real8 xb1 = sb->i.x - s1->i.x, x21 = s2->i.x - s1->i.x, yb1 = sb->i.y - s1->i.y, y21 = s2->i.y - s1->i.y, xba = sb->i.x - sa->i.x, x2a = s2->i.x - sa->i.x, yba = sb->i.y - sa->i.y,
+                    y2a = s2->i.y - sa->i.y, cosb12 = xb1 * x21 + yb1 * y21, cosba2 = xba * x2a + yba * y2a, sinb12 = det2, sinba2 = t2->det,
                     // zsinba2 = t2->det;
 
                 // angle b12 > angle ba2 => cotg(angle b12) < cotg(angle ba2)
                 OnSwap = (cosb12 * sinba2) < (cosba2 * sinb12);
-              if (CurrentTh)
-                cout << "swap s1=" << CurrentTh->Number(sa) << " s2=" << CurrentTh->Number(sb)
-                     << " t1= " << CurrentTh->Number(t1) << " t2=" << CurrentTh->Number(t2) << " ";
+              if (CurrentTh) cout << "swap s1=" << CurrentTh->Number(sa) << " s2=" << CurrentTh->Number(sb) << " t1= " << CurrentTh->Number(t1) << " t2=" << CurrentTh->Number(t2) << " ";
 
-              cout << cosb12 << " " << sinba2 << " " << cosba2 << " " << sinb12
-                   << " Onswap = " << OnSwap << endl;
+              cout << cosb12 << " " << sinba2 << " " << cosba2 << " " << sinb12 << " Onswap = " << OnSwap << endl;
 
               break;
             } else {
@@ -607,8 +586,7 @@ void Draw(long i, long j) {
                 double d = (ABo.x * A1o.y - ABo.y * A1o.x) * 2;    // because D/2
                 if (Abs(d) > dd * 1.e-3) {
                   D2 C(MAB + ABo * ((D.x * A1o.y - D.y * A1o.x) / d));
-                  cout << "M1 r2 =" << M(C - S2) << " r1 = " << M(C - S1) << "ra = " << M(C - SA)
-                       << " rb = " << M(C - SB);
+                  cout << "M1 r2 =" << M(C - S2) << " r1 = " << M(C - S1) << "ra = " << M(C - SA) << " rb = " << M(C - SB);
                   som = M(C - S2) / M(C - S1);
                   cout << " r1/r2 = " << som << endl;
                 } else {
@@ -627,8 +605,7 @@ void Draw(long i, long j) {
                 cout << " d = " << Abs(d) << " dd " << dd << endl;
                 if (Abs(d) > dd * 1.e-3) {
                   D2 C(MAB + ABo * ((D.x * A1o.y - D.y * A1o.x) / d));
-                  cout << "M2 r1 =" << M(C - S2) << " r2 = " << M(C - S1) << "ra = " << M(C - SA)
-                       << " rb = " << M(C - SB) << " r1/r2 =  " << M(C - S2) / M(C - S1) << endl;
+                  cout << "M2 r1 =" << M(C - S2) << " r2 = " << M(C - S1) << "ra = " << M(C - SA) << " rb = " << M(C - SB) << " r1/r2 =  " << M(C - S2) / M(C - S1) << endl;
                   som += M(C - S2) / M(C - S1);
                 } else {
                   kopt = 1;
@@ -646,8 +623,7 @@ void Draw(long i, long j) {
                 cout << " d = " << Abs(d) << " dd " << dd << endl;
                 if (Abs(d) > dd * 1.e-3) {
                   D2 C(MAB + ABo * ((D.x * A1o.y - D.y * A1o.x) / d));
-                  cout << "M2 r1 =" << M(C - S2) << " r2 = " << M(C - S1) << "ra = " << M(C - SA)
-                       << " rb = " << M(C - SB) << " r1/r2 =  " << M(C - S2) / M(C - S1) << endl;
+                  cout << "M2 r1 =" << M(C - S2) << " r2 = " << M(C - S1) << "ra = " << M(C - SA) << " rb = " << M(C - SB) << " r1/r2 =  " << M(C - S2) / M(C - S1) << endl;
                   som += M(C - S2) / M(C - S1);
                 } else {
                   kopt = 1;
@@ -665,8 +641,7 @@ void Draw(long i, long j) {
                 cout << " d = " << Abs(d) << " dd " << dd << endl;
                 if (Abs(d) > dd * 1.e-3) {
                   D2 C(MAB + ABo * ((D.x * A1o.y - D.y * A1o.x) / d));
-                  cout << "M2 r1 =" << M(C - S2) << " r2 = " << M(C - S1) << "ra = " << M(C - SA)
-                       << " rb = " << M(C - SB) << " r1/r2 =  " << M(C - S2) / M(C - S1) << endl;
+                  cout << "M2 r1 =" << M(C - S2) << " r2 = " << M(C - S1) << "ra = " << M(C - SA) << " rb = " << M(C - SB) << " r1/r2 =  " << M(C - S2) / M(C - S1) << endl;
                   som += M(C - S2) / M(C - S1);
                 } else {
                   kopt = 1;
@@ -679,7 +654,7 @@ void Draw(long i, long j) {
             }
 
         }    // OnSwap
-      }      // (! OnSwap &&(det1 > 0) && (det2 > 0) )
+      }    // (! OnSwap &&(det1 > 0) && (det2 > 0) )
     }
     cout << OnSwap << endl;
     if (OnSwap) {
@@ -701,8 +676,7 @@ void Draw(long i, long j) {
     if (!withrgraphique) return;
 
     if (CurrentTh && i < 0 && i != -2) {
-      if (CurrentTh->Gh.edges <= this && this < CurrentTh->Gh.edges + CurrentTh->Gh.nbe)
-        i = CurrentTh->Gh.Number((this));
+      if (CurrentTh->Gh.edges <= this && this < CurrentTh->Gh.edges + CurrentTh->Gh.nbe) i = CurrentTh->Gh.Number((this));
     }
 
     v[0]->MoveTo( );
@@ -723,9 +697,9 @@ void Draw(long i, long j) {
     char VertexDraw_i10[20];
     if (k50) {
       if (i < 0)
-        snprintf(VertexDraw_i10,20, "Eg%p", this);
+        snprintf(VertexDraw_i10, 20, "Eg%p", this);
       else
-        snprintf(VertexDraw_i10,20, "Eg%ld", i);
+        snprintf(VertexDraw_i10, 20, "Eg%ld", i);
       rmoveto(x50.x, x50.y);
       plotstring(&VertexDraw_i10[0]);
     }
@@ -747,8 +721,7 @@ void Draw(long i, long j) {
     float hx = (GrafPMax.x - GrafPMin.x);
     float hy = (GrafPMax.y - GrafPMin.y);
     Grafh = Max(hx, hy) * 7 / 10;
-    if (withrgraphique)
-      cadreortho((GrafPMin.x + GrafPMax.x) * 0.5, (GrafPMin.y + GrafPMax.y) * 0.55, Grafh);
+    if (withrgraphique) cadreortho((GrafPMin.x + GrafPMax.x) * 0.5, (GrafPMin.y + GrafPMax.y) * 0.55, Grafh);
   }
 
   void Geometry::Draw( ) const {
@@ -769,7 +742,7 @@ void Draw(long i, long j) {
     for (i = 0; i < nbv; i++)
       if (vertices[i].Required( )) {
         char i10[40];
-        snprintf(i10,40, "%ld:%d", i, vertices[i].Required( ));
+        snprintf(i10, 40, "%ld:%d", i, vertices[i].Required( ));
         Move(vertices[i].r);
         if (vertices[i].Corner( )) couleur(2);
         plotstring(i10);

@@ -36,7 +36,7 @@
 #include "SetOfE4.h"
 #ifdef __MWERKS__
 #pragma optimization_level 2
-//#pragma inline_depth 1
+// #pragma inline_depth 1
 #endif
 
 #ifdef DRAWING1
@@ -55,8 +55,7 @@ namespace bamg {
     Int4 hvertices = 0;
     Int4 ifgeom = 0;
     Metric M1(1);
-    if (verbosity > 1)
-      cout << "  -- ReadMesh " << f_in.CurrentFile << " Version = " << Version << endl;
+    if (verbosity > 1) cout << "  -- ReadMesh " << f_in.CurrentFile << " Version = " << Version << endl;
     int field = 0;
     int showfield = 0;
     while (f_in.cm( )) {
@@ -88,8 +87,7 @@ namespace bamg {
           found = fg.find_last_of("/\\");
           if (found != string::npos)    // seaprateur
             fg = dir + fg.substr(found + 1);
-          if (verbosity > 4)
-            cout << " -- read geometry in " << fg << " not in  " << fgeom << " " << endl;
+          if (verbosity > 4) cout << " -- read geometry in " << fg << " not in  " << fgeom << " " << endl;
           Gh.ReadGeometry(fg.c_str( ));
         } else {
           // include geometry
@@ -134,15 +132,11 @@ namespace bamg {
         nbt = 0;
       } else if (!strcmp(fieldname, "Triangles")) {
         if (dim != 2) cerr << "ReadMesh: Dimension <> 2" << endl, f_in.ShowIoErr(0);
-        if (!vertices || !triangles || !nbv)
-          cerr << "ReadMesh:Triangles before Vertices" << endl, f_in.ShowIoErr(0);
+        if (!vertices || !triangles || !nbv) cerr << "ReadMesh:Triangles before Vertices" << endl, f_in.ShowIoErr(0);
         int NbOfTria;
         f_in >> NbOfTria;
         if (verbosity > 3) cout << "   NbOfTria = " << NbOfTria << endl;
-        if (nbt + NbOfTria >= nbtx)
-          cerr << "ReadMesh: We must have 2*NbOfQuad + NbOfTria  = " << nbt + NbOfTria
-               << "  < 2*nbv-2 =" << nbtx << endl,
-            f_in.ShowIoErr(0);
+        if (nbt + NbOfTria >= nbtx) cerr << "ReadMesh: We must have 2*NbOfQuad + NbOfTria  = " << nbt + NbOfTria << "  < 2*nbv-2 =" << nbtx << endl, f_in.ShowIoErr(0);
         //	  begintria = nbt;
         for (i = 0; i < NbOfTria; i++) {
           Int4 i1, i2, i3, iref;
@@ -173,14 +167,10 @@ namespace bamg {
       } else if (!strcmp(fieldname, "Quadrilaterals")) {
 
         if (dim != 2) cerr << "ReadMesh: Dimension <> 2" << endl, f_in.ShowIoErr(0);
-        if (!vertices || !triangles || !nbv)
-          cerr << "ReadMesh:Quadrilaterals before Vertices" << endl, f_in.ShowIoErr(0);
+        if (!vertices || !triangles || !nbv) cerr << "ReadMesh:Quadrilaterals before Vertices" << endl, f_in.ShowIoErr(0);
         f_in >> NbOfQuad;
         if (verbosity > 3) cout << "   NbOfQuad= " << NbOfQuad << endl;
-        if (nbt + 2 * NbOfQuad >= nbtx)
-          cerr << "ReadMesh: We must have 2*NbOfQuad + NbOfTria  = " << nbt + 2 * NbOfQuad
-               << "  < 2*nbv-2 =" << nbtx << endl,
-            f_in.ShowIoErr(0);
+        if (nbt + 2 * NbOfQuad >= nbtx) cerr << "ReadMesh: We must have 2*NbOfQuad + NbOfTria  = " << nbt + 2 * NbOfQuad << "  < 2*nbv-2 =" << nbtx << endl, f_in.ShowIoErr(0);
         //  beginquad=nbt;
         for (i = 0; i < NbOfQuad; i++) {
           Int4 i1, i2, i3, i4, iref;
@@ -197,14 +187,10 @@ namespace bamg {
         // endquad=nbt;
       } else if (!strcmp(fieldname, "VertexOnGeometricVertex")) {
         f_in >> NbVerticesOnGeomVertex;
-        if (verbosity > 5)
-          cout << "   NbVerticesOnGeomVertex = " << NbVerticesOnGeomVertex << endl
-               << " Gh.vertices " << Gh.vertices << endl;
+        if (verbosity > 5) cout << "   NbVerticesOnGeomVertex = " << NbVerticesOnGeomVertex << endl << " Gh.vertices " << Gh.vertices << endl;
         if (NbVerticesOnGeomVertex) {
           VerticesOnGeomVertex = new VertexOnGeom[NbVerticesOnGeomVertex];
-          if (verbosity > 7)
-            cout << "   VerticesOnGeomVertex = " << VerticesOnGeomVertex << endl
-                 << "   Gh.vertices " << Gh.vertices << endl;
+          if (verbosity > 7) cout << "   VerticesOnGeomVertex = " << VerticesOnGeomVertex << endl << "   Gh.vertices " << Gh.vertices << endl;
           assert(VerticesOnGeomVertex);
           for (Int4 i0 = 0; i0 < NbVerticesOnGeomVertex; i0++) {
             Int4 i1, i2;
@@ -231,8 +217,7 @@ namespace bamg {
         Int4 i, j, i1, i2;
         f_in >> nbe;
         edges = new Edge[nbe];
-        if (verbosity > 5)
-          cout << "     Record Edges: Nb of Edge " << nbe << " edges " << edges << endl;
+        if (verbosity > 5) cout << "     Record Edges: Nb of Edge " << nbe << " edges " << edges << endl;
         assert(edges);
         Real8* len = 0;
         if (!hvertices) {
@@ -341,17 +326,13 @@ namespace bamg {
       } else {    // unkown field
         field = ++showfield;
         if (showfield == 1)    // just to show one time
-          if (verbosity > 5)
-            cout << "     Warning we skip the field " << fieldname << " at line " << f_in.LineNumber
-                 << endl;
+          if (verbosity > 5) cout << "     Warning we skip the field " << fieldname << " at line " << f_in.LineNumber << endl;
       }
       showfield = field;    // just to show one time
     }
 
     if (ifgeom == 0) {
-      if (verbosity)
-        cout << " ## Warning: Mesh without geometry we construct a geometry (theta ="
-             << cutoffradian * 180 / Pi << " degres )" << endl;
+      if (verbosity) cout << " ## Warning: Mesh without geometry we construct a geometry (theta =" << cutoffradian * 180 / Pi << " degres )" << endl;
       ConsGeometry(cutoffradian);
       Gh.AfterRead( );
     }
@@ -380,9 +361,7 @@ namespace bamg {
     }
     f_in.eol( );    //
 
-    for (i = 0; i < nbv; i++)
-      f_in >> vertices[i].r.x >> vertices[i].r.y, vertices[i].m = M1,
-                                                  vertices[i].DirOfSearch = NoDirOfSearch;
+    for (i = 0; i < nbv; i++) f_in >> vertices[i].r.x >> vertices[i].r.y, vertices[i].m = M1, vertices[i].DirOfSearch = NoDirOfSearch;
 
     f_in.eol( );    //
 
@@ -467,15 +446,13 @@ namespace bamg {
       cout << " where in record  " << f_in.where( ) << " " << strcmp("NOPO", typesd) << endl;
       cerr << " not a  nopo file but `" << typesd << "`"
            << " len = " << strlen(typesd) << endl;
-      cerr << (int)typesd[0] << (int)typesd[1] << (int)typesd[2] << (int)typesd[3] << (int)typesd[4]
-           << endl;
+      cerr << (int)typesd[0] << (int)typesd[1] << (int)typesd[2] << (int)typesd[3] << (int)typesd[4] << endl;
       cout << " nomcre :" << nomcre << endl;
       cout << " date   :" << date << endl;
       cout << " titre  :" << titre << endl;
       MeshError(112);
     }
-    if (verbosity > 2)
-      cout << "    nb de tableau associe : " << ntacm << " niveau =" << niveau << endl;
+    if (verbosity > 2) cout << "    nb de tableau associe : " << ntacm << " niveau =" << niveau << endl;
 
     for (i = 0; i < ntacm; i++) f_in.Record( );
 
@@ -492,9 +469,7 @@ namespace bamg {
     Int4 np = nop2[21];
     // Int4 nef = nop2[13];
     Metric M1(1);
-    if (verbosity > 2)
-      cout << "    ndim = " << ndim << " ncopnp= " << ncopnp << " ne = " << ne
-           << "    ntri = " << ntria << " nquad = " << nquad << " np = " << np << endl;
+    if (verbosity > 2) cout << "    ndim = " << ndim << " ncopnp= " << ncopnp << " ne = " << ne << "    ntri = " << ntria << " nquad = " << nquad << " np = " << np << endl;
     nbv = np;
     nbt = 2 * nquad + ntria;
     if (ne != nquad + ntria || ndim != 2 || ncopnp != 1) {
@@ -632,8 +607,7 @@ namespace bamg {
 
     Int4 i, ne, nt, nq;
     f_in.cm( ) >> nbv >> ne >> nt >> nq;
-    if (verbosity > 3)
-      cout << "    nbv = " << nbv << " nbtra = " << nt << " nbquad = " << nq << endl;
+    if (verbosity > 3) cout << "    nbv = " << nbv << " nbtra = " << nt << " nbquad = " << nq << endl;
     nbt = nt + 2 * nq;
 
     nbvx = nbv;
@@ -710,7 +684,7 @@ namespace bamg {
       f_in >> i1 >> i2 >> r;
       edges[i].v[0] = vertices + i1 - 1;
       edges[i].v[1] = vertices + i2 - 1;
-        if(verbosity>199) cout << " Read_msh egde: "<< i1 << " "<< i2 << " "<< r << endl; 
+      if (verbosity > 199) cout << " Read_msh egde: " << i1 << " " << i2 << " " << r << endl;
       edges[i].adj[0] = 0;
       edges[i].adj[1] = 0;
       edges[i].ref = r;
@@ -760,8 +734,7 @@ namespace bamg {
     // MeshError(888);
   }
 
-  Triangles::Triangles(const char* filename, Real8 cutoffradian)
-    : Gh(*(new Geometry( ))), BTh(*this) {
+  Triangles::Triangles(const char* filename, Real8 cutoffradian) : Gh(*(new Geometry( ))), BTh(*this) {
 #ifdef DRAWING1
     if (!withrgraphique) {
       initgraphique( );
@@ -909,8 +882,7 @@ namespace bamg {
         nbvx = nbv;
 
         vertices = new GeometricalVertex[nbvx];
-        if (verbosity > 5)
-          cout << "     Geom Record Vertices nbv = " << nbv << "vertices = " << vertices << endl;
+        if (verbosity > 5) cout << "     Geom Record Vertices nbv = " << nbv << "vertices = " << vertices << endl;
         assert(nbvx >= nbv);
         nbiv = nbv;
         for (i = 0; i < nbv; i++) {
@@ -942,15 +914,12 @@ namespace bamg {
         coefIcoor = (MaxICoor) / (Max(pmax.x - pmin.x, pmax.y - pmin.y));
         assert(coefIcoor > 0);
         if (verbosity > 5) {
-          cout << "     Geom: min=" << pmin << "max =" << pmax << " hmin = " << MinimalHmin( )
-               << endl;
+          cout << "     Geom: min=" << pmin << "max =" << pmax << " hmin = " << MinimalHmin( ) << endl;
         }
-      } else if (!strcmp(fieldname, "MaximalAngleOfCorner") ||
-                 !strcmp(fieldname, "AngleOfCornerBound")) {
+      } else if (!strcmp(fieldname, "MaximalAngleOfCorner") || !strcmp(fieldname, "AngleOfCornerBound")) {
         f_in >> MaximalAngleOfCorner;
 
-        if (verbosity > 5)
-          cout << "     Geom Record MaximalAngleOfCorner " << MaximalAngleOfCorner << endl;
+        if (verbosity > 5) cout << "     Geom Record MaximalAngleOfCorner " << MaximalAngleOfCorner << endl;
         MaximalAngleOfCorner *= Pi / 180;
       } else if (!strcmp(fieldname, "Edges")) {
         if (nbv <= 0) {
@@ -1076,12 +1045,10 @@ namespace bamg {
       } else {    // unkown field
         field = ++showfield;
         if (showfield == 1)    // just to show one time
-          if (verbosity > 3)
-            cout << "    Warning we skip the field " << fieldname << " at line " << f_in.LineNumber
-                 << endl;
+          if (verbosity > 3) cout << "    Warning we skip the field " << fieldname << " at line " << f_in.LineNumber << endl;
       }
       showfield = field;    // just to show one time
-    }                       // while !eof()
+    }    // while !eof()
     // generation  de la geometrie
     // 1 construction des aretes
     // construire des aretes en chaque sommets

@@ -81,12 +81,12 @@ class OneOperator3s_ : public OneOperator {                                     
 
     return new CODE(f, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]));
   }    // extend
-       /*  OneOperator3s_(func  ff):                        // 2->
-           OneOperator(map_type[typeid(R).name()],
-                       map_type[typeid(A).name()],
-                       map_type[typeid(B).name()],
-                       map_type[typeid(C).name()]),      // extend
-           f(ff){}*/
+  /*  OneOperator3s_(func  ff):                        // 2->
+      OneOperator(map_type[typeid(R).name()],
+                  map_type[typeid(A).name()],
+                  map_type[typeid(B).name()],
+                  map_type[typeid(C).name()]),      // extend
+      f(ff){}*/
   OneOperator3s_(func ff, aType tt0 = map_type[typeid(A).name( )], aType tt1 = map_type[typeid(B).name( )], aType tt2 = map_type[typeid(C).name( )])
     : OneOperator(map_type[typeid(R).name( )], tt0, tt1, tt2), tA(map_type[typeid(A).name( )]), tB(map_type[typeid(B).name( )]), tC(map_type[typeid(C).name( )]), f(ff) {}
 };
@@ -272,7 +272,7 @@ class E_F_F0F0F0F0F0F0F0_ : public E {
     : f(ff), a0(aa0), a1(aa1), a2(aa2), a3(aa3), a4(aa4), a5(aa5), a6(aa6) {}    // extend aX
   AnyType operator( )(Stack s) const {
     return SetAny< R >(f(GetAny< A0 >((*a0)(s)), GetAny< A1 >((*a1)(s)), GetAny< A2 >((*a2)(s)), GetAny< A3 >((*a3)(s)), GetAny< A4 >((*a4)(s)), GetAny< A5 >((*a5)(s)), GetAny< A6 >((*a6)(s))));
-  }                                                           // extend aX
+  }    // extend aX
   virtual size_t nbitem( ) const { return a6->nbitem( ); }    // modif
   bool MeshIndependent( ) const {
     return E::MeshIndependent( ) && a0->MeshIndependent( ) && a1->MeshIndependent( ) && a2->MeshIndependent( ) && a3->MeshIndependent( ) && a4->MeshIndependent( ) && a5->MeshIndependent( ) &&
@@ -318,7 +318,7 @@ class E_F_F0F0F0F0F0F0F0F0_ : public E {
   AnyType operator( )(Stack s) const {
     return SetAny< R >(f(GetAny< A0 >((*a0)(s)), GetAny< A1 >((*a1)(s)), GetAny< A2 >((*a2)(s)), GetAny< A3 >((*a3)(s)), GetAny< A4 >((*a4)(s)), GetAny< A5 >((*a5)(s)), GetAny< A6 >((*a6)(s)),
                          GetAny< A7 >((*a7)(s))));
-  }                                                           // extend aX
+  }    // extend aX
   virtual size_t nbitem( ) const { return a7->nbitem( ); }    // modif
   bool MeshIndependent( ) const {
     return E::MeshIndependent( ) && a0->MeshIndependent( ) && a1->MeshIndependent( ) && a2->MeshIndependent( ) && a3->MeshIndependent( ) && a4->MeshIndependent( ) && a5->MeshIndependent( ) &&

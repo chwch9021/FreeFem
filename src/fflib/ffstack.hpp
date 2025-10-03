@@ -242,7 +242,7 @@ struct StackOfPtr2Free {
     clean( );
     delete[] memory4tmp;
     *where = prev;
-  }          // restore the previous stack
+  }    // restore the previous stack
  private:    // no copy ....
   StackOfPtr2Free(const StackOfPtr2Free &);
   void operator=(const StackOfPtr2Free &);

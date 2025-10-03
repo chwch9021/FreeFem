@@ -256,7 +256,8 @@ namespace Fem2D {
       R aii;
       A.getdiag(D1);
       double tgv = D1.linfty( );
-      if (tgv < 1e5) tgv = 1e100;                                                    // if no tgv remove ..
+      if (tgv < 1e5)
+        tgv = 1e100;                                                                 // if no tgv remove ..
                                                                                      // if(verbosity>10 ) cout << "        in Precon GMRES, find tgv = " << tgv << endl;
       for (int i = 0; i < n; i++) D1[i] = (std::abs(D1[i]) < tgv) ? R(1.) : R( );    // remove the tgv ...
     }

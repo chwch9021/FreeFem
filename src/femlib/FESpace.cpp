@@ -337,9 +337,10 @@ namespace Fem2D {
       for (i = 0; i < teb[j]->NbDoF; i++) data[c++] = j;    //  node from of FE
 
     for (j = 0; j < kk; j++)
-      for (i = 0; i < teb[j]->NbDoF; i++) data[c++] = i;    //  node from of df in FE
-                                                            // error -- here
-                                                            // in case of [P2,P2],P1
+      for (i = 0; i < teb[j]->NbDoF; i++)
+        data[c++] = i;    //  node from of df in FE
+                          // error -- here
+                          // in case of [P2,P2],P1
     // we expect 0,0,1   and we get 0 1 2
     // => wrong BC ????
     int xx = 0;

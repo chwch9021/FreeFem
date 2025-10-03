@@ -397,7 +397,7 @@ class E_F0 : public CodeAlloc {
     int r = (t == this) ? 0 : ((this < t) ? -1 : 1);
     // cout << "cmp " <<  typeid(*this).name() << r << endl;
     return r;
-  }                                                                                           // to give a order in instuction
+  }    // to give a order in instuction
   virtual int Optimize(deque< pair< Expression, int > > &l, MapOfE_F0 &m, size_t &n);         // build optimisation
   virtual AnyType operator( )(Stack stack, AnyType *) const { return operator( )(stack); }    // call optim code
   virtual operator aType( ) const {

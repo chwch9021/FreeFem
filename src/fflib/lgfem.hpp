@@ -368,7 +368,7 @@ class v_fesS : public generic_v_fes {
   }
   FESpaceS *update( );
 
-  v_fesS(int NN, const pmeshS *t, Stack s, int n, Expression *p)    /// TODO
+  v_fesS(int NN, const pmeshS *t, Stack s, int n, Expression *p)          /// TODO
     : N(NN), ppTh(t), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}    // take a pmesh3 and use the pmeshS
   v_fesS(int NN, const v_fesS *f, Stack s, int n, Expression *p) : N(NN), ppTh(f->ppTh), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
 
@@ -408,7 +408,7 @@ class v_fesL : public generic_v_fes {
   }
   FESpaceL *update( );
 
-  v_fesL(int NN, const pmeshL *t, Stack s, int n, Expression *p)    /// TODO
+  v_fesL(int NN, const pmeshL *t, Stack s, int n, Expression *p)          /// TODO
     : N(NN), ppTh(t), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}    // take a pmesh3 and use the pmeshS
   v_fesL(int NN, const v_fesL *f, Stack s, int n, Expression *p) : N(NN), ppTh(f->ppTh), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
 

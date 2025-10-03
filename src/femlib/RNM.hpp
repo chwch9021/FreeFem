@@ -208,7 +208,7 @@ namespace RNM {
   inline complex<double> Max(const complex<double> &a,const complex<double> &b)
   { return complex<double>(Max(real(a),real(b)),Max(imag(a),imag(b)));}
   */    // namespace RNM
-}
+}    // namespace RNM
 //  ----
 
 template< class R >
@@ -1583,7 +1583,7 @@ class KN : public KN_< R > {
         for (long i = 0, j = 0; j < no; i++, j += so) this->v[i] = vo[j];
       delete[] vo;
     }
-  }                 //  mars 2010
+  }    //  mars 2010
   void destroy( ) { /*assert(this->next<0);*/
     if (this->next++ == -1) {
       delete[] this->v;

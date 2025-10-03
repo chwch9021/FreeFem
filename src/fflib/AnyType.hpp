@@ -145,7 +145,7 @@ inline AnyTypeWithCheck PtrtoAny(void* p, aType r) {
 #else
 
 template< typename T >
-AnyTypeWithOutCheck inline SetAny(const T &x) {
+AnyTypeWithOutCheck inline SetAny(const T& x) {
   AnyTypeWithOutCheck any;
   CheckSize< T, sizeof(T) <= sizeof(AnyData) >( );
   // plus stable ???  F avril 2006 FH.
@@ -155,30 +155,30 @@ AnyTypeWithOutCheck inline SetAny(const T &x) {
   return any;
 }
 template< typename T >
-AnyTypeWithOutCheck inline SetPtrAny(T *p) {
+AnyTypeWithOutCheck inline SetPtrAny(T* p) {
   return p;
 }
-inline AnyTypeWithOutCheck PtrtoAny(void *p, aType) { return p; }
+inline AnyTypeWithOutCheck PtrtoAny(void* p, aType) { return p; }
 template<>
-inline AnyTypeWithOutCheck SetAny< double >(const double &x) {
+inline AnyTypeWithOutCheck SetAny< double >(const double& x) {
   return x;
 }
 template<>
-inline AnyTypeWithOutCheck SetAny< long >(const long &x) {
+inline AnyTypeWithOutCheck SetAny< long >(const long& x) {
   return x;
 }
 template<>
-inline AnyTypeWithOutCheck SetAny< bool >(const bool &x) {
+inline AnyTypeWithOutCheck SetAny< bool >(const bool& x) {
   return x;
 }
 
 template< typename T >
-inline AnyTypeWithOutCheck SetAny(T *x) {
-  return reinterpret_cast< void * >(x);
+inline AnyTypeWithOutCheck SetAny(T* x) {
+  return reinterpret_cast< void* >(x);
 }
 template< typename T >
-inline AnyTypeWithOutCheck SetAny(const T *x) {
-  return reinterpret_cast< void * >(x);
+inline AnyTypeWithOutCheck SetAny(const T* x) {
+  return reinterpret_cast< void* >(x);
 }
 
 #endif

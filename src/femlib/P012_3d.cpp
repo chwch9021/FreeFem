@@ -504,8 +504,9 @@ R TypeOfFE_P1bLagrange3d::operator()(const FElement & K,const  R3 & PHat,const K
         f0z[4] = Dlb4.z * d1;
       }
     }
-    if (whatd & Fop_D2) ffassert(0);    // a faire ...
-                                        //  cout << val << endl;
+    if (whatd & Fop_D2)
+      ffassert(0);    // a faire ...
+                      //  cout << val << endl;
   }
 
   class TypeOfFE_RT0_3d : public GTypeOfFE< Mesh3 > {

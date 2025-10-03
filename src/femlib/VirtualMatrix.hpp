@@ -80,8 +80,10 @@ class VirtualMatrix : public RefCounter, public RNM_VirtualMatrix< TypeScalar, T
   R *addMatTransMul(R *x, R *Atx) const { return addMatMul(x, Atx, 1); }
   R *MatMul(R *x, R *Ax) const { return addMatMul(x, Set2Const(n, Ax)); }
   R *MatTransMul(R *x, R *Atx) const { return addMatMul(x, Set2Const(m, Atx)); }
-  bool WithSolver( ) const { return vsolver; }    // by default no solver
-                                                  //  void CloneSolver() { return vsolver ? vsolver->clone(): 0;}// for copy matrix  to hard ...
+  bool WithSolver( ) const {
+    return vsolver;
+  }    // by default no solver
+       //  void CloneSolver() { return vsolver ? vsolver->clone(): 0;}// for copy matrix  to hard ...
   void SetSolver(const VirtualMatrix< I, R > &A) {
 
     if (A.vsolver)

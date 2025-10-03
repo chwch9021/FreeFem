@@ -47,7 +47,7 @@ void HeapSort(T *c, long n) {
       if (j > r) {
         c[i] = crit;
         break;
-      }                                         // L8 -> G2
+      }    // L8 -> G2
       if ((j < r) && (c[j] < c[j + 1])) j++;    // L5
       if (crit < c[j])
         c[i] = c[j];    // L6+1 G4
@@ -89,7 +89,7 @@ void HeapSort(K *k, T *t, long n) {
         k[i] = kk;
         t[i] = tt;
         break;
-      }                                         // L8 -> G2
+      }    // L8 -> G2
       if ((j < r) && (k[j] < k[j + 1])) j++;    // L5
       if (kk < k[j]) {
         k[i] = k[j];

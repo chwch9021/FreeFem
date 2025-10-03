@@ -711,7 +711,7 @@ AnyType ListOfInst::operator( )(Stack s) const {
     if (verbosity > 999) cout << " catch E_exception " << i << " " << lsldel[i] << endl;
     if (atclose) {
       atclose->eval(s, lsldel[i]);
-    }                                                          // Add sep 2016  FH for clean init varaible
+    }    // Add sep 2016  FH for clean init varaible
     if (e.type( ) != E_exception::e_return) sptr->clean( );    // pour ne pas detruire la valeur retourne  ...  FH  jan 2007
     throw;                                                     // rethow
   } catch (...) {

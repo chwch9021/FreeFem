@@ -61,7 +61,7 @@ void HashMatrix< I, R >::HeapSort(I *ii, I *jj, R *aij, long n) {
       if (j > r) {
         HM__eqcrit(i - 1); /*c[i]=crit;*/
         break;
-      }                                             // L8 -> G2
+      }    // L8 -> G2
       if ((j < r) && (HM__cmpij(j - 1, j))) j++;    // L5
       if (HM__cmpcrit(j - 1))
         HM__eqij(i - 1, j - 1);    // c[i]=c[j]; // L6+1 G4

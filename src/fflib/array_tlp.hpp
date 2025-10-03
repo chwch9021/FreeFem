@@ -139,7 +139,7 @@ void HeapSort(T *c, long n, long o) {    // trie un tableau c de n valeur avec u
       if (j > r) {
         c[i] = crit;
         break;
-      }                                            // L8 -> G2
+      }    // L8 -> G2
       if ((j < r) && (c[j] < c[j + o])) j += o;    // L5
       if (crit < c[j])
         c[i] = c[j];    // L6+1 G4
@@ -230,9 +230,10 @@ inline bool exist_element(MyMap< String, K > *const &a, string *const &b) {
 
 template<>
 inline string **get_element< string * >(MyMap< String, string * > *const &a, string *const &b) {
-  string **ret = &((*a)[*b]);             // correction FH feb 2004
-  if (*ret == 0) *ret = newstring("");    //  string vide ???
-                                          // cout << "get_element " << *b << " : " << ret << " = "<< * ret << endl;
+  string **ret = &((*a)[*b]);    // correction FH feb 2004
+  if (*ret == 0)
+    *ret = newstring("");    //  string vide ???
+                             // cout << "get_element " << *b << " : " << ret << " = "<< * ret << endl;
   // delete b;  modif mars 2006 auto del ptr
   return ret;
 }
@@ -1905,7 +1906,7 @@ void ArrayOperator( ) {
   TheOperators->Add(".*", new OneBinaryOperator< Op2_build< DotStar_KN_< K >, KN_< K >, KN_< K > > >    //-,
                                                                                                         //-  new OneBinaryOperator<Op2_build<DotStar_KN_<K>,KN_<K>,KN_<K> > >(knrp,knrp),
                                                                                                         //-  new OneBinaryOperator<Op2_build<DotStar_KN_<K>,KN_<K>,KN_<K> > >(knr_,knrp),
-                    //- new OneBinaryOperator<Op2_build<DotStar_KN_<K>,KN_<K>,KN_<K> > >(knrp,knr_)
+                                                                                                        //- new OneBinaryOperator<Op2_build<DotStar_KN_<K>,KN_<K>,KN_<K> > >(knrp,knr_)
 
   );
 

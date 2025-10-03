@@ -430,7 +430,7 @@ namespace bamg {
       return TriangleAdjacent(at[i], aa[i] & 3);
     };
 
-    Triangle *TriangleAdj(int i) const { return at[i & 3]; }    // triangle adjacent + arete
+    Triangle *TriangleAdj(int i) const { return at[i & 3]; }         // triangle adjacent + arete
     Int1 NuEdgeTriangleAdj(int i) const { return aa[i & 3] & 3; }    // Number of the  adjacent edge in adj tria
 
     inline Real8 qualite( );

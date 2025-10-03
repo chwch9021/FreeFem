@@ -10943,7 +10943,7 @@ AnyType Problem::eval(Stack stack, Data< FESpace > *data, CountPointer< MatriceC
       kkk++;
     else {
       throwassert(u_hh[i].second == (u_hh[i - 1].second + 1));
-    }                                  // verification que les composantes des vectorial FESpace sont dans le bon ordre
+    }    // verification que les composantes des vectorial FESpace sont dans le bon ordre
     which_uh[i] = kkk - 1;             // set the numero of the FESpace
     which_comp[i] = u_hh[i].second;    // set the component of the FESpace (=0 for scalar FESpace by definition)
   }

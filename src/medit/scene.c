@@ -457,8 +457,7 @@ void setupView(pScene sc) {
   glLoadIdentity( );
   if (p->pmode != CAMERA) {
     glTranslatef(view->panx, view->pany, 0.0);
-    if (mesh->dim == 3 || sc->mode & S_ALTITUDE)
-      glRotatef(view->angle, view->axis[0], view->axis[1], view->axis[2]);
+    if (mesh->dim == 3 || sc->mode & S_ALTITUDE) glRotatef(view->angle, view->axis[0], view->axis[1], view->axis[2]);
 
     glTranslatef(-view->opanx, -view->opany, 0.);
     glMultMatrixf(view->matrix);

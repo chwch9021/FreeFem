@@ -81,15 +81,11 @@ class VtkWriter {
     _ofdata.precision(17);
 
     _ofdata << "<?xml version=\"1.0\"?>" << std::endl;
-    _ofdata << "<VTKFile type=\"UnstructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\">"
-            << std::endl;
+    _ofdata << "<VTKFile type=\"UnstructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\">" << std::endl;
     _ofdata << "<UnstructuredGrid>" << std::endl;
-    _ofdata << "<Piece NumberOfPoints=\"" << Th.nv << "\" NumberOfCells=\"" << Th.nt << "\">"
-            << std::endl;
+    _ofdata << "<Piece NumberOfPoints=\"" << Th.nv << "\" NumberOfCells=\"" << Th.nt << "\">" << std::endl;
     _ofdata << "<Points>" << std::endl;
-    _ofdata
-      << "<DataArray type=\"Float32\" Name=\"Position\" NumberOfComponents=\"3\" format=\"ascii\">"
-      << std::endl;
+    _ofdata << "<DataArray type=\"Float32\" Name=\"Position\" NumberOfComponents=\"3\" format=\"ascii\">" << std::endl;
 
     for (int k = 0; k < Th.nv; ++k) {
       _ofdata << Th(k).x << " " << Th(k).y << " " << Th(k).z << std::endl;
@@ -110,9 +106,7 @@ class VtkWriter {
 
     _ofdata << std::endl;
     _ofdata << "</DataArray>" << std::endl;
-    _ofdata
-      << "<DataArray type=\"Int32\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"ascii\">"
-      << std::endl;
+    _ofdata << "<DataArray type=\"Int32\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"ascii\">" << std::endl;
 
     for (int i = 0; i < Th.nt; ++i) {
       _ofdata << 4 + 4 * (i) << " ";
@@ -120,8 +114,7 @@ class VtkWriter {
 
     _ofdata << std::endl;
     _ofdata << "</DataArray>" << std::endl;
-    _ofdata << "<DataArray type=\"UInt8\" Name=\"types\" NumberOfComponents=\"1\" format=\"ascii\">"
-            << std::endl;
+    _ofdata << "<DataArray type=\"UInt8\" Name=\"types\" NumberOfComponents=\"1\" format=\"ascii\">" << std::endl;
 
     for (int i = 0; i < Th.nt; ++i) {
       _ofdata << 10 << " ";
@@ -138,8 +131,7 @@ class VtkWriter {
     _ofdata.flags(std::ios_base::scientific);
     _ofdata.precision(17);
 
-    _ofdata << "<DataArray type=\"Float32\" Name=\"" << nameoffield
-            << "\" NumberOfComponents=\"1\" format=\"ascii\">" << std::endl;
+    _ofdata << "<DataArray type=\"Float32\" Name=\"" << nameoffield << "\" NumberOfComponents=\"1\" format=\"ascii\">" << std::endl;
 
     for (int i = 0; i < val.size( ); ++i) {
       _ofdata << checkprecision(val[i]) << std::endl;
@@ -162,17 +154,14 @@ class VtkWriter {
   }
 
   /*!Add a field*/
-  void addvector(const string &nameoffield, const Mesh3 *mesh, const KN< double > &val,
-                 const KN< double > &val2, const KN< double > &val3) {
+  void addvector(const string &nameoffield, const Mesh3 *mesh, const KN< double > &val, const KN< double > &val2, const KN< double > &val3) {
     _ofdata.flags(std::ios_base::scientific);
     _ofdata.precision(17);
 
-    _ofdata << "<DataArray type=\"Float32\" Name=\"" << nameoffield
-            << "\" NumberOfComponents=\"3\" format=\"ascii\">" << std::endl;
+    _ofdata << "<DataArray type=\"Float32\" Name=\"" << nameoffield << "\" NumberOfComponents=\"3\" format=\"ascii\">" << std::endl;
 
     for (int i = 0; i < val.size( ); ++i) {
-      _ofdata << checkprecision(val[i]) << " " << checkprecision(val2[i]) << " "
-              << checkprecision(val3[i]) << std::endl;
+      _ofdata << checkprecision(val[i]) << " " << checkprecision(val2[i]) << " " << checkprecision(val3[i]) << std::endl;
     }
 
     _ofdata << "</DataArray>" << std::endl;
@@ -267,9 +256,7 @@ class Vtkwritesol_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< VtkWriter * >( ), atype< string * >( ), true);
-  }    // all type
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< VtkWriter * >( ), atype< string * >( ), true); }    // all type
 
   static E_F0 *f(const basicAC_F0 &args) { return new Vtkwritesol_Op(args); }
 
@@ -376,15 +363,13 @@ void *call_addmesh(VtkWriter *const &mt, const Mesh3 *const &pTh) {
 
 // Add the function name to the freefem++ table
 static void Load_Init( ) {
-  Dcl_Type< VtkWriter * >(
-    InitP< VtkWriter >,
-    Destroy< VtkWriter >);    // declare deux nouveau type pour freefem++  un pointeur et
+  Dcl_Type< VtkWriter * >(InitP< VtkWriter >,
+                          Destroy< VtkWriter >);    // declare deux nouveau type pour freefem++  un pointeur et
 
   zzzfff->Add("VtkWriter", atype< VtkWriter * >( ));    // ajoute le type myType a freefem++
   // constructeur  d'un type myType  dans freefem
   TheOperators->Add("<-", new OneOperator2_< VtkWriter *, VtkWriter *, string * >(&init_VtkWriter));
-  Global.Add("Vtkaddmesh", "(",
-             new OneOperator2_< void *, VtkWriter *, const Mesh3 * >(call_addmesh));
+  Global.Add("Vtkaddmesh", "(", new OneOperator2_< void *, VtkWriter *, const Mesh3 * >(call_addmesh));
   Global.Add("Vtkaddscalar", "(", new OneOperatorCode< Vtkwritesol_Op >);
 }
 

@@ -230,8 +230,7 @@ long lapack_dgeev(KNM< double > *const &A, KN< Complex > *const &vp, KNM< Comple
 }
 
 // (computation of the eigenvalues and right eigenvectors of a complex nonsymmetric matrix)
-long lapack_zgeev(KNM< Complex > *const &A, KN< Complex > *const &vp,
-                  KNM< Complex > *const &vectp) {
+long lapack_zgeev(KNM< Complex > *const &A, KN< Complex > *const &vp, KNM< Complex > *const &vectp) {
   intblas nvp = 0, zero = 0;
   intblas n = A->N( );
 
@@ -282,8 +281,7 @@ long lapack_zgeev(KNM< Complex > *const &A, KN< Complex > *const &vp,
 // Generalized eigenvalue problems
 // DGGEV computes the eigenvalues and, optionally, the left and/or right eigenvectors for GE
 // matrices double real version
-long lapack_dggev(KNM< double > *const &A, KNM< double > *const &B, KN< Complex > *const &vpa,
-                  KN< double > *const &vpb, KNM< Complex > *const &vectp) {
+long lapack_dggev(KNM< double > *const &A, KNM< double > *const &B, KN< Complex > *const &vpa, KN< double > *const &vpb, KNM< Complex > *const &vectp) {
   intblas nvp = 0, zero = 0;
   intblas n = A->N( );
 
@@ -354,8 +352,7 @@ long lapack_dggev(KNM< double > *const &A, KNM< double > *const &B, KN< Complex 
 // Generalized eigenvalue problems
 // DGGEV computes the eigenvalues and, optionally, the left and/or right eigenvectors for GE
 // matrices double complex version
-long lapack_zggev(KNM< Complex > *const &A, KNM< Complex > *const &B, KN< Complex > *const &vpa,
-                  KN< Complex > *const &vpb, KNM< Complex > *const &vectp) {
+long lapack_zggev(KNM< Complex > *const &A, KNM< Complex > *const &B, KN< Complex > *const &vpa, KN< Complex > *const &vpb, KNM< Complex > *const &vectp) {
   // subroutine ZGGEV (
   // 1  character JOBVL,
   // 2  character JOBVR,
@@ -412,8 +409,7 @@ long lapack_zggev(KNM< Complex > *const &A, KNM< Complex > *const &B, KN< Comple
 // A*x=(lambda)*B*x,  A*Bx=(lambda)*x,  or B*A*x=(lambda)*x.
 // Here A and B are assumed to be Hermitian and B is also
 // positive definite.
-long lapack_zhegv(KNM< Complex > *const &A, KNM< Complex > *const &B, KN< double > *const &vp,
-                  KNM< Complex > *const &vectp) {
+long lapack_zhegv(KNM< Complex > *const &A, KNM< Complex > *const &B, KN< double > *const &vp, KNM< Complex > *const &vectp) {
   // subroutine ZHEGV (
   // 1  integer ITYPE,
   // 2  character JOBZ,
@@ -464,8 +460,7 @@ long lapack_zhegv(KNM< Complex > *const &A, KNM< Complex > *const &B, KN< double
 
 // GL, 05/10/2011 (computation of all the eigenvalues and the eigenvectors of a real generalized
 // symmetric-definite eigenproblem, of the form A*x=(lambda)*B*x)
-long lapack_dsygvd(KNM< double > *const &A, KNM< double > *const &B, KN< double > *const &vp,
-                   KNM< double > *const &vectp) {
+long lapack_dsygvd(KNM< double > *const &A, KNM< double > *const &B, KN< double > *const &vp, KNM< double > *const &vectp) {
   /*
    * SUBROUTINE DSYGVD( ITYPE, JOBZ, UPLO, N, A, LDA, B, LDB, W, WORK, LWORK, IWORK, LIWORK, INFO )
    *  ITYPE   (input) INTEGER
@@ -606,8 +601,7 @@ long lapack_dsygvd(KNM< double > *const &A, KNM< double > *const &B, KN< double 
 }
 
 // GL,27/09/2011 (singular value decomposition of a rectangular real matrix)
-long lapack_dgesdd(KNM< double > *const &A, KNM< double > *const &U, KN< double > *const &S,
-                   KNM< double > *const &V) {
+long lapack_dgesdd(KNM< double > *const &A, KNM< double > *const &U, KN< double > *const &S, KNM< double > *const &V) {
   /*
    * SUBROUTINE DGESDD( JOBZ, M, N, A, LDA, S, U, LDU, VT, LDVT, WORK, LWORK, IWORK, INFO )
    *  JOBZ    (input) CHARACTER*1
@@ -937,8 +931,7 @@ class Mult {
 template< class K >
 class OneBinaryOperatorRNM_inv : public OneOperator {
  public:
-  OneBinaryOperatorRNM_inv( )
-    : OneOperator(atype< Inverse< KNM< K > * > >( ), atype< KNM< K > * >( ), atype< long >( )) {}
+  OneBinaryOperatorRNM_inv( ) : OneOperator(atype< Inverse< KNM< K > * > >( ), atype< KNM< K > * >( ), atype< long >( )) {}
 
   E_F0 *code(const basicAC_F0 &args) const {
     Expression p = args[1];
@@ -956,8 +949,7 @@ class OneBinaryOperatorRNM_inv : public OneOperator {
       CompileError(buf);
     }
 
-    return new E_F_F0< Inverse< KNM< K > * >, KNM< K > * >(
-      Build< Inverse< KNM< K > * >, KNM< K > * >, t[0]->CastTo(args[0]));
+    return new E_F_F0< Inverse< KNM< K > * >, KNM< K > * >(Build< Inverse< KNM< K > * >, KNM< K > * >, t[0]->CastTo(args[0]));
   }
 };
 
@@ -1023,23 +1015,19 @@ KNM< R > *Solve(KNM< R > *a, Inverse< KNM< R > * > b) {
   dgesv_(&n, &n, B, &n, p, *a, &n, &info);
   if (info) {
     cerr << " error:  dgesv_  (not invertible ??) " << info << endl;
-      ErrorExec("dgesv_",1);
-      std::abort();
+    ErrorExec("dgesv_", 1);
+    std::abort( );
   }
 
   return a;
 }
 
 // Template interface
-inline int gemm(char transa, char transb, integer *m, integer *n, integer *k, double *alpha,
-                double *a, integer *lda, double *b, integer *ldb, double *beta, double *c,
-                integer *ldc) {
+inline int gemm(char transa, char transb, integer *m, integer *n, integer *k, double *alpha, double *a, integer *lda, double *b, integer *ldb, double *beta, double *c, integer *ldc) {
   return dgemm_(&transa, &transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc);
 }
 
-inline int gemm(char transa, char transb, integer *m, integer *n, integer *k, Complex *alpha,
-                Complex *a, integer *lda, Complex *b, integer *ldb, Complex *beta, Complex *c,
-                integer *ldc) {
+inline int gemm(char transa, char transb, integer *m, integer *n, integer *k, Complex *alpha, Complex *a, integer *lda, Complex *b, integer *ldb, Complex *beta, Complex *c, integer *ldc) {
   return zgemm_(&transa, &transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc);
 }
 template< class R, bool init = false >
@@ -1111,8 +1099,7 @@ KNM< R > *mult_ab(KNM< R > *a, const KNM_< R > &A, const KNM_< R > &B, R alpha =
 }
 
 template< class R >
-long ff_SchurComplement(KNM< R > *const &pS, KNM< R > *const &pA, KN_< long > const &I,
-                        KNM< R > *const &pV) {
+long ff_SchurComplement(KNM< R > *const &pS, KNM< R > *const &pA, KN_< long > const &I, KNM< R > *const &pV) {
   // I given numbering of Schur complement I[i] is the index in A of the i in S
   R zero(0.);
   KNM< R > &S = *pS;
@@ -1139,20 +1126,14 @@ long ff_SchurComplement(KNM< R > *const &pS, KNM< R > *const &pA, KN_< long > co
       }
     }
 
-    if (nn != imx + 1)
-      cerr << " Error SchurComplement  the positive full numbering is not surjective " << nn
-           << " <> " << imx + 1 << endl;
+    if (nn != imx + 1) cerr << " Error SchurComplement  the positive full numbering is not surjective " << nn << " <> " << imx + 1 << endl;
     ffassert(nn == imx + 1);
     ni = nn;
-    if (verbosity)
-      cout << " SchurComplement with full non negative full shur complement numbering " << endl
-           << "        size of compl.  " << ni << " < size of mat. " << n << endl;
+    if (verbosity) cout << " SchurComplement with full non negative full shur complement numbering " << endl << "        size of compl.  " << ni << " < size of mat. " << n << endl;
 
   } else {
     ni = Ni;
-    if (verbosity)
-      cout << " SchurComplement with just the shur complement numbering (injection)" << endl
-           << "        size of compl.  " << ni << " < size of mat. " << n << endl;
+    if (verbosity) cout << " SchurComplement with just the shur complement numbering (injection)" << endl << "        size of compl.  " << ni << " < size of mat. " << n << endl;
     for (int i = 0; i < Ni; ++i) {
       int Ii = I[i];
       ffassert(Ii >= 0 && Ii < n);
@@ -1163,8 +1144,7 @@ long ff_SchurComplement(KNM< R > *const &pS, KNM< R > *const &pA, KN_< long > co
   // build numbering of no in shur complement .. -2 - number
   if (err) {
     if (Ni != n)
-      cerr << " SchurComplement get all numbering i -> j  if i in [0,n[ if  I[i]>=0  j=I[i] " << Ni
-           << " == " << n << endl;
+      cerr << " SchurComplement get all numbering i -> j  if i in [0,n[ if  I[i]>=0  j=I[i] " << Ni << " == " << n << endl;
     else
       cerr << " SchurComplement get all numbering  i -> j  if i in [0,ni[ , j = I[i]   " << endl;
     cerr << " Fatal Error  in SchurComplement def numbering : nb err= " << err << endl;
@@ -1242,8 +1222,7 @@ long ff_SchurComplement(KNM< R > *const &pS, KNM< R > *const &pA, KN_< long > co
   return ff_SchurComplement< R >(pS, pA, I, pV);
 }
 template< class R >
-KNM< R > *Add4(KNM< R > *const &pS, KNM< R > *const &pA, KN_< long > const &I,
-               KN_< long > const &J) {
+KNM< R > *Add4(KNM< R > *const &pS, KNM< R > *const &pA, KN_< long > const &I, KN_< long > const &J) {
   ffassert(pS);    // To do ..
   int n = I.N( ), m = J.N( );
   if (pA) {
@@ -1272,24 +1251,33 @@ KNM< R > *mult(KNM< R > *a, Mult< KNM< R > * > bc) {
   if (init) {
     a->init( );
   }
-  const KNM_<R> A = *bc.a, B = *bc.b;
+  const KNM_< R > A = *bc.a, B = *bc.b;
 
   intblas N = A.N( );
   intblas M = B.M( );
   intblas K = A.M( );
   intblas P = B.N( );
-  if     (bc.ta == 0 && bc.tb == 0) ffassert(K == P);
-  else if(bc.ta == 0 && bc.tb == 1) ffassert(K == M);
-  else if(bc.ta == 1 && bc.tb == 1) ffassert(N == M);
-  else if(bc.ta == 1 && bc.tb == 0) ffassert(N == P);
-  else ffassert(0);
+  if (bc.ta == 0 && bc.tb == 0)
+    ffassert(K == P);
+  else if (bc.ta == 0 && bc.tb == 1)
+    ffassert(K == M);
+  else if (bc.ta == 1 && bc.tb == 1)
+    ffassert(N == M);
+  else if (bc.ta == 1 && bc.tb == 0)
+    ffassert(N == P);
+  else
+    ffassert(0);
   KNM< R > &C = *a;
   R alpha = 1., beta = R(ibeta);
   if (!init) {
-    if(bc.ta == 0) ffassert(C.N() == N);
-    else           ffassert(C.N() == K);
-    if(bc.tb == 0) ffassert(C.M() == M);
-    else           ffassert(C.M() == P);
+    if (bc.ta == 0)
+      ffassert(C.N( ) == N);
+    else
+      ffassert(C.N( ) == K);
+    if (bc.tb == 0)
+      ffassert(C.M( ) == M);
+    else
+      ffassert(C.M( ) == P);
   }
   C.resize(bc.ta == 0 ? N : K, bc.tb == 0 ? M : P);
   R *A00 = &A(0, 0), *A10 = &A(1, 0), *A01 = &A(0, 1);
@@ -1302,12 +1290,12 @@ KNM< R > *mult(KNM< R > *a, Mult< KNM< R > * > bc) {
     cout << lsa << " " << lsb << " " << lsc << " init " << init << endl;
     cout << lda << " " << ldb << " " << ldc << endl;
   }
-    ffassert( C00 != A00);
-    ffassert( C00 != B00);
+  ffassert(C00 != A00);
+  ffassert(C00 != B00);
 
-  M = C.N();
-  N = C.M();
-  K = bc.ta == 0 ? A.M() : A.N();
+  M = C.N( );
+  N = C.M( );
+  K = bc.ta == 0 ? A.M( ) : A.N( );
   gemm(bc.ta == 0 ? 'N' : 'T', bc.tb == 0 ? 'N' : 'T', &M, &N, &K, &alpha, A00, &lda, B00, &ldb, &beta, C00, &ldc);
   return a;
 }
@@ -1396,129 +1384,58 @@ static void Load_Init( ) {    // le constructeur qui ajoute la fonction "splitme
     Dcl_Type< Mult< KNM< double > * > >( );
 
     TheOperators->Add("^", new OneBinaryOperatorRNM_inv< double >( ));
-    TheOperators->Add(
-      "*", new OneOperator2< Mult< KNM< double > * >, KNM< double > *, KNM< double > * >(Build2));
-    TheOperators->Add(
-      "*", new OneOperator2< Mult< KNM< double > * >, Transpose<KNM< double > *>, KNM< double > * >(Build2));
-    TheOperators->Add(
-      "*", new OneOperator2< Mult< KNM< double > * >, KNM< double > *, Transpose<KNM< double > *> >(Build2));
-    TheOperators->Add(
-      "*", new OneOperator2< Mult< KNM< double > * >, Transpose<KNM< double > *>, Transpose<KNM< double > *> >(Build2));
-    TheOperators->Add(
-      "*",
-      new OneOperator2< Mult< KNM< Complex > * >, KNM< Complex > *, KNM< Complex > * >(Build2));
+    TheOperators->Add("*", new OneOperator2< Mult< KNM< double > * >, KNM< double > *, KNM< double > * >(Build2));
+    TheOperators->Add("*", new OneOperator2< Mult< KNM< double > * >, Transpose< KNM< double > * >, KNM< double > * >(Build2));
+    TheOperators->Add("*", new OneOperator2< Mult< KNM< double > * >, KNM< double > *, Transpose< KNM< double > * > >(Build2));
+    TheOperators->Add("*", new OneOperator2< Mult< KNM< double > * >, Transpose< KNM< double > * >, Transpose< KNM< double > * > >(Build2));
+    TheOperators->Add("*", new OneOperator2< Mult< KNM< Complex > * >, KNM< Complex > *, KNM< Complex > * >(Build2));
 
     TheOperators->Add("^", new OneBinaryOperatorRNM_inv< Complex >( ));
-    TheOperators->Add(
-      "=",
-      new OneOperator2< KNM< double > *, KNM< double > *, Inverse< KNM< double > * > >(Solve< 0 >));
-    TheOperators->Add(
-      "=", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Inverse< KNM< Complex > * > >(
-             SolveC< 0 >));
-    TheOperators->Add(
-      "<-",
-      new OneOperator2< KNM< double > *, KNM< double > *, Inverse< KNM< double > * > >(Solve< 1 >));
-    TheOperators->Add(
-      "<-", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Inverse< KNM< Complex > * > >(
-              SolveC< 1 >));
+    TheOperators->Add("=", new OneOperator2< KNM< double > *, KNM< double > *, Inverse< KNM< double > * > >(Solve< 0 >));
+    TheOperators->Add("=", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Inverse< KNM< Complex > * > >(SolveC< 0 >));
+    TheOperators->Add("<-", new OneOperator2< KNM< double > *, KNM< double > *, Inverse< KNM< double > * > >(Solve< 1 >));
+    TheOperators->Add("<-", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Inverse< KNM< Complex > * > >(SolveC< 1 >));
 
-    TheOperators->Add("=",
-                      new OneOperator2< KNM< double > *, KNM< double > *, Mult< KNM< double > * > >(
-                        mult< double, false, 0 >));
-    TheOperators->Add(
-      "=", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Mult< KNM< Complex > * > >(
-             mult< Complex, false, 0 >));
+    TheOperators->Add("=", new OneOperator2< KNM< double > *, KNM< double > *, Mult< KNM< double > * > >(mult< double, false, 0 >));
+    TheOperators->Add("=", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Mult< KNM< Complex > * > >(mult< Complex, false, 0 >));
 
-    TheOperators->Add("+=",
-                      new OneOperator2< KNM< double > *, KNM< double > *, Mult< KNM< double > * > >(
-                        mult< double, false, 1 >));
-    TheOperators->Add(
-      "+=", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Mult< KNM< Complex > * > >(
-              mult< Complex, false, 1 >));
+    TheOperators->Add("+=", new OneOperator2< KNM< double > *, KNM< double > *, Mult< KNM< double > * > >(mult< double, false, 1 >));
+    TheOperators->Add("+=", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Mult< KNM< Complex > * > >(mult< Complex, false, 1 >));
 
-    TheOperators->Add("-=",
-                      new OneOperator2< KNM< double > *, KNM< double > *, Mult< KNM< double > * > >(
-                        mult< double, false, -1 >));
-    TheOperators->Add(
-      "-=", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Mult< KNM< Complex > * > >(
-              mult< Complex, false, -1 >));
+    TheOperators->Add("-=", new OneOperator2< KNM< double > *, KNM< double > *, Mult< KNM< double > * > >(mult< double, false, -1 >));
+    TheOperators->Add("-=", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Mult< KNM< Complex > * > >(mult< Complex, false, -1 >));
 
-    TheOperators->Add("<-",
-                      new OneOperator2< KNM< double > *, KNM< double > *, Mult< KNM< double > * > >(
-                        mult< double, true, 0 >));
-    TheOperators->Add(
-      "<-", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Mult< KNM< Complex > * > >(
-              mult< Complex, true, 0 >));
+    TheOperators->Add("<-", new OneOperator2< KNM< double > *, KNM< double > *, Mult< KNM< double > * > >(mult< double, true, 0 >));
+    TheOperators->Add("<-", new OneOperator2< KNM< Complex > *, KNM< Complex > *, Mult< KNM< Complex > * > >(mult< Complex, true, 0 >));
 
     Global.Add("inv", "(", new OneOperator1< long, KNM< double > * >(lapack_inv));
     Global.Add("inv", "(", new OneOperator1< long, KNM< Complex > * >(lapack_inv));
 
-    Global.Add(
-      "dgeev", "(",
-      new OneOperator3_< long, KNM< double > *, KN< Complex > *, KNM< Complex > * >(lapack_dgeev));
-    Global.Add(
-      "zgeev", "(",
-      new OneOperator3_< long, KNM< Complex > *, KN< Complex > *, KNM< Complex > * >(lapack_zgeev));
+    Global.Add("dgeev", "(", new OneOperator3_< long, KNM< double > *, KN< Complex > *, KNM< Complex > * >(lapack_dgeev));
+    Global.Add("zgeev", "(", new OneOperator3_< long, KNM< Complex > *, KN< Complex > *, KNM< Complex > * >(lapack_zgeev));
     // add FH
-    Global.Add(
-      "geev", "(",
-      new OneOperator3_< long, KNM< double > *, KN< Complex > *, KNM< Complex > * >(lapack_dgeev));
-    Global.Add(
-      "geev", "(",
-      new OneOperator3_< long, KNM< Complex > *, KN< Complex > *, KNM< Complex > * >(lapack_zgeev));
+    Global.Add("geev", "(", new OneOperator3_< long, KNM< double > *, KN< Complex > *, KNM< Complex > * >(lapack_dgeev));
+    Global.Add("geev", "(", new OneOperator3_< long, KNM< Complex > *, KN< Complex > *, KNM< Complex > * >(lapack_zgeev));
 
-    Global.Add("dggev", "(",
-               new OneOperator5_< long, KNM< double > *, KNM< double > *, KN< Complex > *,
-                                  KN< double > *, KNM< Complex > * >(lapack_dggev));
-    Global.Add("zggev", "(",
-               new OneOperator5_< long, KNM< Complex > *, KNM< Complex > *, KN< Complex > *,
-                                  KN< Complex > *, KNM< Complex > * >(lapack_zggev));
-    Global.Add(
-      "dsygvd", "(",
-      new OneOperator4_< long, KNM< double > *, KNM< double > *, KN< double > *, KNM< double > * >(
-        lapack_dsygvd));
-    Global.Add(
-      "dgesdd", "(",
-      new OneOperator4_< long, KNM< double > *, KNM< double > *, KN< double > *, KNM< double > * >(
-        lapack_dgesdd));
-    Global.Add("zhegv", "(",
-               new OneOperator4_< long, KNM< Complex > *, KNM< Complex > *, KN< double > *,
-                                  KNM< Complex > * >(lapack_zhegv));
-    Global.Add(
-      "dsyev", "(",
-      new OneOperator3_< long, KNM< double > *, KN< double > *, KNM< double > * >(lapack_dsyev));
-    Global.Add(
-      "zheev", "(",
-      new OneOperator3_< long, KNM< Complex > *, KN< double > *, KNM< Complex > * >(lapack_zheev));
-    Global.Add("dgelsy", "(",
-               new OneOperator2_< long, KNM< double > *, KN< double > * >(lapack_dgelsy));
-    Global.Add("dgelsy", "(",
-               new OneOperator2_< long, KNM< double > *, KNM< double > * >(lapack_dgelsy));
+    Global.Add("dggev", "(", new OneOperator5_< long, KNM< double > *, KNM< double > *, KN< Complex > *, KN< double > *, KNM< Complex > * >(lapack_dggev));
+    Global.Add("zggev", "(", new OneOperator5_< long, KNM< Complex > *, KNM< Complex > *, KN< Complex > *, KN< Complex > *, KNM< Complex > * >(lapack_zggev));
+    Global.Add("dsygvd", "(", new OneOperator4_< long, KNM< double > *, KNM< double > *, KN< double > *, KNM< double > * >(lapack_dsygvd));
+    Global.Add("dgesdd", "(", new OneOperator4_< long, KNM< double > *, KNM< double > *, KN< double > *, KNM< double > * >(lapack_dgesdd));
+    Global.Add("zhegv", "(", new OneOperator4_< long, KNM< Complex > *, KNM< Complex > *, KN< double > *, KNM< Complex > * >(lapack_zhegv));
+    Global.Add("dsyev", "(", new OneOperator3_< long, KNM< double > *, KN< double > *, KNM< double > * >(lapack_dsyev));
+    Global.Add("zheev", "(", new OneOperator3_< long, KNM< Complex > *, KN< double > *, KNM< Complex > * >(lapack_zheev));
+    Global.Add("dgelsy", "(", new OneOperator2_< long, KNM< double > *, KN< double > * >(lapack_dgelsy));
+    Global.Add("dgelsy", "(", new OneOperator2_< long, KNM< double > *, KNM< double > * >(lapack_dgelsy));
     // Add FH.  for P. Ventura... Jun 2019 ..
     typedef Complex C;
-    Global.Add(
-      "SchurComplement", "(",
-      new OneOperator3_< long, KNM< R > *, KNM< R > *, KN_< long > >(ff_SchurComplement< R >));
-    Global.Add("SchurComplement", "(",
-               new OneOperator3_< long, KNM< Complex > *, KNM< Complex > *, KN_< long > >(
-                 ff_SchurComplement< Complex >));
-    Global.Add("SchurComplement", "(",
-               new OneOperator4_< long, KNM< R > *, KNM< R > *, KN_< long >, KNM< R > * >(
-                 ff_SchurComplement< R >));
-    Global.Add(
-      "SchurComplement", "(",
-      new OneOperator4_< long, KNM< Complex > *, KNM< Complex > *, KN_< long >, KNM< Complex > * >(
-        ff_SchurComplement< Complex >));
-    Global.Add("Add", "(",
-               new OneOperator3_< KNM< C > *, KNM< C > *, KNM< C > *, KN_< long > >(Add3< C >));
-    Global.Add(
-      "Add", "(",
-      new OneOperator4_< KNM< C > *, KNM< C > *, KNM< C > *, KN_< long >, KN_< long > >(Add4< C >));
-    Global.Add("Add", "(",
-               new OneOperator3_< KNM< R > *, KNM< R > *, KNM< R > *, KN_< long > >(Add3< R >));
-    Global.Add(
-      "Add", "(",
-      new OneOperator4_< KNM< R > *, KNM< R > *, KNM< R > *, KN_< long >, KN_< long > >(Add4< R >));
+    Global.Add("SchurComplement", "(", new OneOperator3_< long, KNM< R > *, KNM< R > *, KN_< long > >(ff_SchurComplement< R >));
+    Global.Add("SchurComplement", "(", new OneOperator3_< long, KNM< Complex > *, KNM< Complex > *, KN_< long > >(ff_SchurComplement< Complex >));
+    Global.Add("SchurComplement", "(", new OneOperator4_< long, KNM< R > *, KNM< R > *, KN_< long >, KNM< R > * >(ff_SchurComplement< R >));
+    Global.Add("SchurComplement", "(", new OneOperator4_< long, KNM< Complex > *, KNM< Complex > *, KN_< long >, KNM< Complex > * >(ff_SchurComplement< Complex >));
+    Global.Add("Add", "(", new OneOperator3_< KNM< C > *, KNM< C > *, KNM< C > *, KN_< long > >(Add3< C >));
+    Global.Add("Add", "(", new OneOperator4_< KNM< C > *, KNM< C > *, KNM< C > *, KN_< long >, KN_< long > >(Add4< C >));
+    Global.Add("Add", "(", new OneOperator3_< KNM< R > *, KNM< R > *, KNM< R > *, KN_< long > >(Add3< R >));
+    Global.Add("Add", "(", new OneOperator4_< KNM< R > *, KNM< R > *, KNM< R > *, KN_< long >, KN_< long > >(Add4< R >));
 
   } else if (verbosity) {
     cout << "( load: lapack <=> fflapack , skeep ) ";

@@ -250,8 +250,7 @@ int savePPM(const char *imgname, pPPMimage img, int typimg) {
       fprintf(out, "%d %d\n", img->sizeX, img->sizeY);
       fprintf(out, "255\n");
       bitsize = (img->sizeX * 24 + 7) / 8 * img->sizeY;
-      if (fwrite(img->data, sizeof(ubyte), bitsize, out) < bitsize)
-        fprintf(stderr, "  ## Data file corrupted.\n");
+      if (fwrite(img->data, sizeof(ubyte), bitsize, out) < bitsize) fprintf(stderr, "  ## Data file corrupted.\n");
 
       break;
   }

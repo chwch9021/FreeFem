@@ -55,8 +55,7 @@ typedef void VOID;
 // KN<long>*CloseTo (Stack stack, double const &eps, KNM<double> *const &p, KNM<double> *const &q) {
 
 template< class R >
-long ff_SchurComplement(Stack stack, KNM< R > *pS, Matrice_Creuse< R > *pmcA, KN_< long > const &I,
-                        Data_Sparse_Solver &ds, KNM< R > *pV = 0);
+long ff_SchurComplement(Stack stack, KNM< R > *pS, Matrice_Creuse< R > *pmcA, KN_< long > const &I, Data_Sparse_Solver &ds, KNM< R > *pV = 0);
 
 template< class R >
 class SchurComplement_OP : public E_F0mps {
@@ -64,8 +63,7 @@ class SchurComplement_OP : public E_F0mps {
   Expression ess, eaa, eii, epV;
 
   static aType btype;
-  static const int n_name_param =
-    NB_NAME_PARM_MAT;    // +1; //  add nbiter FH 30/01/2007 11 -> 12  //add var MUMPS+autre
+  static const int n_name_param = NB_NAME_PARM_MAT;    // +1; //  add nbiter FH 30/01/2007 11 -> 12  //add var MUMPS+autre
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
   const OneOperator *precon;
@@ -76,9 +74,7 @@ class SchurComplement_OP : public E_F0mps {
     return nargs[i] ? GetAny< T >((*nargs[i])(stack)) : a;
   }
 
-  SchurComplement_OP(const basicAC_F0 &args, Expression s, Expression a, Expression i,
-                     Expression ev = 0)
-    : ess(s), eaa(a), eii(i), epV(ev) {
+  SchurComplement_OP(const basicAC_F0 &args, Expression s, Expression a, Expression i, Expression ev = 0) : ess(s), eaa(a), eii(i), epV(ev) {
     args.SetNameParam(n_name_param, name_param, nargs);
     precon = 0;    //  a changer
     if (nargs[3]) {
@@ -95,22 +91,14 @@ template< class R >
 class SchurComplement : public OneOperator {
  public:
   int cas;
-  SchurComplement( )
-    : OneOperator(atype< long >( ), atype< KNM< R > * >( ), atype< Matrice_Creuse< R > * >( ),
-                  atype< KN< long > * >( )),
-      cas(0) {}
-  SchurComplement(int)
-    : OneOperator(atype< long >( ), atype< KNM< R > * >( ), atype< Matrice_Creuse< R > * >( ),
-                  atype< KN< long > * >( ), atype< KNM< R > * >( )),
-      cas(1) {}
+  SchurComplement( ) : OneOperator(atype< long >( ), atype< KNM< R > * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< long > * >( )), cas(0) {}
+  SchurComplement(int) : OneOperator(atype< long >( ), atype< KNM< R > * >( ), atype< Matrice_Creuse< R > * >( ), atype< KN< long > * >( ), atype< KNM< R > * >( )), cas(1) {}
 
   E_F0 *code(const basicAC_F0 &args) const {
     if (cas == 0)
-      return new SchurComplement_OP< R >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                                         t[2]->CastTo(args[2]));
+      return new SchurComplement_OP< R >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]));
     else
-      return new SchurComplement_OP< R >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                                         t[2]->CastTo(args[2]), t[3]->CastTo(args[3]));
+      return new SchurComplement_OP< R >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]), t[3]->CastTo(args[3]));
   }
 };
 
@@ -137,8 +125,7 @@ AnyType SchurComplement_OP< R >::operator( )(Stack stack) const {
   return ff_SchurComplement(stack, pE, pA, *pII, ds, pV);
 }
 template< class R >
-long ff_SchurComplement(Stack stack, KNM< R > *pS, Matrice_Creuse< R > *pmcA, KN_< long > const &I,
-                        Data_Sparse_Solver &ds, KNM< R > *pV) {
+long ff_SchurComplement(Stack stack, KNM< R > *pS, Matrice_Creuse< R > *pmcA, KN_< long > const &I, Data_Sparse_Solver &ds, KNM< R > *pV) {
   // I given numbering of Schur complement I[i] is the index in A of the i in S if I[i] >=0
   //  the matrix A in splited in  4 blocks  [[AII,AIJ],[AJI, AJJ]]  where
 
@@ -174,20 +161,14 @@ long ff_SchurComplement(Stack stack, KNM< R > *pS, Matrice_Creuse< R > *pmcA, KN
       }
     }
 
-    if (nn != imx + 1)
-      cerr << " Error SchurComplement  the positive full numbering is not surjective " << nn
-           << " <> " << imx + 1 << endl;
+    if (nn != imx + 1) cerr << " Error SchurComplement  the positive full numbering is not surjective " << nn << " <> " << imx + 1 << endl;
     ffassert(nn == imx + 1);
     ni = nn;
-    if (verbosity)
-      cout << " SchurComplement with full non negative full shur complement numbering " << endl
-           << "        size of compl.  " << ni << " < size of mat. " << n << endl;
+    if (verbosity) cout << " SchurComplement with full non negative full shur complement numbering " << endl << "        size of compl.  " << ni << " < size of mat. " << n << endl;
 
   } else {
     ni = Ni;
-    if (verbosity)
-      cout << " SchurComplement with just the shur complement numbering (injection)" << endl
-           << "        size of compl.  " << ni << " < size of mat. " << n << endl;
+    if (verbosity) cout << " SchurComplement with just the shur complement numbering (injection)" << endl << "        size of compl.  " << ni << " < size of mat. " << n << endl;
     for (int i = 0; i < Ni; ++i) {
       int Ii = I[i];
       ffassert(Ii >= 0 && Ii < n);
@@ -198,8 +179,7 @@ long ff_SchurComplement(Stack stack, KNM< R > *pS, Matrice_Creuse< R > *pmcA, KN
   // build numbering of no in shur complement .. -2 - number
   if (err) {
     if (Ni != n)
-      cerr << " SchurComplement get all numbering i -> j  if i in [0,n[ if  I[i]>=0  j=I[i] " << Ni
-           << " == " << n << endl;
+      cerr << " SchurComplement get all numbering i -> j  if i in [0,n[ if  I[i]>=0  j=I[i] " << Ni << " == " << n << endl;
     else
       cerr << " SchurComplement get all numbering  i -> j  if i in [0,ni[ , j = I[i]   " << endl;
     cerr << " Fatal Error  in SchurComplement def numbering : nb err= " << err << endl;
@@ -214,16 +194,14 @@ long ff_SchurComplement(Stack stack, KNM< R > *pS, Matrice_Creuse< R > *pmcA, KN
   if (pV) pV->resize(n, ni);    //
   S = zero;
   ffassert(n > ni);
-  if (ni + nj < n && verbosity > 2)
-    cout << "       - warning the SchurComplement numbering is not injectif !" << ni << " +" << nj
-         << " ==" << ni + nj << " < " << n << endl;
+  if (ni + nj < n && verbosity > 2) cout << "       - warning the SchurComplement numbering is not injectif !" << ni << " +" << nj << " ==" << ni + nj << " < " << n << endl;
   ffassert(ni > 0 && nj > 0);
   //    KN<int> J(nj);
   //    for(int i=0; i<n;++i)
   //    if (mark[i] <-1) J[-mark[i]-2]= i;
   // I, J partionne in 2 set ..
   // the 4 matrix
-    MatriceMorse< R > AII(ni, ni,0,false), AIJ(ni, nj,0,false), AJI(nj, ni,0,false), AJJ(nj, nj,0,false);
+  MatriceMorse< R > AII(ni, ni, 0, false), AIJ(ni, nj, 0, false), AJI(nj, ni, 0, false), AJJ(nj, nj, 0, false);
   int nstep = A.half;
   ffassert(nstep == 0 || nstep == 1);
   for (int step = 0; step <= nstep; ++step)
@@ -290,8 +268,7 @@ long ff_SchurComplement(Stack stack, KNM< R > *pS, Matrice_Creuse< R > *pmcA, KN
     }
     sI = AIJ * sJ;
     S(':', k) = -sI;
-    for (int l = AII.p[k]; l < AII.p[k + 1]; ++l)
-      S(AII.i[l], k) += AII.aij[l], err += AII.j[l] != k;
+    for (int l = AII.p[k]; l < AII.p[k + 1]; ++l) S(AII.i[l], k) += AII.aij[l], err += AII.j[l] != k;
   }
   ffassert(err == 0);
   err = 0;
@@ -325,8 +302,7 @@ static void Load_Init( ) {
   Global.Add("SchurComplement", "(", new SchurComplement< R >(1));
   Global.Add("SchurComplement", "(", new SchurComplement< Complex >(1));
   Global.Add("copy", "(", new OneOperator2< long, KNM< R > *, Matrice_Creuse< R > * >(copy_mat));
-  Global.Add("copy", "(",
-             new OneOperator2< long, KNM< Complex > *, Matrice_Creuse< Complex > * >(copy_mat));
+  Global.Add("copy", "(", new OneOperator2< long, KNM< Complex > *, Matrice_Creuse< Complex > * >(copy_mat));
 }
 
 LOADFUNC(Load_Init)

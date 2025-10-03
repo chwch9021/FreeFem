@@ -66,8 +66,7 @@ void headps(FILE *file) {
   fprintf(file, "%%LanguageLevel: 1\n");
   fprintf(file, "%%%%Creator: Medit (via OpenGL feedback)\n");
   fprintf(file, "%%%%Pages: (atend)\n");
-  fprintf(file, "%%%%BoundingBox: %g %g %g %g\n", viewport[0], viewport[1], viewport[2],
-          viewport[3]);
+  fprintf(file, "%%%%BoundingBox: %g %g %g %g\n", viewport[0], viewport[1], viewport[2], viewport[3]);
   fprintf(file, "%%EndComments\n\n");
 
   /* define macros */
@@ -157,8 +156,7 @@ int coreps(FILE *file, GLsizei size, GLfloat *buffer) {
   }
 
   if (ddebug) {
-    printf("size = %d  ptr = %p  buffer = %p  -> size = %d\n", size, ptr, buffer,
-           (int)(ptr - buffer));
+    printf("size = %d  ptr = %p  buffer = %p  -> size = %d\n", size, ptr, buffer, (int)(ptr - buffer));
     printf("%d tokens found\n", nit);
   }
 

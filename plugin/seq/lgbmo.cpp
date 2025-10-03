@@ -55,15 +55,11 @@ class OptimBMO : public OneOperator {
     Expression X;
     C_F0 inittheparam, theparam, closetheparam;
     Expression JJ, dJJ;
-    long arg(int i, Stack stack, long a) const {
-      return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-    }
+    long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
     R arg(int i, Stack stack, R a) const { return nargs[i] ? GetAny< R >((*nargs[i])(stack)) : a; }
 
-    string *arg(int i, Stack stack, string *a) const {
-      return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-    }
+    string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
     void Set_arg(int i, Stack stack, Kn_ v) const {
       if (nargs[i]) {
@@ -84,12 +80,10 @@ class OptimBMO : public OneOperator {
       }
 
      public:
-      lgBMO(Stack s, int n, Expression t, Expression J, Expression dJ, int wnbrestart = 1,
-            int wnbext1 = 1, int wnbbvp = 5, int wnbgrad = 5, double wepsfd = 1e-5,
-            double wrho000 = 100, double wepsloc = 1e-4, double wepsij = 1e-6, int nn100 = 100)
+      lgBMO(Stack s, int n, Expression t, Expression J, Expression dJ, int wnbrestart = 1, int wnbext1 = 1, int wnbbvp = 5, int wnbgrad = 5, double wepsfd = 1e-5, double wrho000 = 100,
+            double wepsloc = 1e-4, double wepsij = 1e-6, int nn100 = 100)
 
-        : BijanMO(n, wnbrestart, wnbext1, wnbbvp, wnbgrad, wepsfd, wrho000, wepsloc, wepsij, nn100),
-          stack(s), JJ(J), dJJ(dJ), theparame(t) {}
+        : BijanMO(n, wnbrestart, wnbext1, wnbbvp, wnbgrad, wepsfd, wrho000, wepsloc, wepsij, nn100), stack(s), JJ(J), dJJ(dJ), theparame(t) {}
 
       ~lgBMO( ) {}
 
@@ -130,8 +124,7 @@ class OptimBMO : public OneOperator {
       X = to< Kn * >(args[nbj]);
       C_F0 X_n(args[nbj], "n");
       // the expression to init the theparam of all
-      inittheparam =
-        currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
+      inittheparam = currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
       theparam = currentblock->Find("the parameter");    // the expression for the parameter
       args.SetNameParam(n_name_param, name_param, nargs);
       const Polymorphic *opJ = 0;
@@ -150,8 +143,7 @@ class OptimBMO : public OneOperator {
 
       JJ = to< R >(C_F0(opJ, "(", theparam));
       if (opdJ) {
-        dJJ = to< Kn_ >(
-          C_F0(opdJ, "(", theparam));    // Modif FH 17102005 (a verifier) to<Kn*> ->to<Kn>
+        dJJ = to< Kn_ >(C_F0(opdJ, "(", theparam));    // Modif FH 17102005 (a verifier) to<Kn*> ->to<Kn>
       }
 
       closetheparam = C_F0((Expression)Block::snewclose(currentblock), atype< void >( ));
@@ -204,8 +196,7 @@ class OptimBMO : public OneOperator {
 
         KN_< R > param(x);
         // cout << nbrestart << " ---- \n";
-        lgBMO nrj1(stack, n, theparam, JJ, dJJ, nbrestart, nbext1, nbbvp, nbgrad, epsfd, rho000,
-                   epsloc, epsij, n100);
+        lgBMO nrj1(stack, n, theparam, JJ, dJJ, nbrestart, nbext1, nbbvp, nbgrad, epsfd, rho000, epsloc, epsij, n100);
         nrj1.diagrand = diagrand;
         nrj1.debug = verbosity;
         nrj1.typealgo = typealgo;
@@ -242,29 +233,24 @@ class OptimBMO : public OneOperator {
 
   E_F0 *code(const basicAC_F0 &args) const { return new E_BMO(args, cas); }
 
-  OptimBMO(int c)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
+  OptimBMO(int c) : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
 
-  OptimBMO(int c, int cc)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< KN< R > * >( )),
-      cas(c) {}
+  OptimBMO(int c, int cc) : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
 };
 
 basicAC_F0::name_and_type OptimBMO::E_BMO::name_param[] = {
-  {"eps", &typeid(double)},         {"nbrestart", &typeid(long)}, {"nbbvp", &typeid(long)},
-  {"nbgrad", &typeid(long)},        {"epsfd", &typeid(double)},   {"rho000", &typeid(double)},
-  {"epsloc", &typeid(double)},      {"epsij", &typeid(double)},   {"n100", &typeid(long)},    // 8
-  {"max", &typeid(double)},                                                                   // 9
-  {"min", &typeid(double)},                                                                   // 10
-  {"vmax", &typeid(double)},                                                                  // 11
-  {"vmin", &typeid(double)},                                                                  // 12
-  {"histfile", &typeid(string *)},                                                            // 13
-  {"histcfile", &typeid(string *)},                                                           // 14
-  {"algo", &typeid(long)}                                                                     // 15
+  {"eps", &typeid(double)},         {"nbrestart", &typeid(long)}, {"nbbvp", &typeid(long)},   {"nbgrad", &typeid(long)}, {"epsfd", &typeid(double)},
+  {"rho000", &typeid(double)},      {"epsloc", &typeid(double)},  {"epsij", &typeid(double)}, {"n100", &typeid(long)},    // 8
+  {"max", &typeid(double)},                                                                                               // 9
+  {"min", &typeid(double)},                                                                                               // 10
+  {"vmax", &typeid(double)},                                                                                              // 11
+  {"vmin", &typeid(double)},                                                                                              // 12
+  {"histfile", &typeid(string *)},                                                                                        // 13
+  {"histcfile", &typeid(string *)},                                                                                       // 14
+  {"algo", &typeid(long)}                                                                                                 // 15
 };
 
-static void Load_Init( ) {    // le constructeur qui ajoute la fonction "splitmesh3"  a freefem++
+static void Load_Init( ) {                       // le constructeur qui ajoute la fonction "splitmesh3"  a freefem++
   Global.Add("bmo", "(", new OptimBMO(1));       // j + dJ
   Global.Add("bmo", "(", new OptimBMO(1, 1));    // j + dJ
 }

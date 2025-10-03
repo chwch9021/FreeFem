@@ -38,11 +38,11 @@ const char C = '"';
 /*!
  *
  */
-char *dirname (const char *pp) {
+char *dirname(const char *pp) {
   int i, l = strlen(pp);
-  for (i = l-1; i >= 0; i--)
+  for (i = l - 1; i >= 0; i--)
     if (pp[i] == '\\') break;
-  char *dir = new char[l+1];
+  char *dir = new char[l + 1];
   strcpy(dir, pp);
   dir[i] = 0;
   return dir;
@@ -51,22 +51,22 @@ char *dirname (const char *pp) {
 /*!
  *
  */
-char *newq (const char *p) {
+char *newq(const char *p) {
   int l = strlen(p);
   assert(l < 1000);
-  char *c = new char[l+100];
+  char *c = new char[l + 100];
   assert(c);
   c[0] = C;
-  strcpy(c+1, p);
-  c[l+1] = C;
-  c[l+2] = 0;
+  strcpy(c + 1, p);
+  c[l + 1] = C;
+  c[l + 2] = 0;
   return c;
 }
 
 /*!
  *
  */
-int main (int argc, const char **argv) {
+int main(int argc, const char **argv) {
   char filename[MAX_PATH];
   const int n100 = 100;
   const char *ffargv[n100];
@@ -75,13 +75,12 @@ int main (int argc, const char **argv) {
   const char *dirll = dirname(argv[0]);
   const char *pp = 0;
   char ff[1000];
-  const char *fe = "\\freefem++.exe";//"C:\\msys64\\home\\hecht\\ff++\\src\\bin-win32\\ar v.exe";
+  const char *fe = "\\freefem++.exe";    //"C:\\msys64\\home\\hecht\\ff++\\src\\bin-win32\\ar v.exe";
   *ff = 0;
   strcat(ff, dirll);
   strcat(ff, fe);
-  //string cmd="freefem++.exe ";
-  for (int i = 0; i < n100; ++i)
-    ffargv[i] = 0;
+  // string cmd="freefem++.exe ";
+  for (int i = 0; i < n100; ++i) ffargv[i] = 0;
   int nffa = 0;
   ffargv[nffa++] = newq(ff);
 
@@ -92,16 +91,15 @@ int main (int argc, const char **argv) {
       // cmd += C;
       // cmd += argv[i];
       if (!pp && strlen(argv[i]) > 2)
-        if (argv[i][1] == ':')
-          pp = argv[i];
+        if (argv[i][1] == ':') pp = argv[i];
       // cmd += C;
       // cmd += " ";
       ffargv[nffa++] = newq(argv[i]);
 
-      if( debug) cout << "  ffl: arg " << i << argv[i] << endl;
+      if (debug) cout << "  ffl: arg " << i << argv[i] << endl;
     }
   }
-  if(!pp) {
+  if (!pp) {
     //      cerr << " Sorry no file name "<< endl;
     //      cerr << " Drag and Drop the file icon on the application icon or double clip on script file" << endl;
     //   cmd += " -wait -log";
@@ -109,13 +107,13 @@ int main (int argc, const char **argv) {
     OPENFILENAME ofn;
     ZeroMemory(&filename, sizeof(filename));
     ZeroMemory(&ofn, sizeof(ofn));
-    ofn.lStructSize = sizeof( ofn );
-    ofn.hwndOwner   = NULL; // If you have a window to center over, put its HANDLE here
+    ofn.lStructSize = sizeof(ofn);
+    ofn.hwndOwner = NULL;    // If you have a window to center over, put its HANDLE here
     ofn.lpstrFilter = "freefem++ Files (*.edp)\0*.edp\0All Files (*.*)\0*.*\0\0";
-    ofn.lpstrFile   = filename;
-    ofn.nMaxFile    = MAX_PATH;
-    ofn.lpstrTitle  = "Please, select a file";
-    ofn.Flags       = OFN_DONTADDTORECENT | OFN_FILEMUSTEXIST;
+    ofn.lpstrFile = filename;
+    ofn.nMaxFile = MAX_PATH;
+    ofn.lpstrTitle = "Please, select a file";
+    ofn.Flags = OFN_DONTADDTORECENT | OFN_FILEMUSTEXIST;
 
     if (GetOpenFileNameA(&ofn)) {
       std::cout << "You chose the file \"" << filename << "\"\n";
@@ -127,35 +125,65 @@ int main (int argc, const char **argv) {
       else cmd += filename[i] ;
       */
       if (!pp && strlen(filename) > 2)
-        if (filename[1] == ':')
-          pp = filename;
+        if (filename[1] == ':') pp = filename;
       ffargv[nffa++] = newq(filename);
-      //cmd += filename;
-      //cmd += C;
-      // cout << " system : " << cmd << endl;
-      //int ret= system(cmd.c_str());
+      // cmd += filename;
+      // cmd += C;
+      //  cout << " system : " << cmd << endl;
+      // int ret= system(cmd.c_str());
     } else {
       // All this stuff below is to tell you exactly how you messed up above.
       // Once you've got that fixed, you can often (not always!) reduce it to a 'user cancelled' assumption.
-      switch (CommDlgExtendedError()) {
-        case CDERR_DIALOGFAILURE   : std::cout << "CDERR_DIALOGFAILURE\n";   break;
-        case CDERR_FINDRESFAILURE  : std::cout << "CDERR_FINDRESFAILURE\n";  break;
-        case CDERR_INITIALIZATION  : std::cout << "CDERR_INITIALIZATION\n";  break;
-        case CDERR_LOADRESFAILURE  : std::cout << "CDERR_LOADRESFAILURE\n";  break;
-        case CDERR_LOADSTRFAILURE  : std::cout << "CDERR_LOADSTRFAILURE\n";  break;
-        case CDERR_LOCKRESFAILURE  : std::cout << "CDERR_LOCKRESFAILURE\n";  break;
-        case CDERR_MEMALLOCFAILURE : std::cout << "CDERR_MEMALLOCFAILURE\n"; break;
-        case CDERR_MEMLOCKFAILURE  : std::cout << "CDERR_MEMLOCKFAILURE\n";  break;
-        case CDERR_NOHINSTANCE     : std::cout << "CDERR_NOHINSTANCE\n";     break;
-        case CDERR_NOHOOK          : std::cout << "CDERR_NOHOOK\n";          break;
-        case CDERR_NOTEMPLATE      : std::cout << "CDERR_NOTEMPLATE\n";      break;
-        case CDERR_STRUCTSIZE      : std::cout << "CDERR_STRUCTSIZE\n";      break;
-        case FNERR_BUFFERTOOSMALL  : std::cout << "FNERR_BUFFERTOOSMALL\n";  break;
-        case FNERR_INVALIDFILENAME : std::cout << "FNERR_INVALIDFILENAME\n"; break;
-        case FNERR_SUBCLASSFAILURE : std::cout << "FNERR_SUBCLASSFAILURE\n"; break;
-        default                    : std::cout << "You cancelled.\n";
+      switch (CommDlgExtendedError( )) {
+        case CDERR_DIALOGFAILURE:
+          std::cout << "CDERR_DIALOGFAILURE\n";
+          break;
+        case CDERR_FINDRESFAILURE:
+          std::cout << "CDERR_FINDRESFAILURE\n";
+          break;
+        case CDERR_INITIALIZATION:
+          std::cout << "CDERR_INITIALIZATION\n";
+          break;
+        case CDERR_LOADRESFAILURE:
+          std::cout << "CDERR_LOADRESFAILURE\n";
+          break;
+        case CDERR_LOADSTRFAILURE:
+          std::cout << "CDERR_LOADSTRFAILURE\n";
+          break;
+        case CDERR_LOCKRESFAILURE:
+          std::cout << "CDERR_LOCKRESFAILURE\n";
+          break;
+        case CDERR_MEMALLOCFAILURE:
+          std::cout << "CDERR_MEMALLOCFAILURE\n";
+          break;
+        case CDERR_MEMLOCKFAILURE:
+          std::cout << "CDERR_MEMLOCKFAILURE\n";
+          break;
+        case CDERR_NOHINSTANCE:
+          std::cout << "CDERR_NOHINSTANCE\n";
+          break;
+        case CDERR_NOHOOK:
+          std::cout << "CDERR_NOHOOK\n";
+          break;
+        case CDERR_NOTEMPLATE:
+          std::cout << "CDERR_NOTEMPLATE\n";
+          break;
+        case CDERR_STRUCTSIZE:
+          std::cout << "CDERR_STRUCTSIZE\n";
+          break;
+        case FNERR_BUFFERTOOSMALL:
+          std::cout << "FNERR_BUFFERTOOSMALL\n";
+          break;
+        case FNERR_INVALIDFILENAME:
+          std::cout << "FNERR_INVALIDFILENAME\n";
+          break;
+        case FNERR_SUBCLASSFAILURE:
+          std::cout << "FNERR_SUBCLASSFAILURE\n";
+          break;
+        default:
+          std::cout << "You cancelled.\n";
       }
-      //int ret= system(cmd.c_str());
+      // int ret= system(cmd.c_str());
       return 1;
     }
   }
@@ -164,8 +192,7 @@ int main (int argc, const char **argv) {
     if (debug) cout << "  ffl: file:" << pp << endl;
     int i = 0;
     dir = dirname(pp);
-    if (debug)
-      cout << "  ffl: chdir to " << dir << endl;
+    if (debug) cout << "  ffl: chdir to " << dir << endl;
     _chdir(dir);
     delete[] dir;
   }
@@ -178,8 +205,9 @@ int main (int argc, const char **argv) {
     for (int i = 0; i < n100; ++i)
       if (ffargv[i])
         cout << i << " " << ffargv[i] << endl;
-      else break;
-    cout << " call "<<endl;
+      else
+        break;
+    cout << " call " << endl;
   }
 
   int ret = _execvp(ff, ffargv);

@@ -30,7 +30,7 @@
 #define TYPEMETRIX MetricAnIso
 #endif
 
-//#include "R2.h"
+// #include "R2.h"
 namespace bamg {
 
   typedef P2< double, double > D2;
@@ -48,15 +48,12 @@ namespace bamg {
 
    public:
     MetricIso(Real8 a) : h(a) {}
-    MetricIso(const MetricAnIso M);    // {MatVVP2x2 vp(M);h=1/sqrt(Max(vp.lambda1,vp.lambda2));}
+    MetricIso(const MetricAnIso M);                // {MatVVP2x2 vp(M);h=1/sqrt(Max(vp.lambda1,vp.lambda2));}
     MetricIso(Real8 a11, Real8 a21, Real8 a22);    // {*this=MetricAnIso(a11,a21,a22));}
-    MetricIso( ) : h(1){};                         //
+    MetricIso( ) : h(1) {};                        //
     MetricIso(const Real8 a[3], const MetricIso m0, const MetricIso m1, const MetricIso m2)
-      : h(hinterpole
-            ? (a[0] * m0.h + a[1] * m1.h + a[2] * m2.h)
-            : 1 / sqrt(a[0] / (m0.h * m0.h) + a[1] / (m1.h * m1.h) + a[2] / (m2.h * m2.h))) {}
-    MetricIso(const Real8 a, const MetricIso ma, const Real8 b, const MetricIso mb)
-      : h(hinterpole ? a * ma.h + b * mb.h : 1 / sqrt(a / (ma.h * ma.h) + b / (mb.h * mb.h))) {}
+      : h(hinterpole ? (a[0] * m0.h + a[1] * m1.h + a[2] * m2.h) : 1 / sqrt(a[0] / (m0.h * m0.h) + a[1] / (m1.h * m1.h) + a[2] / (m2.h * m2.h))) {}
+    MetricIso(const Real8 a, const MetricIso ma, const Real8 b, const MetricIso mb) : h(hinterpole ? a * ma.h + b * mb.h : 1 / sqrt(a / (ma.h * ma.h) + b / (mb.h * mb.h))) {}
     R2 Orthogonal(const R2 A) const { return R2(-h * A.y, h * A.x); }
     R2 Orthogonal(const I2 A) const { return R2(-h * A.y, h * A.x); }
     //  D2 Orthogonal(const D2 A)const {return D2(-h*A.y,h*A.x);}
@@ -88,7 +85,7 @@ namespace bamg {
     Real8 a11, a21, a22;
     MetricAnIso(Real8 a) : a11(1 / (a * a)), a21(0), a22(1 / (a * a)) {}
     MetricAnIso(Real8 a, Real8 b, Real8 c) : a11(a), a21(b), a22(c) {}
-    MetricAnIso( ){};    //
+    MetricAnIso( ) {};    //
     MetricAnIso(const Real8 a[3], const MetricAnIso m0, const MetricAnIso m1, const MetricAnIso m2);
     R2 mul(const R2 x) const { return R2(a11 * x.x + a21 * x.y, a21 * x.x + a22 * x.y); }
     Real8 det( ) const { return a11 * a22 - a21 * a21; }
@@ -107,13 +104,9 @@ namespace bamg {
     }
     operator D2xD2( ) { return D2xD2(a11, a21, a21, a22); }
 
-    Real8 operator( )(R2 x) const {
-      return sqrt(x.x * x.x * a11 + 2 * x.x * x.y * a21 + x.y * x.y * a22);
-    };
+    Real8 operator( )(R2 x) const { return sqrt(x.x * x.x * a11 + 2 * x.x * x.y * a21 + x.y * x.y * a22); };
     //  Real8 operator()(D2 x) const { return sqrt(x.x*x.x*a11+2*x.x*x.y*a21+x.y*x.y*a22);};
-    Real8 operator( )(R2 x, R2 y) const {
-      return x.x * y.x * a11 + (x.x * x.y + x.y * y.x) * a21 + x.y * y.y * a22;
-    };
+    Real8 operator( )(R2 x, R2 y) const { return x.x * y.x * a11 + (x.x * x.y + x.y * y.x) * a21 + x.y * y.y * a22; };
     inline void Box(Real8& hx, Real8& hy) const;
     friend ostream& operator<<(ostream& f, const MetricAnIso& M) {
       f << " mtr a11=" << M.a11 << " a21=a12=" << M.a21 << " a22=" << M.a22 << ";";
@@ -185,9 +178,9 @@ namespace bamg {
         lambda2 = bamg::Max(lambda2, lambda1 * coef);
     else    // a verifier
       if (lambda1 > lambda2)
-      lambda1 = bamg::Min(lambda1, lambda2 * coef);
-    else
-      lambda2 = bamg::Min(lambda2, lambda1 * coef);
+        lambda1 = bamg::Min(lambda1, lambda2 * coef);
+      else
+        lambda2 = bamg::Min(lambda2, lambda1 * coef);
   }
 
   void ReductionSimultanee(MetricAnIso M1, MetricAnIso M2, double& l1, double& l2, D2xD2& V);
@@ -232,18 +225,10 @@ namespace bamg {
   extern SaveMetricInterpole LastMetricInterpole;    // for optimization
 
   Real8 LengthInterpole(const MetricAnIso Ma, const MetricAnIso Mb, R2 AB);
-  Real8 abscisseInterpole(const MetricAnIso Ma, const MetricAnIso Mb, R2 AB, Real8 s,
-                          int optim = 0);
+  Real8 abscisseInterpole(const MetricAnIso Ma, const MetricAnIso Mb, R2 AB, Real8 s, int optim = 0);
 
-  inline Real8 LengthInterpole(Real8 la, Real8 lb) {
-    return (Abs(la - lb) < 1.0e-6 * Max3(la, lb, 1.0e-20)) ? (la + lb) / 2
-                                                           : la * lb * log(la / lb) / (la - lb);
-  }
+  inline Real8 LengthInterpole(Real8 la, Real8 lb) { return (Abs(la - lb) < 1.0e-6 * Max3(la, lb, 1.0e-20)) ? (la + lb) / 2 : la * lb * log(la / lb) / (la - lb); }
 
-  inline Real8 abscisseInterpole(Real8 la, Real8 lb, Real8 lab, Real8 s) {
-    return (Abs(la - lb) < 1.0e-6 * Max3(la, lb, 1.0e-20))
-             ? s
-             : expm1(s * lab * (la - lb) / (la * lb)) * lb / (la - lb);
-  }
+  inline Real8 abscisseInterpole(Real8 la, Real8 lb, Real8 lab, Real8 s) { return (Abs(la - lb) < 1.0e-6 * Max3(la, lb, 1.0e-20)) ? s : expm1(s * lab * (la - lb) / (la * lb)) * lb / (la - lb); }
 
 }    // namespace bamg

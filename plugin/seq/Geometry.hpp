@@ -36,7 +36,7 @@ class Vertex : public R2 {    // heritage is perhaps not totally justified here,
   // friend int main(int argc, const char * argv[]); //for Debug purposes
 
  public:
-  Vertex( ) : R2( ), m( ){};
+  Vertex( ) : R2( ), m( ) {};
   Vertex(R2 u, int Gen, sym2 metric = sym2( )) : R2(u), gen(Gen), m(metric) {}
 
   Vertex(R2 u, int Gen, const Metric2 &metric) : R2(u), gen(Gen), m(metric(u)) {}
@@ -61,38 +61,31 @@ class Vertex : public R2 {    // heritage is perhaps not totally justified here,
  */
 inline ostream &operator<<(ostream &f, const Vertex &u) { return f << R2(u); }
 
-inline ostream_math operator<<(ostream_math f, const Vertex &u) {
-  return f << "{" << R2(u) << "," << u.getGen( ) << "," << u.getm( ) << "}";
-}
+inline ostream_math operator<<(ostream_math f, const Vertex &u) { return f << "{" << R2(u) << "," << u.getGen( ) << "," << u.getm( ) << "}"; }
 
 /****************** Edge ****************/
 class Edge {    // edges are oriented. t is on the left.
                 // bool refinable;
   Vertex const *u;
-  Vertex const *
-    v;    // Note : routines tend to leave v constant when possible (i.e. except construct and flip)
+  Vertex const *v;        // Note : routines tend to leave v constant when possible (i.e. except construct and flip)
   Edge *next, *sister;    // next edge on triangle and reversed edge
   Edge *prev( ) const { return next->next; }
 
-  bool cut(Vertex const *start, Vertex const *end, Edge *oldSister, Tab< Edge > &EdgeAllocator,
-           Tab< Vertex > &VertexAllocator, const Metric2 &metric, vector< Edge * > &aligned);
+  bool cut(Vertex const *start, Vertex const *end, Edge *oldSister, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric, vector< Edge * > &aligned);
   // friend int main(int argc, const char * argv[]); //for Debug purposes
 #ifdef _FLAGGED_BOUNDARY_
   int onBoundary_;
 #endif
 
  public:
-  Edge( ) : u(NULL), v(NULL), next(NULL), sister(NULL){};
+  Edge( ) : u(NULL), v(NULL), next(NULL), sister(NULL) {};
 
 #ifdef _FLAGGED_BOUNDARY_
-  Edge(Vertex const *U, Vertex const *V, Edge *S, Edge *N, int OnBoundary_ = 0)
-    : u(U), v(V), sister(S), next(N), onBoundary_(OnBoundary_){};
-  int onBoundary( ) const {
-    return onBoundary_;
-  }    // {if(sister!=NULL) return 0; if(onBoundary_>0) return onBoundary_; return 10;}
+  Edge(Vertex const *U, Vertex const *V, Edge *S, Edge *N, int OnBoundary_ = 0) : u(U), v(V), sister(S), next(N), onBoundary_(OnBoundary_) {};
+  int onBoundary( ) const { return onBoundary_; }    // {if(sister!=NULL) return 0; if(onBoundary_>0) return onBoundary_; return 10;}
 
 #else
-  Edge(Vertex const *U, Vertex const *V, Edge *S, Edge *N) : u(U), v(V), next(N), sister(S){};
+  Edge(Vertex const *U, Vertex const *V, Edge *S, Edge *N) : u(U), v(V), next(N), sister(S) {};
   bool onBoundary( ) const { return sister == NULL; }
 
 #endif
@@ -108,9 +101,7 @@ class Edge {    // edges are oriented. t is on the left.
 
   R2 vec( ) const { return *v - *u; }    // R2(v->x - u->x, v->y - u->y)
 
-  bool isRepresentative( ) const {
-    return (sister == NULL) || (u->x < v->x) || (u->x == v->x && u->y < v->y);
-  }
+  bool isRepresentative( ) const { return (sister == NULL) || (u->x < v->x) || (u->x == v->x && u->y < v->y); }
 
   Edge *representative( ) { return isRepresentative( ) ? this : sister; }
 
@@ -126,35 +117,25 @@ class Edge {    // edges are oriented. t is on the left.
     return isRepresentative3( );
   }
 
-  enum refinement_priority {
-    selected_edge_first,
-    newest_vertex_first,
-    euclidean_longest_edge_first
-  };
+  enum refinement_priority { selected_edge_first, newest_vertex_first, euclidean_longest_edge_first };
   Edge *which_first(refinement_priority priority);
   // refine splits the edge and returns a pointer to the other half of the splitted edge //bool
   // newestVertexFirst=true
-  Edge *refine(Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric,
-               refinement_priority priority);
+  Edge *refine(Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric, refinement_priority priority);
   // splits associated triangle if larger than size h/sqrt(smallEigenVal) (metric taken at the worst
   // point on the triangle). Non recursive.
-  bool hRefine3(double h, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator,
-                const Metric2 &metric, refinement_priority priority);
+  bool hRefine3(double h, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric, refinement_priority priority);
   // splits the edge if its length in the metric (taken at the worst point on the edge) is larger
   // than h.
-  Edge *hRefine2(double h, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator,
-                 const Metric2 &metric, safe_vector< Edge * > *recursive = NULL,
-                 bool exaggerate = false);
+  Edge *hRefine2(double h, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric, safe_vector< Edge * > *recursive = NULL, bool exaggerate = false);
   bool check( ) const;
 
   Edge *getNext( ) const { return next; }
 
   Edge *getSister( ) const { return sister; }
 
-  bool cut(Vertex const *start, Vertex const *end, Tab< Edge > &EdgeAllocator,
-           Tab< Vertex > &VertexAllocator, const Metric2 &metric, vector< Edge * > &aligned);
-  Vertex *intersect(Vertex const *start, Vertex const *end, Tab< Vertex > &VertexAllocator,
-                    const Metric2 &metric);
+  bool cut(Vertex const *start, Vertex const *end, Tab< Edge > &EdgeAllocator, Tab< Vertex > &VertexAllocator, const Metric2 &metric, vector< Edge * > &aligned);
+  Vertex *intersect(Vertex const *start, Vertex const *end, Tab< Vertex > &VertexAllocator, const Metric2 &metric);
 };
 
 inline ostream &operator<<(ostream &f, const Edge &e) {
@@ -204,10 +185,7 @@ inline bool Edge::check( ) const {
   return false;
 }
 
-inline bool Edge::flipable( ) const {
-  return !onBoundary( ) && det(sister->prev( )->vec( ), next->vec( )) > 0 &&
-         det(prev( )->vec( ), sister->next->vec( )) > 0;
-}
+inline bool Edge::flipable( ) const { return !onBoundary( ) && det(sister->prev( )->vec( ), next->vec( )) > 0 && det(prev( )->vec( ), sister->next->vec( )) > 0; }
 
 inline double Edge::flipGain( ) const {    // edge is assumed to be flipable, hence angles are <pi.
                                            // Result positive <=> flip increases minimum angle.
@@ -219,10 +197,8 @@ inline double Edge::flipGain( ) const {    // edge is assumed to be flipable, he
   Vertex const *t = sister->next->v;
   const R2 uv = *v - *u, st = *t - *s, vs = *s - *v, su = *u - *s, ut = *t - *u, tv = *v - *t;
   const sym2 &mu = u->getm( ), &mv = v->getm( ), ms = s->getm( ), mt = t->getm( );
-  return min(min(min(-ms.cos(st, vs), ms.cos(st, su)), min(mt.cos(st, ut), -mt.cos(st, tv))),
-             min(-mu.cos(su, ut), -mv.cos(tv, vs))) -
-         min(min(min(-mu.cos(uv, su), mu.cos(uv, ut)), min(mv.cos(uv, tv), -mv.cos(uv, vs))),
-             min(-ms.cos(vs, su), -mt.cos(ut, tv)));
+  return min(min(min(-ms.cos(st, vs), ms.cos(st, su)), min(mt.cos(st, ut), -mt.cos(st, tv))), min(-mu.cos(su, ut), -mv.cos(tv, vs))) -
+         min(min(min(-mu.cos(uv, su), mu.cos(uv, ut)), min(mv.cos(uv, tv), -mv.cos(uv, vs))), min(-ms.cos(vs, su), -mt.cos(ut, tv)));
 }
 
 inline bool Edge::flip( ) {
@@ -321,8 +297,7 @@ class Triangulation {
 
     for (int i = 0; i < ne_oriented( ); ++i) {
       if (edges[i].isRepresentative( )) {
-        connectivity[counter++] =
-          Z2(vertices.index(edges[i].getu( )), vertices.index(edges[i].getv( )));
+        connectivity[counter++] = Z2(vertices.index(edges[i].getu( )), vertices.index(edges[i].getv( )));
       }
     }
 
@@ -330,8 +305,7 @@ class Triangulation {
   }
 
   // Refines triangles isotropically, based on the small eigenvalue of the metric.
-  void hRefine(double h = 1,
-               Edge::refinement_priority priority = Edge::euclidean_longest_edge_first) {
+  void hRefine(double h = 1, Edge::refinement_priority priority = Edge::euclidean_longest_edge_first) {
     if (h <= 0) {
       return;
     }
@@ -343,8 +317,7 @@ class Triangulation {
     }
   }
 
-  void hRefineQA(double h = 1, unsigned int flag = 0,
-                 Edge::refinement_priority priority = Edge::euclidean_longest_edge_first);
+  void hRefineQA(double h = 1, unsigned int flag = 0, Edge::refinement_priority priority = Edge::euclidean_longest_edge_first);
   enum hRefineQA_opt { hRQA_finalRefine = 1, hRQA_exportIntermediateData = 2, hRQA_noIsoRef = 4 };
 
   // Affects only the position, not the metric

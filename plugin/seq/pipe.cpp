@@ -118,8 +118,7 @@ static pstream **pstream_init(pstream **const &p, string *const &a, string *cons
   }
 
   if (verbosity > 10) {
-    *ffapi::cout( ) << "pstream_init: om " << om << "(" << ios_base::in << ios_base::out
-                    << ") mode:" << mode << " '" << *a << "'" << endl;
+    *ffapi::cout( ) << "pstream_init: om " << om << "(" << ios_base::in << ios_base::out << ") mode:" << mode << " '" << *a << "'" << endl;
   }
 
   redi::basic_pstream< char > *pp = new redi::pstream(a->c_str( ), om);
@@ -133,9 +132,7 @@ static pstream **pstream_init(pstream **const &p, string *const &a, string *cons
 
   return p;
 };
-static pstream **pstream_init(pstream **const &p, string *const &a) {
-  return pstream_init(p, a, 0);
-};
+static pstream **pstream_init(pstream **const &p, string *const &a) { return pstream_init(p, a, 0); };
 
 #else
 // VERSION GNU
@@ -147,8 +144,7 @@ struct pstream {
   stdiofilebuf *fb;
   ostream *os;
   istream *is;
-  pstream(FILE *ff, std::ios_base::openmode mode)
-    : f(ff), fb(new stdiofilebuf(f, mode)), os(0), is(0) {
+  pstream(FILE *ff, std::ios_base::openmode mode) : f(ff), fb(new stdiofilebuf(f, mode)), os(0), is(0) {
     if (verbosity > 10) {
       cout << " mode " << mode << endl;
     }
@@ -220,8 +216,7 @@ static pstream **pstream_init(pstream **const &p, string *const &a, string *cons
   }
 
   if (verbosity > 10) {
-    *ffapi::cout( ) << "pstream_init: om " << om << "(" << ios_base::in << ios_base::out
-                    << ") mode:" << mode << " '" << *a << "'" << endl;
+    *ffapi::cout( ) << "pstream_init: om " << om << "(" << ios_base::in << ios_base::out << ") mode:" << mode << " '" << *a << "'" << endl;
   }
 
 #ifdef _WIN32
@@ -238,9 +233,7 @@ static pstream **pstream_init(pstream **const &p, string *const &a, string *cons
 
   return p;
 };
-static pstream **pstream_init(pstream **const &p, string *const &a) {
-  return pstream_init(p, a, 0);
-};
+static pstream **pstream_init(pstream **const &p, string *const &a) { return pstream_init(p, a, 0); };
 #endif
 
 AnyType pstream2o(Stack, const AnyType &a) {
@@ -280,26 +273,24 @@ inline istream_good to_istream_good(pstream **f) {
 inline bool get_eof(pstream **p) { return (**p).is ? (**p).is->eof( ) : EOF; }
 
 static void inittt( ) {
-    Dcl_TypeandPtr< pstream * >(0, 0, ::InitializePtr< pstream * >, ::DeletePtr< pstream * >);
-    atype< istream * >( )->AddCast(new E_F1_funcT< istream *, pstream ** >(pstream2i));
-    atype< ostream * >( )->AddCast(new E_F1_funcT< ostream *, pstream ** >(pstream2o));
-    TheOperators->Add("<-", new OneOperator2_< pstream **, pstream **, string * >(pstream_init));
-    TheOperators->Add("<-",
-                      new OneOperator3_< pstream **, pstream **, string *, string * >(pstream_init));
-    zzzfff->Add("pstream", atype< pstream ** >( ));
-    Add< pstream ** >("good", ".", new OneOperator1< istream_good, pstream ** >(to_istream_good));
-    Add< pstream ** >("eof", ".", new OneOperator1< bool, pstream ** >(get_eof));
-    Global.Add("flush", "(", new OneOperator1< long, pstream ** >(cflush));
-    Global.Add("sleep", "(", new OneOperator1< long, long >(ffsleep));
-    Global.Add("usleep", "(", new OneOperator1< long, long >(ffusleep));
-    if (!Global.Find("onWIN32").NotNull( ))
-    {
+  Dcl_TypeandPtr< pstream * >(0, 0, ::InitializePtr< pstream * >, ::DeletePtr< pstream * >);
+  atype< istream * >( )->AddCast(new E_F1_funcT< istream *, pstream ** >(pstream2i));
+  atype< ostream * >( )->AddCast(new E_F1_funcT< ostream *, pstream ** >(pstream2o));
+  TheOperators->Add("<-", new OneOperator2_< pstream **, pstream **, string * >(pstream_init));
+  TheOperators->Add("<-", new OneOperator3_< pstream **, pstream **, string *, string * >(pstream_init));
+  zzzfff->Add("pstream", atype< pstream ** >( ));
+  Add< pstream ** >("good", ".", new OneOperator1< istream_good, pstream ** >(to_istream_good));
+  Add< pstream ** >("eof", ".", new OneOperator1< bool, pstream ** >(get_eof));
+  Global.Add("flush", "(", new OneOperator1< long, pstream ** >(cflush));
+  Global.Add("sleep", "(", new OneOperator1< long, long >(ffsleep));
+  Global.Add("usleep", "(", new OneOperator1< long, long >(ffusleep));
+  if (!Global.Find("onWIN32").NotNull( )) {
 #ifdef _WIN32
-        Global.New("onWIN32", CConstant< bool >(true));
+    Global.New("onWIN32", CConstant< bool >(true));
 #else
-        Global.New("onWIN32", CConstant< bool >(false));
+    Global.New("onWIN32", CConstant< bool >(false));
 #endif
-    }
+  }
 }
 
 LOADFUNC(inittt);

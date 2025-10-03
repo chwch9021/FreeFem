@@ -18,8 +18,8 @@
 
 extern long mpirank;
 extern long verbosity;
-extern int typeofscript; 
-extern FILE *ThePlotStream; // Add for new plot. FH oct 2008
+extern int typeofscript;
+extern FILE *ThePlotStream;    // Add for new plot. FH oct 2008
 // for the environnement variables ...
 extern const char *prognamearg;
 extern const char *edpfilenamearg;
@@ -27,7 +27,7 @@ extern bool waitatend;
 extern bool consoleatend;
 extern bool echo_edp;
 extern bool NoGraphicWindow;
-extern const char *  check_plugin;
+extern const char *check_plugin;
 extern int typeofscript;
 char *Shell_Space(const char *s);
 
@@ -36,8 +36,10 @@ char *Shell_Space(const char *s) {
   int nbspace;
   int i;
   for (i = 0; i < 100000; ++i) {
-    if (!s[i]) break;
-    else if (isspace(s[i])) ++nbspace;
+    if (!s[i])
+      break;
+    else if (isspace(s[i]))
+      ++nbspace;
   }
   if (!(i < 100000)) {
     cerr << " Bug Shell_Space routine " << endl;
@@ -45,43 +47,45 @@ char *Shell_Space(const char *s) {
   }
 
 #ifdef _WIN32
-  char * p = new char[i + 1 + nbspace];
-  char * q = p;
+  char *p = new char[i + 1 + nbspace];
+  char *q = p;
   for (i = 0; i < 100000; ++i) {
-    if (!s[i]) break;
+    if (!s[i])
+      break;
     else if (isspace(s[i])) {
-      *q ++= '^';
-      *q ++= s[i];
-    }
-    else *q ++= s[i];
+      *q++ = '^';
+      *q++ = s[i];
+    } else
+      *q++ = s[i];
   }
 #else
   char *p = new char[i + nbspace];
   char *q = p;
   for (i = 0; i < 100000; ++i) {
-    if (!s[i]) break;
+    if (!s[i])
+      break;
     else if (isspace(s[i])) {
-      *q ++= '\\';
-      *q ++= s[i];
-    }
-    else *q ++= s[i];
+      *q++ = '\\';
+      *q++ = s[i];
+    } else
+      *q++ = s[i];
   }
 #endif
-  *q ++= '\0';
+  *q++ = '\0';
   assert(q - p <= i + nbspace);
   return p;
 }
 
-extern void (*init_lgparallele)();
+extern void (*init_lgparallele)( );
 extern bool load(string s);
 // <<getprog>> called by [[file:../lglib/lg.ypp::getprog]]
 int getprog(char *fn, int argc, char **argv) {
-  waitatend = 0; // init_lgparallele==0; // wait if not parallel
-  consoleatend = false; // bug with redirection FH
-  typeofscript=0; // edp or markdown ..
+  waitatend = 0;           // init_lgparallele==0; // wait if not parallel
+  consoleatend = false;    // bug with redirection FH
+  typeofscript = 0;        // edp or markdown ..
   int ret = 0;
   *fn = '\0';
-check_plugin=0; // no pluging to check ..
+  check_plugin = 0;    // no pluging to check ..
 #ifdef _WIN32
   const int lsuffix = 4;
 #else
@@ -112,15 +116,13 @@ check_plugin=0; // no pluging to check ..
 #endif
   ffapi::ff_ch2edpdtmpir = false;
   bool ch2edpdir = false;
-  if(argc)
-    prognamearg = argv[0];
+  if (argc) prognamearg = argv[0];
 
-  if (prognamearg) { // FH add to remove ffglut in case of -nw or -nw.exe , mpi ,mpi.exp program FH juin 2014 - april 2017
+  if (prognamearg) {    // FH add to remove ffglut in case of -nw or -nw.exe , mpi ,mpi.exp program FH juin 2014 - april 2017
     int l = strlen(prognamearg);
-    if( ((l > 4) && (strcmp("-nw", prognamearg + l - 3) == 0))
-      || ((l > 8) && (strcmp("-nw.exe", prognamearg + l - 7) == 0))
-      || ((l > 5) && (strcmp("-mpi", prognamearg + l - 4) == 0)) // Correct april 2017 FH
-      || ((l > 9) && (strcmp("-mpi.exe", prognamearg + l - 8) == 0)) // Correct april 2017 FH
+    if (((l > 4) && (strcmp("-nw", prognamearg + l - 3) == 0)) || ((l > 8) && (strcmp("-nw.exe", prognamearg + l - 7) == 0)) ||
+        ((l > 5) && (strcmp("-mpi", prognamearg + l - 4) == 0))           // Correct april 2017 FH
+        || ((l > 9) && (strcmp("-mpi.exe", prognamearg + l - 8) == 0))    // Correct april 2017 FH
     ) {
       consoleatend = false;
       noffglut = true;
@@ -128,39 +130,35 @@ check_plugin=0; // no pluging to check ..
       waitatend = false;
     }
   }
-   bool flagnw = 0;
+  bool flagnw = 0;
   echo_edp = true;
   ffapi::ff_justcompile = false;
-  if(argc) {
+  if (argc) {
     for (int i = 1; i < argc; i++) {
       if (verbosity > 3) cout << " ARGV " << i << " " << argv[i] << " " << fn << endl;
       if (ret == 0 && strcmp(argv[i], "-f") == 0 && i + 1 < argc) {
-        strncpy(fn, argv[i + 1],1024);
+        strncpy(fn, argv[i + 1], 1024);
         i++;
         edpfilenamearg = argv[i];
         ret = 1;
-      }
-      else if (strcmp(argv[i], "-v") == 0 && i + 1 < argc) {
+      } else if (strcmp(argv[i], "-v") == 0 && i + 1 < argc) {
         verbosity = atoi(argv[i + 1]);
         i++;
         if (verbosity > 10) cout << " verbosity " << verbosity << endl;
-      }
-      else if ((strcmp(argv[i], "-nw") == 0) || (strcmp(argv[i], "-ng") == 0)) {// add -ng april 2017
+      } else if ((strcmp(argv[i], "-nw") == 0) || (strcmp(argv[i], "-ng") == 0)) {    // add -ng april 2017
         flagnw = true;
         consoleatend = false;
         noffglut = true;
         NoGraphicWindow = true;
-        waitatend = false; // add modif FH. juin 2014 ..
-      }
-      else if (strcmp(argv[i], "-wg") == 0) {
+        waitatend = false;    // add modif FH. juin 2014 ..
+      } else if (strcmp(argv[i], "-wg") == 0) {
         noffglut = false;
         NoGraphicWindow = false;
-      }
-      else if (strcmp(argv[i], "-md") == 0) {
+      } else if (strcmp(argv[i], "-md") == 0) {
         typeofscript = 1;
       }
 
-      else if (strcmp(argv[i], "-ne") == 0) // no edp
+      else if (strcmp(argv[i], "-ne") == 0)    // no edp
         echo_edp = false;
       else if (strcmp(argv[i], "-cd") == 0)
         ch2edpdir = true;
@@ -173,8 +171,7 @@ check_plugin=0; // no pluging to check ..
         noffglut = true;
         NoGraphicWindow = true;
         waitatend = false;
-      }
-      else if (strcmp(argv[i], "-ns") == 0) // no script
+      } else if (strcmp(argv[i], "-ns") == 0)    // no script
         echo_edp = false;
       else if (strcmp(argv[i], "-nowait") == 0)
         waitatend = false;
@@ -187,48 +184,41 @@ check_plugin=0; // no pluging to check ..
       else if (strcmp(argv[i], "-fglut") == 0 && i + 1 < argc) {
         fileglut = argv[++i];
         noffglut = true;
-      }
-      else if (strcmp(argv[i], "-glut") == 0 && i + 1 < argc) {
+      } else if (strcmp(argv[i], "-glut") == 0 && i + 1 < argc) {
         progffglut = argv[++i];
         if (flagnw) {
           noffglut = true;
-          NoGraphicWindow = true;// if -nw => no graphic in anycase
-        }
-        else {
-        noffglut = false;
-        NoGraphicWindow = false;
-        }
-      }
-      else if (strcmp(argv[i], "-check_plugin") == 0 && i + 1 < argc) {
-          check_plugin=argv[++i];
-        ;// BUG because freefem++ is not initial .. so do after ..
-       
-          }
-      else if (strcmp(argv[i], "-gff") == 0 && i + 1 < argc) {
-        progffglut = Shell_Space(argv[++i]);
-        if (flagnw) { // if -nw => no graphic in anycase
-          noffglut = true;
-          NoGraphicWindow = true;// if -nw => no graphic in anycase
-        }
-        else {
+          NoGraphicWindow = true;    // if -nw => no graphic in anycase
+        } else {
           noffglut = false;
           NoGraphicWindow = false;
         }
-      }
-      else if (strcmp(argv[i], "-?") == 0)
+      } else if (strcmp(argv[i], "-check_plugin") == 0 && i + 1 < argc) {
+        check_plugin = argv[++i];
+        ;    // BUG because freefem++ is not initial .. so do after ..
+
+      } else if (strcmp(argv[i], "-gff") == 0 && i + 1 < argc) {
+        progffglut = Shell_Space(argv[++i]);
+        if (flagnw) {    // if -nw => no graphic in anycase
+          noffglut = true;
+          NoGraphicWindow = true;    // if -nw => no graphic in anycase
+        } else {
+          noffglut = false;
+          NoGraphicWindow = false;
+        }
+      } else if (strcmp(argv[i], "-?") == 0)
         ret = 2;
       else if (strcmp(argv[i], "-f") == 0 && i + 1 < argc) {
-        strncpy(fn, argv[++i],1024);
+        strncpy(fn, argv[++i], 1024);
         ret = 1;
         edpfilenamearg = argv[i];
-       //   if(!typeofscript )  typeofscript= setMD(fn);
+        //   if(!typeofscript )  typeofscript= setMD(fn);
 
         if (verbosity > 4) cout << " fn: " << fn << " " << typeofscript << endl;
-      }
-      else if (ret == 0) {
-        strncpy(fn, argv[i],1024);
+      } else if (ret == 0) {
+        strncpy(fn, argv[i], 1024);
         edpfilenamearg = argv[i];
-      //    if(!typeofscript )typeofscript= setMD(fn);
+        //    if(!typeofscript )typeofscript= setMD(fn);
         ret = 1;
         if (verbosity > 4) cout << " fn: " << fn << " " << typeofscript << endl;
       }
@@ -244,26 +234,26 @@ check_plugin=0; // no pluging to check ..
 #endif
 
     for (i = l - 1; i >= 0; i--)
-      if (edpfilenamearg[i] == sepdir) break;
-      else if (edpfilenamearg[i] == '/') break; // jav 2025 FH: add for case with the 2 sepdir / and \
+      if (edpfilenamearg[i] == sepdir)
+        break;
+      else if (edpfilenamearg[i] == '/')
+        break;    // jav 2025 FH: add for case with the 2 sepdir / and \
 
     if (i > 0) {
       char *dir = new char[l + 1];
       strcpy(dir, edpfilenamearg);
-      strcpy(fn,  edpfilenamearg+i+1);
+      strcpy(fn, edpfilenamearg + i + 1);
       dir[i] = 0;
       int err = 0;
-      if( edpfilenamearg[i] != sepdir && verbosity)
-      {
-          cout << " Warning:  dirsep of path is not "<< sepdir << endl;
-          cout << " path : "<<edpfilenamearg<< endl;
+      if (edpfilenamearg[i] != sepdir && verbosity) {
+        cout << " Warning:  dirsep of path is not " << sepdir << endl;
+        cout << " path : " << edpfilenamearg << endl;
       }
-      if (verbosity > 1 )
-        cout << " chdir '" << dir << "'" << endl;
+      if (verbosity > 1) cout << " chdir '" << dir << "'" << endl;
       // FFCS: mingw64 API change
       err = chdir(dir);
 
-      //cout << err << endl;
+      // cout << err << endl;
       if (err) {
         cerr << " error: chdir " << dir << endl;
         exit(1);
@@ -271,8 +261,7 @@ check_plugin=0; // no pluging to check ..
       delete[] dir;
     }
   }
-  if (!progffglut && !noffglut)
-    progffglut = ffglut;
+  if (!progffglut && !noffglut) progffglut = ffglut;
 
   if (progffglut && mpirank == 0) {
     // FFCS: divert stream to FFCS
@@ -281,33 +270,32 @@ check_plugin=0; // no pluging to check ..
     // FFCS: just forget the following message because it could be understood as an error during FFCS execution
     // although ffglut is not used there.
 
-    //if(verbosity)
-    // printf(" EXEC of the plot: %s\n",progffglut);
+    // if(verbosity)
+    //  printf(" EXEC of the plot: %s\n",progffglut);
 
-    if (!ThePlotStream) { cerr << " Error popen "<< progffglut << endl; exit(1); }
-  }
-  else if (fileglut && mpirank == 0) { // correction progffglut -> fileglut v3.0-2 FH.
-    ThePlotStream = fopen(fileglut, MODE_WRITE_BINARY);
-    if (verbosity)
-      cout << " save of the plot in file: " << fileglut << endl;
     if (!ThePlotStream) {
-      cerr << " Error save file glut " << fileglut
-           << " mode " << MODE_WRITE_BINARY << endl;
+      cerr << " Error popen " << progffglut << endl;
+      exit(1);
+    }
+  } else if (fileglut && mpirank == 0) {    // correction progffglut -> fileglut v3.0-2 FH.
+    ThePlotStream = fopen(fileglut, MODE_WRITE_BINARY);
+    if (verbosity) cout << " save of the plot in file: " << fileglut << endl;
+    if (!ThePlotStream) {
+      cerr << " Error save file glut " << fileglut << " mode " << MODE_WRITE_BINARY << endl;
       exit(1);
     }
   }
 
 #ifdef _WIN32
   if (ret == 0) {
-    if (ShowOpenDialogBox1(fn))
-      ret = 1;
+    if (ShowOpenDialogBox1(fn)) ret = 1;
   }
 #endif
 
-  if (ret != 1 && check_plugin==0) {
+  if (ret != 1 && check_plugin == 0) {
     const char *ff = argc ? argv[0] : "FreeFem++";
 
-    cout << ff << " - version " << StrVersionNumber() << " " << sizeof(void*)*8 << "bits" << endl;
+    cout << ff << " - version " << StrVersionNumber( ) << " " << sizeof(void *) * 8 << "bits" << endl;
     cout << "License: LGPL 3+ (https://www.gnu.org/licenses/lgpl-3.0.en.html)" << endl;
     cout << "Usage: " << ff << " [FreeFEM arguments] filename [script arguments]" << endl;
     cout << "FreeFEM arguments:" << endl;
@@ -316,7 +304,7 @@ check_plugin=0; // no pluging to check ..
     cout << "\t-nw:                no graphics" << endl;
     cout << "\t-wg:                with graphics" << endl;
     cout << "\t-ne:                no edp script output" << endl;
-    cout << "\t-cd:                change directory to script directory"<< endl;
+    cout << "\t-cd:                change directory to script directory" << endl;
     cout << "\t-cdtmp:             change directory to /tmp" << endl;
     cout << "\t-jc:                just compile" << endl;
     cout << "\t-ns:                same as -ne" << endl;
@@ -328,11 +316,13 @@ check_plugin=0; // no pluging to check ..
     cout << "\t-fglut: [filename]  redirect graphics in file" << endl;
     cout << "\t-glut:  [command]   use custom glut" << endl;
     cout << "\t-gff:   [command]   use custom glut (with space quoting)" << endl;
-    cout << "\t-check_plugin [plugin1,plugin2,...]        just try if this plugins are correct" <<endl;
+    cout << "\t-check_plugin [plugin1,plugin2,...]        just try if this plugins are correct" << endl;
     cout << "\t-?:                 show help" << endl << endl;
 
-    if (noffglut) cout << "without default ffglut: " << ffglut << endl;
-    else cout << "with default ffglut: " << ffglut << endl;
+    if (noffglut)
+      cout << "without default ffglut: " << ffglut << endl;
+    else
+      cout << "with default ffglut: " << ffglut << endl;
 
     cout << endl;
     cout << "FreeFEM website: https://freefem.org/" << endl;
@@ -358,10 +348,9 @@ check_plugin=0; // no pluging to check ..
     exit(1);
     return ret;
   }
-  if (verbosity > 10)
-    cout << " file: " << fn << endl;
+  if (verbosity > 10) cout << " file: " << fn << endl;
   // cout << " verbosity="<< verbosity << endl;
   return 1;
 }
 
-#endif //GETPROG_UNIX_HPP_
+#endif    // GETPROG_UNIX_HPP_

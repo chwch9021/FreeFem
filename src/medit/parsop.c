@@ -57,8 +57,7 @@ int saveMeditFile(char *file, pScene sc) {
 
   fprintf(out, "\n#  Assign background color\n");
   fprintf(out, "BackgroundColor\n%f %f %f\n", sc->par.back[0], sc->par.back[1], sc->par.back[2]);
-  if (sc->par.linc)
-    fprintf(out, "LineColor\n%f %f %f\n", sc->par.line[0], sc->par.line[1], sc->par.line[2]);
+  if (sc->par.linc) fprintf(out, "LineColor\n%f %f %f\n", sc->par.line[0], sc->par.line[1], sc->par.line[2]);
 
   if (sc->mode == HIDDEN)
     fprintf(out, "\nRenderMode\nhidden\n");
@@ -75,8 +74,7 @@ int saveMeditFile(char *file, pScene sc) {
   fprintf(out, "WindowSize\n%d %d\n", sc->par.xs, sc->par.ys);
   if (sc->par.sunp) {
     fprintf(out, "\n#  Source Light\n");
-    fprintf(out, "SunPosition\n%f %f %f\n", sc->par.sunpos[0] / (2.0 * sc->dmax),
-            sc->par.sunpos[1] / (2.0 * sc->dmax), sc->par.sunpos[2] / (2.0 * sc->dmax));
+    fprintf(out, "SunPosition\n%f %f %f\n", sc->par.sunpos[0] / (2.0 * sc->dmax), sc->par.sunpos[1] / (2.0 * sc->dmax), sc->par.sunpos[2] / (2.0 * sc->dmax));
   }
 
   if (sc->iso.palette) {

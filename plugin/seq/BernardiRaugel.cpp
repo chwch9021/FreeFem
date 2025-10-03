@@ -52,7 +52,7 @@ namespace Fem2D {
                  1,                  // Number of sub finite element
                  6 + 3 * (2 + 2),    // Number kPi of coefficients to build the interpolation
                  9,                  // number nPi of integration points to build the interpolation
-                 0    // Array to store the coefficient alpha_k to build the interpolator
+                 0                   // Array to store the coefficient alpha_k to build the interpolator
         ) {
       const double gauss1 = (1. - sqrt(1. / 3.)) / 2;
       const double gauss2 = 1. - gauss1;
@@ -89,15 +89,12 @@ namespace Fem2D {
       assert(pij_alpha.N( ) == kk);
     }
 
-    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat,
-            RNMK_ &val) const;
+    void FB(const bool *whatd, const Mesh &Th, const Triangle &K, const RdHat &PHat, RNMK_ &val) const;
     void Pi_h_alpha(const baseFElement &K, KN_< double > &v) const;
   };
 
   // Data array
-  int TypeOfFE_P2BRLagrange::Data[] = {0, 0, 1, 1, 2, 2, 3, 4, 5, 0, 1, 0, 1, 0, 1, 0, 0,
-                                       0, 0, 0, 1, 1, 2, 2, 3, 4, 5, 0, 0, 0, 0, 0, 0, 0,
-                                       0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 9, 9};
+  int TypeOfFE_P2BRLagrange::Data[] = {0, 0, 1, 1, 2, 2, 3, 4, 5, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 9, 9};
 
   /*!
    * \brief Define alpha k
@@ -134,8 +131,7 @@ namespace Fem2D {
    * \param val RNMK_
    */
   // Shape function
-  void TypeOfFE_P2BRLagrange::FB(const bool *whatd, const Mesh &, const Triangle &K,
-                                 const RdHat &PHat, RNMK_ &val) const {
+  void TypeOfFE_P2BRLagrange::FB(const bool *whatd, const Mesh &, const Triangle &K, const RdHat &PHat, RNMK_ &val) const {
     R2 A(K[0]), B(K[1]), C(K[2]);
     R l0 = 1 - PHat.x - PHat.y, l1 = PHat.x, l2 = PHat.y;
     // int_e_1 l0*l0 = |e_1|/3 and int_e_1 l0*l1 = |e_1|/6
@@ -144,8 +140,7 @@ namespace Fem2D {
     double l2E[3] = {(E[0], E[0]), (E[1], E[1]), (E[2], E[2])};
     // double lE[3] = {sqrt(l2E[0]), sqrt(l2E[1]), sqrt(l2E[2])};
     double sgE[3] = {K.EdgeOrientation(0), K.EdgeOrientation(1), K.EdgeOrientation(2)};
-    R2 cN[3] = {E[0].perp( ) * (6. * sgE[0] / l2E[0]), E[1].perp( ) * (6. * sgE[1] / l2E[1]),
-                E[2].perp( ) * (6. * sgE[2] / l2E[2])};
+    R2 cN[3] = {E[0].perp( ) * (6. * sgE[0] / l2E[0]), E[1].perp( ) * (6. * sgE[1] / l2E[1]), E[2].perp( ) * (6. * sgE[2] / l2E[2])};
 
     val = 0;
 
@@ -251,12 +246,11 @@ namespace Fem2D {
     {
       int k[6] = {6 + 1, 6 + 1, 6 + 2, 6 + 2, 6 + 0, 6 + 0};
       int l[6] = {6 + 2, 6 + 2, 6 + 0, 6 + 0, 6 + 1, 6 + 1};
-      R2 eN[3] = {E[0].perp( ) * (0.5 * sgE[0]), E[1].perp( ) * (0.5 * sgE[1]),
-                  E[2].perp( ) * (0.5 * sgE[2])};
+      R2 eN[3] = {E[0].perp( ) * (0.5 * sgE[0]), E[1].perp( ) * (0.5 * sgE[1]), E[2].perp( ) * (0.5 * sgE[2])};
       double a[6] = {eN[1].x, eN[1].y, eN[2].x, eN[2].y, eN[0].x, eN[0].y};
       double b[6] = {eN[2].x, eN[2].y, eN[0].x, eN[0].y, eN[1].x, eN[1].y};
       int nop = 0;
-      int vop[last_operatortype] = {};
+      int vop[last_operatortype] = { };
 
       for (int j = 0; j < last_operatortype; j++) {
         if (whatd[j]) {

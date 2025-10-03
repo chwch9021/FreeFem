@@ -31,64 +31,64 @@
 
 namespace ffapi {
 
-    //  void init) ();
-    // need #include <iostream>
-    // need #include <sstream>
-    // need using namespace std;
-    std::istream * (*cin)();
-    std::ostream *(*cout)();
-    std::ostream *(*cerr)();
+  //  void init) ();
+  // need #include <iostream>
+  // need #include <sstream>
+  // need using namespace std;
+  std::istream *(*cin)( );
+  std::ostream *(*cout)( );
+  std::ostream *(*cerr)( );
 
-    // <<mingw32_stdout>> Cannot name these functions identically to the original file pointers under MingW32 (compile
-    // error). Impacts [[file:InitFunct.hpp::LOADINITIO]]. Changed from stdxxx_ptr() to ffstdxxx() according to the way FF
-    // itself was changed.
+  // <<mingw32_stdout>> Cannot name these functions identically to the original file pointers under MingW32 (compile
+  // error). Impacts [[file:InitFunct.hpp::LOADINITIO]]. Changed from stdxxx_ptr() to ffstdxxx() according to the way FF
+  // itself was changed.
 
-    FILE *(*ffstdout)();
-    FILE *(*ffstderr)();
-    FILE *(*ffstdin)();
+  FILE *(*ffstdout)( );
+  FILE *(*ffstderr)( );
+  FILE *(*ffstdin)( );
 
-    /// Initiate graphical pipe output. I need a separate function for this to warn ffcs to check the corresponding ffglut
-    /// magic number
+  /// Initiate graphical pipe output. I need a separate function for this to warn ffcs to check the corresponding ffglut
+  /// magic number
 
-    size_t (*fwriteinit)(const void *ptr, size_t size, size_t nmemb,FILE *stream);
+  size_t (*fwriteinit)(const void *ptr, size_t size, size_t nmemb, FILE *stream);
 
-    /// Indicates the begining of a new plot to avoid sending socket control data with each plot item.
+  /// Indicates the begining of a new plot to avoid sending socket control data with each plot item.
 
-    void (*newplot)();
+  void (*newplot)( );
 
-    /// Redefinition of standard system calls
+  /// Redefinition of standard system calls
 
-    FILE *(*ff_popen)(const char *command, const char *type);
-    int (*ff_pclose)(FILE *stream);
-    size_t (*ff_fwrite)(const void *ptr, size_t size, size_t nmemb,FILE *stream);
-    int (*ff_fflush)(FILE *stream);
-    int (*ff_ferror)(FILE *stream);
-    int (*ff_feof)(FILE *stream);
+  FILE *(*ff_popen)(const char *command, const char *type);
+  int (*ff_pclose)(FILE *stream);
+  size_t (*ff_fwrite)(const void *ptr, size_t size, size_t nmemb, FILE *stream);
+  int (*ff_fflush)(FILE *stream);
+  int (*ff_ferror)(FILE *stream);
+  int (*ff_feof)(FILE *stream);
 
-    // Windows file mode
-    // -----------------
+  // Windows file mode
+  // -----------------
 
-    /// Changing file mode needs to be disabled when the file is a TCP socket to FFCS. Since the treatment is different in
-    /// FF and in FFLANG executables, they have to be stored in a DLL that changes between these two programs.
+  /// Changing file mode needs to be disabled when the file is a TCP socket to FFCS. Since the treatment is different in
+  /// FF and in FFLANG executables, they have to be stored in a DLL that changes between these two programs.
 
-    void (*wintextmode)(FILE *f);
-    void (*winbinmode)(FILE *f);
+  void (*wintextmode)(FILE *f);
+  void (*winbinmode)(FILE *f);
 
-    // Transfer basic MPI control
-    // --------------------------
+  // Transfer basic MPI control
+  // --------------------------
 
-    void (*mpi_init)(int &argc, char **& argv);
-    void (*mpi_finalize)();
+  void (*mpi_init)(int &argc, char **&argv);
+  void (*mpi_finalize)( );
 
-    // Permanent server control
-    // ------------------------
+  // Permanent server control
+  // ------------------------
 
-    /// if true, FF is considered to be accessible from remote anonymous connections and some commands (like shell
-    /// commands) are not allowed.
+  /// if true, FF is considered to be accessible from remote anonymous connections and some commands (like shell
+  /// commands) are not allowed.
 
-    bool (*protectedservermode)();
+  bool (*protectedservermode)( );
 
-}
+}    // namespace ffapi
 
 // TODO: remove this block as soon as autoconf is removed from FreeFem++
 #ifndef CMAKE
@@ -101,27 +101,26 @@ namespace ffapi {
 #include <error.hpp>
 #include "environment.hpp"
 
-#define  FF_GRAPH_PTR_DCL
+#define FF_GRAPH_PTR_DCL
 #include "rgraph.hpp"
 
-void ShowDebugStack(){}
+void ShowDebugStack( ) {}
 
- long verbosity = 1;
- long searchMethod=0; // = 9999; //pichon //PROBABLY BUG : can't compile without it
- bool lockOrientation=true;
- FILE *ThePlotStream=0; //  Add for new plot. FH oct 2008
+long verbosity = 1;
+long searchMethod = 0;    // = 9999; //pichon //PROBABLY BUG : can't compile without it
+bool lockOrientation = true;
+FILE *ThePlotStream = 0;    //  Add for new plot. FH oct 2008
 
+int TheCurrentLine = -1;    // unset: by default
+long mpisize = 0, mpirank = 0;
 
- int TheCurrentLine=-1; // unset: by default
- long mpisize=0,mpirank=0;
-
-bool showCPU= false;
-long npichon2d=0, npichon3d=0;
-long npichon2d1=0, npichon3d1=0;
+bool showCPU = false;
+long npichon2d = 0, npichon3d = 0;
+long npichon2d1 = 0, npichon3d1 = 0;
 
 //  add F. Hecht
-EnvironmentData  ffenvironment;
+EnvironmentData ffenvironment;
 // April 2019
 using std::ostream;
 #include <RefCounter.hpp>
-RefCounter *RefCounter::tnull=0;
+RefCounter *RefCounter::tnull = 0;

@@ -31,8 +31,8 @@
 using namespace std;
 
 #include "defs.hpp"
-//#include "mvvtp.h"
-//#include "mvblas.h"
+// #include "mvvtp.h"
+// #include "mvblas.h"
 
 // We nees a Vect type for update function
 template< class Real >
@@ -87,8 +87,7 @@ Param< Real >::Param(int n) : KN< Real >(n) {
 }
 
 template< class Real >
-Param< Real >::Param(const KN< Real >& maxp, const KN< Real >& minp, const KN< Real >& initmod)
-  : KN< Real >(initmod) {
+Param< Real >::Param(const KN< Real >& maxp, const KN< Real >& minp, const KN< Real >& initmod) : KN< Real >(initmod) {
   int ndim = initmod.size( );
 
   // cerr << "Param constructor 1" << endl;
@@ -100,8 +99,7 @@ Param< Real >::Param(const KN< Real >& maxp, const KN< Real >& minp, const KN< R
 }
 
 template< class Real >
-Param< Real >::Param(const KN< Real >& maxp, const KN< Real >& minp)
-  : KN< Real >(Min(minp.size( ), maxp.size( ))) {
+Param< Real >::Param(const KN< Real >& maxp, const KN< Real >& minp) : KN< Real >(Min(minp.size( ), maxp.size( ))) {
   int ndim = Min(minp.size( ), maxp.size( ));
 
   // cerr << "Param constructor 2" << endl;

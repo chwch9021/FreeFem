@@ -42,8 +42,7 @@ double volTet(double *c1, double *c2, double *c3, double *c4) {
   by = c4[1] - c1[1];
   bz = c4[2] - c1[2];
 
-  vol = (c2[0] - c1[0]) * (ay * bz - az * by) + (c2[1] - c1[1]) * (az * bx - ax * bz) +
-        (c2[2] - c1[2]) * (ax * by - ay * bx);
+  vol = (c2[0] - c1[0]) * (ay * bz - az * by) + (c2[1] - c1[1]) * (az * bx - ax * bz) + (c2[2] - c1[2]) * (ax * by - ay * bx);
 
   return (vol / 6.0);
 }
@@ -78,8 +77,7 @@ void meshInfo(pMesh mesh) {
     fprintf(stdout, "  Tangents   %d\n", mesh->ntg);
   }
 
-  fprintf(stdout, "    Bounding box:  x:[%g  %g]  y:[%g  %g]  z:[%g  %g]\n", mesh->xmin, mesh->xmax,
-          mesh->ymin, mesh->ymax, mesh->zmin, mesh->zmax);
+  fprintf(stdout, "    Bounding box:  x:[%g  %g]  y:[%g  %g]  z:[%g  %g]\n", mesh->xmin, mesh->xmax, mesh->ymin, mesh->ymax, mesh->zmin, mesh->zmax);
 }
 
 void meshCoord(pMesh mesh, int displ) {
@@ -308,8 +306,7 @@ int meshSurf(pMesh mesh) {
       for (i = 0; i < 6; i++) {
         if (!adj[i]) {
           pQuad pq;
-          static int ch[6][4] = {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4},
-                                 {1, 2, 6, 5}, {2, 3, 7, 6}, {0, 3, 7, 4}};
+          static int ch[6][4] = {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4}, {1, 2, 6, 5}, {2, 3, 7, 6}, {0, 3, 7, 4}};
 
           pq = &mesh->quad[++mesh->nq];
           pq->v[0] = ph->v[ch[i][0]];
@@ -465,8 +462,7 @@ void meshRef(pScene sc, pMesh mesh) {
     for (m = 0; m < sc->par.nbmat; m++) {
       pm = &sc->material[m];
       if (pm->depmat[LTria] || pm->depmat[LQuad] || pm->depmat[LTets] || pm->depmat[LHexa])
-        fprintf(stdout, "    depart[%d], ref %d = %d %d %d %d\n", m, pm->ref, pm->depmat[LTria],
-                pm->depmat[LQuad], pm->depmat[LTets], pm->depmat[LHexa]);
+        fprintf(stdout, "    depart[%d], ref %d = %d %d %d %d\n", m, pm->ref, pm->depmat[LTria], pm->depmat[LQuad], pm->depmat[LTets], pm->depmat[LHexa]);
     }
 }
 

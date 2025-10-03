@@ -870,9 +870,8 @@ void keyScene(unsigned char key, int x, int y) {
       case '#': /* select entity */
         fprintf(stdout, "ENTITY NUMBER: ");
         fflush(stdout);
-        while (fgetc(stdin) != EOF)
-          ; /* fflush() called on input stream 'stdin' may result in undefined behaviour on
-               non-linux systems */
+        while (fgetc(stdin) != EOF); /* fflush() called on input stream 'stdin' may result in undefined behaviour on
+                                        non-linux systems */
         ret = fscanf(stdin, "%d", &numit);
         if (ret == EOF) printf("fscanf error\n");
         if (sc->picklist) glDeleteLists(sc->picklist, 1);
@@ -932,9 +931,8 @@ void keyScene(unsigned char key, int x, int y) {
       case '%':
         fprintf(stdout, "reference (%d): ", refpick);
         fflush(stdout);
-        while (fgetc(stdin) != EOF)
-          ; /* fflush() called on input stream 'stdin' may result in undefined behaviour on
-               non-linux systems */
+        while (fgetc(stdin) != EOF); /* fflush() called on input stream 'stdin' may result in undefined behaviour on
+                                        non-linux systems */
         ret = fscanf(stdin, "%d", &refpick);
         if (ret == EOF) printf("fscanf error\n");
         break;

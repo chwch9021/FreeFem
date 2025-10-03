@@ -27,11 +27,11 @@
  */
 #ifdef __MWERKS__
 #ifdef __INTEL__
-//#pragma global_optimizer off
-//#pragma inline_depth(0)
-//#pragma optimization_level 2
+// #pragma global_optimizer off
+// #pragma inline_depth(0)
+// #pragma optimization_level 2
 #endif
-//#pragma inline_depth 0
+// #pragma inline_depth 0
 #endif
 extern bool withrgraphique;
 #include <cstdio>
@@ -58,7 +58,7 @@ namespace bamg {
   static unsigned long myrand_next = 1;
 
   /* RAND_MAX assumed to be 32767 */
-  int myrand(void) {//  in 0:2^31
+  int myrand(void) {    //  in 0:2^31
 
     //  myrand_next = myrand_next * 1103515245 + 12345;
     // return((unsigned)(myrand_next/65536) % 32768);
@@ -117,9 +117,7 @@ namespace bamg {
 #endif
 
   Int4 AGoodNumberPrimeWith(Int4 n) {
-    const Int4 BigPrimeNumber[] = {567890359L, 567890431L, 567890437L, 567890461L, 567890471L,
-                                   567890483L, 567890489L, 567890497L, 567890507L, 567890591L,
-                                   567890599L, 567890621L, 567890629L, 0};
+    const Int4 BigPrimeNumber[] = {567890359L, 567890431L, 567890437L, 567890461L, 567890471L, 567890483L, 567890489L, 567890497L, 567890507L, 567890591L, 567890599L, 567890621L, 567890629L, 0};
 
     Int4 o = 0;
     Int4 pi = BigPrimeNumber[1];
@@ -144,8 +142,7 @@ namespace bamg {
 
   ostream &operator<<(ostream &f, const Triangle &ta) {
     if (CurrentTh)
-      f << "[" << CurrentTh->Number(ta) << "::" << CurrentTh->Number(ta.ns[0]) << ","
-        << CurrentTh->Number(ta.ns[1]) << "," << CurrentTh->Number(ta.ns[2]) << ","
+      f << "[" << CurrentTh->Number(ta) << "::" << CurrentTh->Number(ta.ns[0]) << "," << CurrentTh->Number(ta.ns[1]) << "," << CurrentTh->Number(ta.ns[2]) << ","
         << "{" << CurrentTh->Number(ta.at[0]) << " " << ta.aa[0] << "} "
         << "{" << CurrentTh->Number(ta.at[1]) << " " << ta.aa[1] << "} "
         << "{" << CurrentTh->Number(ta.at[2]) << " " << ta.aa[2] << "} "
@@ -191,8 +188,7 @@ namespace bamg {
     (*t1)(VerticesOfTriangularEdge[a1][1]) = s2;    // avant sb
     (*t2)(VerticesOfTriangularEdge[a2][1]) = s1;    // avant sa
     // mise a jour des 2 adjacences externes
-    TriangleAdjacent taas1 = t1->Adj(as1), taas2 = t2->Adj(as2), tas1(t1, as1), tas2(t2, as2),
-                     ta1(t1, a1), ta2(t2, a2);
+    TriangleAdjacent taas1 = t1->Adj(as1), taas2 = t2->Adj(as2), tas1(t1, as1), tas2(t2, as2), ta1(t1, a1), ta2(t2, a2);
 #ifdef DEBUG
     assert(!ta1.Locked( ));
     assert(!ta2.Locked( ));
@@ -489,8 +485,7 @@ namespace bamg {
     return er;
   }
 
-  Metric Triangles::MetricAt(
-    const R2 &A) const {    // if ((vertices <= &v) && (vertices < v+nbv)) return v.m;
+  Metric Triangles::MetricAt(const R2 &A) const {    // if ((vertices <= &v) && (vertices < v+nbv)) return v.m;
     I2 a = toI2(A);
     Icoor2 deta[3];
     Triangle *t = FindTriangleContening(a, deta);
@@ -534,8 +529,7 @@ namespace bamg {
       //    if(SHOW) cout <<t << " " << Real8(deta[0])/t->det<< " " << Real8(deta[1])/t->det
       //		  << " " << Real8(deta[2])/t->det << endl;
       if (t->det >= 0)
-        ilast =
-          NewItem(t, Real8(deta[0]) / t->det, Real8(deta[1]) / t->det, Real8(deta[2]) / t->det);
+        ilast = NewItem(t, Real8(deta[0]) / t->det, Real8(deta[1]) / t->det, Real8(deta[2]) / t->det);
       else {    // find the nearest boundary edge  of the vertex A
         // find a edge or such normal projection a the edge IJ is on the edge
         //   <=> IJ.IA >=0 && IJ.AJ >=0
@@ -553,8 +547,8 @@ namespace bamg {
           NewItem(A, Metric(ba, v0, bb, v1));
           return;
         }
-      }                       // find the nearest boundary edge  of the vertex A
-    }                         // end not optimisation
+      }    // find the nearest boundary edge  of the vertex A
+    }    // end not optimisation
     if (t->det < 0) {         // outside departure
       while (t->det < 0) {    // intersection boundary edge and a,b,
         k = (*t)(0) ? (((*t)(1) ? ((*t)(2) ? -1 : 2) : 1)) : 0;
@@ -582,9 +576,7 @@ namespace bamg {
         iedge = tadj;
         if (t == tbegin) {    //
           double ba, bb;
-          if (verbosity > 7)
-            cout << " SplitEdge: All the edges " << A << B << nbegin << det(vi, vj, b)
-                 << " deti= " << deti << " detj=" << detj << endl;
+          if (verbosity > 7) cout << " SplitEdge: All the edges " << A << B << nbegin << det(vi, vj, b) << " deti= " << deti << " detj=" << detj << endl;
           TriangleAdjacent edge = CloseBoundaryEdge(a, t, ba, bb);
           Vertex &v0 = *edge.EdgeVertex(0), &v1 = *edge.EdgeVertex(1);
           NewItem(A, Metric(ba, v0, bb, v1));
@@ -663,32 +655,23 @@ namespace bamg {
 
       // so we have just to see the transition from - to + of the det0..2 on edge of t
       // because we are going from a to b
-      if ((dt[i = VerticesOfTriangularEdge[i0][0]] < 0) &&
-          (dt[j = VerticesOfTriangularEdge[i0][1]] > 0))
+      if ((dt[i = VerticesOfTriangularEdge[i0][0]] < 0) && (dt[j = VerticesOfTriangularEdge[i0][1]] > 0))
         ocut = i0;
-      else if ((dt[i = VerticesOfTriangularEdge[i1][0]] < 0) &&
-               (dt[j = VerticesOfTriangularEdge[i1][1]] > 0))
+      else if ((dt[i = VerticesOfTriangularEdge[i1][0]] < 0) && (dt[j = VerticesOfTriangularEdge[i1][1]] > 0))
         ocut = i1;
-      else if ((dt[i = VerticesOfTriangularEdge[i2][0]] < 0) &&
-               (dt[j = VerticesOfTriangularEdge[i2][1]] > 0))
+      else if ((dt[i = VerticesOfTriangularEdge[i2][0]] < 0) && (dt[j = VerticesOfTriangularEdge[i2][1]] > 0))
         ocut = i2;
-      else if ((dt[i = VerticesOfTriangularEdge[i0][0]] == 0) &&
-               (dt[j = VerticesOfTriangularEdge[i0][1]] > 0))
+      else if ((dt[i = VerticesOfTriangularEdge[i0][0]] == 0) && (dt[j = VerticesOfTriangularEdge[i0][1]] > 0))
         ocut = i0;
-      else if ((dt[i = VerticesOfTriangularEdge[i1][0]] == 0) &&
-               (dt[j = VerticesOfTriangularEdge[i1][1]] > 0))
+      else if ((dt[i = VerticesOfTriangularEdge[i1][0]] == 0) && (dt[j = VerticesOfTriangularEdge[i1][1]] > 0))
         ocut = i1;
-      else if ((dt[i = VerticesOfTriangularEdge[i2][0]] == 0) &&
-               (dt[j = VerticesOfTriangularEdge[i2][1]] > 0))
+      else if ((dt[i = VerticesOfTriangularEdge[i2][0]] == 0) && (dt[j = VerticesOfTriangularEdge[i2][1]] > 0))
         ocut = i2;
-      else if ((dt[i = VerticesOfTriangularEdge[i0][0]] < 0) &&
-               (dt[j = VerticesOfTriangularEdge[i0][1]] == 0))
+      else if ((dt[i = VerticesOfTriangularEdge[i0][0]] < 0) && (dt[j = VerticesOfTriangularEdge[i0][1]] == 0))
         ocut = i0;
-      else if ((dt[i = VerticesOfTriangularEdge[i1][0]] < 0) &&
-               (dt[j = VerticesOfTriangularEdge[i1][1]] == 0))
+      else if ((dt[i = VerticesOfTriangularEdge[i1][0]] < 0) && (dt[j = VerticesOfTriangularEdge[i1][1]] == 0))
         ocut = i1;
-      else if ((dt[i = VerticesOfTriangularEdge[i2][0]] < 0) &&
-               (dt[j = VerticesOfTriangularEdge[i2][1]] == 0))
+      else if ((dt[i = VerticesOfTriangularEdge[i2][0]] < 0) && (dt[j = VerticesOfTriangularEdge[i2][1]] == 0))
         ocut = i2;
       else {    //  On a edge (2 zero)
         k = 0;
@@ -749,7 +732,7 @@ namespace bamg {
           return;
         }
       }    // we  go outside of omega
-    }      // for(;;)
+    }    // for(;;)
 
   }    // routine SplitEdge
 
@@ -896,17 +879,14 @@ namespace bamg {
       if (nbv < nbvx) {
         vertices[nbv].r = C;
         vertices[nbv++].m = Metric(cx, lIntTria[ii - 1].m, cy, lIntTria[ii].m);
-        if ((verbosity / 100 % 10) == 2)
-          cout << "   -- Add point " << nbv - 1 << " " << vertices[nbv - 1] << " "
-               << vertices[nbv - 1].m << endl;
+        if ((verbosity / 100 % 10) == 2) cout << "   -- Add point " << nbv - 1 << " " << vertices[nbv - 1] << " " << vertices[nbv - 1].m << endl;
 
 #ifdef DEBUG
         if (k > 1) {
           R2 AB = vertices[nbv - 2].r - vertices[nbv - 1].r;
           Real8 dp = LengthInterpole(vertices[nbv - 2].m, vertices[nbv - 1].m, AB);
           if (dp > 1.6) {
-            cerr << "PB calcul new Int.  points trop loin l=" << dp << " v=" << nbv - 1 << " "
-                 << nbv - 2 << Mx << My << y - x << endl;
+            cerr << "PB calcul new Int.  points trop loin l=" << dp << " v=" << nbv - 1 << " " << nbv - 2 << Mx << My << y - x << endl;
           }
         }
 #endif
@@ -916,8 +896,7 @@ namespace bamg {
     return nbv - nbvold;
   }
 
-  int SwapForForcingEdge(Vertex *&pva, Vertex *&pvb, TriangleAdjacent &tt1, Icoor2 &dets1,
-                         Icoor2 &detsa, Icoor2 &detsb,
+  int SwapForForcingEdge(Vertex *&pva, Vertex *&pvb, TriangleAdjacent &tt1, Icoor2 &dets1, Icoor2 &detsa, Icoor2 &detsb,
                          int &NbSwap) {    // l'arete ta coupe l'arete pva pvb
                                            // de cas apres le swap sa coupe toujours
                                            // on cherche l'arete suivante
@@ -958,10 +937,8 @@ namespace bamg {
     }
     Icoor2 detvasasb = det(*pva, sa, sb);
     Icoor2 detvbsasb = det(*pvb, sa, sb);
-    if (CurrentTh &&
-        !(((detvasasb <= 0) && (detvbsasb >= 0)) || ((detvasasb >= 0) && (detvbsasb <= 0)))) {
-      cout << " detvasasb =" << detvasasb << "detvbsasb = " << detvbsasb << " " << pva << " " << pvb
-           << " " << CurrentTh << endl;
+    if (CurrentTh && !(((detvasasb <= 0) && (detvbsasb >= 0)) || ((detvasasb >= 0) && (detvbsasb <= 0)))) {
+      cout << " detvasasb =" << detvasasb << "detvbsasb = " << detvbsasb << " " << pva << " " << pvb << " " << CurrentTh << endl;
 #ifdef DRAWING1
       reffecran( );
       CurrentTh->Draw( );
@@ -986,13 +963,11 @@ namespace bamg {
       if ((dets1 <= 0 && dets2 <= 0) || (dets2 >= 0 && detsb >= 0))
         ToSwap = 1;
       else    // swap alleatoire
-        if (BinaryRand( ))
-        ToSwap = 2;
+        if (BinaryRand( )) ToSwap = 2;
     }
 #ifdef DEBUG
     if (ForDebugging) {
-      cerr << "swap = " << ToSwap << " ndet1 " << ndet1 << ", ndet2 " << ndet2 << "det1  " << det1
-           << " det2 " << det2 << " if1 = " << ((ndet1 > 0) && (ndet2 > 0))
+      cerr << "swap = " << ToSwap << " ndet1 " << ndet1 << ", ndet2 " << ndet2 << "det1  " << det1 << " det2 " << det2 << " if1 = " << ((ndet1 > 0) && (ndet2 > 0))
            << " if2 = " << ((dets1 <= 0 && dets2 <= 0) || (dets2 >= 0 && detsb >= 0)) << endl;
 #ifdef DRAWING
       couleur(0);
@@ -1116,12 +1091,9 @@ namespace bamg {
         while ((ks = SwapForForcingEdge(va, vb, tc, detss, det1, det2, NbSwap)))
           if (l++ > 10000000) {
             cerr << " Loop in forcing Edge AB "
-                 << "\n vertex A " << a << "\n vertex B " << b << "\n nb de swap " << NbSwap
-                 << "\n nb of try swap too big = " << l << " greater than " << 1000000 << endl;
+                 << "\n vertex A " << a << "\n vertex B " << b << "\n nb de swap " << NbSwap << "\n nb of try swap too big = " << l << " greater than " << 1000000 << endl;
 
-            if (CurrentTh)
-              cerr << " vertex number " << CurrentTh->Number(a) << " " << CurrentTh->Number(b)
-                   << endl;
+            if (CurrentTh) cerr << " vertex number " << CurrentTh->Number(a) << " " << CurrentTh->Number(b) << endl;
 #ifdef DEBUG
             ForDebugging = 1;
 #endif
@@ -1140,8 +1112,7 @@ namespace bamg {
               l = 0;
               reffecran( );
               while (ks = SwapForForcingEdge(va, vb, tc, detss, det1, det2, NbSwap) && (l++ < 1000))
-                cerr << " " << CurrentTh->Number(tc.EdgeVertex(0)) << " "
-                     << CurrentTh->Number(tc.EdgeVertex(1)) << " ";
+                cerr << " " << CurrentTh->Number(tc.EdgeVertex(0)) << " " << CurrentTh->Number(tc.EdgeVertex(1)) << " ";
             }
 #endif
             MeshError(990);
@@ -1185,7 +1156,7 @@ namespace bamg {
     int munswap1 = a / 4;
     a &= 3;
 #else
-    if (a / 4 != 0) return 0;     // arete lock or MarkUnSwap
+    if (a / 4 != 0) return 0;    // arete lock or MarkUnSwap
 #endif
 
     Triangle *t1 = this, *t2 = at[a];    // les 2 triangles adjacent
@@ -1226,9 +1197,7 @@ namespace bamg {
       OnSwap = (Abs(det1) + Abs(det2)) < detA;    // convexe
 
       Icoor2 detMinNew = Min(det1, det2);
-      if (verbosity > 99999)
-        cout << " Triangle::swap int " << OnSwap << " " << det1 << " " << det2 << " " << detMinNew
-             << endl;
+      if (verbosity > 99999) cout << " Triangle::swap int " << OnSwap << " " << det1 << " " << det2 << " " << detMinNew << endl;
 
       //     if (detMin<0 && (Abs(det1) + Abs(det2) == detA)) OnSwap=BinaryRand();// just for test
       if (!OnSwap && (detMinNew > 0)) {
@@ -1238,19 +1207,15 @@ namespace bamg {
           while (1)
             if (kopt) {
               // critere de Delaunay pure isotrope
-              Icoor2 xb1 = sb->i.x - s1->i.x, x21 = s2->i.x - s1->i.x, yb1 = sb->i.y - s1->i.y,
-                     y21 = s2->i.y - s1->i.y, xba = sb->i.x - sa->i.x, x2a = s2->i.x - sa->i.x,
-                     yba = sb->i.y - sa->i.y, y2a = s2->i.y - sa->i.y;
-              double cosb12 = double(xb1 * x21 + yb1 * y21), cosba2 = double(xba * x2a + yba * y2a),
-                     sinb12 = double(det2), sinba2 = double(t2->det);
+              Icoor2 xb1 = sb->i.x - s1->i.x, x21 = s2->i.x - s1->i.x, yb1 = sb->i.y - s1->i.y, y21 = s2->i.y - s1->i.y, xba = sb->i.x - sa->i.x, x2a = s2->i.x - sa->i.x, yba = sb->i.y - sa->i.y,
+                     y2a = s2->i.y - sa->i.y;
+              double cosb12 = double(xb1 * x21 + yb1 * y21), cosba2 = double(xba * x2a + yba * y2a), sinb12 = double(det2), sinba2 = double(t2->det);
 
               // angle b12 > angle ba2 => cotg(angle b12) < cotg(angle ba2)
               OnSwap = ((double)cosb12 * (double)sinba2) < ((double)cosba2 * (double)sinb12);
               if (verbosity > 99999)
-                cout << " Triangle::swap " << OnSwap << " " << ((double)cosb12 * (double)sinba2)
-                     << " " << ((double)cosba2 * (double)sinb12) << " "
-                     << ((double)cosba2 * (double)sinb12) - ((double)cosb12 * (double)sinba2)
-                     << endl;
+                cout << " Triangle::swap " << OnSwap << " " << ((double)cosb12 * (double)sinba2) << " " << ((double)cosba2 * (double)sinb12) << " "
+                     << ((double)cosba2 * (double)sinb12) - ((double)cosb12 * (double)sinba2) << endl;
               //  	 if(CurrentTh)
               //  	   cout << "swap " << CurrentTh->Number(sa) << " " << CurrentTh->Number(sb)
               //  << " " ; 	 cout <<  cosb12 << " " <<  sinba2 << " "  <<  cosba2 << " " << sinb12
@@ -1303,14 +1268,11 @@ namespace bamg {
             }
 
         }    // OnSwap
-      }      // (! OnSwap &&(det1 > 0) && (det2 > 0) )
+      }    // (! OnSwap &&(det1 > 0) && (det2 > 0) )
     }
 #ifdef DEBUG1
     if (OnSwap && (munswap1 || munswap2)) {
-      cout << " Error Mark unswap T " << CurrentTh->Number(t1) << " " << CurrentTh->Number(t2)
-           << endl
-           << *t1 << endl
-           << *t2 << endl;
+      cout << " Error Mark unswap T " << CurrentTh->Number(t1) << " " << CurrentTh->Number(t2) << endl << *t1 << endl << *t2 << endl;
       return 0;
     }
 #endif
@@ -1486,8 +1448,7 @@ namespace bamg {
         TriangleAdjacent ta = t->Adj(iedge);
 
 #ifdef DEBUG1
-        cout << " The point " << Number(s) << " is the edge " << izerodet << " of " << Number(t)
-             << " det3 = " << det3[0] << " " << det3[1] << " " << det3[2] << " " << endl;
+        cout << " The point " << Number(s) << " is the edge " << izerodet << " of " << Number(t) << " det3 = " << det3[0] << " " << det3[1] << " " << det3[2] << " " << endl;
         cout << " ta = " << ta << "ta->det =" << ((Triangle *)ta)->det << " " << t->det << endl;
 #endif
 
@@ -1561,8 +1522,7 @@ namespace bamg {
       int rswap = tt[izerodet]->swap(iedge);
 
       if (!rswap) {
-        cout << " Problem swap: the point s is on an edge => swap " << iedge << " " << *tt[izerodet]
-             << endl;
+        cout << " Problem swap: the point s is on an edge => swap " << iedge << " " << *tt[izerodet] << endl;
 #ifdef DRAWING
         if (CurrentTh && withrgraphique) {
           reffecran( );
@@ -1613,9 +1573,7 @@ namespace bamg {
                   vertices[nbv].DirOfSearch = NoDirOfSearch;
                 }
                 NbSplitEdge++;
-                if (verbosity > 7)
-                  cout << " Internal edge with two vertices on boundary" << Number(v0) << " "
-                       << Number(v1) << " by " << endl;
+                if (verbosity > 7) cout << " Internal edge with two vertices on boundary" << Number(v0) << " " << Number(v1) << " by " << endl;
               }
             }
           }
@@ -1637,8 +1595,7 @@ namespace bamg {
         // << "   " <<  Number(vi) << " <--> " << Number(vi) <<endl;
         Triangle *tcvi = FindTriangleContening(vi.i, dete);
         if (tcvi && !tcvi->link) {
-          cout << i << " Problem insert point " << Number(vi) << vi << Number(vi)
-               << " tcvi = " << tcvi << " " << tcvi->link << endl;
+          cout << i << " Problem insert point " << Number(vi) << vi << Number(vi) << " tcvi = " << tcvi << " " << tcvi->link << endl;
           cout << (*tcvi)[1] << (*tcvi)[2] << endl;
           tcvi = FindTriangleContening(vi.i, dete);
           cout << (*tcvi)[1] << (*tcvi)[2] << endl;
@@ -1671,13 +1628,10 @@ namespace bamg {
       nbv = iv;
     }
     if (NbSplitEdge > nbv - nbvold) {
-      cout << " Warning: too few vertices to split all internal edges " << endl
-           << " We lost " << NbSplitEdge - (nbv - nbvold) << " edges. Sorry! " << endl;
+      cout << " Warning: too few vertices to split all internal edges " << endl << " We lost " << NbSplitEdge - (nbv - nbvold) << " edges. Sorry! " << endl;
       warning = 2;
     }
-    if (verbosity > 2)
-      cout << "SplitInternalEdgeWithBorderVertices: Number of splited edges " << NbSplitEdge
-           << endl;
+    if (verbosity > 2) cout << "SplitInternalEdgeWithBorderVertices: Number of splited edges " << NbSplitEdge << endl;
     return NbSplitEdge;
   }
   Int4 Triangles::InsertNewPoints(Int4 nbvold, Int4 &NbTSwap) {
@@ -1728,8 +1682,7 @@ namespace bamg {
           // << "   " <<  Number(vi) << " <--> " << Number(vj) <<endl;
           Triangle *tcvj = FindTriangleContening(vj.i, dete);
           if (tcvj && !tcvj->link) {
-            cerr << i << " Problem: insert point " << Number(vj) << vj << Number(vi)
-                 << " tcvj = " << tcvj << " " << tcvj->link << endl;
+            cerr << i << " Problem: insert point " << Number(vj) << vj << Number(vi) << " tcvj = " << tcvj << " " << tcvj->link << endl;
             cerr << (*tcvj)[1] << (*tcvj)[2] << endl;
             tcvj = FindTriangleContening(vj.i, dete);
             cout << (*tcvj)[1] << (*tcvj)[2] << endl;
@@ -1756,8 +1709,7 @@ namespace bamg {
         }
       }
       if (verbosity > 3) {
-        cout << "    Number of new points " << iv << " Number of points which are too close "
-             << nbv - iv;
+        cout << "    Number of new points " << iv << " Number of points which are too close " << nbv - iv;
         cout << " Nb swap = " << NbSwap << " after ";
       }
 
@@ -1778,22 +1730,16 @@ namespace bamg {
       Int4 i;
       for (i = 0; i < nbt; i++)
         if (triangles[i].link) {
-          double dd =
-            Det(triangles[i][1].r - triangles[i][0].r, triangles[i][2].r - triangles[i][0].r);
+          double dd = Det(triangles[i][1].r - triangles[i][0].r, triangles[i][2].r - triangles[i][0].r);
           if (dd <= 0) {
             NbErr++;
             cerr << " det triangle i " << i << " = " << triangles[i].det;
             cerr << " det triangle  " << dd;
             cerr << " The three vertices ";
-            cerr << Number(triangles[i][0]) << " " << Number(triangles[i][1]) << " "
-                 << Number(triangles[i][2]) << endl;
-            cerr << "I2     " << triangles[i][0].r << triangles[i][1].r << triangles[i][2].r
-                 << endl;
-            cerr << "R2     " << triangles[i][0].i << triangles[i][1].i << triangles[i][2].i
-                 << endl;
-            cerr << "I2-R2 =" << toR2(triangles[i][0].i) - triangles[i][0].r
-                 << toR2(triangles[i][1].i) - triangles[i][1].r
-                 << toR2(triangles[i][2].i) - triangles[i][2].r << endl;
+            cerr << Number(triangles[i][0]) << " " << Number(triangles[i][1]) << " " << Number(triangles[i][2]) << endl;
+            cerr << "I2     " << triangles[i][0].r << triangles[i][1].r << triangles[i][2].r << endl;
+            cerr << "R2     " << triangles[i][0].i << triangles[i][1].i << triangles[i][2].i << endl;
+            cerr << "I2-R2 =" << toR2(triangles[i][0].i) - triangles[i][0].r << toR2(triangles[i][1].i) - triangles[i][1].r << toR2(triangles[i][2].i) - triangles[i][2].r << endl;
           }
         }
       if (NbErr) {
@@ -1806,15 +1752,13 @@ namespace bamg {
         if (kkk) {
           for (i = 0; i < nbt; i++)
             if (triangles[i].link) {
-              double dd =
-                Det(triangles[i][1].r - triangles[i][0].r, triangles[i][2].r - triangles[i][0].r);
+              double dd = Det(triangles[i][1].r - triangles[i][0].r, triangles[i][2].r - triangles[i][0].r);
               if (dd <= 0) {
                 NbErr++;
                 cerr << " xxxdet triangle i " << i << " = " << triangles[i].det;
                 cerr << " xxxdet triangle  " << dd;
                 cerr << " xxxLes trois sommets ";
-                cerr << Number(triangles[i][0]) << " " << Number(triangles[i][1]) << " "
-                     << Number(triangles[i][2]) << endl;
+                cerr << Number(triangles[i][0]) << " " << Number(triangles[i][1]) << " " << Number(triangles[i][2]) << endl;
                 cerr << triangles[i][0].r << triangles[i][1].r << triangles[i][2].r << endl;
                 cerr << triangles[i][0].i << triangles[i][1].i << triangles[i][2].i << endl;
               }
@@ -1851,9 +1795,7 @@ namespace bamg {
       int nbv1 = nbv;
       Bh.ReMakeTriangleContainingTheVertex( );
       InsertNewPoints(nbvold, NbTSwap);
-      if (verbosity > 2)
-        cout << "      (Nb of Points from background mesh  = " << nbv - nbvold << " / "
-             << nbv1 - nbvold << ")" << endl;
+      if (verbosity > 2) cout << "      (Nb of Points from background mesh  = " << nbv - nbvold << " / " << nbv1 - nbvold << ")" << endl;
     } else
       Bh.ReMakeTriangleContainingTheVertex( );
 
@@ -1879,8 +1821,7 @@ namespace bamg {
 
       i = Headt;
       next_t = -first_np_or_next_t[i];
-      for (t = &triangles[i]; i < nbt;
-           t = &triangles[i = next_t], next_t = -first_np_or_next_t[i]) {    // for each triangle  t
+      for (t = &triangles[i]; i < nbt; t = &triangles[i = next_t], next_t = -first_np_or_next_t[i]) {    // for each triangle  t
         // we can change first_np_or_next_t[i]
         //      cout << " Do the triangle " << i << " Next_t=" << next_t << endl;
         assert(i >= 0 && i < nbt);
@@ -1962,9 +1903,7 @@ namespace bamg {
       */
     NbTSwap += NbSwapf;
     if (verbosity > 3) cout << "   ";
-    if (verbosity > 2)
-      cout << " Number of vertices =" << nbv << " Number of triangles = " << nbt - NbOutT
-           << " NbSwap final = " << NbSwapf << " Total number of swaps = " << NbTSwap << endl;
+    if (verbosity > 2) cout << " Number of vertices =" << nbv << " Number of triangles = " << nbt - NbOutT << " NbSwap final = " << NbSwapf << " Total number of swaps = " << NbTSwap << endl;
   }
 
   void Triangles::NewPointsOld(Triangles &Bh) {    // Triangles::NewPointsOld
@@ -2049,8 +1988,7 @@ namespace bamg {
 #ifdef TRACETRIANGLE
           trace = trace || k == TRACETRIANGLE;
           if (trace) {
-            cout << "Test edge " << i << " AB = " << A << B << "i " << Number(vA) << "j"
-                 << Number(vB);
+            cout << "Test edge " << i << " AB = " << A << B << "i " << Number(vA) << "j" << Number(vB);
             cout << " link" << (int)t->link << " ta=" << Number(ta) << " det " << ta->det;
             cout << " hA = " << vA.m.h << " hB = " << vB.m.h;
             cout << " loc " << ta->Locked(j) << endl;
@@ -2077,7 +2015,7 @@ namespace bamg {
                   kkk = 0, BeginNewPoint[j] = iv;
               }
             continue;    // next edge of the triangle
-          }              // end  if( k < i)
+          }    // end  if( k < i)
 
 #ifdef DRAWING1
           penthickness(2);
@@ -2099,9 +2037,7 @@ namespace bamg {
             vertices[nbv].m = vertices[iv].m;
             // test if the new point is not to close to the 2 opposite vertex
             R2 CC1 = C - vC1, CC2 = C - vC2;
-            if (((vC1.m(CC1) + vertices[nbv].m(CC1)) > seuil) &&
-                ((vC2.m(CC2) + vertices[nbv].m(CC2)) > seuil))
-              nbv++;
+            if (((vC1.m(CC1) + vertices[nbv].m(CC1)) > seuil) && ((vC2.m(CC2) + vertices[nbv].m(CC2)) > seuil)) nbv++;
           }
 
           EndNewPoint[j] = nbv - 1;
@@ -2110,8 +2046,7 @@ namespace bamg {
 #ifdef TRACETRIANGLE
         if (trace) {
           // verification des point cree
-          cout << "\n ------------ " << t->link << " " << t->det << " b " << BeginNewPoint[0] << " "
-               << BeginNewPoint[1] << " " << BeginNewPoint[2] << " "
+          cout << "\n ------------ " << t->link << " " << t->det << " b " << BeginNewPoint[0] << " " << BeginNewPoint[1] << " " << BeginNewPoint[2] << " "
                << " e " << EndNewPoint[0] << " " << EndNewPoint[1] << " " << EndNewPoint[2] << " "
                << " s " << step[0] << " " << step[1] << " " << step[2] << " " << endl;
         }
@@ -2136,8 +2071,7 @@ namespace bamg {
               if (BeginNewPoint[j1] > EndNewPoint[j1])
                 continue;    //
               else if (EndNewPoint[j1] - BeginNewPoint[j1] < 1) {
-                for (Int4 ii1 = BeginNewPoint[j1]; ii1 <= EndNewPoint[j1]; ii1++)
-                  stack[kstack++] = ii1;
+                for (Int4 ii1 = BeginNewPoint[j1]; ii1 <= EndNewPoint[j1]; ii1++) stack[kstack++] = ii1;
                 continue;
               }
 
@@ -2228,9 +2162,8 @@ namespace bamg {
                 if (i1 < nbvold) {
                   // remove all the points i0;
                   Int4 ip, ipp;
-                  for (ip = i0; i0 != (ipp = vertices[ip].ReferenceNumber); ip = ipp)
-                    vertices[ip].ReferenceNumber = -1;    // mark remove
-                  vertices[ip].ReferenceNumber = -1;      // mark remove
+                  for (ip = i0; i0 != (ipp = vertices[ip].ReferenceNumber); ip = ipp) vertices[ip].ReferenceNumber = -1;    // mark remove
+                  vertices[ip].ReferenceNumber = -1;                                                                        // mark remove
                 } else {
                   // remove on of two points
                   Int4 ip0, ip1, ipp0, ipp1;
@@ -2259,14 +2192,13 @@ namespace bamg {
                   DrawMark(C);
 #endif
                   // update the new point points of the list
-                  for (ip0 = i0; i0 != (ipp0 = vertices[ip0].ReferenceNumber); ip0 = ipp0)
-                    vertices[ip0].r = C;
+                  for (ip0 = i0; i0 != (ipp0 = vertices[ip0].ReferenceNumber); ip0 = ipp0) vertices[ip0].r = C;
                   vertices[ip0].r = C;
                 }
               }
             }
           }    // for (i0= ....
-      }        // for triangle
+      }    // for triangle
 
 #ifdef DRAWING1
       cout << " -------------------------------------------- " << endl;
@@ -2280,11 +2212,10 @@ namespace bamg {
 
       Int4 ip, ipp, kkk = nbvold;
       for (i = nbvold; i < nbv; i++)
-        if (vertices[i].ReferenceNumber >= 0) {    // good points
-                                                   //  cout <<" i = " << i ;
-          for (ip = i; i != (ipp = vertices[ip].ReferenceNumber); ip = ipp)
-            vertices[ip].ReferenceNumber = -1;    // mark remove
-          vertices[ip].ReferenceNumber = -1;      // mark remove
+        if (vertices[i].ReferenceNumber >= 0) {                                                                   // good points
+                                                                                                                  //  cout <<" i = " << i ;
+          for (ip = i; i != (ipp = vertices[ip].ReferenceNumber); ip = ipp) vertices[ip].ReferenceNumber = -1;    // mark remove
+          vertices[ip].ReferenceNumber = -1;                                                                      // mark remove
           // cout << i << " ---> " << kkk << endl;
           vertices[kkk] = vertices[i];
           vertices[kkk].i = toI2(vertices[kkk].r);
@@ -2312,8 +2243,7 @@ namespace bamg {
       if (nbvnew) {
         const Int4 PrimeNumber = AGoodNumberPrimeWith(nbv);
         Int4 k3 = myrand( ) % nbvnew;
-        for (Int4 is3 = 0; is3 < nbvnew; is3++)
-          ordre[nbvold + is3] = &vertices[nbvold + (k3 = (k3 + PrimeNumber) % nbvnew)];
+        for (Int4 is3 = 0; is3 < nbvnew; is3++) ordre[nbvold + is3] = &vertices[nbvold + (k3 = (k3 + PrimeNumber) % nbvnew)];
 
         for (i = nbvold; i < nbv; i++) {
           Vertex *vi = ordre[i];
@@ -2459,8 +2389,7 @@ namespace bamg {
     }    // fin de boucle en icount
     time2 = CPUtime( );
     if (verbosity > 3)
-      cout << " NbSwap of insertion " << NbSwap << " NbSwap/Nbv " << (float)NbSwap / (float)nbv
-           << " NbUnSwap " << NbUnSwap << " Nb UnSwap/Nbv " << (float)NbUnSwap / (float)nbv << endl;
+      cout << " NbSwap of insertion " << NbSwap << " NbSwap/Nbv " << (float)NbSwap / (float)nbv << " NbUnSwap " << NbUnSwap << " Nb UnSwap/Nbv " << (float)NbUnSwap / (float)nbv << endl;
     NbUnSwap = 0;
     // construction d'un ordre aleatoire
     //  const int PrimeNumber= (nbv % 999983) ? 1000003: 999983 ;
@@ -2476,8 +2405,7 @@ namespace bamg {
       for (int is1 = 0; is1 < nbv; is1++) NbSwap += ordre[is1]->Optim(0, 0);
       timeloop = CPUtime( );
       if (verbosity > 3)
-        cout << "    Optim Loop " << Nbloop << " NbSwap: " << NbSwap << " NbSwap/Nbv "
-             << (float)NbSwap / (float)nbv << " CPU=" << timeloop - time000 << "  s, "
+        cout << "    Optim Loop " << Nbloop << " NbSwap: " << NbSwap << " NbSwap/Nbv " << (float)NbSwap / (float)nbv << " CPU=" << timeloop - time000 << "  s, "
              << " NbUnSwap/Nbv " << (float)NbUnSwap / (float)nbv << endl;
       NbUnSwap = 0;
       if (!NbSwap) break;
@@ -2494,8 +2422,7 @@ namespace bamg {
 #endif
     time3 = CPUtime( );
     if (verbosity > 4)
-      cout << "    init " << time1 - time0 << " initialisation,  " << time2 - time1
-           << "s, insert point  " << time3 - time2 << "s, optim " << endl
+      cout << "    init " << time1 - time0 << " initialisation,  " << time2 - time1 << "s, insert point  " << time3 - time2 << "s, optim " << endl
            << "     Init Total Cpu Time = " << time3 - time0 << "s " << endl;
 
 #ifdef DRAWING1
@@ -2525,9 +2452,8 @@ namespace bamg {
         Nbswap += nbswp;
       if (nbswp) nbfe++;
       if (nbswp < 0 && k < 5) {
-        cerr << " Missing edge " << i << " v0 =  " << Number(edges[i][0]) << edges[i][0].r
-             << " v1= " << Number(edges[i][1]) << edges[i][1].r << " " << edges[i].on->Cracked( )
-             << " " << (Triangle *)ta;
+        cerr << " Missing edge " << i << " v0 =  " << Number(edges[i][0]) << edges[i][0].r << " v1= " << Number(edges[i][1]) << edges[i][1].r << " " << edges[i].on->Cracked( ) << " "
+             << (Triangle *)ta;
         if (ta.t) {
           Vertex *aa = ta.EdgeVertex(0), *bb = ta.EdgeVertex(1);
           cerr << " crossing with [" << Number(aa) << ", " << Number(bb) << "]\n";
@@ -2543,12 +2469,11 @@ namespace bamg {
       MeshError(10, this);
     }
     for (Int4 j = 0; j < nbv; j++) Nbswap += vertices[j].Optim(1, 0);
-    if (verbosity > 3)
-      cout << " Number of inforced edges = " << nbfe << " Nb of Swap " << Nbswap << endl;
+    if (verbosity > 3) cout << " Number of inforced edges = " << nbfe << " Nb of Swap " << Nbswap << endl;
   }
 
   void Triangles::FindSubDomain(int OutSide = 0) {
-    //#define DRAWING1
+    // #define DRAWING1
 
     if (verbosity > 2) {
       if (OutSide)
@@ -2697,10 +2622,8 @@ namespace bamg {
               if (kr != kl) {
                 // cout << kl << " " << kr << " rl "  << subdomains[kl].ref
                 // << " rr " << subdomains[kr].ref ;
-                if (kl >= 0 && subdomains[kl].ref < 0 && kr >= 0 && subdomains[kr].ref >= 0)
-                  nbk--, subdomains[kr].ref = subdomains[kl].ref - 1;
-                if (kr >= 0 && subdomains[kr].ref < 0 && kl >= 0 && subdomains[kl].ref >= 0)
-                  nbk--, subdomains[kl].ref = subdomains[kr].ref - 1;
+                if (kl >= 0 && subdomains[kl].ref < 0 && kr >= 0 && subdomains[kr].ref >= 0) nbk--, subdomains[kr].ref = subdomains[kl].ref - 1;
+                if (kr >= 0 && subdomains[kr].ref < 0 && kl >= 0 && subdomains[kl].ref >= 0) nbk--, subdomains[kl].ref = subdomains[kr].ref - 1;
                 if (kr < 0 && kl >= 0 && subdomains[kl].ref >= 0) nbk--, subdomains[kl].ref = -1;
                 if (kl < 0 && kr >= 0 && subdomains[kr].ref >= 0) nbk--, subdomains[kr].ref = -1;
                 //   cout << " after \t "
@@ -2711,10 +2634,9 @@ namespace bamg {
         //  cout << subdomains[0].ref << subdomains[1].ref << endl;
         Int4 j = 0;
         for (i = 0; i < NbSubDomains; i++)
-          if ((-subdomains[i].ref) %
-              2) {    // good
-                      // cout << " sudom ok  = " << i << " " << subdomains[i].ref
-                      // << " " << (-subdomains[i].ref) %2 << endl;
+          if ((-subdomains[i].ref) % 2) {    // good
+                                             // cout << " sudom ok  = " << i << " " << subdomains[i].ref
+                                             // << " " << (-subdomains[i].ref) %2 << endl;
             if (i != j) Exchange(subdomains[i], subdomains[j]);
             j++;
           } else {    // cout << " remove sub domain " << i << endl;
@@ -2727,8 +2649,7 @@ namespace bamg {
             }    // while (t)
           }
 
-        if (verbosity > 4)
-          cout << " Number of removed subdomains (OutSideMesh) = " << NbSubDomains - j << endl;
+        if (verbosity > 4) cout << " Number of removed subdomains (OutSideMesh) = " << NbSubDomains - j << endl;
         NbSubDomains = j;
       }
 
@@ -2759,14 +2680,14 @@ namespace bamg {
         int sens = Gh.subdomains[i].sens;
         // test if ge and e is in the same sens
         //	cout << " geom edge = " <<  Gh.Number(eg) <<" @" << &eg << " ref = " <<
-        //subdomains[i].ref
+        // subdomains[i].ref
         //     << " ref edge =" << eg.ref << " sens " << sens ;
         if (((eg[0].r - eg[1].r), (e[0].r - e[1].r)) < 0) sens = -sens;
         subdomains[i].sens = sens;
         subdomains[i].edge = &e;
         //	cout << " sens " << sens << " in geom " << eg[0].r << eg[1].r << " in mesh  " <<
-        //e[0].r << e[1].r << endl; 	cout << "  v0 , v1 = " << Number(v0) << " "  << Number(v1) <<
-        //endl;
+        // e[0].r << e[1].r << endl; 	cout << "  v0 , v1 = " << Number(v0) << " "  << Number(v1) <<
+        // endl;
         assert(t && sens);
 
         TriangleAdjacent ta(t, EdgesVertexTriangle[v0->vint][0]);    // previous edges
@@ -2781,12 +2702,9 @@ namespace bamg {
               subdomains[i].head = t = ta;
             // cout << "      triangle  =" << Number(t) << " = " << (*t)[0].r <<  (*t)[1].r <<
             // (*t)[2].r << endl;
-            if (t < triangles || t >= triangles + nbt || t->det < 0 ||
-                t->link == 0)    // Ajoute aout 200
+            if (t < triangles || t >= triangles + nbt || t->det < 0 || t->link == 0)    // Ajoute aout 200
             {
-              cerr << " Error in the definition of subdomain " << i << " boundary border "
-                   << NbSubDomains - i << "/" << NbSubDomains << ": wrong direction "
-                   << Gh.Number(eg) << " " << sens << endl;
+              cerr << " Error in the definition of subdomain " << i << " boundary border " << NbSubDomains - i << "/" << NbSubDomains << ": wrong direction " << Gh.Number(eg) << " " << sens << endl;
               err++;
               break;
             }
@@ -2794,9 +2712,8 @@ namespace bamg {
             if (mark[it] >= 0) {
 
               if (verbosity > 10)
-                cerr << " Warning: the subdomain " << i << " ref = " << subdomains[i].ref
-                     << " is previouly defined with " << mark[it]
-                     << " ref = " << subdomains[mark[it]].ref << " skip this definition " << endl;
+                cerr << " Warning: the subdomain " << i << " ref = " << subdomains[i].ref << " is previouly defined with " << mark[it] << " ref = " << subdomains[mark[it]].ref
+                     << " skip this definition " << endl;
               break;
             }
             if (i != inew) Exchange(subdomains[i], subdomains[inew]);
@@ -2812,16 +2729,13 @@ namespace bamg {
               mark[Number(tt)] = i;
               tt = tt->link;
             } while (tt != t);
-            if (verbosity > 7)
-              cout << " Number of triangles in each subdomain " << i << " of ref "
-                   << subdomains[i].ref << " = " << kkk << endl;
+            if (verbosity > 7) cout << " Number of triangles in each subdomain " << i << " of ref " << subdomains[i].ref << " = " << kkk << endl;
             break;
           }
           ta = Previous(Adj(ta));
           if (t == (Triangle *)ta) {
             err++;
-            cerr << " Error in the definition of subdomain " << i << " edge = " << Gh.Number(eg)
-                 << " " << sens << endl;
+            cerr << " Error in the definition of subdomain " << i << " edge = " << Gh.Number(eg) << " " << sens << endl;
             break;
           }
           //         cout << " NB of remove subdomain " << NbSubDomTot-NbSubDomains<< endl;
@@ -2830,8 +2744,7 @@ namespace bamg {
       if (err) MeshError(777, this);
 
       if (inew < NbSubDomains) {
-        if (verbosity > 5)
-          cout << " Warning: we remove " << NbSubDomains - inew << " subdomains " << endl;
+        if (verbosity > 5) cout << " Warning: we remove " << NbSubDomains - inew << " subdomains " << endl;
         NbSubDomains = inew;
       }
 
@@ -2848,14 +2761,12 @@ namespace bamg {
     for (it = 0; it < nbt; it++)
       if (!triangles[it].link) NbOutT++;
     if (verbosity > 4) cout << "    ";
-    if (verbosity > 2)
-      cout << " Number of bounded subdomains = " << NbSubDomTot << " NbOutTriangles = " << NbOutT
-           << endl;
+    if (verbosity > 2) cout << " Number of bounded subdomains = " << NbSubDomTot << " NbOutTriangles = " << NbOutT << endl;
 #ifdef DRAWING1
     inquire( );
 #endif
 
-    //#undef DRAWING1
+    // #undef DRAWING1
   }
   void Triangles::ReNumberingVertex(Int4 *renu) {
     // warning be carfull because pointeur
@@ -2940,8 +2851,7 @@ namespace bamg {
     // do the change on all the pointeur
     for (it = 0; it < nbt; it++) triangles[it].ReNumbering(triangles, te, renu);
 
-    for (i = 0; i < NbSubDomains; i++)
-      subdomains[i].head = triangles + renu[Number(subdomains[i].head)];
+    for (i = 0; i < NbSubDomains; i++) subdomains[i].head = triangles + renu[Number(subdomains[i].head)];
 
     // move the Triangles  without a copy of the array
     // be careful not trivial code
@@ -2984,9 +2894,7 @@ namespace bamg {
       } while (t0 != (t = t->link));
     }
     //  NbOutT = nbt - k;
-    if (verbosity > 5)
-      cout << " Number of subdomain =" << NbSubDomains << " Number of inner triangles " << k
-           << " Nbt = " << nbt << " Out Triangles = " << nbt - k << endl;
+    if (verbosity > 5) cout << " Number of subdomain =" << NbSubDomains << " Number of inner triangles " << k << " Nbt = " << nbt << " Out Triangles = " << nbt - k << endl;
 
     return k;
   }
@@ -3076,8 +2984,7 @@ namespace bamg {
     name = fname;
     warning = 0;
     if (inbvx) {
-        if(verbosity>4) 
-        cout <<"nbvx,nbtx " <<  inbvx << " " << nbtx <<endl;
+      if (verbosity > 4) cout << "nbvx,nbtx " << inbvx << " " << nbtx << endl;
       vertices = new Vertex[nbvx];
       assert(vertices);
       ordre = new Vertex *[nbvx];
@@ -3096,11 +3003,10 @@ namespace bamg {
       strftime(buf, 70, ", Date: %y/%m/%d %H:%M %Ss", localtime(&timer));
       counter++;
       char countbuf[30];
-        snprintf(countbuf,30, "%d", counter);
+      snprintf(countbuf, 30, "%d", counter);
       int lg = 0;
       if (&BTh != this && BTh.name) lg = strlen(BTh.name) + 4;
-      identity = new char[lg + strlen(buf) + strlen(countbuf) + 2 + 10 +
-                          (Gh.name ? strlen(Gh.name) + 4 : 0)];
+      identity = new char[lg + strlen(buf) + strlen(countbuf) + 2 + 10 + (Gh.name ? strlen(Gh.name) + 4 : 0)];
       identity[0] = 0;
       if (lg) strcat(strcat(strcat(identity, "B="), BTh.name), ", ");
 
@@ -3123,13 +3029,11 @@ namespace bamg {
     NbSubDomains = 0;
     //  Meshbegin = vertices;
     //  Meshend  = vertices + nbvx;
-    if (verbosity > 98)
-      cout << " Triangles::PreInit() " << nbvx << " " << nbtx << " " << vertices << " " << ordre
-           << " " << triangles << endl;
+    if (verbosity > 98) cout << " Triangles::PreInit() " << nbvx << " " << nbtx << " " << vertices << " " << ordre << " " << triangles << endl;
   }
 
   void Triangles::GeomToTriangles1(Int4 inbvx, int KeepBackVertices) {
-    //#define DRAWING1
+    // #define DRAWING1
     Gh.NbRef++;    // add a ref to Gh
 
     /*************************************************************************
@@ -3242,9 +3146,7 @@ namespace bamg {
             // "
             //     << " e "  << " " << Gh.Number(ei.on) << " vc " <<
             //     Gh.Number((*Gh.curves[nc].be)[Gh.curves[nc].kb]) << endl;
-            if (ei.on == Gh.curves[nc].be &&
-                (GeometricalVertex *)*ei[je].on ==
-                  &(*Gh.curves[nc].be)[Gh.curves[nc].kb]    //  same extremity
+            if (ei.on == Gh.curves[nc].be && (GeometricalVertex *)*ei[je].on == &(*Gh.curves[nc].be)[Gh.curves[nc].kb]    //  same extremity
             ) {
               // cout << " find " << endl;
               bcurve[nc] = iedge * 2 + je;
@@ -3361,8 +3263,7 @@ namespace bamg {
                     //((k1==1) != (k1==k1equi))
                     se = k1 ? se : 1. - se;
                     se = k1 == k1equi ? se : 1. - se;
-                    VertexOnBThEdge[NbVerticesOnGeomEdge++] =
-                      VertexOnEdge(A1, &eeequi, se);    // save
+                    VertexOnBThEdge[NbVerticesOnGeomEdge++] = VertexOnEdge(A1, &eeequi, se);    // save
                     ongequi = Gh.ProjectOnCurve(eeequi, se, *A1, *GA1);
                     A1->ReferenceNumber = eeequi.ref;
                     A1->DirOfSearch = NoDirOfSearch;
@@ -3371,10 +3272,8 @@ namespace bamg {
                     e->v[0] = A0;
                     e->v[1] = A1;
                     if (verbosity > 99)
-                      cout << i << "+ New P " << nbv - 1 << " " << sNew << " L0=" << L0
-                           << " AB=" << LAB << " s=" << (sNew - L0) / LAB << " se= " << se
-                           << " B edge " << BTh.Number(ee) << " sign = " << k1 << " " << A1->r
-                           << endl;
+                      cout << i << "+ New P " << nbv - 1 << " " << sNew << " L0=" << L0 << " AB=" << LAB << " s=" << (sNew - L0) / LAB << " se= " << se << " B edge " << BTh.Number(ee)
+                           << " sign = " << k1 << " " << A1->r << endl;
 
 #ifdef DEBUG
                     // code \label(xxx)
@@ -3384,9 +3283,7 @@ namespace bamg {
                       cerr << " Problem with new points " << nbv - 1;
                       cerr << " AB=" << LAB << " s=" << (sNew - L0) / LAB << " se= ";
                       cerr << se << " B edge " << BTh.Number(ee) << " signe = " << k1 << endl;
-                      cerr << " PB calcul new on cuver points trop loin l=" << dp
-                           << " v=" << nbv - 1 << " " << nbv - 2 << " Lcurve = " << Lcurve << AB
-                           << v0.m << v1.m << endl;
+                      cerr << " PB calcul new on cuver points trop loin l=" << dp << " v=" << nbv - 1 << " " << nbv - 2 << " Lcurve = " << Lcurve << AB << v0.m << v1.m << endl;
                     }
 
 #endif
@@ -3420,9 +3317,7 @@ namespace bamg {
                   break;
                 }
                 if (!ee.adj[k1]) {
-                  cerr << "Error adjacent edges " << BTh.Number(ee) << ", nbe = " << nbe
-                       << " Gh.vertices " << Gh.vertices << " k1 = " << k1 << " on=" << *ee[k1].on
-                       << endl;
+                  cerr << "Error adjacent edges " << BTh.Number(ee) << ", nbe = " << nbe << " Gh.vertices " << Gh.vertices << " k1 = " << k1 << " on=" << *ee[k1].on << endl;
                   cerr << ee[k1].on->gv - Gh.vertices << endl;
                 }
                 pe = ee.adj[k1];    // next edge
@@ -3434,9 +3329,7 @@ namespace bamg {
             if (phase)    // construction of the last edge
             {
               Edge *e = edges + nbe++;
-              if (verbosity > 10)
-                cout << " Fin curve A1" << *A1 << " " << icurve << " <=> " << icurveequi << "-----"
-                     << NbCreatePointOnCurve << " == " << i << endl;
+              if (verbosity > 10) cout << " Fin curve A1" << *A1 << " " << icurve << " <=> " << icurveequi << "-----" << NbCreatePointOnCurve << " == " << i << endl;
               e->on = ongequi;
               e->v[0] = A0;
               e->v[1] = A1;
@@ -3446,7 +3339,7 @@ namespace bamg {
               if (PreviousNewEdge) PreviousNewEdge->adj[1] = e;
               PreviousNewEdge = e;
               //		      cout << "Last new edge " << nbe << " " << " on " <<
-              //Gh.Number(pe->on)
+              // Gh.Number(pe->on)
               //   << " of curve =" <<pe->on->CurveNumber <<endl;
 
 #ifdef DRAWING1
@@ -3469,9 +3362,7 @@ namespace bamg {
               NbOfNewEdge += NbSegOnCurve;
               NbOfNewPoints += NbCreatePointOnCurve;
             }
-            if (verbosity > 5)
-              cout << icurve << " NbSegOnCurve = " << NbSegOnCurve << " Lstep=" << Lstep << " "
-                   << NbOfNewPoints << " NBPC= " << NbCreatePointOnCurve << endl;
+            if (verbosity > 5) cout << icurve << " NbSegOnCurve = " << NbSegOnCurve << " Lstep=" << Lstep << " " << NbOfNewPoints << " NBPC= " << NbCreatePointOnCurve << endl;
             // do'nt
             //  if(NbCreatePointOnCurve<1) break;
           }
@@ -3486,8 +3377,7 @@ namespace bamg {
       if (step == 0) {
         // if(!NbOfNewPoints) break;// nothing ????? bug
         if (nbv + NbOfNewPoints > nbvx) {
-          cerr << " Too many vertices on geometry " << nbv + NbOfNewPoints << " >= " << nbvx
-               << endl;
+          cerr << " Too many vertices on geometry " << nbv + NbOfNewPoints << " >= " << nbvx << endl;
           MeshError(3, this);
         }
         // cout << " NbOfNewEdge" << NbOfNewEdge << " NbOfNewPoints " << NbOfNewPoints << endl;
@@ -3529,7 +3419,7 @@ namespace bamg {
     //    BTh[iv].i = toI2(BTh[iv].r);
     NewPoints(BTh, KeepBackVertices);
     CurrentTh = 0;
-    //#undef  DRAWING1
+    // #undef  DRAWING1
   }
 
   void Triangles::GeomToTriangles0(Int4 inbvx) {
@@ -3625,9 +3515,8 @@ namespace bamg {
                     nbe++;
                   }
                 }
-              } else {    // on curve ------
-                for (int kstep = 0; kstep <= step;
-                     kstep++) {    // begin  for ( int kstep=0;kstep<= step;kstep++)
+              } else {                                           // on curve ------
+                for (int kstep = 0; kstep <= step; kstep++) {    // begin  for ( int kstep=0;kstep<= step;kstep++)
                   // if 2nd step where 2 step
                   // -- 1 compute le length of the curve
                   // -- create the points and edge
@@ -3737,10 +3626,8 @@ namespace bamg {
                         cout << " new edge " << nbe - 1 << " ";
                         cout << va << vb << " kk0 = " << kk0 << " " << kk1 << " ss=" << ss;
                         cout << " " << sbb << endl;
-                        cout << "      " << aa << va->r << bb << vb->r
-                             << " length=" << Norme2(va->r - vb->r) << endl;
-                        cout << "      s " << s << " lstep= " << lstep << " ledge= " << ledge
-                             << " lcurve= " << lcurve << endl;
+                        cout << "      " << aa << va->r << bb << vb->r << " length=" << Norme2(va->r - vb->r) << endl;
+                        cout << "      s " << s << " lstep= " << lstep << " ledge= " << ledge << " lcurve= " << lcurve << endl;
                       }
                       //  end of modification ... DF. Hecht 23/04/2014  FH
 
@@ -3792,8 +3679,8 @@ namespace bamg {
                 } else
                   nbe += NbEdgeCurve;
               }    // end on  curve ---
-            }      // if (edges[i][j].Corner())
-      }            // for (i=0;i<nbe;i++)
+            }    // if (edges[i][j].Corner())
+      }    // for (i=0;i<nbe;i++)
       if (!step) {
         // cout << "edges " << edges << " VerticesOnGeomEdge " <<VerticesOnGeomEdge << endl;
         assert(!edges);
@@ -3866,9 +3753,7 @@ namespace bamg {
     for (i = 0; i < Gh.nbe; i++)
       if (!e[i])
         if (kk++ < 10) {
-          cerr << " Bug -- the geometrical edge " << i
-               << " is on no edge curve = " << Gh.edges[i].CurveNumber << " s0 "
-               << Gh.Number(Gh.edges[i][0]) << " s1 " << Gh.Number(Gh.edges[i][1]) << endl;
+          cerr << " Bug -- the geometrical edge " << i << " is on no edge curve = " << Gh.edges[i].CurveNumber << " s0 " << Gh.Number(Gh.edges[i][0]) << " s1 " << Gh.Number(Gh.edges[i][1]) << endl;
           //	 assert( e[i]);
         }
     if (kk) MeshError(997, this);
@@ -3954,8 +3839,7 @@ namespace bamg {
         if (triangles[i].det <= 0 && Nberr++ < 10) {
           if (Nberr == 1) {
             if (strfrom)
-              cerr << "+++ Fatal Error " << strfrom << "(SetInCoor) Error: area of triangle < 0 "
-                   << endl;
+              cerr << "+++ Fatal Error " << strfrom << "(SetInCoor) Error: area of triangle < 0 " << endl;
             else
               cerr << "+++ Fatal Error Triangle (in SetInCoor) area of triangle < 0" << endl;
           }
@@ -3982,9 +3866,7 @@ namespace bamg {
       //  double coef = coefIcoor;
       // recherche des extrema des vertices pmin,pmax
       Int4 i;
-      if (verbosity > 2)
-        cout << " -- FillHoleInMesh: Number of vertices =" << nbv << " Pmin = " << pmin
-             << " Pmax = " << pmax << endl;
+      if (verbosity > 2) cout << " -- FillHoleInMesh: Number of vertices =" << nbv << " Pmin = " << pmin << " Pmax = " << pmax << endl;
 
       assert(ordre);
       for (i = 0; i < nbv; i++) ordre[i] = 0;
@@ -3996,8 +3878,7 @@ namespace bamg {
       Int4 *st = new Int4[nbt * 3];
       for (i = 0; i < nbt * 3; i++) st[i] = -1;
       Int4 kk = 0;
-      for (i = 0; i < nbe; i++)
-        kk += (i == edge4->addtrie(Number(edges[i][0]), Number(edges[i][1])));
+      for (i = 0; i < nbe; i++) kk += (i == edge4->addtrie(Number(edges[i][0]), Number(edges[i][1])));
       if (kk != nbe) {
         cerr << " Double edge in the mesh: the number is " << kk - nbe << endl;
         MeshError(1002, this);
@@ -4005,14 +3886,12 @@ namespace bamg {
       for (i = 0; i < nbt; i++)
         for (int j = 0; j < 3; j++) {
           // Int4 i0,i1;
-          Int4 k = edge4->addtrie(Number(triangles[i][VerticesOfTriangularEdge[j][0]]),
-                                  Number(triangles[i][VerticesOfTriangularEdge[j][1]]));
+          Int4 k = edge4->addtrie(Number(triangles[i][VerticesOfTriangularEdge[j][0]]), Number(triangles[i][VerticesOfTriangularEdge[j][1]]));
           Int4 invisible = triangles[i].Hidden(j);
           if (st[k] == -1)
             st[k] = 3 * i + j;
           else if (st[k] >= 0) {
-            assert(!triangles[i].TriangleAdj(j) &&
-                   !triangles[st[k] / 3].TriangleAdj((int)(st[k] % 3)));
+            assert(!triangles[i].TriangleAdj(j) && !triangles[st[k] / 3].TriangleAdj((int)(st[k] % 3)));
 
             triangles[i].SetAdj2(j, triangles + st[k] / 3, (int)(st[k] % 3));
             if (invisible) triangles[i].SetHidden(j);
@@ -4021,15 +3900,11 @@ namespace bamg {
             }
             st[k] = -2 - st[k];
           } else {
-            cerr << " The edge (" << Number(triangles[i][VerticesOfTriangularEdge[j][0]]) << " , "
-                 << Number(triangles[i][VerticesOfTriangularEdge[j][1]])
-                 << " ) is in more than 2 triangles " << k << endl;
+            cerr << " The edge (" << Number(triangles[i][VerticesOfTriangularEdge[j][0]]) << " , " << Number(triangles[i][VerticesOfTriangularEdge[j][1]]) << " ) is in more than 2 triangles " << k
+                 << endl;
             cerr << " Edge " << j << " Of Triangle " << i << endl;
             cerr << " Edge " << (-st[k] + 2) % 3 << " Of Triangle " << (-st[k] + 2) / 3 << endl;
-            cerr << " Edge "
-                 << triangles[(-st[k] + 2) / 3].NuEdgeTriangleAdj((int)((-st[k] + 2) % 3))
-                 << " Of Triangle "
-                 << Number(triangles[(-st[k] + 2) / 3].TriangleAdj((int)((-st[k] + 2) % 3)))
+            cerr << " Edge " << triangles[(-st[k] + 2) / 3].NuEdgeTriangleAdj((int)((-st[k] + 2) % 3)) << " Of Triangle " << Number(triangles[(-st[k] + 2) / 3].TriangleAdj((int)((-st[k] + 2) % 3)))
                  << endl;
             MeshError(9999, this);
           }
@@ -4066,9 +3941,7 @@ namespace bamg {
       if (k != 0) {
         if (verbosity > 20) {
           cout << " The given edges are " << endl;
-          for (int i = 0; i < nbe; i++)
-            cout << " Edge " << i << " : " << Number(edges[i][0]) << " " << Number(edges[i][1])
-                 << " " << edges[i].ref << endl;
+          for (int i = 0; i < nbe; i++) cout << " Edge " << i << " : " << Number(edges[i][0]) << " " << Number(edges[i][1]) << " " << edges[i].ref << endl;
         }
         cerr << k << " boundary edges are not defined as edges " << endl;
         MeshError(9998, this);
@@ -4280,8 +4153,7 @@ namespace bamg {
           for (int j = 0; j < 2; j++)
             if (!edges[i].adj[j])
               if (!edges[i][j].on->IsRequiredVertex( )) {
-                cerr << " Erreur adj et sommet requis edges [" << i << "][ " << j
-                     << "]= " << Number(edges[i][j]) << " : "
+                cerr << " Erreur adj et sommet requis edges [" << i << "][ " << j << "]= " << Number(edges[i][j]) << " : "
                      << " on = " << Gh.Number(edges[i].on);
                 if (edges[i][j].on->OnGeomVertex( ))
                   cerr << " vertex " << Gh.Number(edges[i][j].on->gv);
@@ -4352,10 +4224,8 @@ namespace bamg {
     for (i = 0; i < nbe; i++) edges[i].Set(Th, i, *this);
     for (i = 0; i < nbv; i++) vertices[i].Set(Th.vertices[i], Th, *this);
     for (i = 0; i < NbSubDomains; i++) subdomains[i].Set(Th, i, *this);
-    for (i = 0; i < NbVerticesOnGeomVertex; i++)
-      VerticesOnGeomVertex[i].Set(Th.VerticesOnGeomVertex[i], Th, *this);
-    for (i = 0; i < NbVerticesOnGeomEdge; i++)
-      VerticesOnGeomEdge[i].Set(Th.VerticesOnGeomEdge[i], Th, *this);
+    for (i = 0; i < NbVerticesOnGeomVertex; i++) VerticesOnGeomVertex[i].Set(Th.VerticesOnGeomVertex[i], Th, *this);
+    for (i = 0; i < NbVerticesOnGeomEdge; i++) VerticesOnGeomEdge[i].Set(Th.VerticesOnGeomEdge[i], Th, *this);
     quadtree = 0;
 
     //  assert(!OutSidesTriangles);
@@ -4452,8 +4322,7 @@ namespace bamg {
       for (i = 0; i < nbv; i++) tstart[i] = 0;
     for (j = 0; j < NbVerticesOnGeomVertex; j++) tstart[Number(VerticesOnGeomVertex[j].mv)] = &vide;
     for (k = 0; k < NbVerticesOnGeomEdge; k++) tstart[Number(VerticesOnGeomEdge[k].mv)] = &vide;
-    if (verbosity > 2)
-      cout << "  -- SmoothingVertex: nb Iteration = " << nbiter << " Omega = " << omega << endl;
+    if (verbosity > 2) cout << "  -- SmoothingVertex: nb Iteration = " << nbiter << " Omega = " << omega << endl;
     for (k = 0; k < nbiter; k++) {
       Int4 i, NbSwap = 0;
       Real8 delta = 0;
@@ -4464,9 +4333,7 @@ namespace bamg {
         for (i = 0; i < nbv; i++)
           if (tstart[i] != &vide)    // not a boundary vertex
             NbSwap += vertices[i].Optim(1);
-      if (verbosity > 3)
-        cout << "    Move max = " << sqrt(delta) << " iteration = " << k
-             << " Nb of Swap = " << NbSwap << endl;
+      if (verbosity > 3) cout << "    Move max = " << sqrt(delta) << " iteration = " << k << " Nb of Swap = " << NbSwap << endl;
     }
 
     delete[] tstart;
@@ -4549,13 +4416,10 @@ namespace bamg {
     area *= 3;
     gammamn = sqrt(gammamn);
     gammamx = sqrt(gammamx);
-    cout << "  -- adaptmesh statistics:  Nb triangles " << nt << " , h  min " << hmin << " , h max "
-         << hmax << endl;
-    cout << "     area =  " << area << " , M area = " << Marea << " , M area/( |Khat| nt) "
-         << Marea / (aireKh * nt) << endl;
+    cout << "  -- adaptmesh statistics:  Nb triangles " << nt << " , h  min " << hmin << " , h max " << hmax << endl;
+    cout << "     area =  " << area << " , M area = " << Marea << " , M area/( |Khat| nt) " << Marea / (aireKh * nt) << endl;
     cout << "     infiny-regularity:  min " << gammamn << "  max " << gammamx << endl;
-    cout << "     anisomax  " << sqrt(alpha2) << ", beta max = " << 1. / sqrt(beta / aireKh)
-         << " min  " << 1. / sqrt(beta0 / aireKh) << endl;
+    cout << "     anisomax  " << sqrt(alpha2) << ", beta max = " << 1. / sqrt(beta / aireKh) << " min  " << 1. / sqrt(beta0 / aireKh) << endl;
   }
   void Triangles::ShowHistogram( ) const {
 
@@ -4694,7 +4558,7 @@ namespace bamg {
             kc = 1;
             vv = vlast++;
             kkk = 0;
-          }        // new vertex if use
+          }    // new vertex if use
           kk++;    // number of cracked edge view
         }
         if (tt->link) {    // if good triangles store the value
@@ -4730,9 +4594,7 @@ namespace bamg {
     // int nbvo = nbv;
     nbv = vlast - vertices;
     int nbnewv = nbv - nbv;    // nb of new vrtices
-    if (nbcrakev && verbosity > 1)
-      cout << " Number of craked vertices = " << nbcrakev << " Number of created vertices "
-           << nbnewv << endl;
+    if (nbcrakev && verbosity > 1) cout << " Number of craked vertices = " << nbcrakev << " Number of created vertices " << nbnewv << endl;
     // all the new vertices are on geometry
     //  BOFBO--  A VOIR
     if (nbnewv) {    //
@@ -4767,8 +4629,7 @@ namespace bamg {
     SetVertexFieldOn( );
 
     if (vlast >= vend) {
-      cerr << " Too few vertices. In order to crack the mesh, we need " << nbv << " vertices "
-           << endl;
+      cerr << " Too few vertices. In order to crack the mesh, we need " << nbv << " vertices " << endl;
       MeshError(555, this);
     }
     cout << "  NbCrackedVertices " << NbCrackedVertices << endl;
@@ -4776,8 +4637,7 @@ namespace bamg {
     return NbCrackedVertices;
   }
 
-  Triangles::Triangles(const Triangles &Tho, const int *flag, const int *bb)
-    : Gh(*(new Geometry( ))), BTh(*this) {    // truncature
+  Triangles::Triangles(const Triangles &Tho, const int *flag, const int *bb) : Gh(*(new Geometry( ))), BTh(*this) {    // truncature
     //
 
     char cname[] = "trunc";
@@ -4883,8 +4743,7 @@ namespace bamg {
 
       if (!a || !a->t) {
         if (a) {
-          cerr << " Warning: problem TriangleConteningTheVertex vertex number=" << Number(a)
-               << endl;
+          cerr << " Warning: problem TriangleConteningTheVertex vertex number=" << Number(a) << endl;
           cerr << " We forgot a call to ReMakeTriangleContainingTheVertex" << endl;
         }
         cerr << " Problem with " << B << toR2(B) << endl;

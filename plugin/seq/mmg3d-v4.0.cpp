@@ -102,8 +102,7 @@ void end_mesh(void *dataff) {
   // end add
 
   if (verbosity > 1) {
-    cout << "  -- End of Construct  mesh3: mesure = " << Th.mes << " border mesure " << Th.mesb
-         << endl;
+    cout << "  -- End of Construct  mesh3: mesure = " << Th.mes << " border mesure " << Th.mesb << endl;
   }
 
   ffassert(Th.mes >= 0);    // add F. Hecht sep 2009.
@@ -119,8 +118,7 @@ void set_v(void *dataff, int i, double *xyz, int lab) {
   Th.vertices[i].z = xyz[2];
   Th.vertices[i].lab = lab;
   if (verbosity > 10) {
-    cout << " set_v3 " << i << " " << xyz[0] << " " << xyz[1] << " " << xyz[02] << " " << lab
-         << endl;
+    cout << " set_v3 " << i << " " << xyz[0] << " " << xyz[1] << " " << xyz[02] << " " << lab << endl;
   }
 }
 
@@ -185,8 +183,7 @@ void get_v3(void *dataff, int i, double *xyz, int *lab) {
   xyz[2] = Th.vertices[i].z;
   *lab = Th.vertices[i].lab;
   if (verbosity > 10) {
-    cout << " get_v3 " << i << " " << xyz[0] << " " << xyz[1] << " " << xyz[2] << " " << *lab
-         << endl;
+    cout << " get_v3 " << i << " " << xyz[0] << " " << xyz[1] << " " << xyz[2] << " " << *lab << endl;
   }
 }
 
@@ -238,21 +235,13 @@ class mmg3d_Op : public E_F0mps {
   static const int n_name_param = 5;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > karg(int i, Stack stack) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : KN_< long >((long *)0, 0L);
-  }
+  KN_< long > karg(int i, Stack stack) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : KN_< long >((long *)0, 0L); }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  string arg(int i, Stack stack, const char *a) const {
-    return nargs[i] ? *GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string arg(int i, Stack stack, const char *a) const { return nargs[i] ? *GetAny< string * >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   mmg3d_Op(const basicAC_F0 &args, Expression tth) : eTh(tth), xx(0), yy(0), zz(0) {

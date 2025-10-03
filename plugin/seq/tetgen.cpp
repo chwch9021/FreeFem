@@ -60,39 +60,23 @@ void mesh3_tetgenio_out(const tetgenio &out, Mesh3 &Th3);
 
 void mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, Mesh3 &Th3);
 
-void mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, const int &label_face,
-                        Mesh3 &Th3);
+void mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, const int &label_face, Mesh3 &Th3);
 
 Mesh3 *mesh3_tetgenio_out(const tetgenio &out);
 Mesh3 *mesh3_tetgenio_out(const tetgenio &out, const int &label_tet);
 Mesh3 *mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, const int &label_face);
-Mesh3 *Convexhull_3Dpoints(char *switch_tetgen, const int &nv_t, const double *Xcoord,
-                           const double *Ycoord, const double *Zcoord, const int &label_tet);
+Mesh3 *Convexhull_3Dpoints(char *switch_tetgen, const int &nv_t, const double *Xcoord, const double *Ycoord, const double *Zcoord, const int &label_tet);
 Mesh3 *RemplissageSurf3D_tetgen(char *switch_tetgen, const Mesh3 &Th3, const int &label_tet);
-Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &ThS, const int &label_tet,
-                                    const int &nbhole, const double *tabhole, const int &nbregion,
-                                    const double *tabregion, const int &nbfacecl,
-                                    const double *tabfacecl);
-Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &Th3, const int &label_tet,
-                                    const int &nbhole, const double *tabhole, const int &nbregion,
-                                    const double *tabregion, const int &nbfacecl,
-                                    const double *tabfacecl, const int &nbinside,
-                                    const double *InsidePoint, const int &sizeofmetric,
-                                    const double *metric) ;
-Mesh3 *Transfo_Mesh2_tetgen(const double &precis_mesh, char *switch_tetgen, const Mesh &Th2,
-                            const double *tab_XX, const double *tab_YY, const double *tab_ZZ,
-                            int &border_only, int &recollement_border, int &point_confondus_ok,
-                            const int &label_tet, const map< int, int > &maptri);
-Mesh3 *Transfo_Mesh2_tetgen_new(const double &precis_mesh, char *switch_tetgen, const Mesh &Th2,
-                                const double *tab_XX, const double *tab_YY, const double *tab_ZZ,
-                                int &border_only, int &recollement_border, int &point_confondus_ok,
-                                const int &label_tet, const map< int, int > &maptri,
-                                const int &nbhole, const double *tabhole, const int &nbregion,
-                                const double *tabregion, const int &nbfacecl,
-                                const double *tabfacecl);
-Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const int &nbhole,
-                                   const double *tabhole, const int &nbregion,
-                                   const double *tabregion, const int &nbfacecl,
+Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &ThS, const int &label_tet, const int &nbhole, const double *tabhole, const int &nbregion, const double *tabregion,
+                                    const int &nbfacecl, const double *tabfacecl);
+Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &Th3, const int &label_tet, const int &nbhole, const double *tabhole, const int &nbregion, const double *tabregion,
+                                    const int &nbfacecl, const double *tabfacecl, const int &nbinside, const double *InsidePoint, const int &sizeofmetric, const double *metric);
+Mesh3 *Transfo_Mesh2_tetgen(const double &precis_mesh, char *switch_tetgen, const Mesh &Th2, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, int &border_only,
+                            int &recollement_border, int &point_confondus_ok, const int &label_tet, const map< int, int > &maptri);
+Mesh3 *Transfo_Mesh2_tetgen_new(const double &precis_mesh, char *switch_tetgen, const Mesh &Th2, const double *tab_XX, const double *tab_YY, const double *tab_ZZ, int &border_only,
+                                int &recollement_border, int &point_confondus_ok, const int &label_tet, const map< int, int > &maptri, const int &nbhole, const double *tabhole, const int &nbregion,
+                                const double *tabregion, const int &nbfacecl, const double *tabfacecl);
+Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const int &nbhole, const double *tabhole, const int &nbregion, const double *tabregion, const int &nbfacecl,
                                    const double *tabfacecl, const double *tsizevol);
 
 class Build2D3D_Op : public E_F0mps {
@@ -102,25 +86,15 @@ class Build2D3D_Op : public E_F0mps {
   static const int n_name_param = 13 + 2;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
   Build2D3D_Op(const basicAC_F0 &args, Expression tth) : eTh(tth), xx(0), yy(0), zz(0) {
@@ -331,8 +305,7 @@ AnyType Build2D3D_Op::operator( )(Stack stack) const {
    * Mesh3 *Th3=Transfo_Mesh2_tetgen( precis_mesh, switch_tetgen, Th, txx, tyy, tzz, border_only,
    * recollement_border, point_confondus_ok, label_tet, mapfme);
    */
-  MeshS *ThS_tmp = MoveMesh2_func(precis_mesh, Th, txx, tyy, tzz, border_only, recollement_border,
-                                  point_confondus_ok);
+  MeshS *ThS_tmp = MoveMesh2_func(precis_mesh, Th, txx, tyy, tzz, border_only, recollement_border, point_confondus_ok);
 
   /* delete array */
   delete[] txx;
@@ -377,8 +350,7 @@ AnyType Build2D3D_Op::operator( )(Stack stack) const {
   }
 
   /* mesh domains with tetgen */
-  Mesh3 *Th3 = RemplissageSurf3D_tetgen_new(switch_tetgen, *ThS_tmp, label_tet, nbhole, tabhole,
-                                            nbregion, tabregion, nbfacecl, tabfacecl);
+  Mesh3 *Th3 = RemplissageSurf3D_tetgen_new(switch_tetgen, *ThS_tmp, label_tet, nbhole, tabhole, nbregion, tabregion, nbfacecl, tabfacecl);
 
   /*
    * Mesh3 *Th3=Transfo_Mesh2_tetgen_new( precis_mesh, switch_tetgen, Th, txx, tyy, tzz,
@@ -424,8 +396,7 @@ void mesh3_tetgenio_out(const tetgenio &out, Mesh3 &Th3) {
   }
 
   if (verbosity) {
-    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " "
-         << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
+    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " " << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
   }
 
   Th3.set(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces);
@@ -502,8 +473,7 @@ void mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, Mesh3 &Th3) {
   }
 
   if (verbosity) {
-    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " "
-         << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
+    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " " << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
   }
 
   Th3.set(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces);
@@ -540,8 +510,7 @@ void mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, Mesh3 &Th3) {
   }
 }
 
-void mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, const int &label_face,
-                        Mesh3 &Th3) {
+void mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, const int &label_face, Mesh3 &Th3) {
   int i;
 
   // All indices start from 1.
@@ -561,8 +530,7 @@ void mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, const int &la
   }
 
   if (verbosity) {
-    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " "
-         << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
+    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " " << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
   }
 
   Th3.set(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces);
@@ -625,8 +593,7 @@ Mesh3 *mesh3_tetgenio_out(const tetgenio &out) {
   }
 
   if (verbosity) {
-    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " "
-         << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
+    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " " << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
   }
 
   // new parameter
@@ -704,8 +671,7 @@ Mesh3 *mesh3_tetgenio_out(const tetgenio &out) {
     (*bb++).set(v, iv, out.trifacemarkerlist[ibe]);
   }
 
-  Mesh3 *T_TH3 =
-    new Mesh3(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces, v, t, b);
+  Mesh3 *T_TH3 = new Mesh3(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces, v, t, b);
   if (verbosity > 1) cout << "FreeFEM: Check mesh given by tetgen" << endl;
 
   if (TestElementMesh3(*T_TH3) != 1) {
@@ -735,8 +701,7 @@ Mesh3 *mesh3_tetgenio_out(const tetgenio &out, const int &label_tet) {
   }
 
   if (verbosity) {
-    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " "
-         << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
+    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " " << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
   }
 
   // Th3.set(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces);
@@ -778,8 +743,7 @@ Mesh3 *mesh3_tetgenio_out(const tetgenio &out, const int &label_tet) {
     (*bb++).set(v, iv, out.trifacemarkerlist[ibe]);
   }
 
-  Mesh3 *T_TH3 =
-    new Mesh3(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces, v, t, b);
+  Mesh3 *T_TH3 = new Mesh3(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces, v, t, b);
   if (verbosity > 1) cout << "FreeFEM: Check mesh given by tetgen" << endl;
   if (TestElementMesh3(*T_TH3) != 1) {
     return T_TH3;
@@ -808,8 +772,7 @@ Mesh3 *mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, const int &
   }
 
   if (verbosity) {
-    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " "
-         << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
+    cout << "Th3 :: Vertex Element Border :: " << out.numberofpoints << " " << out.numberoftetrahedra << " " << out.numberoftrifaces << endl;
   }
 
   // Th3.set(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces);
@@ -855,8 +818,7 @@ Mesh3 *mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, const int &
     (*bb++).set(v, iv, label_face);
   }
 
-  Mesh3 *T_TH3 =
-    new Mesh3(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces, v, t, b);
+  Mesh3 *T_TH3 = new Mesh3(out.numberofpoints, out.numberoftetrahedra, out.numberoftrifaces, v, t, b);
 
   if (TestElementMesh3(*T_TH3) != 1) {
     return T_TH3;
@@ -865,9 +827,7 @@ Mesh3 *mesh3_tetgenio_out(const tetgenio &out, const int &label_tet, const int &
   }
 }
 
-Mesh3 *Convexhull_3Dpoints(char *switch_tetgen, const int &nv_t, const double *Xcoord,
-                           const double *Ycoord, const double *Zcoord, const int &label_tet,
-                           const int &label_face) {
+Mesh3 *Convexhull_3Dpoints(char *switch_tetgen, const int &nv_t, const double *Xcoord, const double *Ycoord, const double *Zcoord, const int &label_tet, const int &label_face) {
 
   tetgenio in, out;
 
@@ -909,8 +869,7 @@ Mesh3 *Convexhull_3Dpoints(char *switch_tetgen, const int &nv_t, const double *X
 
   Mesh3 *T_Th3 = mesh3_tetgenio_out(out, label_tet, label_face);
   if (verbosity > 1) {
-    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt
-         << " " << T_Th3->nbe << endl;
+    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt << " " << T_Th3->nbe << endl;
   }
 
   if (verbosity > 1) {
@@ -928,8 +887,7 @@ Mesh3 *RemplissageSurf3D_tetgen(char *switch_tetgen, const Mesh3 &Th3, const int
   int nbe_t = Th3.nbe;
 
   if (verbosity) {
-    cout << "3D RemplissageSurf3D:: Vertex  triangle2  border " << nv_t << " " << nt_t << " "
-         << nbe_t << endl;
+    cout << "3D RemplissageSurf3D:: Vertex  triangle2  border " << nv_t << " " << nt_t << " " << nbe_t << endl;
   }
 
   // Creation des tableau de tetgen
@@ -1007,18 +965,15 @@ Mesh3 *RemplissageSurf3D_tetgen(char *switch_tetgen, const Mesh3 &Th3, const int
 
   Mesh3 *T_Th3 = mesh3_tetgenio_out(out, label_tet);
   if (verbosity > 1) {
-    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt
-         << " " << T_Th3->nbe << endl;
+    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt << " " << T_Th3->nbe << endl;
     cout << "FreeFEM: End check mesh given by tetgen" << endl;
   }
 
   return T_Th3;
 }
 
-Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &ThS, const int &label_tet,
-                                    const int &nbhole, const double *tabhole, const int &nbregion,
-                                    const double *tabregion, const int &nbfacecl,
-                                    const double *tabfacecl) {
+Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &ThS, const int &label_tet, const int &nbhole, const double *tabhole, const int &nbregion, const double *tabregion,
+                                    const int &nbfacecl, const double *tabfacecl) {
 
   // assert(Th3.nt == 0);
   int nv_t = ThS.nv;
@@ -1026,8 +981,7 @@ Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &ThS, const
   int nbe_t = ThS.nbe;
 
   if (verbosity) {
-    cout << "3D RemplissageSurf3D:: Vertex  triangle2  border " << nv_t << " " << nt_t << " "
-         << nbe_t << endl;
+    cout << "3D RemplissageSurf3D:: Vertex  triangle2  border " << nv_t << " " << nt_t << " " << nbe_t << endl;
   }
 
   // Creation des tableau de tetgen
@@ -1082,8 +1036,7 @@ Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &ThS, const
     p->vertexlist = new int[3];
 
     // creation of elements
-    const TriangleS &K(
-      ThS.elements[it]);    // const Triangle2 & K(Th2.elements[ii]); // Version Mesh2
+    const TriangleS &K(ThS.elements[it]);    // const Triangle2 & K(Th2.elements[ii]); // Version Mesh2
     p->vertexlist[0] = ThS.operator( )(K[0]) + 1;
     p->vertexlist[1] = ThS.operator( )(K[1]) + 1;
     p->vertexlist[2] = ThS.operator( )(K[2]) + 1;
@@ -1133,28 +1086,22 @@ Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &ThS, const
   // mesh3_tetgenio_out( out, *T_Th3);
   Mesh3 *T_Th3 = mesh3_tetgenio_out(out);
   if (verbosity > 0) {
-    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt
-         << " " << T_Th3->nbe << endl;
+    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt << " " << T_Th3->nbe << endl;
     cout << "FreeFEM: End check mesh given by tetgen" << endl;
   }
   return T_Th3;
 }
 
-Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &Th3, const int &label_tet,
-                                    const int &nbhole, const double *tabhole, const int &nbregion,
-                                    const double *tabregion, const int &nbfacecl,
-                                    const double *tabfacecl, const int &nbinside,
-                                    const double *InsidePoint, const int &sizeofmetric,
-                                    const double *metric) {
+Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &Th3, const int &label_tet, const int &nbhole, const double *tabhole, const int &nbregion, const double *tabregion,
+                                    const int &nbfacecl, const double *tabfacecl, const int &nbinside, const double *InsidePoint, const int &sizeofmetric, const double *metric) {
 
- // assert(Th3.nt == 0);
+  // assert(Th3.nt == 0);
   int nv_t = Th3.nv;
   int nt_t = Th3.nt;
   int nbe_t = Th3.nbe;
 
   if (verbosity) {
-    cout << "3D RemplissageSurf3D:: Vertex  triangleS  border " << nv_t << " " << nt_t << " "
-         << nbe_t << endl;
+    cout << "3D RemplissageSurf3D:: Vertex  triangleS  border " << nv_t << " " << nt_t << " " << nbe_t << endl;
   }
 
   // Creation des tableau de tetgen
@@ -1196,10 +1143,9 @@ Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &Th3, const
     for (int nnv = 0; nnv < 3 * nbinside; nnv++) {
       addin.pointlist[nnv] = InsidePoint[nnv];
     }
-      if(verbosity>9 )
-      for(int i=0; i<nbinside*3; i+=3)
-          cout <<" Tetg: " << i/3 << " " << addin.pointlist[i] << " " << addin.pointlist[i+1] << " " << addin.pointlist[i+2]<< endl;
-    
+    if (verbosity > 9)
+      for (int i = 0; i < nbinside * 3; i += 3) cout << " Tetg: " << i / 3 << " " << addin.pointlist[i] << " " << addin.pointlist[i + 1] << " " << addin.pointlist[i + 2] << endl;
+
     for (int nnv = 0; nnv < nbinside; nnv++) {
       addin.pointmarkerlist[nnv] = 111;
     }
@@ -1221,44 +1167,18 @@ Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &Th3, const
   }
 
   // Version avec des facettes
- // in.numberoffacets = nbe_t;
- // in.facetlist = new tetgenio::facet[in.numberoffacets];
- // in.facetmarkerlist = new int[in.numberoffacets];
-    // Version avec des facettes
-    in.numberoffacets = nt_t;
-    in.facetlist = new tetgenio::facet[in.numberoffacets];
-    in.facetmarkerlist = new int[in.numberoffacets];
+  // in.numberoffacets = nbe_t;
+  // in.facetlist = new tetgenio::facet[in.numberoffacets];
+  // in.facetmarkerlist = new int[in.numberoffacets];
+  // Version avec des facettes
+  in.numberoffacets = nt_t;
+  in.facetlist = new tetgenio::facet[in.numberoffacets];
+  in.facetmarkerlist = new int[in.numberoffacets];
 
-    for (int it = 0; it < nt_t; it++) {
-      tetgenio::facet *f;
-      tetgenio::polygon *p;
-      f = &in.facetlist[it];
-      f->numberofpolygons = 1;
-      f->polygonlist = new tetgenio::polygon[f->numberofpolygons];
-      f->numberofholes = 0;
-      f->holelist = NULL;
-
-      p = &f->polygonlist[0];
-      p->numberofvertices = 3;
-      p->vertexlist = new int[3];
-
-      // creation of elements
-      const TriangleS &K(
-        Th3.elements[it]);    // const Triangle2 & K(Th2.elements[ii]); // Version Mesh2
-      p->vertexlist[0] = Th3.operator( )(K[0]) + 1;
-      p->vertexlist[1] = Th3.operator( )(K[1]) + 1;
-      p->vertexlist[2] = Th3.operator( )(K[2]) + 1;
-
-      for (int kkk = 0; kkk < 3; kkk++) {
-        assert(p->vertexlist[kkk] <= in.numberofpoints && p->vertexlist[kkk] > 0);
-      }
-
-      in.facetmarkerlist[it] = K.lab;
-    }
-/*  for (int ibe = 0; ibe < nbe_t; ibe++) {
+  for (int it = 0; it < nt_t; it++) {
     tetgenio::facet *f;
     tetgenio::polygon *p;
-    f = &in.facetlist[ibe];
+    f = &in.facetlist[it];
     f->numberofpolygons = 1;
     f->polygonlist = new tetgenio::polygon[f->numberofpolygons];
     f->numberofholes = 0;
@@ -1269,7 +1189,7 @@ Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &Th3, const
     p->vertexlist = new int[3];
 
     // creation of elements
-      const TriangleS &K(Th3.elements[it]);       // const Triangle2 & K(Th2.elements[ii]); // Version Mesh2
+    const TriangleS &K(Th3.elements[it]);    // const Triangle2 & K(Th2.elements[ii]); // Version Mesh2
     p->vertexlist[0] = Th3.operator( )(K[0]) + 1;
     p->vertexlist[1] = Th3.operator( )(K[1]) + 1;
     p->vertexlist[2] = Th3.operator( )(K[2]) + 1;
@@ -1278,8 +1198,33 @@ Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &Th3, const
       assert(p->vertexlist[kkk] <= in.numberofpoints && p->vertexlist[kkk] > 0);
     }
 
-    in.facetmarkerlist[ibe] = K.lab;
-  }*/
+    in.facetmarkerlist[it] = K.lab;
+  }
+  /*  for (int ibe = 0; ibe < nbe_t; ibe++) {
+      tetgenio::facet *f;
+      tetgenio::polygon *p;
+      f = &in.facetlist[ibe];
+      f->numberofpolygons = 1;
+      f->polygonlist = new tetgenio::polygon[f->numberofpolygons];
+      f->numberofholes = 0;
+      f->holelist = NULL;
+
+      p = &f->polygonlist[0];
+      p->numberofvertices = 3;
+      p->vertexlist = new int[3];
+
+      // creation of elements
+        const TriangleS &K(Th3.elements[it]);       // const Triangle2 & K(Th2.elements[ii]); // Version Mesh2
+      p->vertexlist[0] = Th3.operator( )(K[0]) + 1;
+      p->vertexlist[1] = Th3.operator( )(K[1]) + 1;
+      p->vertexlist[2] = Th3.operator( )(K[2]) + 1;
+
+      for (int kkk = 0; kkk < 3; kkk++) {
+        assert(p->vertexlist[kkk] <= in.numberofpoints && p->vertexlist[kkk] > 0);
+      }
+
+      in.facetmarkerlist[ibe] = K.lab;
+    }*/
 
   // mise a jour des nouvelles variables
 
@@ -1319,8 +1264,7 @@ Mesh3 *RemplissageSurf3D_tetgen_new(char *switch_tetgen, const MeshS &Th3, const
   // mesh3_tetgenio_out( out, *T_Th3);
   Mesh3 *T_Th3 = mesh3_tetgenio_out(out);
   if (verbosity > 0) {
-    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt
-         << " " << T_Th3->nbe << endl;
+    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt << " " << T_Th3->nbe << endl;
     cout << "FreeFEM: End check mesh given by tetgen" << endl;
   }
 
@@ -1335,9 +1279,7 @@ Mesh3*Transfo_Mesh2_tetgen_new
 
 // Fonction Refine avec tetgen
 
-Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const int &nbhole,
-                                   const double *tabhole, const int &nbregion,
-                                   const double *tabregion, const int &nbfacecl,
+Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const int &nbhole, const double *tabhole, const int &nbregion, const double *tabregion, const int &nbfacecl,
                                    const double *tabfacecl, const double *tsizevol) {
   // verif option refine
   int i;
@@ -1368,8 +1310,7 @@ Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const 
   int nbe_t = Th3.nbe;
 
   if (verbosity) {
-    cout << "3D RemplissageSurf3D:: Vertex  triangle2  border " << nv_t << " " << nt_t << " "
-         << nbe_t << endl;
+    cout << "3D RemplissageSurf3D:: Vertex  triangle2  border " << nv_t << " " << nt_t << " " << nbe_t << endl;
   }
 
   // Creation des tableau de tetgen
@@ -1490,8 +1431,7 @@ Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const 
 
   Mesh3 *T_Th3 = mesh3_tetgenio_out(out);
   if (verbosity > 0) {
-    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt
-         << " " << T_Th3->nbe << endl;
+    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt << " " << T_Th3->nbe << endl;
     cout << "FreeFEM: End check mesh given by tetgen" << endl;
   }
 
@@ -1500,11 +1440,8 @@ Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const 
 
 // Fonction Refine avec tetgen � l'aide d'une metrique
 
-Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const int &nbhole,
-                                   const double *tabhole, const int &nbregion,
-                                   const double *tabregion, const int &nbfacecl,
-                                   const double *tabfacecl, const double *tsizevol,
-                                   const int &sizeofmetric, const double *metric) {
+Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const int &nbhole, const double *tabhole, const int &nbregion, const double *tabregion, const int &nbfacecl,
+                                   const double *tabfacecl, const double *tsizevol, const int &sizeofmetric, const double *metric) {
   // verif option refine
   int i;
 
@@ -1534,8 +1471,7 @@ Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const 
   int nbe_t = Th3.nbe;
 
   if (verbosity) {
-    cout << "3D RemplissageSurf3D:: Vertex  triangle2  border " << nv_t << " " << nt_t << " "
-         << nbe_t << endl;
+    cout << "3D RemplissageSurf3D:: Vertex  triangle2  border " << nv_t << " " << nt_t << " " << nbe_t << endl;
   }
 
   // Creation des tableau de tetgen
@@ -1667,8 +1603,7 @@ Mesh3 *ReconstructionRefine_tetgen(char *switch_tetgen, const Mesh3 &Th3, const 
 
   Mesh3 *T_Th3 = mesh3_tetgenio_out(out);
   if (verbosity > 0) {
-    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt
-         << " " << T_Th3->nbe << endl;
+    cout << " Finish Mesh3 tetgen :: Vertex, Element, Border" << T_Th3->nv << " " << T_Th3->nt << " " << T_Th3->nbe << endl;
     cout << "FreeFEM: End check mesh given by tetgen" << endl;
   }
 
@@ -1689,25 +1624,15 @@ class Remplissage_Op : public E_F0mps {
   static const int n_name_param = 9 + 2 + 1 + 1;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
   Remplissage_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {
@@ -1755,29 +1680,26 @@ class Remplissage_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type Remplissage_Op::name_param[] = {
-  {"switch", &typeid(string *)},
-  {"reftet", &typeid(long)},            // 1
-  {"refface", &typeid(KN_< long >)},    // 2
-  // new parmameters
-  {"nbofholes", &typeid(long)},
-  {"holelist", &typeid(KN_< double >)},
-  {"nbofregions", &typeid(long)},
-  {"regionlist", &typeid(KN_< double >)},
-  {"nboffacetcl", &typeid(long)},
-  {"facetcl", &typeid(KN_< double >)},
-  {"region", &typeid(long)},                 // 9
-  {"label", &typeid(KN_< long >)},           // 10
-  {"addpointlist", &typeid(KN_< double  >)},    // 11
-  {"metric", &typeid(KN_< long >)}};
+basicAC_F0::name_and_type Remplissage_Op::name_param[] = {{"switch", &typeid(string *)},
+                                                          {"reftet", &typeid(long)},            // 1
+                                                          {"refface", &typeid(KN_< long >)},    // 2
+                                                          // new parmameters
+                                                          {"nbofholes", &typeid(long)},
+                                                          {"holelist", &typeid(KN_< double >)},
+                                                          {"nbofregions", &typeid(long)},
+                                                          {"regionlist", &typeid(KN_< double >)},
+                                                          {"nboffacetcl", &typeid(long)},
+                                                          {"facetcl", &typeid(KN_< double >)},
+                                                          {"region", &typeid(long)},                   // 9
+                                                          {"label", &typeid(KN_< long >)},             // 10
+                                                          {"addpointlist", &typeid(KN_< double >)},    // 11
+                                                          {"metric", &typeid(KN_< long >)}};
 
 class Remplissage : public OneOperator {
  public:
   Remplissage( ) : OneOperator(atype< pmesh3 >( ), atype< pmeshS >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new Remplissage_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new Remplissage_Op(args, t[0]->CastTo(args[0])); }
 };
 
 /*class RemplissageAddPoint: public OneOperator {
@@ -1794,15 +1716,13 @@ t[1]->CastTo(args[1]));
 AnyType Remplissage_Op::operator( )(Stack stack) const {
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
   MeshS *pTh = GetAny< MeshS * >((*eTh)(stack));
-    bool bVol = false;
+  bool bVol = false;
   ffassert(pTh);
   MeshS &Th = *pTh;
   int nbv = Th.nv;     // nombre de sommet
   int nbt = Th.nt;     // nombre de triangles
   int nbe = Th.nbe;    // nombre d'aretes fontiere
-  if (verbosity > 1)
-    cout << "Tetgen: initial surface mesh - Vertex:  " << nbv << " Triangles:" << nbt
-         << " Edges: " << nbe << endl;
+  if (verbosity > 1) cout << "Tetgen: initial surface mesh - Vertex:  " << nbv << " Triangles:" << nbt << " Edges: " << nbe << endl;
 
   KN< long > zzempty;
   // int intempty=0;
@@ -1821,8 +1741,7 @@ AnyType Remplissage_Op::operator( )(Stack stack) const {
   KN< double > tabfacecl(arg(8, stack, zdzempty));
   // parameter inside point
   // need to add "i" to the switch
-  KN< double > InsidePoint(
-    arg(11, stack, zdzempty));    // Add inside point in the volume mesh generated by tetgen
+  KN< double > InsidePoint(arg(11, stack, zdzempty));    // Add inside point in the volume mesh generated by tetgen
   // need to add "m" to the switch
   KN< double > metric(arg(12, stack, zdzempty));    // Add metric for tetgen
 
@@ -1936,19 +1855,17 @@ AnyType Remplissage_Op::operator( )(Stack stack) const {
   }
 
   int nbinside = InsidePoint.N( ) / 3;
-   Mesh3 *Th3 = 0;
+  Mesh3 *Th3 = 0;
 
   if (nargs[11] || nargs[12] || bVol) {
-          Th3 = RemplissageSurf3D_tetgen_new(switch_tetgen, Th, label_tet, nbhole, tabhole,
-  nbregion, tabregion, nbfacecl, tabfacecl, nbinside, InsidePoint, sizeofmetric, metric);
-          // delete multiple vertex
-          Th3->TrueVertex();
-  } else {
-   Th3 = RemplissageSurf3D_tetgen_new(switch_tetgen, Th, label_tet, nbhole, tabhole, nbregion,
-                                            tabregion, nbfacecl, tabfacecl);
-
-  if (nargs[11] || nargs[12])    // delete multiple vertex
+    Th3 = RemplissageSurf3D_tetgen_new(switch_tetgen, Th, label_tet, nbhole, tabhole, nbregion, tabregion, nbfacecl, tabfacecl, nbinside, InsidePoint, sizeofmetric, metric);
+    // delete multiple vertex
     Th3->TrueVertex( );
+  } else {
+    Th3 = RemplissageSurf3D_tetgen_new(switch_tetgen, Th, label_tet, nbhole, tabhole, nbregion, tabregion, nbfacecl, tabfacecl);
+
+    if (nargs[11] || nargs[12])    // delete multiple vertex
+      Th3->TrueVertex( );
   }
 
   if (verbosity > 0) {
@@ -2006,25 +1923,15 @@ class ReconstructionRefine_Op : public E_F0mps {
   static const int n_name_param = 10 + 2 + 1;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
   ReconstructionRefine_Op(const basicAC_F0 &args, Expression tth) : eTh(tth) {
@@ -2066,9 +1973,7 @@ class ReconstructionRefine : public OneOperator {
  public:
   ReconstructionRefine( ) : OneOperator(atype< pmesh3 >( ), atype< pmesh3 >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new ReconstructionRefine_Op(args, t[0]->CastTo(args[0]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new ReconstructionRefine_Op(args, t[0]->CastTo(args[0])); }
 };
 
 AnyType ReconstructionRefine_Op::operator( )(Stack stack) const {
@@ -2194,14 +2099,11 @@ AnyType ReconstructionRefine_Op::operator( )(Stack stack) const {
   // Add parameter "perhaps' with add a metric which defined sizeofvolume
 
   if (RefineMethod == 1) {
-    Th3 = ReconstructionRefine_tetgen(switch_tetgen, Th, nbhole, tabhole, nbregion, tabregion,
-                                      nbfacecl, tabfacecl, tsizevol);
+    Th3 = ReconstructionRefine_tetgen(switch_tetgen, Th, nbhole, tabhole, nbregion, tabregion, nbfacecl, tabfacecl, tsizevol);
   } else if (RefineMethod == 0) {
-    Th3 = ReconstructionRefine_tetgen(switch_tetgen, Th, nbhole, tabhole, nbregion, tabregion,
-                                      nbfacecl, tabfacecl, tsizevol, sizeofmetric, metric);
+    Th3 = ReconstructionRefine_tetgen(switch_tetgen, Th, nbhole, tabhole, nbregion, tabregion, nbfacecl, tabfacecl, tsizevol, sizeofmetric, metric);
   } else {
-    cerr << " We can't refine the initial mesh with tetgen. No sizeofvolume or metric is given "
-         << endl;
+    cerr << " We can't refine the initial mesh with tetgen. No sizeofvolume or metric is given " << endl;
     exit(1);
   }
 
@@ -2276,29 +2178,18 @@ class ConvexHull3D_tetg_file_Op : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
-  ConvexHull3D_tetg_file_Op(const basicAC_F0 &args, Expression zfilename)
-    : filename(zfilename), xx(0), yy(0), zz(0) {
+  ConvexHull3D_tetg_file_Op(const basicAC_F0 &args, Expression zfilename) : filename(zfilename), xx(0), yy(0), zz(0) {
     if (verbosity) {
       cout << "Convex Hull with TetGen" << endl;
     }
@@ -2306,8 +2197,7 @@ class ConvexHull3D_tetg_file_Op : public E_F0mps {
     args.SetNameParam(n_name_param, name_param, nargs);
   }
 
-  ConvexHull3D_tetg_file_Op(const basicAC_F0 &args, Expression xxx, Expression yyy, Expression zzz)
-    : filename(0), xx(xxx), yy(yyy), zz(zzz) {
+  ConvexHull3D_tetg_file_Op(const basicAC_F0 &args, Expression xxx, Expression yyy, Expression zzz) : filename(0), xx(xxx), yy(yyy), zz(zzz) {
     if (verbosity) {
       cout << "Convex Hull with TetGen" << endl;
     }
@@ -2318,28 +2208,21 @@ class ConvexHull3D_tetg_file_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type ConvexHull3D_tetg_file_Op::name_param[] = {{"switch", &typeid(string *)},
-                                                                     {"reftet", &typeid(long)},
-                                                                     {"refface", &typeid(long)},
-                                                                     {"region", &typeid(long)},
-                                                                     {"label", &typeid(long)}};
+basicAC_F0::name_and_type ConvexHull3D_tetg_file_Op::name_param[] = {
+  {"switch", &typeid(string *)}, {"reftet", &typeid(long)}, {"refface", &typeid(long)}, {"region", &typeid(long)}, {"label", &typeid(long)}};
 
 class ConvexHull3D_tetg_file : public OneOperator {
  public:
   int cas;
   ConvexHull3D_tetg_file( ) : OneOperator(atype< pmesh3 >( ), atype< string * >( )), cas(0) {}
 
-  ConvexHull3D_tetg_file(int i)
-    : OneOperator(atype< pmesh3 >( ), atype< KN_< double > >( ), atype< KN_< double > >( ),
-                  atype< KN_< double > >( )),
-      cas(1) {}
+  ConvexHull3D_tetg_file(int i) : OneOperator(atype< pmesh3 >( ), atype< KN_< double > >( ), atype< KN_< double > >( ), atype< KN_< double > >( )), cas(1) {}
 
   E_F0 *code(const basicAC_F0 &args) const {
     if (cas == 0) {
       return new ConvexHull3D_tetg_file_Op(args, t[0]->CastTo(args[0]));
     } else {
-      return new ConvexHull3D_tetg_file_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                                           t[2]->CastTo(args[2]));
+      return new ConvexHull3D_tetg_file_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]));
     }
   }
 };
@@ -2382,9 +2265,7 @@ AnyType ConvexHull3D_tetg_file_Op::operator( )(Stack stack) const {
     ffassert(fp.good( ));
     fp.close( );
   } else {
-    KN_< double > c_xx = GetAny< KN< double > >((*xx)(stack)),
-                  c_yy = GetAny< KN< double > >((*yy)(stack)),
-                  c_zz = GetAny< KN< double > >((*zz)(stack));
+    KN_< double > c_xx = GetAny< KN< double > >((*xx)(stack)), c_yy = GetAny< KN< double > >((*yy)(stack)), c_zz = GetAny< KN< double > >((*zz)(stack));
     nbv = c_xx.N( );
     ffassert(nbv == c_yy.N( ) && nbv == c_zz.N( ));
     cxx.resize(nbv);
@@ -2396,8 +2277,7 @@ AnyType ConvexHull3D_tetg_file_Op::operator( )(Stack stack) const {
   }
 
   if (verbosity > 1) {
-    cout << " bound x " << cxx.min( ) << " " << cxx.max( ) << "  y " << cyy.min( ) << " "
-         << cyy.max( ) << "  z " << czz.min( ) << " " << czz.max( ) << endl;
+    cout << " bound x " << cxx.min( ) << " " << cxx.max( ) << "  y " << cyy.min( ) << " " << cyy.max( ) << "  z " << czz.min( ) << " " << czz.max( ) << endl;
   }
 
   KN< long > zzempty;

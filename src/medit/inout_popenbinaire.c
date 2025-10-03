@@ -739,8 +739,7 @@ Lret:
 
 /* function of lecture */
 
-int loadScaVecTen_bin(pMesh mesh, int numsol, int dim, int ver, int nel, int type, int size,
-                      int *typtab, int key) {
+int loadScaVecTen_bin(pMesh mesh, int numsol, int dim, int ver, int nel, int type, int size, int *typtab, int key) {
   pSolution sol;
   float fbuf[GmfMaxTyp];
   double m[6], lambda[3], eigv[3][3], vp[2][2];

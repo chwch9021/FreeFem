@@ -240,8 +240,8 @@ GLuint listTetraIso(pScene sc, pMesh mesh) {
   pMaterial pm;
   pSolution ps0, ps1;
   double delta, rgb[4], d, ax, ay, az, bx, by, bz;
-  float n[3], cx[4] = {}, cy[4] = {}, cz[4] = {}, cc;
-  int m, k, k1, k2, i, l, pos[4] = {}, neg[4] = {}, nbpos, nbneg, nbnul, nv, nf;
+  float n[3], cx[4] = { }, cy[4] = { }, cz[4] = { }, cc;
+  int m, k, k1, k2, i, l, pos[4] = { }, neg[4] = { }, nbpos, nbneg, nbnul, nv, nf;
   static double hsv[3] = {0.0f, 1.0f, 0.80f};
   static int tn[4] = {0, 0, 1, 1};
   static int tp[4] = {0, 1, 1, 0};
@@ -466,7 +466,7 @@ int tetraIsoPOVray(pScene sc, pMesh mesh) {
   pSolution ps0, ps1;
   double delta;
   float cx[4], cy[4], cz[4], cc;
-  int m, k, k1, k2, i, l, pos[4] = {}, neg[4] = {}, nbpos, nbneg, nbnul;
+  int m, k, k1, k2, i, l, pos[4] = { }, neg[4] = { }, nbpos, nbneg, nbnul;
   char data[128];
   static int tn[4] = {0, 0, 1, 1};
   static int tp[4] = {0, 1, 1, 0};
@@ -548,21 +548,15 @@ int tetraIsoPOVray(pScene sc, pMesh mesh) {
           }
 
           fprintf(isofil, "triangle {\n");
-          fprintf(isofil, "  <%f,%f,%f>,\n", cx[0] + mesh->xtra, cy[0] + mesh->ytra,
-                  cz[0] + mesh->ztra);
-          fprintf(isofil, "  <%f,%f,%f>,\n", cx[1] + mesh->xtra, cy[1] + mesh->ytra,
-                  cz[1] + mesh->ztra);
-          fprintf(isofil, "  <%f,%f,%f>\n", cx[2] + mesh->xtra, cy[2] + mesh->ytra,
-                  cz[2] + mesh->ztra);
+          fprintf(isofil, "  <%f,%f,%f>,\n", cx[0] + mesh->xtra, cy[0] + mesh->ytra, cz[0] + mesh->ztra);
+          fprintf(isofil, "  <%f,%f,%f>,\n", cx[1] + mesh->xtra, cy[1] + mesh->ytra, cz[1] + mesh->ztra);
+          fprintf(isofil, "  <%f,%f,%f>\n", cx[2] + mesh->xtra, cy[2] + mesh->ytra, cz[2] + mesh->ztra);
           fprintf(isofil, "}\n");
 
           fprintf(isofil, "triangle {\n");
-          fprintf(isofil, "  <%f,%f,%f>,\n", cx[0] + mesh->xtra, cy[0] + mesh->ytra,
-                  cz[0] + mesh->ztra);
-          fprintf(isofil, "  <%f,%f,%f>,\n", cx[2] + mesh->xtra, cy[2] + mesh->ytra,
-                  cz[2] + mesh->ztra);
-          fprintf(isofil, "  <%f,%f,%f>\n", cx[3] + mesh->xtra, cy[3] + mesh->ytra,
-                  cz[3] + mesh->ztra);
+          fprintf(isofil, "  <%f,%f,%f>,\n", cx[0] + mesh->xtra, cy[0] + mesh->ytra, cz[0] + mesh->ztra);
+          fprintf(isofil, "  <%f,%f,%f>,\n", cx[2] + mesh->xtra, cy[2] + mesh->ytra, cz[2] + mesh->ztra);
+          fprintf(isofil, "  <%f,%f,%f>\n", cx[3] + mesh->xtra, cy[3] + mesh->ytra, cz[3] + mesh->ztra);
           fprintf(isofil, "}\n");
         } else if (!nbnul) {
           for (l = 0; l < 3; l++) {
@@ -581,12 +575,9 @@ int tetraIsoPOVray(pScene sc, pMesh mesh) {
           }
 
           fprintf(isofil, "triangle {\n");
-          fprintf(isofil, "  <%f,%f,%f>,\n", cx[0] + mesh->xtra, cy[0] + mesh->ytra,
-                  cz[0] + mesh->ztra);
-          fprintf(isofil, "  <%f,%f,%f>,\n", cx[1] + mesh->xtra, cy[1] + mesh->ytra,
-                  cz[1] + mesh->ztra);
-          fprintf(isofil, "  <%f,%f,%f>\n", cx[2] + mesh->xtra, cy[2] + mesh->ytra,
-                  cz[2] + mesh->ztra);
+          fprintf(isofil, "  <%f,%f,%f>,\n", cx[0] + mesh->xtra, cy[0] + mesh->ytra, cz[0] + mesh->ztra);
+          fprintf(isofil, "  <%f,%f,%f>,\n", cx[1] + mesh->xtra, cy[1] + mesh->ytra, cz[1] + mesh->ztra);
+          fprintf(isofil, "  <%f,%f,%f>\n", cx[2] + mesh->xtra, cy[2] + mesh->ytra, cz[2] + mesh->ztra);
           fprintf(isofil, "}\n");
         }
 

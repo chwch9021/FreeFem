@@ -167,8 +167,7 @@ ConjugateGradient< LS >::Param ConjugateGradient< LS >::optimizer(Param& model0)
   err = (Real)sqrt((g1, g1));
   if (isVerbose)
     cout << "Iteration (0) : "
-         << "current value of the objective function: " << ls->currentValue( )
-         << "\t current residue: " << err << endl;
+         << "current value of the objective function: " << ls->currentValue( ) << "\t current residue: " << err << endl;
   appendResidue(err);    // residual
 
   iterNum = 0;
@@ -206,8 +205,7 @@ ConjugateGradient< LS >::Param ConjugateGradient< LS >::optimizer(Param& model0)
     err = (Real)sqrt((g1, g1));
     if (isVerbose)
       cout << "Iteration (" << iterNum << ") : "
-           << "current value of the nrj : " << ls->currentValue( ) << "\t current residue : " << err
-           << endl;
+           << "current value of the nrj : " << ls->currentValue( ) << "\t current residue : " << err << endl;
     appendResidue(err);    // residual
 
   } while (finalResidue( ) > tol && iterNum < iterMax);    // stopping criterion

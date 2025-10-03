@@ -80,9 +80,7 @@ class datasolHDF5Mesh2_Op : public E_F0mps {
   static const int n_name_param = 1;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   datasolHDF5Mesh2_Op(const basicAC_F0 &args) : l((args.size( ) - 2) / 2) {
@@ -126,8 +124,7 @@ class datasolHDF5Mesh2_Op : public E_F0mps {
       } else if (args[i].left( ) == atype< E_Array >( )) {
         const E_Array *a0 = dynamic_cast< const E_Array * >(args[i].LeftValue( ));
         if (a0->size( ) != ddim && a0->size( ) != stsize) {
-          CompileError(
-            "savesol in 2D: vector solution is 2 composant, tensor solution is 3 composant");
+          CompileError("savesol in 2D: vector solution is 2 composant, tensor solution is 3 composant");
         }
 
         if (a0->size( ) == ddim) {
@@ -168,9 +165,7 @@ class datasolHDF5Mesh2_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< pmesh >( ), true);
-  }
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< pmesh >( ), true); }
 
   static E_F0 *f(const basicAC_F0 &args) { return new datasolHDF5Mesh2_Op(args); }
 
@@ -295,8 +290,7 @@ AnyType datasolHDF5Mesh2_Op::operator( )(Stack stack) const {
         }
       }
 
-      Hdf5SolFile2D->WriteHdf5SolFile2DAddField(datafieldname, resultorder, trans, (l[ii].what - 1),
-                                                tab_vfield);
+      Hdf5SolFile2D->WriteHdf5SolFile2DAddField(datafieldname, resultorder, trans, (l[ii].what - 1), tab_vfield);
       delete[] tab_vfield;
     } else {
       // Hyp A
@@ -363,8 +357,7 @@ AnyType datasolHDF5Mesh2_Op::operator( )(Stack stack) const {
         }
       }
 
-      Hdf5SolFile2D->WriteHdf5SolFile2DAddField(datafieldname, resultorder, trans, (l[ii].what - 1),
-                                                tab_vfield);
+      Hdf5SolFile2D->WriteHdf5SolFile2DAddField(datafieldname, resultorder, trans, (l[ii].what - 1), tab_vfield);
       delete[] tab_vfield;
     }
   }
@@ -410,9 +403,7 @@ class datasolHDF5Mesh3_Op : public E_F0mps {
   static const int n_name_param = 1;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
   datasolHDF5Mesh3_Op(const basicAC_F0 &args) : l((args.size( ) - 2) / 2) {
@@ -454,8 +445,7 @@ class datasolHDF5Mesh3_Op : public E_F0mps {
       } else if (args[i].left( ) == atype< E_Array >( )) {
         const E_Array *a0 = dynamic_cast< const E_Array * >(args[i].LeftValue( ));
         if (a0->size( ) != ddim && a0->size( ) != stsize) {
-          CompileError(
-            "savesol in 3D: vector solution is 3 composant, tensor solution is 6 composant");
+          CompileError("savesol in 3D: vector solution is 3 composant, tensor solution is 6 composant");
         }
 
         if (a0->size( ) == ddim) {
@@ -495,9 +485,7 @@ class datasolHDF5Mesh3_Op : public E_F0mps {
     }
   }
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< string * >( ), atype< pmesh3 >( ), true);
-  }
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< string * >( ), atype< pmesh3 >( ), true); }
 
   static E_F0 *f(const basicAC_F0 &args) { return new datasolHDF5Mesh3_Op(args); }
 
@@ -595,8 +583,7 @@ AnyType datasolHDF5Mesh3_Op< v_fes >::operator( )(Stack stack) const {
         }
       }
 
-      Hdf5SolFile3D->WriteHdf5SolFile3DAddField(datafieldname, resultorder, trans, (l[ii].what - 1),
-                                                tab_vfield);
+      Hdf5SolFile3D->WriteHdf5SolFile3DAddField(datafieldname, resultorder, trans, (l[ii].what - 1), tab_vfield);
       delete[] tab_vfield;
     }
 
@@ -645,8 +632,7 @@ AnyType datasolHDF5Mesh3_Op< v_fes >::operator( )(Stack stack) const {
         }
       }
 
-      Hdf5SolFile3D->WriteHdf5SolFile3DAddField(datafieldname, resultorder, trans, (l[ii].what - 1),
-                                                tab_vfield);
+      Hdf5SolFile3D->WriteHdf5SolFile3DAddField(datafieldname, resultorder, trans, (l[ii].what - 1), tab_vfield);
       delete[] tab_vfield;
     }
   }

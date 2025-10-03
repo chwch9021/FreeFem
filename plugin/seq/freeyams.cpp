@@ -354,8 +354,7 @@ MeshS *yams_pSurfMesh_to_meshS(yams_pSurfMesh sm, int infondang, int infocc, int
 }
 
 // TODO CHECK
-void solyams_pSurfMesh(yams_pSurfMesh sm, const int &type, const KN< double > &tabsol, float hmin,
-                       float hmax) {
+void solyams_pSurfMesh(yams_pSurfMesh sm, const int &type, const KN< double > &tabsol, float hmin, float hmax) {
   yams_pPoint ppt;
   yams_pMetric pm;
   int i, k;
@@ -548,29 +547,17 @@ class yams_Op_meshS : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  int arg(int i, Stack stack, int a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  int arg(int i, Stack stack, int a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
  public:
   yams_Op_meshS(const basicAC_F0 &args) : sol(args.size( ) - 1) {
@@ -625,8 +612,7 @@ class yams_Op_meshS : public E_F0mps {
 
             break;
           default:
-            CompileError(
-              " 3D solution for yams is a scalar (1 comp) or a symmetric tensor (6 comp)");
+            CompileError(" 3D solution for yams is a scalar (1 comp) or a symmetric tensor (6 comp)");
             break;
         }
       } else {
@@ -858,8 +844,7 @@ AnyType yams_Op_meshS::operator( )(Stack stack) const {
 
   // recuperer la solution ????
   if (verbosity > 10) {
-    cout << &yamsmesh->point << " " << &yamsmesh->tria << " " << &yamsmesh->geom << " "
-         << &yamsmesh->tgte << endl;
+    cout << &yamsmesh->point << " " << &yamsmesh->tria << " " << &yamsmesh->geom << " " << &yamsmesh->tgte << endl;
     cout << &yamsmesh << endl;
   }
 
@@ -902,29 +887,17 @@ class yams_Op_mesh3 : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  KN_< double > arg(int i, Stack stack, KN_< double > a) const {
-    return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a;
-  }
+  KN_< double > arg(int i, Stack stack, KN_< double > a) const { return nargs[i] ? GetAny< KN_< double > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  int arg(int i, Stack stack, int a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  int arg(int i, Stack stack, int a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
  public:
   yams_Op_mesh3(const basicAC_F0 &args) : sol(args.size( ) - 1) {
@@ -979,8 +952,7 @@ class yams_Op_mesh3 : public E_F0mps {
 
             break;
           default:
-            CompileError(
-              " 3D solution for yams is a scalar (1 comp) or a symmetric tensor (6 comp)");
+            CompileError(" 3D solution for yams is a scalar (1 comp) or a symmetric tensor (6 comp)");
             break;
         }
       } else {
@@ -1206,8 +1178,7 @@ AnyType yams_Op_mesh3::operator( )(Stack stack) const {
   // Th3_T->getTypeMesh3()=1;
   // recuperer la solution ????
   if (verbosity > 10) {
-    cout << &yamsmesh->point << " " << &yamsmesh->tria << " " << &yamsmesh->geom << " "
-         << &yamsmesh->tgte << endl;
+    cout << &yamsmesh->point << " " << &yamsmesh->tria << " " << &yamsmesh->geom << " " << &yamsmesh->tgte << endl;
     cout << &yamsmesh << endl;
   }
 

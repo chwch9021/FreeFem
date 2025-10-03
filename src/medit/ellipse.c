@@ -35,8 +35,7 @@ extern "C" {
 
 extern int refmat;
 extern int eigen2(double m[3], double lambda[2], double vp[2][2]);
-static GLfloat IdMatrix[16] = {1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
-                               0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
+static GLfloat IdMatrix[16] = {1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
 
 void drawEllipsoid(pScene sc, pMesh mesh, int typel, int k) {
   pMaterial pm;
@@ -73,8 +72,7 @@ void drawEllipsoid(pScene sc, pMesh mesh, int typel, int k) {
       fprintf(stdout, "  Eigenvalues  : %f  %f  %f    %d\n", lambda[0], lambda[1], lambda[2], iord);
       if (lambda[0] <= 0.0 || lambda[1] <= 0.0 || lambda[2] <= 0.0) return;
 
-      fprintf(stdout, "  Sizes        : %f  %f  %f\n", 1.0 / sqrt(lambda[0]), 1.0 / sqrt(lambda[1]),
-              1.0 / sqrt(lambda[2]));
+      fprintf(stdout, "  Sizes        : %f  %f  %f\n", 1.0 / sqrt(lambda[0]), 1.0 / sqrt(lambda[1]), 1.0 / sqrt(lambda[2]));
     } else if (lambda[0] <= 0.0 || lambda[1] <= 0.0 || lambda[2] <= 0.0) {
       return;
     }

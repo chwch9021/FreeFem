@@ -150,10 +150,7 @@ typename LineSearch< P, V, M, VM, R >::Real LineSearch< P, V, M, VM, R >::curren
 }
 
 template< class P, class V, class M, class VM, class R >
-typename LineSearch< P, V, M, VM, R >::Param LineSearch< P, V, M, VM, R >::search(const Param &m,
-                                                                                  Vect &v,
-                                                                                  Real alpha,
-                                                                                  double beta) {
+typename LineSearch< P, V, M, VM, R >::Param LineSearch< P, V, M, VM, R >::search(const Param &m, Vect &v, Real alpha, double beta) {
   cerr << "You need to specify the LineSearch method!" << endl;
   exit(1);
 }
@@ -198,8 +195,7 @@ void LineSearch< P, V, M, VM, R >::numericalGradient(const Param &m) {
 }
 
 template< class P, class V, class M, class VM, class R >
-typename LineSearch< P, V, M, VM, R >::Vect *LineSearch< P, V, M, VM, R >::gradient(
-  const Param &m) {
+typename LineSearch< P, V, M, VM, R >::Vect *LineSearch< P, V, M, VM, R >::gradient(const Param &m) {
   Vect *g;
 
   g = nrj->getGradient(m);
@@ -236,8 +232,7 @@ typename LineSearch< P, V, M, VM, R >::Real LineSearch< P, V, M, VM, R >::evalua
 // We moving forward from alpha*m, m is the start point in the direction dmod, of beta
 // We check we are in the bounds
 template< class P, class V, class M, class VM, class R >
-typename LineSearch< P, V, M, VM, R >::Param LineSearch< P, V, M, VM, R >::update(
-  const Param &m, Real alpha, Real beta, const Vect &dmod) const {
+typename LineSearch< P, V, M, VM, R >::Param LineSearch< P, V, M, VM, R >::update(const Param &m, Real alpha, Real beta, const Vect &dmod) const {
   Param newparam(m);
   long ndim = m.size( );
 

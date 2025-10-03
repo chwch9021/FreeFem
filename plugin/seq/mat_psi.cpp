@@ -50,10 +50,7 @@ class MatrixUpWind0 : public E_F0 {
 
   ~MatrixUpWind0( ) {}
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< Matrice_Creuse< R > * >( ), atype< pmesh >( ), atype< double >( ),
-                        atype< E_Array >( ));
-  }
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< Matrice_Creuse< R > * >( ), atype< pmesh >( ), atype< double >( ), atype< E_Array >( )); }
 
   static E_F0 *f(const basicAC_F0 &args) { return new MatrixUpWind0(args); }
 
@@ -83,10 +80,7 @@ class MatrixUpWind3 : public E_F0 {
 
   ~MatrixUpWind3( ) {}
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< Matrice_Creuse< R > * >( ), atype< pmesh3 >( ), atype< double >( ),
-                        atype< E_Array >( ));
-  }
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< Matrice_Creuse< R > * >( ), atype< pmesh3 >( ), atype< double >( ), atype< E_Array >( )); }
 
   static E_F0 *f(const basicAC_F0 &args) { return new MatrixUpWind3(args); }
 
@@ -178,7 +172,7 @@ AnyType MatrixUpWind0::operator( )(Stack stack) const {
   ffassert(pTh);
   const Mesh &Th(*pTh);
   {
-    MatriceMorse< R > *pAij = new MatriceMorse< R >(Th.nv,-1,0,0), &Aij = *pAij;
+    MatriceMorse< R > *pAij = new MatriceMorse< R >(Th.nv, -1, 0, 0), &Aij = *pAij;
 
     KN< double > cc(Th.nv);
     double infini = DBL_MAX;
@@ -223,9 +217,8 @@ AnyType MatrixUpWind0::operator( )(Stack stack) const {
   sparce_mat->Uh = UniqueffId( );
   sparce_mat->Vh = UniqueffId( );
   sparce_mat->A.master(amorse);
-  sparce_mat->typemat =
-    0;    //(amorse->n == amorse->m) ? TypeSolveMat(TypeSolveMat::GMRES) :
-          // TypeSolveMat(TypeSolveMat::NONESQUARE);// none square matrice (morse)
+  sparce_mat->typemat = 0;    //(amorse->n == amorse->m) ? TypeSolveMat(TypeSolveMat::GMRES) :
+                              // TypeSolveMat(TypeSolveMat::NONESQUARE);// none square matrice (morse)
   *mp = mps;
 
   if (verbosity > 3) {
@@ -248,7 +241,7 @@ AnyType MatrixUpWind3::operator( )(Stack stack) const {
   ffassert(pTh);
   const Mesh3 &Th(*pTh);
   {
-    MatriceMorse< R > *pAij = new MatriceMorse< R >(Th.nv,-1,0,0), &Aij = *pAij;
+    MatriceMorse< R > *pAij = new MatriceMorse< R >(Th.nv, -1, 0, 0), &Aij = *pAij;
 
     KN< double > cc(Th.nv);
     double infini = DBL_MAX;
@@ -293,9 +286,8 @@ AnyType MatrixUpWind3::operator( )(Stack stack) const {
   sparce_mat->Uh = UniqueffId( );
   sparce_mat->Vh = UniqueffId( );
   sparce_mat->A.master(amorse);
-  sparce_mat->typemat =
-    0;    //(amorse->n == amorse->m) ? TypeSolveMat(TypeSolveMat::GMRES) :
-          // TypeSolveMat(TypeSolveMat::NONESQUARE);// none square matrice (morse)
+  sparce_mat->typemat = 0;    //(amorse->n == amorse->m) ? TypeSolveMat(TypeSolveMat::GMRES) :
+                              // TypeSolveMat(TypeSolveMat::NONESQUARE);// none square matrice (morse)
   *mp = mps;
 
   if (verbosity > 3) {

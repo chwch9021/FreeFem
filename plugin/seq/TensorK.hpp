@@ -47,13 +47,9 @@ inline double max(double a, double b) { return a > b ? a : b; }
 
 inline double max(double a, double b, double c) { return a > c ? max(a, b) : max(b, c); }
 
-inline double max(double a, double b, double c, double d) {
-  return a > d ? max(a, b, c) : max(b, c, d);
-}
+inline double max(double a, double b, double c, double d) { return a > d ? max(a, b, c) : max(b, c, d); }
 
-inline double max(double a, double b, double c, double d, double e) {
-  return a > e ? max(a, b, c, d) : max(b, c, d, e);
-}
+inline double max(double a, double b, double c, double d, double e) { return a > e ? max(a, b, c, d) : max(b, c, d, e); }
 
 // ***************** Prototypes ********************
 
@@ -75,12 +71,7 @@ class TensorK {
  public:
   const int m_deg;
   const int r_deg;
-  enum triangulation_type {
-    Graded = 0,
-    Quasi_Acute = 1,
-    Quasi_Acute_Unrefined = 2,
-    Quasi_Acute_Proved = 3
-  };
+  enum triangulation_type { Graded = 0, Quasi_Acute = 1, Quasi_Acute_Unrefined = 2, Quasi_Acute_Proved = 3 };
   const triangulation_type ttype;
   const double p_exp;
   enum which_matrix { M0_alone = 0, M1_alone = 1, M0_M1_weighted_sum = 2 };
@@ -92,8 +83,7 @@ class TensorK {
 
   TensorK(int m_deg_, int r_deg_, triangulation_type ttype_, which_matrix wmat, double p_exp_);
 
-  void getM(const double *D, double M[3])
-    const;    // L^Infinity metric        // size required : D[m_deg+1], m_deg+1 == m_dim
+  void getM(const double *D, double M[3]) const;    // L^Infinity metric        // size required : D[m_deg+1], m_deg+1 == m_dim
   void equilibrate(const double M[3],
                    double Me[3]) const;    // Me = (det M)^(-1/((m-r)p+d)) M = (det M)^gamma_exp M.
 
@@ -132,14 +122,10 @@ class TensorK {
 
 // **************** Constructor ********************
 
-TensorK::TensorK(int m_deg_, int r_deg_, triangulation_type ttype_ = Graded,
-                 which_matrix wmat_ = M1_alone, double p_exp_ = 2)
-  : m_deg(m_deg_), r_deg(r_deg_), ttype(ttype_), wmat(wmat_), p_exp(p_exp_),
-    t_deg((ttype_ == Quasi_Acute_Proved) ? 2 * (m_deg_ - r_deg_) : m_deg_),
-    gamma_exp(-1. / ((m_deg_ - r_deg_) * p_exp_ + d_dim)),
-    homog_exp(1. / ((m_deg_ - r_deg_) * (ttype_ == Quasi_Acute_Proved ? 2. : 1.))),
-    is_valid(m_deg_ >= 2 && m_deg_ <= 5 && r_deg_ >= 0 && r_deg_ <= m_deg_ - 1 && ttype_ >= 0 &&
-             ttype_ <= 3 && wmat_ >= 0 && wmat_ <= 2 && p_exp_ >= 0) {
+TensorK::TensorK(int m_deg_, int r_deg_, triangulation_type ttype_ = Graded, which_matrix wmat_ = M1_alone, double p_exp_ = 2)
+  : m_deg(m_deg_), r_deg(r_deg_), ttype(ttype_), wmat(wmat_), p_exp(p_exp_), t_deg((ttype_ == Quasi_Acute_Proved) ? 2 * (m_deg_ - r_deg_) : m_deg_),
+    gamma_exp(-1. / ((m_deg_ - r_deg_) * p_exp_ + d_dim)), homog_exp(1. / ((m_deg_ - r_deg_) * (ttype_ == Quasi_Acute_Proved ? 2. : 1.))),
+    is_valid(m_deg_ >= 2 && m_deg_ <= 5 && r_deg_ >= 0 && r_deg_ <= m_deg_ - 1 && ttype_ >= 0 && ttype_ <= 3 && wmat_ >= 0 && wmat_ <= 2 && p_exp_ >= 0) {
   factorials.resize(t_deg + 1);
   factorials[0] = 1;
 
@@ -299,8 +285,7 @@ void TensorK::getSquare(const double *D, double *Ds) const {
 
     for (int p = 0; p <= diff_deg; ++p) {
       for (int q = 0; q <= diff_deg; ++q) {
-        Ds[p + q] +=
-          binomial(diff_deg, p) * binomial(diff_deg, q) / binomial(t_deg, p + q) * Dr[p] * Dr[q];
+        Ds[p + q] += binomial(diff_deg, p) * binomial(diff_deg, q) / binomial(t_deg, p + q) * Dr[p] * Dr[q];
       }
     }
   }
@@ -340,8 +325,7 @@ void TensorK::rotate(const double *D, double *Dr, double c, double s) const {
 
       for (int u = 0; u <= j; ++u) {
         const int v = j - u;
-        Dr[p + u] += D[i] * binomial(t_deg, i) * binomial(i, p) * binomial(j, u) /
-                     binomial(t_deg, p + u) * cpow[p + v] * spow[q + u] * parity[q];
+        Dr[p + u] += D[i] * binomial(t_deg, i) * binomial(i, p) * binomial(j, u) / binomial(t_deg, p + u) * cpow[p + v] * spow[q + u] * parity[q];
       }
     }
   }
@@ -443,329 +427,173 @@ void TensorK::PowSym(double S[3], double p) {
 // ********************* Derivatives estimation ********************
 
 template<>
-void TensorK::Derivatives< 2 >(const std::vector< double > &DOFt, const R2 invHauteur[3],
-                               double f[2]) const {
+void TensorK::Derivatives< 2 >(const std::vector< double > &DOFt, const R2 invHauteur[3], double f[2]) const {
   f[0] = -DOFt[0] * invHauteur[0].x - DOFt[1] * invHauteur[1].x - DOFt[2] * invHauteur[2].x;
 
   f[1] = -DOFt[0] * invHauteur[0].y - DOFt[1] * invHauteur[1].y - DOFt[2] * invHauteur[2].y;
 }
 
 template<>
-void TensorK::Derivatives< 3 >(const std::vector< double > &DOFt, const R2 invHauteur[3],
-                               double f[3]) const {
-  f[0] = 4 * DOFt[0] * invHauteur[0].x * invHauteur[0].x +
-         4 * DOFt[1] * invHauteur[1].x * invHauteur[1].x +
-         4 * DOFt[2] * invHauteur[2].x * invHauteur[2].x +
-         8 * DOFt[3] * invHauteur[1].x * invHauteur[2].x +
-         8 * DOFt[4] * invHauteur[2].x * invHauteur[0].x +
-         8 * DOFt[5] * invHauteur[0].x *
-           invHauteur[1].x;    // dérivée seconde en x de la fonction P2 sur le triangle d'intérêt.
+void TensorK::Derivatives< 3 >(const std::vector< double > &DOFt, const R2 invHauteur[3], double f[3]) const {
+  f[0] = 4 * DOFt[0] * invHauteur[0].x * invHauteur[0].x + 4 * DOFt[1] * invHauteur[1].x * invHauteur[1].x + 4 * DOFt[2] * invHauteur[2].x * invHauteur[2].x +
+         8 * DOFt[3] * invHauteur[1].x * invHauteur[2].x + 8 * DOFt[4] * invHauteur[2].x * invHauteur[0].x +
+         8 * DOFt[5] * invHauteur[0].x * invHauteur[1].x;    // dérivée seconde en x de la fonction P2 sur le triangle d'intérêt.
 
-  f[1] = 4 * DOFt[0] * invHauteur[0].x * invHauteur[0].y +
-         4 * DOFt[1] * invHauteur[1].x * invHauteur[1].y +
-         4 * DOFt[2] * invHauteur[2].x * invHauteur[2].y +
-         4 * DOFt[3] * (invHauteur[1].x * invHauteur[2].y + invHauteur[1].y * invHauteur[2].x) +
-         4 * DOFt[4] * (invHauteur[2].x * invHauteur[0].y + invHauteur[2].y * invHauteur[0].x) +
+  f[1] = 4 * DOFt[0] * invHauteur[0].x * invHauteur[0].y + 4 * DOFt[1] * invHauteur[1].x * invHauteur[1].y + 4 * DOFt[2] * invHauteur[2].x * invHauteur[2].y +
+         4 * DOFt[3] * (invHauteur[1].x * invHauteur[2].y + invHauteur[1].y * invHauteur[2].x) + 4 * DOFt[4] * (invHauteur[2].x * invHauteur[0].y + invHauteur[2].y * invHauteur[0].x) +
          4 * DOFt[5] * (invHauteur[0].x * invHauteur[1].y + invHauteur[0].y * invHauteur[1].x);
 
-  f[2] = 4 * DOFt[0] * invHauteur[0].y * invHauteur[0].y +
-         4 * DOFt[1] * invHauteur[1].y * invHauteur[1].y +
-         4 * DOFt[2] * invHauteur[2].y * invHauteur[2].y +
-         8 * DOFt[3] * invHauteur[1].y * invHauteur[2].y +
-         8 * DOFt[4] * invHauteur[2].y * invHauteur[0].y +
-         8 * DOFt[5] * invHauteur[0].y * invHauteur[1].y;
+  f[2] = 4 * DOFt[0] * invHauteur[0].y * invHauteur[0].y + 4 * DOFt[1] * invHauteur[1].y * invHauteur[1].y + 4 * DOFt[2] * invHauteur[2].y * invHauteur[2].y +
+         8 * DOFt[3] * invHauteur[1].y * invHauteur[2].y + 8 * DOFt[4] * invHauteur[2].y * invHauteur[0].y + 8 * DOFt[5] * invHauteur[0].y * invHauteur[1].y;
 }
 
 template<>
-void TensorK::Derivatives< 4 >(const std::vector< double > &DOFt, const R2 invHauteur[3],
-                               double f[4]) const {
-  f[0] = -6. * ((9. / 2.) * DOFt[0] * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x +
-                (9. / 2.) * DOFt[1] * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x +
-                (9. / 2.) * DOFt[2] * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x +
-                (27. / 2.) * DOFt[3] * invHauteur[1].x * invHauteur[1].x * invHauteur[2].x +
-                (27. / 2.) * DOFt[4] * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x +
-                (27. / 2.) * DOFt[5] * invHauteur[2].x * invHauteur[2].x * invHauteur[0].x +
-                (27. / 2.) * DOFt[6] * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x +
-                (27. / 2.) * DOFt[7] * invHauteur[0].x * invHauteur[0].x * invHauteur[1].x +
-                (27. / 2.) * DOFt[8] * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x +
-                27. * DOFt[9] * invHauteur[0].x * invHauteur[1].x * invHauteur[2].x);
+void TensorK::Derivatives< 4 >(const std::vector< double > &DOFt, const R2 invHauteur[3], double f[4]) const {
+  f[0] = -6. * ((9. / 2.) * DOFt[0] * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x + (9. / 2.) * DOFt[1] * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x +
+                (9. / 2.) * DOFt[2] * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x + (27. / 2.) * DOFt[3] * invHauteur[1].x * invHauteur[1].x * invHauteur[2].x +
+                (27. / 2.) * DOFt[4] * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x + (27. / 2.) * DOFt[5] * invHauteur[2].x * invHauteur[2].x * invHauteur[0].x +
+                (27. / 2.) * DOFt[6] * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x + (27. / 2.) * DOFt[7] * invHauteur[0].x * invHauteur[0].x * invHauteur[1].x +
+                (27. / 2.) * DOFt[8] * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x + 27. * DOFt[9] * invHauteur[0].x * invHauteur[1].x * invHauteur[2].x);
 
-  f[1] = -6. * ((9. / 2.) * DOFt[0] * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y +
-                (9. / 2.) * DOFt[1] * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y +
+  f[1] = -6. * ((9. / 2.) * DOFt[0] * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y + (9. / 2.) * DOFt[1] * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y +
                 (9. / 2.) * DOFt[2] * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y +
-                (27. / 2.) * DOFt[3] *
-                  (invHauteur[1].x * invHauteur[1].x * invHauteur[2].y * (1. / 3.) +
-                   invHauteur[1].y * invHauteur[1].x * invHauteur[2].x * (2. / 3.)) +
-                (27. / 2.) * DOFt[4] *
-                  (invHauteur[1].x * invHauteur[2].x * invHauteur[2].y * (2. / 3.) +
-                   invHauteur[1].y * invHauteur[2].x * invHauteur[2].x * (1. / 3.)) +
-                (27. / 2.) * DOFt[5] *
-                  (invHauteur[2].x * invHauteur[2].x * invHauteur[0].y * (1. / 3.) +
-                   invHauteur[2].y * invHauteur[2].x * invHauteur[0].x * (2. / 3.)) +
-                (27. / 2.) * DOFt[6] *
-                  (invHauteur[2].x * invHauteur[0].x * invHauteur[0].y * (2. / 3.) +
-                   invHauteur[2].y * invHauteur[0].x * invHauteur[0].x * (1. / 3.)) +
-                (27. / 2.) * DOFt[7] *
-                  (invHauteur[0].x * invHauteur[0].x * invHauteur[1].y * (1. / 3.) +
-                   invHauteur[0].y * invHauteur[0].x * invHauteur[1].x * (2. / 3.)) +
-                (27. / 2.) * DOFt[8] *
-                  (invHauteur[0].x * invHauteur[1].x * invHauteur[1].y * (2. / 3.) +
-                   invHauteur[0].y * invHauteur[1].x * invHauteur[1].x * (1. / 3.)) +
+                (27. / 2.) * DOFt[3] * (invHauteur[1].x * invHauteur[1].x * invHauteur[2].y * (1. / 3.) + invHauteur[1].y * invHauteur[1].x * invHauteur[2].x * (2. / 3.)) +
+                (27. / 2.) * DOFt[4] * (invHauteur[1].x * invHauteur[2].x * invHauteur[2].y * (2. / 3.) + invHauteur[1].y * invHauteur[2].x * invHauteur[2].x * (1. / 3.)) +
+                (27. / 2.) * DOFt[5] * (invHauteur[2].x * invHauteur[2].x * invHauteur[0].y * (1. / 3.) + invHauteur[2].y * invHauteur[2].x * invHauteur[0].x * (2. / 3.)) +
+                (27. / 2.) * DOFt[6] * (invHauteur[2].x * invHauteur[0].x * invHauteur[0].y * (2. / 3.) + invHauteur[2].y * invHauteur[0].x * invHauteur[0].x * (1. / 3.)) +
+                (27. / 2.) * DOFt[7] * (invHauteur[0].x * invHauteur[0].x * invHauteur[1].y * (1. / 3.) + invHauteur[0].y * invHauteur[0].x * invHauteur[1].x * (2. / 3.)) +
+                (27. / 2.) * DOFt[8] * (invHauteur[0].x * invHauteur[1].x * invHauteur[1].y * (2. / 3.) + invHauteur[0].y * invHauteur[1].x * invHauteur[1].x * (1. / 3.)) +
                 27. * DOFt[9] *
-                  (invHauteur[0].x * invHauteur[1].x * invHauteur[2].y / 3. +
-                   invHauteur[0].x * invHauteur[1].y * invHauteur[2].x / 3. +
-                   invHauteur[0].y * invHauteur[1].x * invHauteur[2].x / 3.));
-  f[2] = -6. * ((9. / 2.) * DOFt[0] * invHauteur[0].x * invHauteur[0].y * invHauteur[0].y +
-                (9. / 2.) * DOFt[1] * invHauteur[1].x * invHauteur[1].y * invHauteur[1].y +
+                  (invHauteur[0].x * invHauteur[1].x * invHauteur[2].y / 3. + invHauteur[0].x * invHauteur[1].y * invHauteur[2].x / 3. + invHauteur[0].y * invHauteur[1].x * invHauteur[2].x / 3.));
+  f[2] = -6. * ((9. / 2.) * DOFt[0] * invHauteur[0].x * invHauteur[0].y * invHauteur[0].y + (9. / 2.) * DOFt[1] * invHauteur[1].x * invHauteur[1].y * invHauteur[1].y +
                 (9. / 2.) * DOFt[2] * invHauteur[2].x * invHauteur[2].y * invHauteur[2].y +
-                (27. / 2.) * DOFt[3] *
-                  (invHauteur[1].y * invHauteur[1].y * invHauteur[2].x * (1. / 3.) +
-                   invHauteur[1].x * invHauteur[1].y * invHauteur[2].y * (2. / 3.)) +
-                (27. / 2.) * DOFt[4] *
-                  (invHauteur[1].y * invHauteur[2].y * invHauteur[2].x * (2. / 3.) +
-                   invHauteur[1].x * invHauteur[2].y * invHauteur[2].y * (1. / 3.)) +
-                (27. / 2.) * DOFt[5] *
-                  (invHauteur[2].y * invHauteur[2].y * invHauteur[0].x * (1. / 3.) +
-                   invHauteur[2].x * invHauteur[2].y * invHauteur[0].y * (2. / 3.)) +
-                (27. / 2.) * DOFt[6] *
-                  (invHauteur[2].y * invHauteur[0].y * invHauteur[0].x * (2. / 3.) +
-                   invHauteur[2].x * invHauteur[0].y * invHauteur[0].y * (1. / 3.)) +
-                (27. / 2.) * DOFt[7] *
-                  (invHauteur[0].y * invHauteur[0].y * invHauteur[1].x * (1. / 3.) +
-                   invHauteur[0].x * invHauteur[0].y * invHauteur[1].y * (2. / 3.)) +
-                (27. / 2.) * DOFt[8] *
-                  (invHauteur[0].y * invHauteur[1].y * invHauteur[1].x * (2. / 3.) +
-                   invHauteur[0].x * invHauteur[1].y * invHauteur[1].y * (1. / 3.)) +
+                (27. / 2.) * DOFt[3] * (invHauteur[1].y * invHauteur[1].y * invHauteur[2].x * (1. / 3.) + invHauteur[1].x * invHauteur[1].y * invHauteur[2].y * (2. / 3.)) +
+                (27. / 2.) * DOFt[4] * (invHauteur[1].y * invHauteur[2].y * invHauteur[2].x * (2. / 3.) + invHauteur[1].x * invHauteur[2].y * invHauteur[2].y * (1. / 3.)) +
+                (27. / 2.) * DOFt[5] * (invHauteur[2].y * invHauteur[2].y * invHauteur[0].x * (1. / 3.) + invHauteur[2].x * invHauteur[2].y * invHauteur[0].y * (2. / 3.)) +
+                (27. / 2.) * DOFt[6] * (invHauteur[2].y * invHauteur[0].y * invHauteur[0].x * (2. / 3.) + invHauteur[2].x * invHauteur[0].y * invHauteur[0].y * (1. / 3.)) +
+                (27. / 2.) * DOFt[7] * (invHauteur[0].y * invHauteur[0].y * invHauteur[1].x * (1. / 3.) + invHauteur[0].x * invHauteur[0].y * invHauteur[1].y * (2. / 3.)) +
+                (27. / 2.) * DOFt[8] * (invHauteur[0].y * invHauteur[1].y * invHauteur[1].x * (2. / 3.) + invHauteur[0].x * invHauteur[1].y * invHauteur[1].y * (1. / 3.)) +
                 27. * DOFt[9] *
-                  (invHauteur[0].y * invHauteur[1].y * invHauteur[2].x / 3. +
-                   invHauteur[0].y * invHauteur[1].x * invHauteur[2].y / 3. +
-                   invHauteur[0].x * invHauteur[1].y * invHauteur[2].y / 3.));
+                  (invHauteur[0].y * invHauteur[1].y * invHauteur[2].x / 3. + invHauteur[0].y * invHauteur[1].x * invHauteur[2].y / 3. + invHauteur[0].x * invHauteur[1].y * invHauteur[2].y / 3.));
 
-  f[3] = -6. * ((9. / 2.) * DOFt[0] * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y +
-                (9. / 2.) * DOFt[1] * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y +
-                (9. / 2.) * DOFt[2] * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y +
-                (27. / 2.) * DOFt[3] * invHauteur[1].y * invHauteur[1].y * invHauteur[2].y +
-                (27. / 2.) * DOFt[4] * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y +
-                (27. / 2.) * DOFt[5] * invHauteur[2].y * invHauteur[2].y * invHauteur[0].y +
-                (27. / 2.) * DOFt[6] * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y +
-                (27. / 2.) * DOFt[7] * invHauteur[0].y * invHauteur[0].y * invHauteur[1].y +
-                (27. / 2.) * DOFt[8] * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y +
-                27. * DOFt[9] * invHauteur[0].y * invHauteur[1].y * invHauteur[2].y);
+  f[3] = -6. * ((9. / 2.) * DOFt[0] * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y + (9. / 2.) * DOFt[1] * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y +
+                (9. / 2.) * DOFt[2] * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y + (27. / 2.) * DOFt[3] * invHauteur[1].y * invHauteur[1].y * invHauteur[2].y +
+                (27. / 2.) * DOFt[4] * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y + (27. / 2.) * DOFt[5] * invHauteur[2].y * invHauteur[2].y * invHauteur[0].y +
+                (27. / 2.) * DOFt[6] * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y + (27. / 2.) * DOFt[7] * invHauteur[0].y * invHauteur[0].y * invHauteur[1].y +
+                (27. / 2.) * DOFt[8] * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y + 27. * DOFt[9] * invHauteur[0].y * invHauteur[1].y * invHauteur[2].y);
 }
 
 template<>
-void TensorK::Derivatives< 5 >(const std::vector< double > &DOFt, const R2 invHauteur[3],
-                               double f[5]) const {
+void TensorK::Derivatives< 5 >(const std::vector< double > &DOFt, const R2 invHauteur[3], double f[5]) const {
   f[0] =
-    (32. / 3.) * DOFt[0] * 24 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x *
-      invHauteur[0].x +
-    (32. / 3.) * DOFt[1] * 24 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x *
-      invHauteur[1].x +
-    (32. / 3.) * DOFt[2] * 24 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x *
-      invHauteur[2].x +
-    (128. / 3.) * DOFt[3] * 24 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x *
-      invHauteur[2].x +
-    64 * DOFt[4] * 24 * invHauteur[1].x * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x +
-    (128. / 3.) * DOFt[5] * 24 * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x *
-      invHauteur[2].x +
-    (128. / 3.) * DOFt[6] * 24 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x *
-      invHauteur[0].x +
-    64 * DOFt[7] * 24 * invHauteur[2].x * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x +
-    (128. / 3.) * DOFt[8] * 24 * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x *
-      invHauteur[0].x +
-    (128. / 3.) * DOFt[9] * 24 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x *
-      invHauteur[1].x +
-    64 * DOFt[10] * 24 * invHauteur[0].x * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x +
-    (128. / 3.) * DOFt[11] * 24 * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x *
-      invHauteur[1].x +
-    128. * DOFt[12] * 24 * invHauteur[0].x * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x +
-    128. * DOFt[13] * 24 * invHauteur[2].x * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x +
-    128. * DOFt[14] * 24 * invHauteur[1].x * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x;
+    (32. / 3.) * DOFt[0] * 24 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x +
+    (32. / 3.) * DOFt[1] * 24 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x +
+    (32. / 3.) * DOFt[2] * 24 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x +
+    (128. / 3.) * DOFt[3] * 24 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x * invHauteur[2].x + 64 * DOFt[4] * 24 * invHauteur[1].x * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x +
+    (128. / 3.) * DOFt[5] * 24 * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x +
+    (128. / 3.) * DOFt[6] * 24 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x * invHauteur[0].x + 64 * DOFt[7] * 24 * invHauteur[2].x * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x +
+    (128. / 3.) * DOFt[8] * 24 * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x +
+    (128. / 3.) * DOFt[9] * 24 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x * invHauteur[1].x + 64 * DOFt[10] * 24 * invHauteur[0].x * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x +
+    (128. / 3.) * DOFt[11] * 24 * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x + 128. * DOFt[12] * 24 * invHauteur[0].x * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x +
+    128. * DOFt[13] * 24 * invHauteur[2].x * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x + 128. * DOFt[14] * 24 * invHauteur[1].x * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x;
 
-  f[1] = (32. / 3.) * DOFt[0] * 24 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x *
-           invHauteur[0].y +
-         (32. / 3.) * DOFt[1] * 24 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x *
-           invHauteur[1].y +
-         (32. / 3.) * DOFt[2] * 24 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x *
-           invHauteur[2].y +
+  f[1] = (32. / 3.) * DOFt[0] * 24 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y +
+         (32. / 3.) * DOFt[1] * 24 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y +
+         (32. / 3.) * DOFt[2] * 24 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y +
 
-         (128. / 3.) * DOFt[3] *
-           (6 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x * invHauteur[2].y +
-            18 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y * invHauteur[2].x) +
-         64 * DOFt[4] *
-           (12 * invHauteur[1].x * invHauteur[1].x * invHauteur[2].x * invHauteur[2].y +
-            12 * invHauteur[1].x * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x) +
-         (128. / 3.) * DOFt[5] *
-           (18 * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y +
-            6 * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x) +
+         (128. / 3.) * DOFt[3] * (6 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x * invHauteur[2].y + 18 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y * invHauteur[2].x) +
+         64 * DOFt[4] * (12 * invHauteur[1].x * invHauteur[1].x * invHauteur[2].x * invHauteur[2].y + 12 * invHauteur[1].x * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x) +
+         (128. / 3.) * DOFt[5] * (18 * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y + 6 * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x) +
 
-         (128. / 3.) * DOFt[6] *
-           (6 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x * invHauteur[0].y +
-            18 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y * invHauteur[0].x) +
-         64 * DOFt[7] *
-           (12 * invHauteur[2].x * invHauteur[2].x * invHauteur[0].x * invHauteur[0].y +
-            12 * invHauteur[2].x * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x) +
-         (128. / 3.) * DOFt[8] *
-           (18 * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y +
-            6 * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x) +
+         (128. / 3.) * DOFt[6] * (6 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].x * invHauteur[0].y + 18 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y * invHauteur[0].x) +
+         64 * DOFt[7] * (12 * invHauteur[2].x * invHauteur[2].x * invHauteur[0].x * invHauteur[0].y + 12 * invHauteur[2].x * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x) +
+         (128. / 3.) * DOFt[8] * (18 * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y + 6 * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x) +
 
-         (128. / 3.) * DOFt[9] *
-           (6 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x * invHauteur[1].y +
-            18 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y * invHauteur[1].x) +
-         64 * DOFt[10] *
-           (12 * invHauteur[0].x * invHauteur[0].x * invHauteur[1].x * invHauteur[1].y +
-            12 * invHauteur[0].x * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x) +
-         (128. / 3.) * DOFt[11] *
-           (18 * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y +
-            6 * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x) +
+         (128. / 3.) * DOFt[9] * (6 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].x * invHauteur[1].y + 18 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y * invHauteur[1].x) +
+         64 * DOFt[10] * (12 * invHauteur[0].x * invHauteur[0].x * invHauteur[1].x * invHauteur[1].y + 12 * invHauteur[0].x * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x) +
+         (128. / 3.) * DOFt[11] * (18 * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y + 6 * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x * invHauteur[1].x) +
 
          128. * DOFt[12] *
-           (12 * invHauteur[0].x * invHauteur[1].x * invHauteur[2].x * invHauteur[2].y +
-            6 * invHauteur[0].x * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x +
+           (12 * invHauteur[0].x * invHauteur[1].x * invHauteur[2].x * invHauteur[2].y + 6 * invHauteur[0].x * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x +
             6 * invHauteur[0].y * invHauteur[1].x * invHauteur[2].x * invHauteur[2].x) +
          128. * DOFt[13] *
-           (12 * invHauteur[2].x * invHauteur[0].x * invHauteur[1].x * invHauteur[1].y +
-            6 * invHauteur[2].x * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x +
+           (12 * invHauteur[2].x * invHauteur[0].x * invHauteur[1].x * invHauteur[1].y + 6 * invHauteur[2].x * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x +
             6 * invHauteur[2].y * invHauteur[0].x * invHauteur[1].x * invHauteur[1].x) +
          128. * DOFt[14] *
-           (12 * invHauteur[1].x * invHauteur[2].x * invHauteur[0].x * invHauteur[0].y +
-            6 * invHauteur[1].x * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x +
+           (12 * invHauteur[1].x * invHauteur[2].x * invHauteur[0].x * invHauteur[0].y + 6 * invHauteur[1].x * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x +
             6 * invHauteur[1].y * invHauteur[2].x * invHauteur[0].x * invHauteur[0].x);
 
-  f[2] = (32. / 3.) * DOFt[0] * 24 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y *
-           invHauteur[0].y +
-         (32. / 3.) * DOFt[1] * 24 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y *
-           invHauteur[1].y +
-         (32. / 3.) * DOFt[2] * 24 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y *
-           invHauteur[2].y +
+  f[2] = (32. / 3.) * DOFt[0] * 24 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y * invHauteur[0].y +
+         (32. / 3.) * DOFt[1] * 24 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y * invHauteur[1].y +
+         (32. / 3.) * DOFt[2] * 24 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y * invHauteur[2].y +
 
-         (128. / 3.) * DOFt[3] *
-           (12 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y * invHauteur[2].y +
-            12 * invHauteur[1].x * invHauteur[1].y * invHauteur[1].y * invHauteur[2].x) +
+         (128. / 3.) * DOFt[3] * (12 * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y * invHauteur[2].y + 12 * invHauteur[1].x * invHauteur[1].y * invHauteur[1].y * invHauteur[2].x) +
          64 * DOFt[4] *
-           (4 * invHauteur[1].x * invHauteur[1].x * invHauteur[2].y * invHauteur[2].y +
-            16 * invHauteur[1].x * invHauteur[1].y * invHauteur[2].x * invHauteur[2].y +
+           (4 * invHauteur[1].x * invHauteur[1].x * invHauteur[2].y * invHauteur[2].y + 16 * invHauteur[1].x * invHauteur[1].y * invHauteur[2].x * invHauteur[2].y +
             4 * invHauteur[1].y * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x) +
-         (128. / 3.) * DOFt[5] *
-           (12 * invHauteur[1].x * invHauteur[2].x * invHauteur[2].y * invHauteur[2].y +
-            12 * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y) +
+         (128. / 3.) * DOFt[5] * (12 * invHauteur[1].x * invHauteur[2].x * invHauteur[2].y * invHauteur[2].y + 12 * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y) +
 
-         (128. / 3.) * DOFt[6] *
-           (12 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y * invHauteur[0].y +
-            12 * invHauteur[2].x * invHauteur[2].y * invHauteur[2].y * invHauteur[0].x) +
+         (128. / 3.) * DOFt[6] * (12 * invHauteur[2].x * invHauteur[2].x * invHauteur[2].y * invHauteur[0].y + 12 * invHauteur[2].x * invHauteur[2].y * invHauteur[2].y * invHauteur[0].x) +
          64 * DOFt[7] *
-           (4 * invHauteur[2].x * invHauteur[2].x * invHauteur[0].y * invHauteur[0].y +
-            16 * invHauteur[2].x * invHauteur[2].y * invHauteur[0].x * invHauteur[0].y +
+           (4 * invHauteur[2].x * invHauteur[2].x * invHauteur[0].y * invHauteur[0].y + 16 * invHauteur[2].x * invHauteur[2].y * invHauteur[0].x * invHauteur[0].y +
             4 * invHauteur[2].y * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x) +
-         (128. / 3.) * DOFt[8] *
-           (12 * invHauteur[2].x * invHauteur[0].x * invHauteur[0].y * invHauteur[0].y +
-            12 * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y) +
+         (128. / 3.) * DOFt[8] * (12 * invHauteur[2].x * invHauteur[0].x * invHauteur[0].y * invHauteur[0].y + 12 * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y) +
 
-         (128. / 3.) * DOFt[9] *
-           (12 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y * invHauteur[1].y +
-            12 * invHauteur[0].x * invHauteur[0].y * invHauteur[0].y * invHauteur[1].x) +
+         (128. / 3.) * DOFt[9] * (12 * invHauteur[0].x * invHauteur[0].x * invHauteur[0].y * invHauteur[1].y + 12 * invHauteur[0].x * invHauteur[0].y * invHauteur[0].y * invHauteur[1].x) +
          64 * DOFt[10] *
-           (4 * invHauteur[0].x * invHauteur[0].x * invHauteur[1].y * invHauteur[1].y +
-            16 * invHauteur[0].x * invHauteur[0].y * invHauteur[1].x * invHauteur[1].y +
+           (4 * invHauteur[0].x * invHauteur[0].x * invHauteur[1].y * invHauteur[1].y + 16 * invHauteur[0].x * invHauteur[0].y * invHauteur[1].x * invHauteur[1].y +
             4 * invHauteur[0].y * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x) +
-         (128. / 3.) * DOFt[11] *
-           (12 * invHauteur[0].x * invHauteur[1].x * invHauteur[1].y * invHauteur[1].y +
-            12 * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y) +
+         (128. / 3.) * DOFt[11] * (12 * invHauteur[0].x * invHauteur[1].x * invHauteur[1].y * invHauteur[1].y + 12 * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x * invHauteur[1].y) +
 
          128. * DOFt[12] *
-           (4 * invHauteur[0].x * invHauteur[1].x * invHauteur[2].y * invHauteur[2].y +
-            4 * invHauteur[0].y * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x +
-            8 * invHauteur[0].x * invHauteur[1].y * invHauteur[2].x * invHauteur[2].y +
-            8 * invHauteur[0].y * invHauteur[1].x * invHauteur[2].x * invHauteur[2].y) +
+           (4 * invHauteur[0].x * invHauteur[1].x * invHauteur[2].y * invHauteur[2].y + 4 * invHauteur[0].y * invHauteur[1].y * invHauteur[2].x * invHauteur[2].x +
+            8 * invHauteur[0].x * invHauteur[1].y * invHauteur[2].x * invHauteur[2].y + 8 * invHauteur[0].y * invHauteur[1].x * invHauteur[2].x * invHauteur[2].y) +
          128. * DOFt[13] *
-           (4 * invHauteur[2].x * invHauteur[0].x * invHauteur[1].y * invHauteur[1].y +
-            4 * invHauteur[2].y * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x +
-            8 * invHauteur[2].x * invHauteur[0].y * invHauteur[1].x * invHauteur[1].y +
-            8 * invHauteur[2].y * invHauteur[0].x * invHauteur[1].x * invHauteur[1].y) +
+           (4 * invHauteur[2].x * invHauteur[0].x * invHauteur[1].y * invHauteur[1].y + 4 * invHauteur[2].y * invHauteur[0].y * invHauteur[1].x * invHauteur[1].x +
+            8 * invHauteur[2].x * invHauteur[0].y * invHauteur[1].x * invHauteur[1].y + 8 * invHauteur[2].y * invHauteur[0].x * invHauteur[1].x * invHauteur[1].y) +
          128. * DOFt[14] *
-           (4 * invHauteur[1].x * invHauteur[2].x * invHauteur[0].y * invHauteur[0].y +
-            4 * invHauteur[1].y * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x +
-            8 * invHauteur[1].x * invHauteur[2].y * invHauteur[0].x * invHauteur[0].y +
-            8 * invHauteur[1].y * invHauteur[2].x * invHauteur[0].x * invHauteur[0].y);
+           (4 * invHauteur[1].x * invHauteur[2].x * invHauteur[0].y * invHauteur[0].y + 4 * invHauteur[1].y * invHauteur[2].y * invHauteur[0].x * invHauteur[0].x +
+            8 * invHauteur[1].x * invHauteur[2].y * invHauteur[0].x * invHauteur[0].y + 8 * invHauteur[1].y * invHauteur[2].x * invHauteur[0].x * invHauteur[0].y);
 
-  f[3] = (32. / 3.) * DOFt[0] * 24 * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y *
-           invHauteur[0].x +
-         (32. / 3.) * DOFt[1] * 24 * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y *
-           invHauteur[1].x +
-         (32. / 3.) * DOFt[2] * 24 * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y *
-           invHauteur[2].x +
+  f[3] = (32. / 3.) * DOFt[0] * 24 * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y * invHauteur[0].x +
+         (32. / 3.) * DOFt[1] * 24 * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y * invHauteur[1].x +
+         (32. / 3.) * DOFt[2] * 24 * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y * invHauteur[2].x +
 
-         (128. / 3.) * DOFt[3] *
-           (6 * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y * invHauteur[2].x +
-            18 * invHauteur[1].y * invHauteur[1].y * invHauteur[1].x * invHauteur[2].y) +
-         64 * DOFt[4] *
-           (12 * invHauteur[1].y * invHauteur[1].y * invHauteur[2].y * invHauteur[2].x +
-            12 * invHauteur[1].y * invHauteur[1].x * invHauteur[2].y * invHauteur[2].y) +
-         (128. / 3.) * DOFt[5] *
-           (18 * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y * invHauteur[2].x +
-            6 * invHauteur[1].x * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y) +
+         (128. / 3.) * DOFt[3] * (6 * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y * invHauteur[2].x + 18 * invHauteur[1].y * invHauteur[1].y * invHauteur[1].x * invHauteur[2].y) +
+         64 * DOFt[4] * (12 * invHauteur[1].y * invHauteur[1].y * invHauteur[2].y * invHauteur[2].x + 12 * invHauteur[1].y * invHauteur[1].x * invHauteur[2].y * invHauteur[2].y) +
+         (128. / 3.) * DOFt[5] * (18 * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y * invHauteur[2].x + 6 * invHauteur[1].x * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y) +
 
-         (128. / 3.) * DOFt[6] *
-           (6 * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y * invHauteur[0].x +
-            18 * invHauteur[2].y * invHauteur[2].y * invHauteur[2].x * invHauteur[0].y) +
-         64 * DOFt[7] *
-           (12 * invHauteur[2].y * invHauteur[2].y * invHauteur[0].y * invHauteur[0].x +
-            12 * invHauteur[2].y * invHauteur[2].x * invHauteur[0].y * invHauteur[0].y) +
-         (128. / 3.) * DOFt[8] *
-           (18 * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y * invHauteur[0].x +
-            6 * invHauteur[2].x * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y) +
+         (128. / 3.) * DOFt[6] * (6 * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y * invHauteur[0].x + 18 * invHauteur[2].y * invHauteur[2].y * invHauteur[2].x * invHauteur[0].y) +
+         64 * DOFt[7] * (12 * invHauteur[2].y * invHauteur[2].y * invHauteur[0].y * invHauteur[0].x + 12 * invHauteur[2].y * invHauteur[2].x * invHauteur[0].y * invHauteur[0].y) +
+         (128. / 3.) * DOFt[8] * (18 * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y * invHauteur[0].x + 6 * invHauteur[2].x * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y) +
 
-         (128. / 3.) * DOFt[9] *
-           (6 * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y * invHauteur[1].x +
-            18 * invHauteur[0].y * invHauteur[0].y * invHauteur[0].x * invHauteur[1].y) +
-         64 * DOFt[10] *
-           (12 * invHauteur[0].y * invHauteur[0].y * invHauteur[1].y * invHauteur[1].x +
-            12 * invHauteur[0].y * invHauteur[0].x * invHauteur[1].y * invHauteur[1].y) +
-         (128. / 3.) * DOFt[11] *
-           (18 * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y * invHauteur[1].x +
-            6 * invHauteur[0].x * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y) +
+         (128. / 3.) * DOFt[9] * (6 * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y * invHauteur[1].x + 18 * invHauteur[0].y * invHauteur[0].y * invHauteur[0].x * invHauteur[1].y) +
+         64 * DOFt[10] * (12 * invHauteur[0].y * invHauteur[0].y * invHauteur[1].y * invHauteur[1].x + 12 * invHauteur[0].y * invHauteur[0].x * invHauteur[1].y * invHauteur[1].y) +
+         (128. / 3.) * DOFt[11] * (18 * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y * invHauteur[1].x + 6 * invHauteur[0].x * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y) +
 
          128. * DOFt[12] *
-           (12 * invHauteur[0].y * invHauteur[1].y * invHauteur[2].y * invHauteur[2].x +
-            6 * invHauteur[0].y * invHauteur[1].x * invHauteur[2].y * invHauteur[2].y +
+           (12 * invHauteur[0].y * invHauteur[1].y * invHauteur[2].y * invHauteur[2].x + 6 * invHauteur[0].y * invHauteur[1].x * invHauteur[2].y * invHauteur[2].y +
             6 * invHauteur[0].x * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y) +
          128. * DOFt[13] *
-           (12 * invHauteur[2].y * invHauteur[0].y * invHauteur[1].y * invHauteur[1].x +
-            6 * invHauteur[2].y * invHauteur[0].x * invHauteur[1].y * invHauteur[1].y +
+           (12 * invHauteur[2].y * invHauteur[0].y * invHauteur[1].y * invHauteur[1].x + 6 * invHauteur[2].y * invHauteur[0].x * invHauteur[1].y * invHauteur[1].y +
             6 * invHauteur[2].x * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y) +
          128. * DOFt[14] *
-           (12 * invHauteur[1].y * invHauteur[2].y * invHauteur[0].y * invHauteur[0].x +
-            6 * invHauteur[1].y * invHauteur[2].x * invHauteur[0].y * invHauteur[0].y +
+           (12 * invHauteur[1].y * invHauteur[2].y * invHauteur[0].y * invHauteur[0].x + 6 * invHauteur[1].y * invHauteur[2].x * invHauteur[0].y * invHauteur[0].y +
             6 * invHauteur[1].x * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y);
   f[4] =
-    (32. / 3.) * DOFt[0] * 24 * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y *
-      invHauteur[0].y +
-    (32. / 3.) * DOFt[1] * 24 * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y *
-      invHauteur[1].y +
-    (32. / 3.) * DOFt[2] * 24 * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y *
-      invHauteur[2].y +
-    (128. / 3.) * DOFt[3] * 24 * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y *
-      invHauteur[2].y +
-    64 * DOFt[4] * 24 * invHauteur[1].y * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y +
-    (128. / 3.) * DOFt[5] * 24 * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y *
-      invHauteur[2].y +
-    (128. / 3.) * DOFt[6] * 24 * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y *
-      invHauteur[0].y +
-    64 * DOFt[7] * 24 * invHauteur[2].y * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y +
-    (128. / 3.) * DOFt[8] * 24 * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y *
-      invHauteur[0].y +
-    (128. / 3.) * DOFt[9] * 24 * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y *
-      invHauteur[1].y +
-    64 * DOFt[10] * 24 * invHauteur[0].y * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y +
-    (128. / 3.) * DOFt[11] * 24 * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y *
-      invHauteur[1].y +
-    128. * DOFt[12] * 24 * invHauteur[0].y * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y +
-    128. * DOFt[13] * 24 * invHauteur[2].y * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y +
-    128. * DOFt[14] * 24 * invHauteur[1].y * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y;
+    (32. / 3.) * DOFt[0] * 24 * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y +
+    (32. / 3.) * DOFt[1] * 24 * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y +
+    (32. / 3.) * DOFt[2] * 24 * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y +
+    (128. / 3.) * DOFt[3] * 24 * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y * invHauteur[2].y + 64 * DOFt[4] * 24 * invHauteur[1].y * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y +
+    (128. / 3.) * DOFt[5] * 24 * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y +
+    (128. / 3.) * DOFt[6] * 24 * invHauteur[2].y * invHauteur[2].y * invHauteur[2].y * invHauteur[0].y + 64 * DOFt[7] * 24 * invHauteur[2].y * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y +
+    (128. / 3.) * DOFt[8] * 24 * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y +
+    (128. / 3.) * DOFt[9] * 24 * invHauteur[0].y * invHauteur[0].y * invHauteur[0].y * invHauteur[1].y + 64 * DOFt[10] * 24 * invHauteur[0].y * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y +
+    (128. / 3.) * DOFt[11] * 24 * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y * invHauteur[1].y + 128. * DOFt[12] * 24 * invHauteur[0].y * invHauteur[1].y * invHauteur[2].y * invHauteur[2].y +
+    128. * DOFt[13] * 24 * invHauteur[2].y * invHauteur[0].y * invHauteur[1].y * invHauteur[1].y + 128. * DOFt[14] * 24 * invHauteur[1].y * invHauteur[2].y * invHauteur[0].y * invHauteur[0].y;
 }
 
-void TensorK::getDerivatives(const std::vector< double > &DOFt, const R2 invHauteur[3],
-                             double *f) const {
+void TensorK::getDerivatives(const std::vector< double > &DOFt, const R2 invHauteur[3], double *f) const {
   assert(DOFt.size( ) == ((m_deg + 1) * m_deg) / 2);
 
   // [((m+1)*(m+2))/2]

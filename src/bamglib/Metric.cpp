@@ -32,10 +32,7 @@
 
 namespace bamg {
 
-  inline Real8 det3x3(Real8 A[3], Real8 B[3], Real8 C[3]) {
-    return A[0] * (B[1] * C[2] - B[2] * C[1]) - A[1] * (B[0] * C[2] - B[2] * C[0]) +
-           A[2] * (B[0] * C[1] - B[1] * C[0]);
-  }
+  inline Real8 det3x3(Real8 A[3], Real8 B[3], Real8 C[3]) { return A[0] * (B[1] * C[2] - B[2] * C[1]) - A[1] * (B[0] * C[2] - B[2] * C[0]) + A[2] * (B[0] * C[1] - B[1] * C[0]); }
 
   SaveMetricInterpole LastMetricInterpole;
 
@@ -113,11 +110,8 @@ namespace bamg {
     return MetricAnIso(Mi.x.x, 0.5 * (Mi.x.y + Mi.y.x), Mi.y.y);
   }
 
-  MetricAnIso::MetricAnIso(const Real8 a[3], const MetricAnIso m0, const MetricAnIso m1,
-                           const MetricAnIso m2) {
-    MetricAnIso mab(a[0] * m0.a11 + a[1] * m1.a11 + a[2] * m2.a11,
-                    a[0] * m0.a21 + a[1] * m1.a21 + a[2] * m2.a21,
-                    a[0] * m0.a22 + a[1] * m1.a22 + a[2] * m2.a22);
+  MetricAnIso::MetricAnIso(const Real8 a[3], const MetricAnIso m0, const MetricAnIso m1, const MetricAnIso m2) {
+    MetricAnIso mab(a[0] * m0.a11 + a[1] * m1.a11 + a[2] * m2.a11, a[0] * m0.a21 + a[1] * m1.a21 + a[2] * m2.a21, a[0] * m0.a22 + a[1] * m1.a22 + a[2] * m2.a22);
 
     MatVVP2x2 vab(mab);
 
@@ -201,9 +195,7 @@ namespace bamg {
   void Triangles::IntersectGeomMetric(const Real8 err = 1, const int iso = 0)
 
   {
-    if (verbosity > 1)
-      cout << "  -- IntersectGeomMetric geometric err=" << err << (iso ? " iso " : " aniso ")
-           << endl;
+    if (verbosity > 1) cout << "  -- IntersectGeomMetric geometric err=" << err << (iso ? " iso " : " aniso ") << endl;
     Real8 ss[2] = {0.00001, 0.99999};
     Real8 errC = 2 * sqrt(2 * err);
     Real8 hmax = Gh.MaximalHmax( );
@@ -308,16 +300,12 @@ namespace bamg {
     }
 
     if (verbosity > 2) {
-      cout << "     input :  Hmin = " << sqrt(1 / h2) << " Hmax = " << sqrt(1 / h1)
-           << " factor of anisotropy max  = " << sqrt(rx) << endl;
-      cout << "     output:  Hmin = " << sqrt(1 / hn2) << " Hmax = " << sqrt(1 / hn1)
-           << " factor of anisotropy max  = " << sqrt(rnx) << endl;
+      cout << "     input :  Hmin = " << sqrt(1 / h2) << " Hmax = " << sqrt(1 / h1) << " factor of anisotropy max  = " << sqrt(rx) << endl;
+      cout << "     output:  Hmin = " << sqrt(1 / hn2) << " Hmax = " << sqrt(1 / hn1) << " factor of anisotropy max  = " << sqrt(rnx) << endl;
     }
   }
-  void Triangles::IntersectConsMetric(const double *s, const Int4 nbsol, const int *typsols,
-                                      const Real8 hmin1, const Real8 hmax1, const Real8 coef,
-                                      const Real8 anisomax, const Real8 CutOff, const int NbJacobi,
-                                      const int DoNormalisation, const double power,
+  void Triangles::IntersectConsMetric(const double *s, const Int4 nbsol, const int *typsols, const Real8 hmin1, const Real8 hmax1, const Real8 coef, const Real8 anisomax, const Real8 CutOff,
+                                      const int NbJacobi, const int DoNormalisation, const double power,
                                       const int choice) {    //  the array of solution s is store
     // sol0,sol1,...,soln    on vertex 0
     //  sol0,sol1,...,soln   on vertex 1
@@ -351,10 +339,8 @@ namespace bamg {
     Real8 coef2 = 1 / (coef * coef);
 
     if (verbosity > 1) {
-      cout << "  -- Construction of Metric: Nb of field. " << n << " nbt = " << nbt
-           << " nbv= " << nbv << " coef = " << coef << endl
-           << "     hmin = " << hmin << " hmax=" << hmax << " anisomax = " << anisomax
-           << " Nb Jacobi " << NbJacobi << " Power = " << power;
+      cout << "  -- Construction of Metric: Nb of field. " << n << " nbt = " << nbt << " nbv= " << nbv << " coef = " << coef << endl
+           << "     hmin = " << hmin << " hmax=" << hmax << " anisomax = " << anisomax << " Nb Jacobi " << NbJacobi << " Power = " << power;
       if (RelativeMetric)
         cout << " RelativeErr with CutOff= " << CutOff << endl;
       else
@@ -402,8 +388,7 @@ namespace bamg {
         for (int j = 0; j < 3; j++) {
           Triangle *ta = t.Adj(j);
           if (!ta || !ta->link)    // no adj triangle => edge on boundary
-            OnBoundary[Number(t[VerticesOfTriangularEdge[j][0]])] = 1,
-            OnBoundary[Number(t[VerticesOfTriangularEdge[j][1]])] = 1, nbb++;
+            OnBoundary[Number(t[VerticesOfTriangularEdge[j][0]])] = 1, OnBoundary[Number(t[VerticesOfTriangularEdge[j][1]])] = 1, nbb++;
         }
 
         workT[i] = nbb;
@@ -427,8 +412,7 @@ namespace bamg {
       Real8 h1 = 1.e30, h2 = 1e-30, rx = 0;
       Real8 coef = 1. / (anisomax * anisomax);
       Real8 hn1 = 1.e30, hn2 = 1e-30, rnx = 1.e-30;
-      int nbfield =
-        typsols ? (typsols[nusol] < 4 ? sizeoftype[typsols[nusol]] : typsols[nusol] + 1) : 1;
+      int nbfield = typsols ? (typsols[nusol] < 4 ? sizeoftype[typsols[nusol]] : typsols[nusol] + 1) : 1;
       if (nbfield == 1)
         for (iv = 0, k = 0; iv < nbv; iv++, k += n) {
           dxdx[iv] = dxdy[iv] = dydy[iv] = 0;
@@ -449,10 +433,7 @@ namespace bamg {
       Real8 absmax = Max(Abs(smin), Abs(smax));
       Real8 cnorm = DoNormalisation ? coef2 / sdelta : coef2;
 
-      if (verbosity > 2)
-        cout << "    Solution " << nusol << " Min = " << smin << " Max = " << smax
-             << " Delta =" << sdelta << " cnorm = " << cnorm << " Nb of fields =" << nbfield
-             << endl;
+      if (verbosity > 2) cout << "    Solution " << nusol << " Min = " << smin << " Max = " << smax << " Delta =" << sdelta << " cnorm = " << cnorm << " Nb of fields =" << nbfield << endl;
 
       if (sdelta < 1.0e-10 * Max(absmax, 1e-20) && (nbfield == 1)) {
         if (verbosity > 2)
@@ -545,8 +526,8 @@ namespace bamg {
               // verif
               //	cout << " " << (taa[0][0]*cBC +  taa[1][0]*cCA + taa[2][0] * cAB)/det33 << "
               //== " << bb[0] ; 	cout << " " << (taa[0][1]*cBC +  taa[1][1]*cCA + taa[2][1] *
-              //cAB)/det33 << " == " << bb[1]; 	cout << " " << (taa[0][2]*cBC +  taa[1][2]*cCA +
-              //taa[2][2] * cAB)/det33 << " == " << bb[2]
+              // cAB)/det33 << " == " << bb[1]; 	cout << " " << (taa[0][2]*cBC +  taa[1][2]*cCA +
+              // taa[2][2] * cAB)/det33 << " == " << bb[2]
               //	     << "  -- " ;
               // cout << lla*sA + llb*sB+llc*sC+ (lla*llb* cAB +  llb*llc* cBC + llc*lla*cCA)/det33
               //   << " == " << llf <<  endl;
@@ -556,12 +537,11 @@ namespace bamg {
               // grad li = njk  / detT ; with i j k ={A,B,C)
               Real8 Hxx = cAB * (nBC.x * nCA.x) + cBC * (nCA.x * nAB.x) + cCA * (nAB.x * nBC.x);
               Real8 Hyy = cAB * (nBC.y * nCA.y) + cBC * (nCA.y * nAB.y) + cCA * (nAB.y * nBC.y);
-              Real8 Hxy = cAB * (nBC.y * nCA.x) + cBC * (nCA.y * nAB.x) + cCA * (nAB.y * nBC.x) +
-                          cAB * (nBC.x * nCA.y) + cBC * (nCA.x * nAB.y) + cCA * (nAB.x * nBC.y);
+              Real8 Hxy = cAB * (nBC.y * nCA.x) + cBC * (nCA.y * nAB.x) + cCA * (nAB.y * nBC.x) + cAB * (nBC.x * nCA.y) + cBC * (nCA.x * nAB.y) + cCA * (nAB.x * nBC.y);
               Real8 coef = 1.0 / (3 * dd * det33);
               Real8 coef2 = 2 * coef;
               //	cout << " H = " << Hxx << " " << Hyy << " " <<  Hxy/2 << " coef2 = " <<
-              //coef2 << endl;
+              // coef2 << endl;
               Hxx *= coef2;
               Hyy *= coef2;
               Hxy *= coef2;
@@ -646,8 +626,7 @@ namespace bamg {
                 iB = Number(triangles[i][1]);
                 iC = Number(triangles[i][2]);
                 Real8 cc = 3;
-                if (ijacobi == 0)
-                  cc = Max((Real8)((Mmassxx[iA] > 0) + (Mmassxx[iB] > 0) + (Mmassxx[iC] > 0)), 1.);
+                if (ijacobi == 0) cc = Max((Real8)((Mmassxx[iA] > 0) + (Mmassxx[iB] > 0) + (Mmassxx[iC] > 0)), 1.);
                 workT[i] = (dd[iA] + dd[iB] + dd[iC]) / cc;
               }
             for (iv = 0; iv < nbv; iv++) workV[iv] = 0;
@@ -719,14 +698,11 @@ namespace bamg {
         }    // for all vertices
         if (verbosity > 2) {
           cout << "              Field " << nufield << " of solution " << nusol << endl;
-          cout << "              before bounding :  Hmin = " << sqrt(1 / h2)
-               << " Hmax = " << sqrt(1 / h1) << " factor of anisotropy max  = " << sqrt(rx) << endl;
-          cout << "              after  bounding :  Hmin = " << sqrt(1 / hn2)
-               << " Hmax = " << sqrt(1 / hn1) << " factor of anisotropy max  = " << sqrt(rnx)
-               << endl;
+          cout << "              before bounding :  Hmin = " << sqrt(1 / h2) << " Hmax = " << sqrt(1 / h1) << " factor of anisotropy max  = " << sqrt(rx) << endl;
+          cout << "              after  bounding :  Hmin = " << sqrt(1 / hn2) << " Hmax = " << sqrt(1 / hn1) << " factor of anisotropy max  = " << sqrt(rnx) << endl;
         }
       }    //  end of for all field
-    }      // end for all solution
+    }    // end for all solution
 
     delete[] detT;
     delete[] Mmass;
@@ -739,16 +715,13 @@ namespace bamg {
     delete[] OnBoundary;
   }
 
-  void Triangles::ReadMetric(const char *fmetrix, const Real8 hmin1 = 1.0e-30,
-                             const Real8 hmax1 = 1.0e30, const Real8 coef = 1) {
+  void Triangles::ReadMetric(const char *fmetrix, const Real8 hmin1 = 1.0e-30, const Real8 hmax1 = 1.0e30, const Real8 coef = 1) {
     Real8 hmin = Max(hmin1, MinimalHmin( ));
     Real8 hmax = Min(hmax1, MaximalHmax( ));
     MeshIstream f_metrix(fmetrix);
     Int4 k, j;
     f_metrix >> k >> j;
-    if (verbosity > 1)
-      cout << " metrix: open " << fmetrix << ", le coef = " << coef << ", hmin = " << hmin
-           << ", hmax = " << hmax << ((j == 1) ? " Iso " : " AnIso ") << endl;
+    if (verbosity > 1) cout << " metrix: open " << fmetrix << ", le coef = " << coef << ", hmin = " << hmin << ", hmax = " << hmax << ((j == 1) ? " Iso " : " AnIso ") << endl;
 
     if (k != nbv || !(j == 1 || j == 3)) {
       cerr << " Error Pb metrix " << k << " <> " << nbv << " or  1 or 3 <> " << j << endl;
@@ -784,8 +757,7 @@ namespace bamg {
       }
     } else {
       f << nbv << " " << 3 << endl;
-      for (Int4 iv = 0; iv < nbv; iv++)
-        f << vertices[iv].m.a11 << " " << vertices[iv].m.a21 << " " << vertices[iv].m.a22 << endl;
+      for (Int4 iv = 0; iv < nbv; iv++) f << vertices[iv].m.a11 << " " << vertices[iv].m.a21 << " " << vertices[iv].m.a22 << endl;
     }
   }
   void Triangles::MaxSubDivision(Real8 maxsubdiv) {
@@ -793,8 +765,7 @@ namespace bamg {
 #ifdef DRAWING2
     inquire( );
 #endif
-    if (verbosity > 1)
-      cout << "  -- Limit the subdivision of a edges in the new mesh by " << maxsubdiv << endl;
+    if (verbosity > 1) cout << "  -- Limit the subdivision of a edges in the new mesh by " << maxsubdiv << endl;
     // for all the edges
     // if the len of the edge is to long
     Int4 it, nbchange = 0;
@@ -854,9 +825,7 @@ namespace bamg {
         }
       }
     }
-    if (verbosity > 3)
-      cout << "    Nb of metric change = " << nbchange
-           << " Max  of the subdivision of a edges before change  = " << sqrt(lmax) << endl;
+    if (verbosity > 3) cout << "    Nb of metric change = " << nbchange << " Max  of the subdivision of a edges before change  = " << sqrt(lmax) << endl;
 #ifdef DRAWING2
     inquire( );
 #endif
@@ -864,8 +833,7 @@ namespace bamg {
 
   void Triangles::SmoothMetric(Real8 raisonmax) {
     if (raisonmax < 1.1) return;
-    if (verbosity > 1)
-      cout << "  -- Triangles::SmoothMetric raisonmax = " << raisonmax << " " << nbv << endl;
+    if (verbosity > 1) cout << "  -- Triangles::SmoothMetric raisonmax = " << raisonmax << " " << nbv << endl;
     ReMakeTriangleContainingTheVertex( );
     Int4 i, j, kch, kk, ip;
     Int4 *first_np_or_next_t0 = new Int4[nbv];
@@ -880,9 +848,8 @@ namespace bamg {
     while (Head0 >= 0 && kk++ < 100) {
       kch = 0;
       for (i = Head0; i >= 0; i = first_np_or_next_t0[ip = i],
-          first_np_or_next_t0[ip] =
-                                -1) {    //  pour tous les triangles autour du sommet s
-                                         // 	cout << kk << " i = " << i << " " << ip << endl;
+          first_np_or_next_t0[ip] = -1) {    //  pour tous les triangles autour du sommet s
+                                             // 	cout << kk << " i = " << i << " " << ip << endl;
         Triangle *t = vertices[i].t;
         assert(t);
         Vertex &vi = vertices[i];
@@ -916,23 +883,19 @@ namespace bamg {
       Head0 = Head1;
       Head1 = -1;
       Exchange(first_np_or_next_t0, first_np_or_next_t1);
-      if (verbosity > 5)
-        cout << "     Iteration " << kk << " Nb de  vertices with change  " << kch << endl;
+      if (verbosity > 5) cout << "     Iteration " << kk << " Nb de  vertices with change  " << kch << endl;
     }
     if (verbosity > 2 && verbosity < 5) cout << "    Nb of Loop " << kch << endl;
     delete[] first_np_or_next_t0;
     delete[] first_np_or_next_t1;
   }
 
-  void Geometry::ReadMetric(const char *fmetrix, Real8 hmin = 1.0e-30, Real8 hmax = 1.0e30,
-                            Real8 coef = 1) {
+  void Geometry::ReadMetric(const char *fmetrix, Real8 hmin = 1.0e-30, Real8 hmax = 1.0e30, Real8 coef = 1) {
     hmin = Max(hmin, MinimalHmin( ));
     MeshIstream f_metrix(fmetrix);
     Int4 k, j;
     f_metrix >> k >> j;
-    if (verbosity > 1)
-      cout << "  -- ReadMetric  " << fmetrix << ",  coef = " << coef << ", hmin = " << hmin
-           << ", hmax = " << hmax << ((j == 1) ? " Iso " : " AnIso ") << endl;
+    if (verbosity > 1) cout << "  -- ReadMetric  " << fmetrix << ",  coef = " << coef << ", hmin = " << hmin << ", hmax = " << hmax << ((j == 1) ? " Iso " : " AnIso ") << endl;
 
     if (k != nbv || !(j == 1 || j == 3)) {
       cerr << " Error Pb metrix " << k << " <> " << nbv << " or  1 or 3  <> " << j << endl;
@@ -1016,9 +979,7 @@ namespace bamg {
     assert(i < 512);
     LastMetricInterpole.lab = l;
     LastMetricInterpole.opt = i;
-    if (i > 200 && kkk++ < 10 && verbosity)
-      cout << "Warning LengthInterpole: ( i = " << i << " l = " << l << " sss " << sss << " ) "
-           << sstop << endl;
+    if (i > 200 && kkk++ < 10 && verbosity) cout << "Warning LengthInterpole: ( i = " << i << " l = " << l << " sss " << sss << " ) " << sstop << endl;
     return l;
   }
 

@@ -30,8 +30,7 @@ extern "C" {
 
 /* list of element faces */
 static int ct[4][3] = {{0, 1, 2}, {0, 3, 1}, {1, 3, 2}, {0, 2, 3}};
-static int ch[6][4] = {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4},
-                       {1, 2, 6, 5}, {2, 3, 7, 6}, {0, 3, 7, 4}};
+static int ch[6][4] = {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4}, {1, 2, 6, 5}, {2, 3, 7, 6}, {0, 3, 7, 4}};
 static float redcol[4] = {1.0, 0.0, 0.0, 1.0};
 static float greencol[4] = {0.0, 0.6, 0.0, 1.0};
 
@@ -597,14 +596,11 @@ GLuint listTetra(pScene sc, pMesh mesh, ubyte clip) {
         }
 
         glNormal3fv(n);
-        glVertex3f(shrink * (p0->c[0] - cx) + cx, shrink * (p0->c[1] - cy) + cy,
-                   shrink * (p0->c[2] - cz) + cz);
+        glVertex3f(shrink * (p0->c[0] - cx) + cx, shrink * (p0->c[1] - cy) + cy, shrink * (p0->c[2] - cz) + cz);
         glNormal3fv(n);
-        glVertex3f(shrink * (p1->c[0] - cx) + cx, shrink * (p1->c[1] - cy) + cy,
-                   shrink * (p1->c[2] - cz) + cz);
+        glVertex3f(shrink * (p1->c[0] - cx) + cx, shrink * (p1->c[1] - cy) + cy, shrink * (p1->c[2] - cz) + cz);
         glNormal3fv(n);
-        glVertex3f(shrink * (p2->c[0] - cx) + cx, shrink * (p2->c[1] - cy) + cy,
-                   shrink * (p2->c[2] - cz) + cz);
+        glVertex3f(shrink * (p2->c[0] - cx) + cx, shrink * (p2->c[1] - cy) + cy, shrink * (p2->c[2] - cz) + cz);
       }
 
       k = pt->nxt;
@@ -716,17 +712,13 @@ GLuint listHexa(pScene sc, pMesh mesh, ubyte clip) {
         }
 
         glNormal3fv(n);
-        glVertex3f(shrink * (p0->c[0] - cx) + cx, shrink * (p0->c[1] - cy) + cy,
-                   shrink * (p0->c[2] - cz) + cz);
+        glVertex3f(shrink * (p0->c[0] - cx) + cx, shrink * (p0->c[1] - cy) + cy, shrink * (p0->c[2] - cz) + cz);
         glNormal3fv(n);
-        glVertex3f(shrink * (p1->c[0] - cx) + cx, shrink * (p1->c[1] - cy) + cy,
-                   shrink * (p1->c[2] - cz) + cz);
+        glVertex3f(shrink * (p1->c[0] - cx) + cx, shrink * (p1->c[1] - cy) + cy, shrink * (p1->c[2] - cz) + cz);
         glNormal3fv(n);
-        glVertex3f(shrink * (p2->c[0] - cx) + cx, shrink * (p2->c[1] - cy) + cy,
-                   shrink * (p2->c[2] - cz) + cz);
+        glVertex3f(shrink * (p2->c[0] - cx) + cx, shrink * (p2->c[1] - cy) + cy, shrink * (p2->c[2] - cz) + cz);
         glNormal3fv(n);
-        glVertex3f(shrink * (p3->c[0] - cx) + cx, shrink * (p3->c[1] - cy) + cy,
-                   shrink * (p3->c[2] - cz) + cz);
+        glVertex3f(shrink * (p3->c[0] - cx) + cx, shrink * (p3->c[1] - cy) + cy, shrink * (p3->c[2] - cz) + cz);
       }
 
       k = ph->nxt;

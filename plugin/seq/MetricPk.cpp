@@ -55,21 +55,13 @@ class MetricPk : public E_F0mps {
     expu = to< double >(args[1]);                          // a the expression to get the mesh
   }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
-  KN< double > *arg(int i, Stack stack, KN< double > *a) const {
-    return nargs[i] ? GetAny< KN< double > * >((*nargs[i])(stack)) : a;
-  }
+  KN< double > *arg(int i, Stack stack, KN< double > *a) const { return nargs[i] ? GetAny< KN< double > * >((*nargs[i])(stack)) : a; }
 
   ~MetricPk( ) {}
 
@@ -84,49 +76,28 @@ class MetricPk : public E_F0mps {
 };
 
 basicAC_F0::name_and_type MetricPk::name_param[MetricPk::n_name_param] = {
-  {"kDeg", &typeid(long)},
-  {"rDeg", &typeid(long)},
-  {"iterJacobiDeriv", &typeid(long)},
-  {"iterJacobiMetric", &typeid(long)},
-  {"Derivatives", &typeid(KN< double > *)},
-  {"rmax", &typeid(double)},
-  {"mass", &typeid(double)},
-  {"TriangulationType", &typeid(long)},
-  {"MetricType", &typeid(long)},
-  {"pExp", &typeid(double)}};
+  {"kDeg", &typeid(long)},   {"rDeg", &typeid(long)},   {"iterJacobiDeriv", &typeid(long)},   {"iterJacobiMetric", &typeid(long)}, {"Derivatives", &typeid(KN< double > *)},
+  {"rmax", &typeid(double)}, {"mass", &typeid(double)}, {"TriangulationType", &typeid(long)}, {"MetricType", &typeid(long)},       {"pExp", &typeid(double)}};
 AnyType MetricPk::operator( )(Stack stack) const {
   /************* r�cup�ration des arguments ****************/
 
-  const long k_deg =
-    arg(0, stack, 2L);             // Finite element of degree k_deg will be used for approximation.
-  const long m_deg = k_deg + 1;    // Derivatives of degree m_deg = k_deg+1 will be estimated.
-  const long m_dim =
-    m_deg + 1;    // The description of these derivatives requires m_dim = m_deg+1 coefficients.
-  const long nDOFt =
-    ((k_deg + 1) * (k_deg + 2)) / 2;    // Number of Lagrange points on each triangle.
-  const long r_deg =
-    arg(1, stack, 1L);    // The function is approximated in the W^r,p Sobolev semi-norm.
+  const long k_deg = arg(0, stack, 2L);                  // Finite element of degree k_deg will be used for approximation.
+  const long m_deg = k_deg + 1;                          // Derivatives of degree m_deg = k_deg+1 will be estimated.
+  const long m_dim = m_deg + 1;                          // The description of these derivatives requires m_dim = m_deg+1 coefficients.
+  const long nDOFt = ((k_deg + 1) * (k_deg + 2)) / 2;    // Number of Lagrange points on each triangle.
+  const long r_deg = arg(1, stack, 1L);                  // The function is approximated in the W^r,p Sobolev semi-norm.
   const double p_exp = arg(9, stack, 2.);
-  const long iterJacobiDeriv =
-    arg(2, stack, 3L);    // The derivatives are slightly smoothed before use.
-  const long iterJacobiMetric =
-    arg(3, stack, 3L);    // The riemannian metric is slightly smoothed before being returned.
-  const double rmax = arg(5, stack, 1.);    // Not used yet. (Lower bound for the metric)
-  const double mass =
-    arg(6, stack, 1000.);    // Mass of the metric returned, i.e. mass = int sqrt(det M).
+  const long iterJacobiDeriv = arg(2, stack, 3L);     // The derivatives are slightly smoothed before use.
+  const long iterJacobiMetric = arg(3, stack, 3L);    // The riemannian metric is slightly smoothed before being returned.
+  const double rmax = arg(5, stack, 1.);              // Not used yet. (Lower bound for the metric)
+  const double mass = arg(6, stack, 1000.);           // Mass of the metric returned, i.e. mass = int sqrt(det M).
   // In practice, bamg produces a mesh with nt=2*mass elements.
-  const TensorK::triangulation_type ttype = TensorK::triangulation_type(
-    arg(7, stack, long(0)));    // Type of triangulation on which approx will be done.
-  const TensorK::which_matrix wmat =
-    TensorK::which_matrix(arg(8, stack, long(1)));    // Type of metric. Do not change.
+  const TensorK::triangulation_type ttype = TensorK::triangulation_type(arg(7, stack, long(0)));    // Type of triangulation on which approx will be done.
+  const TensorK::which_matrix wmat = TensorK::which_matrix(arg(8, stack, long(1)));                 // Type of metric. Do not change.
   TensorK tk(m_deg, r_deg, ttype, wmat, p_exp);
 
-  cout << "Approximation of " << r_deg << "th derivatives using finite elements of degree " << k_deg
-       << ", in the L^" << p_exp << " norm.\n";
-  cout
-    << "Triangulation type : " << ttype
-    << "; Graded=0, Quasi_Acute(refined)=1, Quasi_Acute_Unrefined=2, Quasi_Acute_Proved(refined)=3"
-    << endl;
+  cout << "Approximation of " << r_deg << "th derivatives using finite elements of degree " << k_deg << ", in the L^" << p_exp << " norm.\n";
+  cout << "Triangulation type : " << ttype << "; Graded=0, Quasi_Acute(refined)=1, Quasi_Acute_Unrefined=2, Quasi_Acute_Proved(refined)=3" << endl;
 
   const Mesh *pTh = GetAny< pmesh >((*expTh)(stack));
   ffassert(pTh);
@@ -143,20 +114,16 @@ AnyType MetricPk::operator( )(Stack stack) const {
   if (!tk.is_valid) {
     cout << "Error : Unsupported parameters for MetricPk!\n";
     Add2StackOfPtr2Free(stack, pMetric);
-    return SetAny< KN< double > >(
-      metric);    // identically zero metric is returned in case of error
+    return SetAny< KN< double > >(metric);    // identically zero metric is returned in case of error
   }
 
   // Lagrange points.
-  const R2 QLagrange[5][15] = {
-    {R2(1. / 3., 1. / 3.)},    // k_deg=0, barycenter.
-    {R2(0, 0), R2(1, 0), R2(0, 1)},
-    {R2(0, 0), R2(1, 0), R2(0, 1), R2(0.5, 0.5), R2(0, 0.5), R2(0.5, 0)},
-    {R2(0, 0), R2(1, 0), R2(0, 1), R2(2. / 3., 1. / 3.), R2(1. / 3., 2. / 3.), R2(0, 2. / 3.),
-     R2(0, 1. / 3.), R2(1. / 3., 0), R2(2. / 3., 0), R2(1 / 3., 1 / 3.)},
-    {R2(0, 0), R2(1, 0), R2(0, 1), R2(3. / 4., 1. / 4.), R2(1. / 2., 1. / 2.), R2(1. / 4., 3. / 4.),
-     R2(0., 3. / 4.), R2(0., 1. / 2.), R2(0., 1. / 4.), R2(1. / 4., 0), R2(1. / 2., 0),
-     R2(3. / 4., 0), R2(1. / 4., 1. / 2.), R2(1. / 2., 1. / 4.), R2(1. / 4., 1. / 4.)}};
+  const R2 QLagrange[5][15] = {{R2(1. / 3., 1. / 3.)},    // k_deg=0, barycenter.
+                               {R2(0, 0), R2(1, 0), R2(0, 1)},
+                               {R2(0, 0), R2(1, 0), R2(0, 1), R2(0.5, 0.5), R2(0, 0.5), R2(0.5, 0)},
+                               {R2(0, 0), R2(1, 0), R2(0, 1), R2(2. / 3., 1. / 3.), R2(1. / 3., 2. / 3.), R2(0, 2. / 3.), R2(0, 1. / 3.), R2(1. / 3., 0), R2(2. / 3., 0), R2(1 / 3., 1 / 3.)},
+                               {R2(0, 0), R2(1, 0), R2(0, 1), R2(3. / 4., 1. / 4.), R2(1. / 2., 1. / 2.), R2(1. / 4., 3. / 4.), R2(0., 3. / 4.), R2(0., 1. / 2.), R2(0., 1. / 4.), R2(1. / 4., 0),
+                                R2(1. / 2., 0), R2(3. / 4., 0), R2(1. / 4., 1. / 2.), R2(1. / 2., 1. / 4.), R2(1. / 4., 1. / 4.)}};
   std::vector< R > aires;
   aires.resize(nv);    // area of the "cell" surrounding a point
   std::vector< R > Deriv;
@@ -180,8 +147,7 @@ AnyType MetricPk::operator( )(Stack stack) const {
       int iee = ie;
       const int j = Th.ElementAdj(i, iee);
       if (j == i || j < 0) {
-        nextv[Th(i, (ie + 1) % 3)] =
-          Th(i, (ie + 2) % 3);    // nextv[Th(i,(ie+1)%3)]=Th(i,(ie+2)%3);
+        nextv[Th(i, (ie + 1) % 3)] = Th(i, (ie + 2) % 3);    // nextv[Th(i,(ie+1)%3)]=Th(i,(ie+2)%3);
       }
     }
   }
@@ -191,9 +157,7 @@ AnyType MetricPk::operator( )(Stack stack) const {
     const Triangle &K = Th[i];
     const R2 sommets[3] = {K(R2(0, 0)), K(R2(1, 0)), K(R2(0, 1))};
     const R aire = det(sommets[0], sommets[1], sommets[2]) / 2;
-    const R2 invHauteur[3] = {perp(sommets[1] - sommets[2]) / (2 * aire),
-                              perp(sommets[2] - sommets[0]) / (2 * aire),
-                              perp(sommets[0] - sommets[1]) / (2 * aire)};
+    const R2 invHauteur[3] = {perp(sommets[1] - sommets[2]) / (2 * aire), perp(sommets[2] - sommets[0]) / (2 * aire), perp(sommets[0] - sommets[1]) / (2 * aire)};
 
     for (int dof = 0; dof < nDOFt; ++dof) {    // Degrees of freedom on the triangle
       const R2 Point = K(QLagrange[k_deg][dof]);
@@ -209,11 +173,9 @@ AnyType MetricPk::operator( )(Stack stack) const {
         tk.getDerivatives(DOFt, invHauteur, f);    // f={fx,fy}
 
         for (int j = 0; j < 3; ++j) {
-          const int s = Th(i, j);    // le sommet j du triangle i
-          Deriv[m_dim * s + 0] +=
-            aire * f[0] * invHauteur[j].x;    // contribution � l'estimation des d�riv�es secondes.
-          Deriv[m_dim * s + 1] +=
-            aire * (f[0] * invHauteur[j].y / 2. + f[1] * invHauteur[j].x / 2.);
+          const int s = Th(i, j);                                   // le sommet j du triangle i
+          Deriv[m_dim * s + 0] += aire * f[0] * invHauteur[j].x;    // contribution � l'estimation des d�riv�es secondes.
+          Deriv[m_dim * s + 1] += aire * (f[0] * invHauteur[j].y / 2. + f[1] * invHauteur[j].x / 2.);
           Deriv[m_dim * s + 2] += aire * f[1] * invHauteur[j].y;
           aires[s] += aire;
         }
@@ -226,13 +188,9 @@ AnyType MetricPk::operator( )(Stack stack) const {
 
         for (int j = 0; j < 3; ++j) {
           const int s = Th(i, j);
-          Deriv[m_dim * s + 0] +=
-            aire * f[0] *
-            invHauteur[j].x;    // contribution � l'estimation des d�riv�es troisi�mes.
-          Deriv[m_dim * s + 1] +=
-            aire * (f[0] * invHauteur[j].y / 3. + f[1] * invHauteur[j].x * 2. / 3.);
-          Deriv[m_dim * s + 2] +=
-            aire * (f[2] * invHauteur[j].x / 3. + f[1] * invHauteur[j].y * 2. / 3.);
+          Deriv[m_dim * s + 0] += aire * f[0] * invHauteur[j].x;    // contribution � l'estimation des d�riv�es troisi�mes.
+          Deriv[m_dim * s + 1] += aire * (f[0] * invHauteur[j].y / 3. + f[1] * invHauteur[j].x * 2. / 3.);
+          Deriv[m_dim * s + 2] += aire * (f[2] * invHauteur[j].x / 3. + f[1] * invHauteur[j].y * 2. / 3.);
           Deriv[m_dim * s + 3] += aire * f[2] * invHauteur[j].y;
           aires[s] += aire;
         }
@@ -245,14 +203,10 @@ AnyType MetricPk::operator( )(Stack stack) const {
 
         for (int j = 0; j < 3; ++j) {
           const int s = Th(i, j);
-          Deriv[m_dim * s + 0] += f[0] * invHauteur[j].x *
-                                  aire;    // contribution � l'estimation des d�riv�es quatri�mes.
-          Deriv[m_dim * s + 1] +=
-            (f[0] * invHauteur[j].y / 4. + f[1] * invHauteur[j].x * 3. / 4.) * aire;
-          Deriv[m_dim * s + 2] +=
-            (f[1] * invHauteur[j].y / 2. + f[2] * invHauteur[j].x / 2.) * aire;
-          Deriv[m_dim * s + 3] +=
-            (f[2] * invHauteur[j].y * 3. / 4. + f[3] * invHauteur[j].x / 4.) * aire;
+          Deriv[m_dim * s + 0] += f[0] * invHauteur[j].x * aire;    // contribution � l'estimation des d�riv�es quatri�mes.
+          Deriv[m_dim * s + 1] += (f[0] * invHauteur[j].y / 4. + f[1] * invHauteur[j].x * 3. / 4.) * aire;
+          Deriv[m_dim * s + 2] += (f[1] * invHauteur[j].y / 2. + f[2] * invHauteur[j].x / 2.) * aire;
+          Deriv[m_dim * s + 3] += (f[2] * invHauteur[j].y * 3. / 4. + f[3] * invHauteur[j].x / 4.) * aire;
           Deriv[m_dim * s + 4] += f[3] * invHauteur[j].y * aire;
           aires[s] += aire;
         }
@@ -265,22 +219,17 @@ AnyType MetricPk::operator( )(Stack stack) const {
 
         for (int j = 0; j < 3; ++j) {
           const int s = Th(i, j);
-          Deriv[m_dim * s + 0] += f[0] * invHauteur[j].x *
-                                  aire;    // contribution � l'estimation des d�riv�es quatri�mes.
-          Deriv[m_dim * s + 1] +=
-            (f[0] * invHauteur[j].y / 5. + f[1] * invHauteur[j].x * 4. / 5.) * aire;
-          Deriv[m_dim * s + 2] +=
-            (f[1] * invHauteur[j].y * 2. / 5. + f[2] * invHauteur[j].x * 3. / 5.) * aire;
-          Deriv[m_dim * s + 3] +=
-            (f[2] * invHauteur[j].y * 3. / 5. + f[3] * invHauteur[j].x * 2. / 5.) * aire;
-          Deriv[m_dim * s + 4] +=
-            (f[3] * invHauteur[j].y * 4. / 5. + f[4] * invHauteur[j].x / 5.) * aire;
+          Deriv[m_dim * s + 0] += f[0] * invHauteur[j].x * aire;    // contribution � l'estimation des d�riv�es quatri�mes.
+          Deriv[m_dim * s + 1] += (f[0] * invHauteur[j].y / 5. + f[1] * invHauteur[j].x * 4. / 5.) * aire;
+          Deriv[m_dim * s + 2] += (f[1] * invHauteur[j].y * 2. / 5. + f[2] * invHauteur[j].x * 3. / 5.) * aire;
+          Deriv[m_dim * s + 3] += (f[2] * invHauteur[j].y * 3. / 5. + f[3] * invHauteur[j].x * 2. / 5.) * aire;
+          Deriv[m_dim * s + 4] += (f[3] * invHauteur[j].y * 4. / 5. + f[4] * invHauteur[j].x / 5.) * aire;
           Deriv[m_dim * s + 5] += f[4] * invHauteur[j].y * aire;
           aires[s] += aire;
         }
       }    // case m_deg==5
-    }      // switch m_deg
-  }        // for i triangle
+    }    // switch m_deg
+  }    // for i triangle
 
   for (int i = 0; i < nv; ++i) {
     for (int j = 0; j < m_dim; ++j) {
@@ -324,8 +273,7 @@ AnyType MetricPk::operator( )(Stack stack) const {
       const int u = dist[i].first;
       const int du = dist[i].second;
       computed.insert(u);
-      const pair< multimap< int, int >::iterator, multimap< int, int >::iterator > ret =
-        connectivity.equal_range(u);
+      const pair< multimap< int, int >::iterator, multimap< int, int >::iterator > ret = connectivity.equal_range(u);
 
       for (multimap< int, int >::iterator it = ret.first; it != ret.second; ++it) {
         const int v = it->second;
@@ -345,8 +293,7 @@ AnyType MetricPk::operator( )(Stack stack) const {
         continue;
       }
 
-      const pair< multimap< int, int >::iterator, multimap< int, int >::iterator > neighbors =
-        connectivity.equal_range(u);
+      const pair< multimap< int, int >::iterator, multimap< int, int >::iterator > neighbors = connectivity.equal_range(u);
       int closer_neighbors = 0;
 
       for (multimap< int, int >::iterator it = neighbors.first; it != neighbors.second; ++it) {
@@ -397,7 +344,7 @@ AnyType MetricPk::operator( )(Stack stack) const {
           DerivNew[m_dim * v + k] += sum;
           DerivNew[m_dim * w + k] += sum;
         }    // for k
-      }      // for i triangles
+      }    // for i triangles
 
       for (int i = 0; i < nv; ++i) {
         for (int k = 0; k < m_dim; ++k) {
@@ -458,7 +405,7 @@ AnyType MetricPk::operator( )(Stack stack) const {
           ih_metricNew[3 * v + k] += sum;
           ih_metricNew[3 * w + k] += sum;
         }    // for k
-      }      // for i triangles
+      }    // for i triangles
 
       for (int i = 0; i < nv; ++i) {
         for (int k = 0; k < 3; ++k) {
@@ -478,11 +425,8 @@ AnyType MetricPk::operator( )(Stack stack) const {
     const long d_dim = 2;    // Space Dimension : 2
 
     // M : Metric for the L^p norm, M_0 metric for the L^infty norm
-    const R alpha = -1. / ((m_deg - r_deg) * p_exp + d_dim);    // M = (det M_0)^alpha M_0
-    const R beta =
-      (m_deg - r_deg) * p_exp /
-      (((m_deg - r_deg) * p_exp + d_dim) *
-       2.);    // integrate sqrt(det M) = integrate (det M_0)^beta; beta = (alpha*d_dim+1)/2.
+    const R alpha = -1. / ((m_deg - r_deg) * p_exp + d_dim);                              // M = (det M_0)^alpha M_0
+    const R beta = (m_deg - r_deg) * p_exp / (((m_deg - r_deg) * p_exp + d_dim) * 2.);    // integrate sqrt(det M) = integrate (det M_0)^beta; beta = (alpha*d_dim+1)/2.
 
     for (int i = 0; i < nv; ++i) {
       aires[i] /= 3;
@@ -497,13 +441,11 @@ AnyType MetricPk::operator( )(Stack stack) const {
     R totalMass = 0;
 
     for (int i = 0; i < nv; ++i) {
-      totalMass +=
-        aires[i] * pow(TensorK::det(&ih_metric[3 * i]), beta);    // Eigen[i][0]*Eigen[i][1]
+      totalMass += aires[i] * pow(TensorK::det(&ih_metric[3 * i]), beta);    // Eigen[i][0]*Eigen[i][1]
     }
 
-    const R gamma =
-      pow(mass / totalMass,
-          1. / (beta * d_dim));    // gamma satisfies integrate (det (gamma M_0) )^beta = mass
+    const R gamma = pow(mass / totalMass,
+                        1. / (beta * d_dim));    // gamma satisfies integrate (det (gamma M_0) )^beta = mass
 
     for (int i = 0; i < nv; ++i) {
       const R lambda = gamma * pow(square(gamma) * TensorK::det(&ih_metric[3 * i]),

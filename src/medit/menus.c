@@ -1105,9 +1105,8 @@ void keyMetric(unsigned char key, int x, int y) {
     case 'K': /* elevation coeff */
       fprintf(stdout, "elevation coeff (%.2f): ", altcoef);
       fflush(stdout);
-      while (fgetc(stdin) != EOF)
-        ; /*fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
-             systems*/
+      while (fgetc(stdin) != EOF); /*fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
+                                      systems*/
       ret = fscanf(stdin, "%f", &altcoef);
       if (ret == EOF) printf("fscanf error\n");
       if (altcoef == 0.0) sc->mode |= ~S_ALTITUDE;
@@ -1192,8 +1191,7 @@ int createMenus(pScene sc, pMesh mesh) {
     glutAddMenuEntry("[p] Toggle palette", 'p');
     if (mesh->typage == 2) glutAddMenuEntry("[o] Toggle iso-lines", 'l');
 
-    if (mesh->ntet + mesh->nhex > 0 && mesh->nfield == 1)
-      glutAddMenuEntry("    Toggle iso-surfaces", 's');
+    if (mesh->ntet + mesh->nhex > 0 && mesh->nfield == 1) glutAddMenuEntry("    Toggle iso-surfaces", 's');
 
     if (mesh->nfield == mesh->dim) {
       glutAddMenuEntry("[w]  Toggle vector/tensor", 'w');

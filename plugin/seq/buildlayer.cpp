@@ -67,21 +67,14 @@ class BuildLayeMesh_Op : public E_F0mps {
   static const int n_name_param = 9;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  KN_< long > arg(int i, Stack stack, KN_< long > a) const {
-    return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a;
-  }
+  KN_< long > arg(int i, Stack stack, KN_< long > a) const { return nargs[i] ? GetAny< KN_< long > >((*nargs[i])(stack)) : a; }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
  public:
-  BuildLayeMesh_Op(const basicAC_F0 &args, Expression tth, Expression nmaxx)
-    : eTh(tth), enmax(nmaxx), ezmin(0), ezmax(0), xx(0), yy(0), zz(0) {
+  BuildLayeMesh_Op(const basicAC_F0 &args, Expression tth, Expression nmaxx) : eTh(tth), enmax(nmaxx), ezmin(0), ezmax(0), xx(0), yy(0), zz(0) {
     cout << "construction par BuilLayeMesh_Op" << endl;
     args.SetNameParam(n_name_param, name_param, nargs);
     const E_Array *a2 = 0, *a1 = 0;
@@ -117,15 +110,9 @@ class BuildLayeMesh_Op : public E_F0mps {
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type BuildLayeMesh_Op::name_param[] = {{"zbound", &typeid(E_Array)},
-                                                            {"transfo", &typeid(E_Array)},
-                                                            {"coef", &typeid(double)},
-                                                            {"reftet", &typeid(KN_< long >)},
-                                                            {"reffacemid", &typeid(KN_< long >)},
-                                                            {"reffaceup", &typeid(KN_< long >)},
-                                                            {"reffacelow", &typeid(KN_< long >)},
-                                                            {"facemerge", &typeid(long)},
-                                                            {"ptmerge", &typeid(double)}};
+basicAC_F0::name_and_type BuildLayeMesh_Op::name_param[] = {{"zbound", &typeid(E_Array)},         {"transfo", &typeid(E_Array)},        {"coef", &typeid(double)},
+                                                            {"reftet", &typeid(KN_< long >)},     {"reffacemid", &typeid(KN_< long >)}, {"reffaceup", &typeid(KN_< long >)},
+                                                            {"reffacelow", &typeid(KN_< long >)}, {"facemerge", &typeid(long)},         {"ptmerge", &typeid(double)}};
 
 class BuildLayerMesh : public OneOperator {
  public:
@@ -243,8 +230,7 @@ AnyType BuildLayeMesh_Op::operator( )(Stack stack) const {
     ni[i] = Max(0, Min(nlayer, (int)lrint(nlayer * clayer[i])));
   }
 
-  Mesh3 *Th3 = build_layer(Th, nlayer, ni, zmin, zmax, maptet, maptrimil, maptrizmax, maptrizmin,
-                           mapemil, mapezmax, mapezmin);
+  Mesh3 *Th3 = build_layer(Th, nlayer, ni, zmin, zmax, maptet, maptrimil, maptrizmax, maptrizmin, mapemil, mapezmax, mapezmin);
 
   if (!(xx) && !(yy) && !(zz)) {
     Th3->BuildBound( );
@@ -288,8 +274,7 @@ AnyType BuildLayeMesh_Op::operator( )(Stack stack) const {
 
     int border_only = 0;
     int recollement_elem = 0, recollement_border = 1;
-    Mesh3 *T_Th3 = Transfo_Mesh3(precis_mesh, rTh3, txx, tyy, tzz, border_only, recollement_elem,
-                                 recollement_border, point_confondus_ok);
+    Mesh3 *T_Th3 = Transfo_Mesh3(precis_mesh, rTh3, txx, tyy, tzz, border_only, recollement_elem, recollement_border, point_confondus_ok);
 
     T_Th3->BuildBound( );
     T_Th3->BuildAdj( );

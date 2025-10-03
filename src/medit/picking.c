@@ -35,8 +35,7 @@ typedef struct color {
 } Color;
 
 int refmat = -1, reftype = -1, refitem = 0, numel = 0, refval = 0;
-static int ch[6][4] = {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4},
-                       {1, 2, 6, 5}, {2, 3, 7, 6}, {0, 3, 7, 4}};
+static int ch[6][4] = {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4}, {1, 2, 6, 5}, {2, 3, 7, 6}, {0, 3, 7, 4}};
 static int ct[4][3] = {{0, 1, 2}, {0, 3, 1}, {1, 3, 2}, {0, 2, 3}};
 extern int refpick;
 static void drawTria(pScene sc, pMesh mesh, int k) {
@@ -86,14 +85,11 @@ static void drawTria(pScene sc, pMesh mesh, int k) {
   }
 
   glNormal3fv(n);
-  glVertex3f(shrink * (p0->c[0] - cx) + cx, shrink * (p0->c[1] - cy) + cy,
-             shrink * (p0->c[2] - cz) + cz);
+  glVertex3f(shrink * (p0->c[0] - cx) + cx, shrink * (p0->c[1] - cy) + cy, shrink * (p0->c[2] - cz) + cz);
   glNormal3fv(n);
-  glVertex3f(shrink * (p1->c[0] - cx) + cx, shrink * (p1->c[1] - cy) + cy,
-             shrink * (p1->c[2] - cz) + cz);
+  glVertex3f(shrink * (p1->c[0] - cx) + cx, shrink * (p1->c[1] - cy) + cy, shrink * (p1->c[2] - cz) + cz);
   glNormal3fv(n);
-  glVertex3f(shrink * (p2->c[0] - cx) + cx, shrink * (p2->c[1] - cy) + cy,
-             shrink * (p2->c[2] - cz) + cz);
+  glVertex3f(shrink * (p2->c[0] - cx) + cx, shrink * (p2->c[1] - cy) + cy, shrink * (p2->c[2] - cz) + cz);
   glEnd( );
 
   glColor3f(1.0 - sc->par.back[0], 1.0 - sc->par.back[1], 1.0 - sc->par.back[2]);
@@ -151,17 +147,13 @@ static void drawQuad(pScene sc, pMesh mesh, int k) {
   }
 
   glNormal3fv(n);
-  glVertex3f(shrink * (p0->c[0] - cx) + cx, shrink * (p0->c[1] - cy) + cy,
-             shrink * (p0->c[2] - cz) + cz);
+  glVertex3f(shrink * (p0->c[0] - cx) + cx, shrink * (p0->c[1] - cy) + cy, shrink * (p0->c[2] - cz) + cz);
   glNormal3fv(n);
-  glVertex3f(shrink * (p1->c[0] - cx) + cx, shrink * (p1->c[1] - cy) + cy,
-             shrink * (p1->c[2] - cz) + cz);
+  glVertex3f(shrink * (p1->c[0] - cx) + cx, shrink * (p1->c[1] - cy) + cy, shrink * (p1->c[2] - cz) + cz);
   glNormal3fv(n);
-  glVertex3f(shrink * (p2->c[0] - cx) + cx, shrink * (p2->c[1] - cy) + cy,
-             shrink * (p2->c[2] - cz) + cz);
+  glVertex3f(shrink * (p2->c[0] - cx) + cx, shrink * (p2->c[1] - cy) + cy, shrink * (p2->c[2] - cz) + cz);
   glNormal3fv(n);
-  glVertex3f(shrink * (p3->c[0] - cx) + cx, shrink * (p3->c[1] - cy) + cy,
-             shrink * (p3->c[2] - cz) + cz);
+  glVertex3f(shrink * (p3->c[0] - cx) + cx, shrink * (p3->c[1] - cy) + cy, shrink * (p3->c[2] - cz) + cz);
   glEnd( );
 
   /* display vertex number */
@@ -226,14 +218,11 @@ static void drawTets(pScene sc, pMesh mesh, int k) {
     }
 
     glNormal3fv(n);
-    glVertex3f(shrink * (p0->c[0] - cx) + cx, shrink * (p0->c[1] - cy) + cy,
-               shrink * (p0->c[2] - cz) + cz);
+    glVertex3f(shrink * (p0->c[0] - cx) + cx, shrink * (p0->c[1] - cy) + cy, shrink * (p0->c[2] - cz) + cz);
     glNormal3fv(n);
-    glVertex3f(shrink * (p1->c[0] - cx) + cx, shrink * (p1->c[1] - cy) + cy,
-               shrink * (p1->c[2] - cz) + cz);
+    glVertex3f(shrink * (p1->c[0] - cx) + cx, shrink * (p1->c[1] - cy) + cy, shrink * (p1->c[2] - cz) + cz);
     glNormal3fv(n);
-    glVertex3f(shrink * (p2->c[0] - cx) + cx, shrink * (p2->c[1] - cy) + cy,
-               shrink * (p2->c[2] - cz) + cz);
+    glVertex3f(shrink * (p2->c[0] - cx) + cx, shrink * (p2->c[1] - cy) + cy, shrink * (p2->c[2] - cz) + cz);
   }
 
   glEnd( );
@@ -306,17 +295,13 @@ static void drawHexa(pScene sc, pMesh mesh, int k) {
     }
 
     glNormal3fv(n);
-    glVertex3f(sc->shrink * (p0->c[0] - cx) + cx, sc->shrink * (p0->c[1] - cy) + cy,
-               sc->shrink * (p0->c[2] - cz) + cz);
+    glVertex3f(sc->shrink * (p0->c[0] - cx) + cx, sc->shrink * (p0->c[1] - cy) + cy, sc->shrink * (p0->c[2] - cz) + cz);
     glNormal3fv(n);
-    glVertex3f(sc->shrink * (p1->c[0] - cx) + cx, sc->shrink * (p1->c[1] - cy) + cy,
-               sc->shrink * (p1->c[2] - cz) + cz);
+    glVertex3f(sc->shrink * (p1->c[0] - cx) + cx, sc->shrink * (p1->c[1] - cy) + cy, sc->shrink * (p1->c[2] - cz) + cz);
     glNormal3fv(n);
-    glVertex3f(sc->shrink * (p2->c[0] - cx) + cx, sc->shrink * (p2->c[1] - cy) + cy,
-               sc->shrink * (p2->c[2] - cz) + cz);
+    glVertex3f(sc->shrink * (p2->c[0] - cx) + cx, sc->shrink * (p2->c[1] - cy) + cy, sc->shrink * (p2->c[2] - cz) + cz);
     glNormal3fv(n);
-    glVertex3f(sc->shrink * (p3->c[0] - cx) + cx, sc->shrink * (p3->c[1] - cy) + cy,
-               sc->shrink * (p3->c[2] - cz) + cz);
+    glVertex3f(sc->shrink * (p3->c[0] - cx) + cx, sc->shrink * (p3->c[1] - cy) + cy, sc->shrink * (p3->c[2] - cz) + cz);
   }
 
   glEnd( );
@@ -362,9 +347,7 @@ static void infoData(pScene sc, pMesh mesh, int k, int typel) {
     fprintf(stdout, "  Data (tensor): %f %f %f\n", ps->m[0], ps->m[1], ps->m[2]);
     drawEllipse(sc, mesh, typel, k);
   } else if (mesh->dim == 3 && mesh->nfield == 6) {
-    if (mesh->ne)
-      fprintf(stdout, "  Data (tensor): %f %f %f %f %f %f\n", ps->m[0], ps->m[1], ps->m[2],
-              ps->m[3], ps->m[4], ps->m[5]);
+    if (mesh->ne) fprintf(stdout, "  Data (tensor): %f %f %f %f %f %f\n", ps->m[0], ps->m[1], ps->m[2], ps->m[3], ps->m[4], ps->m[5]);
 
     drawEllipsoid(sc, mesh, typel, k);
   }
@@ -388,9 +371,7 @@ static void infoEntity(pScene sc, pMesh mesh, int k, int type) {
   switch (type) {
     case LPoint:
       p0 = &mesh->point[k];
-      if (mesh->ne)
-        fprintf(stdout, "  Vertex %5d : %f, %f, %f    ref : %d\n", k, p0->c[0] + mesh->xtra,
-                p0->c[1] + mesh->ytra, p0->c[2] + mesh->ztra, p0->ref);
+      if (mesh->ne) fprintf(stdout, "  Vertex %5d : %f, %f, %f    ref : %d\n", k, p0->c[0] + mesh->xtra, p0->c[1] + mesh->ytra, p0->c[2] + mesh->ztra, p0->ref);
 
       if (mesh->nbb && mesh->typage == 2) infoData(sc, mesh, k, LPoint);
 
@@ -398,14 +379,12 @@ static void infoEntity(pScene sc, pMesh mesh, int k, int type) {
 
     case LTria:
       pt = &mesh->tria[k];
-      fprintf(stdout, "  Triangle %5d : %d, %d, %d    ref : %d [%s]\n", k, pt->v[0], pt->v[1],
-              pt->v[2], pt->ref, pm->name);
+      fprintf(stdout, "  Triangle %5d : %d, %d, %d    ref : %d [%s]\n", k, pt->v[0], pt->v[1], pt->v[2], pt->ref, pm->name);
       if (mesh->nbb && mesh->typage == 1) infoData(sc, mesh, k, LTria);
 
       for (i = 0; i < 3; i++) {
         p0 = &mesh->point[pt->v[i]];
-        fprintf(stdout, "  vertex   %5d : %f %f %f   ref %d\n", pt->v[i], p0->c[0] + mesh->xtra,
-                p0->c[1] + mesh->ytra, p0->c[2] + mesh->ztra, p0->ref);
+        fprintf(stdout, "  vertex   %5d : %f %f %f   ref %d\n", pt->v[i], p0->c[0] + mesh->xtra, p0->c[1] + mesh->ytra, p0->c[2] + mesh->ztra, p0->ref);
         if (mesh->nbb && mesh->typage == 2) infoData(sc, mesh, pt->v[i], LPoint);
       }
 
@@ -413,14 +392,12 @@ static void infoEntity(pScene sc, pMesh mesh, int k, int type) {
 
     case LQuad:
       pq = &mesh->quad[k];
-      fprintf(stdout, "  Quad  %5d : %d, %d, %d, %d    ref : %d [%s]\n", k, pq->v[0], pq->v[1],
-              pq->v[2], pq->v[3], pq->ref, pm->name);
+      fprintf(stdout, "  Quad  %5d : %d, %d, %d, %d    ref : %d [%s]\n", k, pq->v[0], pq->v[1], pq->v[2], pq->v[3], pq->ref, pm->name);
       if (mesh->nbb && mesh->typage == 1) infoData(sc, mesh, k, LQuad);
 
       for (i = 0; i < 4; i++) {
         p0 = &mesh->point[pq->v[i]];
-        fprintf(stdout, "  vertex   %5d : %f %f %f   ref %d\n", pq->v[i], p0->c[0] + mesh->xtra,
-                p0->c[1] + mesh->ytra, p0->c[2] + mesh->ztra, p0->ref);
+        fprintf(stdout, "  vertex   %5d : %f %f %f   ref %d\n", pq->v[i], p0->c[0] + mesh->xtra, p0->c[1] + mesh->ytra, p0->c[2] + mesh->ztra, p0->ref);
         if (mesh->nbb && mesh->typage == 2) infoData(sc, mesh, pq->v[i], LPoint);
       }
 
@@ -428,14 +405,12 @@ static void infoEntity(pScene sc, pMesh mesh, int k, int type) {
 
     case LTets:
       ptt = &mesh->tetra[k];
-      fprintf(stdout, "  Tetra  %5d : %d, %d, %d, %d    ref : %d [%s]\n", k, ptt->v[0], ptt->v[1],
-              ptt->v[2], ptt->v[3], ptt->ref, pm->name);
+      fprintf(stdout, "  Tetra  %5d : %d, %d, %d, %d    ref : %d [%s]\n", k, ptt->v[0], ptt->v[1], ptt->v[2], ptt->v[3], ptt->ref, pm->name);
       if (mesh->nbb && mesh->typage == 1) infoData(sc, mesh, k, LTets);
 
       for (i = 0; i < 4; i++) {
         p0 = &mesh->point[ptt->v[i]];
-        fprintf(stdout, "  vertex   %5d : %f %f %f   ref %d\n", ptt->v[i], p0->c[0] + mesh->xtra,
-                p0->c[1] + mesh->ytra, p0->c[2] + mesh->ztra, p0->ref);
+        fprintf(stdout, "  vertex   %5d : %f %f %f   ref %d\n", ptt->v[i], p0->c[0] + mesh->xtra, p0->c[1] + mesh->ytra, p0->c[2] + mesh->ztra, p0->ref);
         if (mesh->nbb && mesh->typage == 2) infoData(sc, mesh, ptt->v[i], LPoint);
       }
 
@@ -443,15 +418,12 @@ static void infoEntity(pScene sc, pMesh mesh, int k, int type) {
 
     case LHexa:
       ph = &mesh->hexa[k];
-      fprintf(stdout, "  Hexa   %5d : %d, %d, %d, %d, %d, %d, %d, %d    ref : %d [%s]\n", k,
-              ph->v[0], ph->v[1], ph->v[2], ph->v[3], ph->v[4], ph->v[5], ph->v[6], ph->v[7],
-              ph->ref, pm->name);
+      fprintf(stdout, "  Hexa   %5d : %d, %d, %d, %d, %d, %d, %d, %d    ref : %d [%s]\n", k, ph->v[0], ph->v[1], ph->v[2], ph->v[3], ph->v[4], ph->v[5], ph->v[6], ph->v[7], ph->ref, pm->name);
       if (mesh->nbb && mesh->typage == 1) infoData(sc, mesh, k, LHexa);
 
       for (i = 0; i < 8; i++) {
         p0 = &mesh->point[ph->v[i]];
-        fprintf(stdout, "  vertex   %5d : %f %f %f   ref %d\n", ph->v[i], p0->c[0] + mesh->xtra,
-                p0->c[1] + mesh->ytra, p0->c[2] + mesh->ztra, p0->ref);
+        fprintf(stdout, "  vertex   %5d : %f %f %f   ref %d\n", ph->v[i], p0->c[0] + mesh->xtra, p0->c[1] + mesh->ytra, p0->c[2] + mesh->ztra, p0->ref);
         if (mesh->nbb && mesh->typage == 2) infoData(sc, mesh, ph->v[i], LPoint);
       }
 
@@ -543,8 +515,7 @@ static void displayPoint(pScene sc, pMesh mesh, Color *c) {
     ppt = &mesh->point[k];
 
     kk = 2 * k + 1;
-    glColor4ub((kk & c->rMask) >> c->rShift << c->rBits, (kk & c->gMask) >> c->gShift << c->gBits,
-               (kk & c->bMask) >> c->bShift << c->bBits, (kk & c->aMask) << c->aBits);
+    glColor4ub((kk & c->rMask) >> c->rShift << c->rBits, (kk & c->gMask) >> c->gShift << c->gBits, (kk & c->bMask) >> c->bShift << c->bBits, (kk & c->aMask) << c->aBits);
 
     if (mesh->dim == 2)
       glVertex2dv(ppt->c);
@@ -580,9 +551,7 @@ static void displayTria(pScene sc, pMesh mesh, Color *c) {
         p2 = &mesh->point[pt->v[2]];
 
         kk = 2 * k + 1;
-        glColor4ub((kk & c->rMask) >> c->rShift << c->rBits,
-                   (kk & c->gMask) >> c->gShift << c->gBits,
-                   (kk & c->bMask) >> c->bShift << c->bBits, (kk & c->aMask) << c->aBits);
+        glColor4ub((kk & c->rMask) >> c->rShift << c->rBits, (kk & c->gMask) >> c->gShift << c->gBits, (kk & c->bMask) >> c->bShift << c->bBits, (kk & c->aMask) << c->aBits);
 
         glVertex3dv(p0->c);
         glVertex3dv(p1->c);
@@ -624,9 +593,7 @@ static void displayQuad(pScene sc, pMesh mesh, Color *c) {
 
         kk = base + k;
         kk = 2 * kk + 1;
-        glColor4ub((kk & c->rMask) >> c->rShift << c->rBits,
-                   (kk & c->gMask) >> c->gShift << c->gBits,
-                   (kk & c->bMask) >> c->bShift << c->bBits, (kk & c->aMask) << c->aBits);
+        glColor4ub((kk & c->rMask) >> c->rShift << c->rBits, (kk & c->gMask) >> c->gShift << c->gBits, (kk & c->bMask) >> c->bShift << c->bBits, (kk & c->aMask) << c->aBits);
 
         glVertex3f(p0->c[0], p0->c[1], p0->c[2]);
         glVertex3f(p1->c[0], p1->c[1], p1->c[2]);
@@ -672,9 +639,7 @@ static void displayTets(pScene sc, pMesh mesh, Color *c) {
             p1 = &mesh->point[ptt->v[ct[l][1]]];
             p2 = &mesh->point[ptt->v[ct[l][2]]];
 
-            glColor4ub((kk & c->rMask) >> c->rShift << c->rBits,
-                       (kk & c->gMask) >> c->gShift << c->gBits,
-                       (kk & c->bMask) >> c->bShift << c->bBits, (kk & c->aMask) << c->aBits);
+            glColor4ub((kk & c->rMask) >> c->rShift << c->rBits, (kk & c->gMask) >> c->gShift << c->gBits, (kk & c->bMask) >> c->bShift << c->bBits, (kk & c->aMask) << c->aBits);
 
             glVertex3f(p0->c[0], p0->c[1], p0->c[2]);
             glVertex3f(p1->c[0], p1->c[1], p1->c[2]);
@@ -723,9 +688,7 @@ static void displayHexa(pScene sc, pMesh mesh, Color *c) {
             p2 = &mesh->point[ph->v[ch[l][2]]];
             p3 = &mesh->point[ph->v[ch[l][3]]];
 
-            glColor4ub((kk & c->rMask) >> c->rShift << c->rBits,
-                       (kk & c->gMask) >> c->gShift << c->gBits,
-                       (kk & c->bMask) >> c->bShift << c->bBits, (kk & c->aMask) << c->aBits);
+            glColor4ub((kk & c->rMask) >> c->rShift << c->rBits, (kk & c->gMask) >> c->gShift << c->gBits, (kk & c->bMask) >> c->bShift << c->bBits, (kk & c->aMask) << c->aBits);
 
             glVertex3f(p0->c[0], p0->c[1], p0->c[2]);
             glVertex3f(p1->c[0], p1->c[1], p1->c[2]);
@@ -820,8 +783,7 @@ static int closestPoint(pScene sc, pMesh mesh, int x, int y, int item, int type)
 
       for (i = 0; i < 4; i++) {
         ppt = &mesh->point[pq->v[i]];
-        gluProject(ppt->c[0] - sc->cx, ppt->c[1] - sc->cy, ppt->c[2] - sc->cz, matrix, projmat,
-                   viewport, &winx, &winy, &winz);
+        gluProject(ppt->c[0] - sc->cx, ppt->c[1] - sc->cy, ppt->c[2] - sc->cz, matrix, projmat, viewport, &winx, &winy, &winz);
         dd = (winx - x) * (winx - x) + (winy - y) * (winy - y);
         if (dd < dmin) {
           dmin = dd;
@@ -836,8 +798,7 @@ static int closestPoint(pScene sc, pMesh mesh, int x, int y, int item, int type)
 
       for (i = 0; i < 4; i++) {
         ppt = &mesh->point[pte->v[i]];
-        gluProject(ppt->c[0] - sc->cx, ppt->c[1] - sc->cy, ppt->c[2] - sc->cz, matrix, projmat,
-                   viewport, &winx, &winy, &winz);
+        gluProject(ppt->c[0] - sc->cx, ppt->c[1] - sc->cy, ppt->c[2] - sc->cz, matrix, projmat, viewport, &winx, &winy, &winz);
         dd = (winx - x) * (winx - x) + (winy - y) * (winy - y);
         if (dd < dmin) {
           dmin = dd;
@@ -852,8 +813,7 @@ static int closestPoint(pScene sc, pMesh mesh, int x, int y, int item, int type)
 
       for (i = 0; i < 8; i++) {
         ppt = &mesh->point[ph->v[i]];
-        gluProject(ppt->c[0] - sc->cx, ppt->c[1] - sc->cy, ppt->c[2] - sc->cz, matrix, projmat,
-                   viewport, &winx, &winy, &winz);
+        gluProject(ppt->c[0] - sc->cx, ppt->c[1] - sc->cy, ppt->c[2] - sc->cz, matrix, projmat, viewport, &winx, &winy, &winz);
         dd = (winx - x) * (winx - x) + (winy - y) * (winy - y);
         if (dd < dmin) {
           dmin = dd;
@@ -870,7 +830,7 @@ static int closestPoint(pScene sc, pMesh mesh, int x, int y, int item, int type)
 GLuint pickingScene(pScene sc, int x, int y, int ident) {
   pMesh mesh;
   GLint viewport[4];
-  GLubyte pixel[4] = {};
+  GLubyte pixel[4] = { };
   GLuint dlist;
   Color c;
   unsigned int item;

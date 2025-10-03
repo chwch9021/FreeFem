@@ -57,12 +57,9 @@ class RBTree;
 template< class TabElement >
 class Tab {
  public:
-  Tab( ) : cardMax(startCard), growIndex(0), max_accessed_pos(-1) {
-    elements[growIndex++].resize(startCard);
-  };
+  Tab( ) : cardMax(startCard), growIndex(0), max_accessed_pos(-1) { elements[growIndex++].resize(startCard); };
   Tab(const Tab< TabElement > &tab) : max_accessed_pos(tab.max_accessed_pos) {
-    cout << "Tab constructor Warning : copying Tab of cardinality " << tab.cardMax
-         << "; max accessed pos : " << tab.max_accessed_pos << endl;
+    cout << "Tab constructor Warning : copying Tab of cardinality " << tab.cardMax << "; max accessed pos : " << tab.max_accessed_pos << endl;
     elements[growIndex++].resize(startCard);
 
     for (int i = 0; i < tab.cardMax; i++) {
@@ -94,8 +91,7 @@ class Tab {
   };
   const TabElement &operator[](int pos) const {
     assert_msg(pos >= 0, "Tab::Element Error : Negative index " << pos);
-    assert_msg(pos <= max_accessed_pos,
-               "Tab::Element const Error : max_accessed_pos exceeded. " << pos);
+    assert_msg(pos <= max_accessed_pos, "Tab::Element const Error : max_accessed_pos exceeded. " << pos);
     if (pos < startCard) {
       return elements[0][pos];
     }
@@ -108,8 +104,7 @@ class Tab {
     ;
     return elements[i][pos - pow];
   };
-  void export_content(const char *filename, Format_Math format = Mathematica,
-                      bool one_per_line = false) const {
+  void export_content(const char *filename, Format_Math format = Mathematica, bool one_per_line = false) const {
     ofstream data_out;
 
     data_out.open(filename);

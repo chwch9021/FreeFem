@@ -98,9 +98,7 @@ long Read(pFF_p_mmap const &map, const long &offset, T *const &pt) {
   return ffmmap_read(map->map, (void *)pt, sizeof(T), offset);
 }
 
-long ff_msync(pFF_p_mmap const &map, long const &len, long const &off) {
-  return ffmmap_msync(map->map, off, len);
-}
+long ff_msync(pFF_p_mmap const &map, long const &len, long const &off) { return ffmmap_msync(map->map, off, len); }
 
 long ff_msync(pFF_p_mmap const &map) { return ffmmap_msync(map->map, 0, 0); }
 

@@ -44,9 +44,7 @@ class CMAES    // Abstract class, because the fitness function prototype may dif
   // typedef double (*FFT)(double const *); //Fitness Function Type
   CMAES( ) : pop(0), fitvals(0), evo( ) {}
 
-  CMAES(int d, double *xstart, double *stddev, long seed, int lambda,
-        const char *ipf = "initials.par")
-    : pop(0), fitvals(0), evo( ) {
+  CMAES(int d, double *xstart, double *stddev, long seed, int lambda, const char *ipf = "initials.par") : pop(0), fitvals(0), evo( ) {
     fitvals = init(d, xstart, stddev, seed, lambda, ipf);
     cout << SayHello( ) << endl;
   }
@@ -69,27 +67,19 @@ class CMAES    // Abstract class, because the fitness function prototype may dif
 
   virtual void PopEval( ) = 0;
 
-  double axisratio( ) const {
-    return cmaes_Get(&evo, "axisratio");
-  }    // between lengths of longest and shortest principal axis of the distribution ellipsoid
+  double axisratio( ) const { return cmaes_Get(&evo, "axisratio"); }    // between lengths of longest and shortest principal axis of the distribution ellipsoid
 
   int eval( ) const { return floor(cmaes_Get(&evo, "eval")); }    // number of function evaluations
 
-  double fitness( ) const {
-    return cmaes_Get(&evo, "fitness");
-  }    // recent best function evaluation
+  double fitness( ) const { return cmaes_Get(&evo, "fitness"); }    // recent best function evaluation
 
   double fbestever( ) const { return cmaes_Get(&evo, "fbestever"); }    // ever best function value
 
   int generation( ) const { return floor(cmaes_Get(&evo, "generation")); }
 
-  int maxeval( ) const {
-    return floor(cmaes_Get(&evo, "maxeval"));
-  }    // maximal number of function evaluations
+  int maxeval( ) const { return floor(cmaes_Get(&evo, "maxeval")); }    // maximal number of function evaluations
 
-  int maxgen( ) const {
-    return floor(cmaes_Get(&evo, "maxgen"));
-  }    // maximal number of generations
+  int maxgen( ) const { return floor(cmaes_Get(&evo, "maxgen")); }    // maximal number of generations
 
   double maxaxislength( ) const { return cmaes_Get(&evo, "maxaxislength"); }
 
@@ -121,9 +111,7 @@ class CMAES    // Abstract class, because the fitness function prototype may dif
 
   char *SayHello( ) const { return cmaes_SayHello(&evo); }
 
-  void WriteToFile(char const *keyword, char const *output_filename) const {
-    cmaes_WriteToFile(&evo, keyword, output_filename);
-  }
+  void WriteToFile(char const *keyword, char const *output_filename) const { cmaes_WriteToFile(&evo, keyword, output_filename); }
 
   virtual double *operator( )( ) {
     // ReadSignals("signals.par");
@@ -147,10 +135,8 @@ class CMAES    // Abstract class, because the fitness function prototype may dif
  private:
   void exit( ) { cmaes_exit(&evo); }
 
-  double *&init(int dimension, double *xstart, double *stddev, long seed, int lambda,
-                const char *input_parameter_filename) {
-    return fitvals =
-             cmaes_init(&evo, dimension, xstart, stddev, seed, lambda, input_parameter_filename);
+  double *&init(int dimension, double *xstart, double *stddev, long seed, int lambda, const char *input_parameter_filename) {
+    return fitvals = cmaes_init(&evo, dimension, xstart, stddev, seed, lambda, input_parameter_filename);
   }
 
   mutable cmaes_t evo;
@@ -198,11 +184,9 @@ class OptimCMA_ES : public OneOperator {
      *      : CMAES(d,xstart.n ? xstart:0,stddev,seed,lambda,"non"),x(&xstart),fit(&_ff) {}
      * CMA_ES(ffcalfunc &_ff,int d,Rn &xstart,const Rn &stddev,long seed,int lambda)
      *      : CMAES(d,xstart.n ? xstart:0,stddev,seed,lambda,"non"),x(&xstart),fit(&_ff) {}*/
-    CMA_ES(ffcalfunc &_ff, Rn &xstart, const Rn &stddev, long seed, int lambda)
-      : CMAES(xstart.n, xstart, stddev, seed, lambda, "non"), x(&xstart), fit(&_ff) {}
+    CMA_ES(ffcalfunc &_ff, Rn &xstart, const Rn &stddev, long seed, int lambda) : CMAES(xstart.n, xstart, stddev, seed, lambda, "non"), x(&xstart), fit(&_ff) {}
 
-    CMA_ES(ffcalfunc &_ff, Rn &xstart, const Rn &stddev, long seed, int lambda, const string &ipf)
-      : CMAES(xstart.n, xstart, stddev, seed, lambda, ipf.c_str( )), x(&xstart), fit(&_ff) {}
+    CMA_ES(ffcalfunc &_ff, Rn &xstart, const Rn &stddev, long seed, int lambda, const string &ipf) : CMAES(xstart.n, xstart, stddev, seed, lambda, ipf.c_str( )), x(&xstart), fit(&_ff) {}
 
     void PopEval( ) {
       for (int i = 0; i < popsize( ); ++i) {
@@ -227,9 +211,7 @@ class OptimCMA_ES : public OneOperator {
     Expression X;
     C_F0 inittheparam, theparam, closetheparam;
     Expression JJ;
-    long arg(int i, Stack stack, long a) const {
-      return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-    }
+    long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
     R arg(int i, Stack stack, R a) const { return nargs[i] ? GetAny< R >((*nargs[i])(stack)) : a; }
 
@@ -240,8 +222,7 @@ class OptimCMA_ES : public OneOperator {
       X = to< Kn * >(args[nbj]);
       C_F0 X_n(args[nbj], "n");
       // the expression to init the theparam of all
-      inittheparam =
-        currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
+      inittheparam = currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
       theparam = currentblock->Find("the parameter");    // the expression for the parameter
       args.SetNameParam(n_name_param, name_param, nargs);
       const Polymorphic *opJ = 0;
@@ -265,8 +246,7 @@ class OptimCMA_ES : public OneOperator {
       double initialStdDev = arg(1, stack, 0.3);    // Initial standard deviation
       KN< double > iSD(n, 1.);
       iSD *= initialStdDev;
-      KN< double > initialStdDevs(nargs[2] ? GetAny< KN_< double > >((*nargs[2])(stack))
-                                           : (KN_< double >)iSD);
+      KN< double > initialStdDevs(nargs[2] ? GetAny< KN_< double > >((*nargs[2])(stack)) : (KN_< double >)iSD);
       double stopTolFun = arg(3, stack, 1.E-12);
       double stopTolFunHist = arg(4, stack, 0.);
       double stopTolX = arg(5, stack, 0.);
@@ -312,22 +292,20 @@ class OptimCMA_ES : public OneOperator {
 
   E_F0 *code(const basicAC_F0 &args) const { return new E_CMA_ES(args, cas); }
 
-  OptimCMA_ES(int c)
-    : OneOperator(atype< double >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
+  OptimCMA_ES(int c) : OneOperator(atype< double >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
 };
 
-basicAC_F0::name_and_type OptimCMA_ES::E_CMA_ES::name_param[] = {
-  {"seed", &typeid(long)},
-  {"initialStdDev", &typeid(double)},
-  {"initialStdDevs", &typeid(KN_< double >)},
-  {"stopTolFun", &typeid(double)},
-  {"stopTolFunHist", &typeid(double)},
-  {"stopTolX", &typeid(double)},
-  {"stopTolUpXFactor", &typeid(double)},
-  {"popsize", &typeid(long)},
-  {"stopMaxFunEval", &typeid(long)},
-  {"stopMaxIter", &typeid(long)},
-  {"paramFile", &typeid(string *)}};
+basicAC_F0::name_and_type OptimCMA_ES::E_CMA_ES::name_param[] = {{"seed", &typeid(long)},
+                                                                 {"initialStdDev", &typeid(double)},
+                                                                 {"initialStdDevs", &typeid(KN_< double >)},
+                                                                 {"stopTolFun", &typeid(double)},
+                                                                 {"stopTolFunHist", &typeid(double)},
+                                                                 {"stopTolX", &typeid(double)},
+                                                                 {"stopTolUpXFactor", &typeid(double)},
+                                                                 {"popsize", &typeid(long)},
+                                                                 {"stopMaxFunEval", &typeid(long)},
+                                                                 {"stopMaxIter", &typeid(long)},
+                                                                 {"paramFile", &typeid(string *)}};
 
 static void Load_Init( ) { Global.Add("cmaes", "(", new OptimCMA_ES(1)); }
 

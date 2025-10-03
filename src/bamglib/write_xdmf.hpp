@@ -29,12 +29,10 @@ class WriteXdmf {
   void WriteXdmfMeshFile2D( );
   // void WriteXdmfMeshFile3D();
   void WriteXdmfSolFile2DInit( );
-  void WriteXdmfSolFile2DAddField(string* fieldname, int data_type, int result_order,
-                                  int trans_dim);
+  void WriteXdmfSolFile2DAddField(string* fieldname, int data_type, int result_order, int trans_dim);
   void WriteXdmfSolFile2DFinalize( );
   void WriteXdmfSolFile3DInit( );
-  void WriteXdmfSolFile3DAddField(string* fieldname, int data_type, int result_order,
-                                  int trans_dim);
+  void WriteXdmfSolFile3DAddField(string* fieldname, int data_type, int result_order, int trans_dim);
   void WriteXdmfSolFile3DFinalize( );
 };
 

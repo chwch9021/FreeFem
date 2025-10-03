@@ -7,8 +7,7 @@
  * \param pcy KN<double> * const
  * \return 0L
  */
-long CircumCenter(Fem2D::Mesh const *const &pTh, KN< double > *const &pcx,
-                  KN< double > *const &pcy) {
+long CircumCenter(Fem2D::Mesh const *const &pTh, KN< double > *const &pcx, KN< double > *const &pcy) {
   KN< double > &cx = *pcx;
   KN< double > &cy = *pcy;
   const Mesh &Th = *pTh;
@@ -37,7 +36,6 @@ static void Load_Init( ) {    // le constructeur qui ajoute la fonction "splitme
     cout << " lood: CircumCenter  " << endl;
   }
 
-  Global.Add("CircumCenter", "(",
-             new OneOperator3_< long, pmesh, KN< double > *, KN< double > * >(CircumCenter));
+  Global.Add("CircumCenter", "(", new OneOperator3_< long, pmesh, KN< double > *, KN< double > * >(CircumCenter));
 }
 LOADFUNC(Load_Init)

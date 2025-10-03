@@ -112,8 +112,7 @@ int BoundAniso3d(double mff[6], double cmin) {
 
     for (int k = 0, i = 0; i < 3; i++) {
       for (int j = i; j < 3; j++) {
-        m[k++] =
-          l[0] * vp[0][i] * vp[0][j] + l[1] * vp[1][i] * vp[1][j] + l[2] * vp[2][i] * vp[2][j];
+        m[k++] = l[0] * vp[0][i] * vp[0][j] + l[1] * vp[1][i] * vp[1][j] + l[2] * vp[2][i] * vp[2][j];
       }
     }
   }
@@ -156,8 +155,7 @@ static void Load_Init( ) {    // le constructeur qui ajoute la fonction "splitme
     cout << " load: aniso  " << endl;
   }
 
-  Global.Add("boundaniso", "(",
-             new OneOperator3_< long, long, KN< double > *, double >(Boundaniso));
+  Global.Add("boundaniso", "(", new OneOperator3_< long, long, KN< double > *, double >(Boundaniso));
 }
 
 #define WITH_NO_INIT

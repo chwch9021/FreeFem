@@ -46,18 +46,13 @@
 
 int gibbs1_(integer* n, integer* record, integer* ptvois);
 int gibbs2_(integer* n, integer* record, integer* criter);
-int gibbsa_(integer* n, integer* ptvois, integer* vois, integer* r, integer* m, integer* nv,
-            integer* nx, integer* ny, integer* nn, integer* w1, integer* w2, integer* pfold,
-            integer* pfnew, integer* impre, integer* nfout);
-int gibbsb_(integer* x, integer* y, integer* n, integer* ptvois, integer* vois, integer* nx,
-            integer* ny, integer* nv, integer* nn, integer* m, integer* wh, integer* wl, integer* r,
+int gibbsa_(integer* n, integer* ptvois, integer* vois, integer* r, integer* m, integer* nv, integer* nx, integer* ny, integer* nn, integer* w1, integer* w2, integer* pfold, integer* pfnew,
             integer* impre, integer* nfout);
-int gibbsc_(integer* nz, integer* nv, integer* niveau, integer* n, integer*);
-int gibbsd_(integer* racine, integer* n, integer* ptvois, integer* vois, integer* nv, integer* r,
-            integer* niveau);
-int gibbst_(integer* n, integer* p, integer* nv, integer* nn, integer* ptvois, integer* vois,
-            integer* m, integer* r, integer* new_, integer* option, integer* pfnew, integer* impre,
+int gibbsb_(integer* x, integer* y, integer* n, integer* ptvois, integer* vois, integer* nx, integer* ny, integer* nv, integer* nn, integer* m, integer* wh, integer* wl, integer* r, integer* impre,
             integer* nfout);
+int gibbsc_(integer* nz, integer* nv, integer* niveau, integer* n, integer*);
+int gibbsd_(integer* racine, integer* n, integer* ptvois, integer* vois, integer* nv, integer* r, integer* niveau);
+int gibbst_(integer* n, integer* p, integer* nv, integer* nn, integer* ptvois, integer* vois, integer* m, integer* r, integer* new_, integer* option, integer* pfnew, integer* impre, integer* nfout);
 
 /* Subroutine */ int gibbs1_(integer* n, integer* record, integer* ptvois) {
   /* System generated locals */
@@ -116,8 +111,7 @@ L4:
     goto L8;
   }
 L5:
-  if (ptvois[record[j] + 1] - ptvois[record[j]] <
-      ptvois[record[j + 1] + 1] - ptvois[record[j + 1]]) {
+  if (ptvois[record[j] + 1] - ptvois[record[j]] < ptvois[record[j + 1] + 1] - ptvois[record[j + 1]]) {
     ++j;
   }
 L6:
@@ -196,9 +190,8 @@ L999:
 } /* gibbs2_ */
 
 /* Subroutine */
-int gibbsa_(integer* n, integer* ptvois, integer* vois, integer* r, integer* m, integer* nv,
-            integer* nx, integer* ny, integer* nn, integer* w1, integer* w2, integer* pfold,
-            integer* pfnew, integer* impre, integer* nfout) {
+int gibbsa_(integer* n, integer* ptvois, integer* vois, integer* r, integer* m, integer* nv, integer* nx, integer* ny, integer* nn, integer* w1, integer* w2, integer* pfold, integer* pfnew,
+            integer* impre, integer* nfout) {
   /* System generated locals */
   integer i__1, i__2, i__3, i__4;
 
@@ -339,8 +332,7 @@ L30:
     /*        endif */
     /*       optimisation de la descendance de la numerotation */
     /*       ------------------------------------------------- */
-    gibbsb_(&x, &y, n, &ptvois[1], &vois[1], &nx[1], &ny[1], nv, nn, &m[1], &w1[1], &w2[1], &r[1],
-            impre, nfout);
+    gibbsb_(&x, &y, n, &ptvois[1], &vois[1], &nx[1], &ny[1], nv, nn, &m[1], &w1[1], &w2[1], &r[1], impre, nfout);
 
     /*     renumerotation de cuthill mac kee avec la meilleur des 4 option
     s */
@@ -407,9 +399,8 @@ L30:
   return 0;
 } /* gibbsa_ */
 
-/* Subroutine */ int gibbsb_(integer* x, integer* y, integer* n, integer* ptvois, integer* vois,
-                             integer* nx, integer* ny, integer* nv, integer* nn, integer* m,
-                             integer* wh, integer* wl, integer* r, integer* impre, integer* nfout) {
+/* Subroutine */ int gibbsb_(integer* x, integer* y, integer* n, integer* ptvois, integer* vois, integer* nx, integer* ny, integer* nv, integer* nn, integer* m, integer* wh, integer* wl, integer* r,
+                             integer* impre, integer* nfout) {
   /* System generated locals */
   integer i__1, i__2;
 
@@ -644,8 +635,7 @@ L30:
   return 0;
 } /* gibbsc_ */
 
-/* Subroutine */ int gibbsd_(integer* racine, integer* n, integer* ptvois, integer* vois,
-                             integer* nv, integer* r, integer* niveau) {
+/* Subroutine */ int gibbsd_(integer* racine, integer* n, integer* ptvois, integer* vois, integer* nv, integer* r, integer* niveau) {
   /* System generated locals */
   integer i__1, i__2;
 
@@ -729,9 +719,8 @@ L20:
   return 0;
 } /* gibbsd_ */
 
-/* Subroutine */ int gibbst_(integer* n, integer* p, integer* nv, integer* nn, integer* ptvois,
-                             integer* vois, integer* m, integer* r, integer* new_, integer* option,
-                             integer* pfnew, integer* impre, integer* nfout) {
+/* Subroutine */ int gibbst_(integer* n, integer* p, integer* nv, integer* nn, integer* ptvois, integer* vois, integer* m, integer* r, integer* new_, integer* option, integer* pfnew, integer* impre,
+                             integer* nfout) {
   /* System generated locals */
   integer i__1, i__2, i__3, i__4, i__5;
 
@@ -998,8 +987,7 @@ int Triangles::gibbs( )
     w1 = new long[nv + 1];
     w2 = new long[nv + 1];
     long lnv = nv;
-    err =
-      gibbsa_(&lnv, ptvois, vois, r, m, nnv, nx, ny, nn, w1, w2, &pfold, &pfnew, &printint, &iodev);
+    err = gibbsa_(&lnv, ptvois, vois, r, m, nnv, nx, ny, nn, w1, w2, &pfold, &pfnew, &printint, &iodev);
     delete[] m;
     delete[] nnv;
     delete[] nn;

@@ -55,7 +55,7 @@ namespace bamg {
 #ifdef __MWERKS__
 #pragma global_optimizer on
 #pragma optimization_level 1
-//#pragma inline_depth 0
+// #pragma inline_depth 0
 #endif
 
   class DoubleAndInt4 {
@@ -90,7 +90,7 @@ namespace bamg {
         if (j > r) {
           c[i] = crit;
           break;
-        }                                         // L8 -> G2
+        }    // L8 -> G2
         if ((j < r) && (c[j] < c[j + 1])) j++;    // L5
         if (crit < c[j])
           c[i] = c[j];    // L6+1 G4
@@ -136,8 +136,7 @@ namespace bamg {
     return 1.0 - Max(Max(Abs(cosDAB), Abs(cosABC)), Max(Abs(cosBCD), Abs(cosCDA)));
   }
 
-  GeometricalEdge *Triangles::ProjectOnCurve(Edge &BhAB, Vertex &vA, Vertex &vB, Real8 theta,
-                                             Vertex &R, VertexOnEdge &BR, VertexOnGeom &GR)
+  GeometricalEdge *Triangles::ProjectOnCurve(Edge &BhAB, Vertex &vA, Vertex &vB, Real8 theta, Vertex &R, VertexOnEdge &BR, VertexOnGeom &GR)
 
   {
     void *pA = 0, *pB = 0;
@@ -176,10 +175,10 @@ namespace bamg {
     // be careful the back ground edge e is on same geom edge
     // of the initiale edge def by the 2 vertex A B;
     assert(e >= BTh.edges && e < BTh.edges + BTh.nbe);    // Is a background Mesh;
-    // walk on BTh edge
-    // assert(0 /* not finish ProjectOnCurve with BackGround Mesh*/);
-    // 1 first find a back ground edge contening the vertex A
-    // 2 walk n back gound boundary to find the final vertex B
+                                                          // walk on BTh edge
+                                                          // assert(0 /* not finish ProjectOnCurve with BackGround Mesh*/);
+                                                          // 1 first find a back ground edge contening the vertex A
+                                                          // 2 walk n back gound boundary to find the final vertex B
 
 #ifdef DEBUG
     // we suppose if the vertex A is on a background edge and
@@ -229,10 +228,8 @@ namespace bamg {
       // we suppose take the curve's abcisse
       // cout << kkk << " e = " << BTh.Number(e) << "  v0=  "
       //    << BTh.Number(v0) << " v1 = " << BTh.Number((*e)[sens]) << endl;
-      for (eee = e, iii = sens, te0 = tA;
-           eee && (((void *)eee) != pB) && ((void *)(v1 = &((*eee)[iii]))) != pB;
-           neee = eee->adj[iii], iii = 1 - neee->Intersection(*eee), eee = neee, v0 = v1,
-          te0 = 1 - iii) {
+      for (eee = e, iii = sens, te0 = tA; eee && (((void *)eee) != pB) && ((void *)(v1 = &((*eee)[iii]))) != pB;
+           neee = eee->adj[iii], iii = 1 - neee->Intersection(*eee), eee = neee, v0 = v1, te0 = 1 - iii) {
         //	cout << kkk << " eee = " << BTh.Number(eee) << "  v0=  "
         //     << BTh.Number(v0) << " v1 = " << BTh.Number(v1) << endl;
 
@@ -263,9 +260,8 @@ namespace bamg {
         Real8 dp = LengthInterpole(v0->m, v1->m, (R2)*v1 - (R2)*v0);
         lg += dp;
         abscisse = lg * theta;
-        if (abscisse <= lg &&
-            abscisse >= lg0)    // small optimisation we know the lenght because end
-        {                       // ok we find the geom edge
+        if (abscisse <= lg && abscisse >= lg0)    // small optimisation we know the lenght because end
+        {                                         // ok we find the geom edge
           Real8 sss = (abscisse - lg0) / dp;
           Real8 thetab = te0 * (1 - sss) + sss * tB;
           assert(thetab >= 0 && thetab <= 1);
@@ -290,10 +286,7 @@ namespace bamg {
 
   void Triangles::MakeQuadrangles(double costheta) {
     if (verbosity > 2) cout << "  -- MakeQuadrangles costheta = " << costheta << endl;
-    if (verbosity > 5)
-      cout << "    (in)  Nb of Quadrilaterals = " << NbOfQuad
-           << " Nb Of Triangles = " << nbt - NbOutT - NbOfQuad * 2
-           << " Nb of outside triangles = " << NbOutT << endl;
+    if (verbosity > 5) cout << "    (in)  Nb of Quadrilaterals = " << NbOfQuad << " Nb Of Triangles = " << nbt - NbOutT - NbOfQuad * 2 << " Nb of outside triangles = " << NbOutT << endl;
 
     if (costheta > 1) {
       if (verbosity > 5) cout << "     do nothing costheta >1 " << endl;
@@ -322,9 +315,7 @@ namespace bamg {
     }
     NbOfQuad = kk;
     if (verbosity > 2) {
-      cout << "    (out)  Nb of Quadrilaterals = " << NbOfQuad
-           << " Nb Of Triangles = " << nbt - NbOutT - NbOfQuad * 2
-           << " Nb of outside triangles = " << NbOutT << endl;
+      cout << "    (out)  Nb of Quadrilaterals = " << NbOfQuad << " Nb Of Triangles = " << nbt - NbOutT - NbOfQuad * 2 << " Nb of outside triangles = " << NbOutT << endl;
     }
     delete[] qq;
 #ifdef DRAWING2
@@ -343,14 +334,9 @@ namespace bamg {
   int Triangles::SplitElement(int choice) {
     Direction NoDirOfSearch;
     const int withBackground = &BTh != this;
-    if (verbosity > 2)
-      cout << "  -- SplitElement " << (choice ? " Q->4Q and T->4T " : " Q->4Q or T->3Q ") << endl;
+    if (verbosity > 2) cout << "  -- SplitElement " << (choice ? " Q->4Q and T->4T " : " Q->4Q or T->3Q ") << endl;
     ;
-    if (verbosity > 5)
-      cout << endl
-           << "    (in)  Nb of Quadrilaterals = " << NbOfQuad
-           << " Nb Of Triangles = " << nbt - NbOutT - NbOfQuad * 2
-           << " Nb of outside triangles = " << NbOutT << endl;
+    if (verbosity > 5) cout << endl << "    (in)  Nb of Quadrilaterals = " << NbOfQuad << " Nb Of Triangles = " << nbt - NbOutT - NbOfQuad * 2 << " Nb of outside triangles = " << NbOutT << endl;
 
     ReNumberingTheTriangleBySubDomain( );
 #ifdef DRAWING2
@@ -395,13 +381,9 @@ namespace bamg {
 
     // do allocation for pointeur to the geometry and background
     VertexOnGeom *newVerticesOnGeomEdge = new VertexOnGeom[newNbVerticesOnGeomEdge];
-    VertexOnEdge *newVertexOnBThEdge =
-      newNbVertexOnBThEdge ? new VertexOnEdge[newNbVertexOnBThEdge] : 0;
-    if (NbVerticesOnGeomEdge)
-      memcpy(newVerticesOnGeomEdge, VerticesOnGeomEdge,
-             sizeof(VertexOnGeom) * NbVerticesOnGeomEdge);
-    if (NbVertexOnBThEdge)
-      memcpy(newVertexOnBThEdge, VertexOnBThEdge, sizeof(VertexOnEdge) * NbVertexOnBThEdge);
+    VertexOnEdge *newVertexOnBThEdge = newNbVertexOnBThEdge ? new VertexOnEdge[newNbVertexOnBThEdge] : 0;
+    if (NbVerticesOnGeomEdge) memcpy(newVerticesOnGeomEdge, VerticesOnGeomEdge, sizeof(VertexOnGeom) * NbVerticesOnGeomEdge);
+    if (NbVertexOnBThEdge) memcpy(newVertexOnBThEdge, VertexOnBThEdge, sizeof(VertexOnEdge) * NbVertexOnBThEdge);
     Edge *newedges = new Edge[newnbe];
     //  memcpy(newedges,edges,sizeof(Edge)*nbe);
     SetOfEdges4 *edge4 = new SetOfEdges4(nbe, nbv);
@@ -440,8 +422,7 @@ namespace bamg {
           // the first PB is to now a background edge between the 2 vertices
           assert(edgesGtoB);
           // cout << " ie = " << ie <<"  v0 = " <<  Number(newedges[ie][0]) << endl;
-          ong = ProjectOnCurve(*edgesGtoB[Gh.Number(edges[i].on)], edges[i][0], edges[i][1], 0.5,
-                               vertices[k], newVertexOnBThEdge[kvb], newVerticesOnGeomEdge[kvg++]);
+          ong = ProjectOnCurve(*edgesGtoB[Gh.Number(edges[i].on)], edges[i][0], edges[i][1], 0.5, vertices[k], newVertexOnBThEdge[kvb], newVerticesOnGeomEdge[kvg++]);
           vertices[k].ReferenceNumber = edges[i].ref;
           vertices[k].DirOfSearch = NoDirOfSearch;
           ;
@@ -538,22 +519,14 @@ namespace bamg {
           Vertex &A = vertices[ks];
           Real8 aa = 0, bb = 0, cc = 0, dd = 0;
           if ((dd = Area2(v0.r, v1.r, A.r)) >= 0) {    // warning PB roundoff error
-            if (t.link && ((aa = Area2(A.r, t[1].r, t[2].r)) < 0.0 ||
-                           (bb = Area2(t[0].r, A.r, t[2].r)) < 0.0 ||
-                           (cc = Area2(t[0].r, t[1].r, A.r)) < 0.0))
-              ferr++, cerr << " Error : " << ke + nbvold << " not in triangle " << i
-                           << " In=" << !!t.link << " " << aa << " " << bb << " " << cc << " " << dd
-                           << endl;
+            if (t.link && ((aa = Area2(A.r, t[1].r, t[2].r)) < 0.0 || (bb = Area2(t[0].r, A.r, t[2].r)) < 0.0 || (cc = Area2(t[0].r, t[1].r, A.r)) < 0.0))
+              ferr++, cerr << " Error : " << ke + nbvold << " not in triangle " << i << " In=" << !!t.link << " " << aa << " " << bb << " " << cc << " " << dd << endl;
 
           }
 
           else {
-            if (tt.link && ((aa = Area2(A.r, tt[1].r, tt[2].r)) < 0 ||
-                            (bb = Area2(tt[0].r, A.r, tt[2].r)) < 0 ||
-                            (cc = Area2(tt[0].r, tt[1].r, A.r)) < 0))
-              ferr++, cerr << " Warning : " << ke + nbvold << " not in triangle " << ii
-                           << " In=" << !!tt.link << " " << aa << " " << bb << " " << cc << " "
-                           << dd << endl;
+            if (tt.link && ((aa = Area2(A.r, tt[1].r, tt[2].r)) < 0 || (bb = Area2(tt[0].r, A.r, tt[2].r)) < 0 || (cc = Area2(tt[0].r, tt[1].r, A.r)) < 0))
+              ferr++, cerr << " Warning : " << ke + nbvold << " not in triangle " << ii << " In=" << !!tt.link << " " << aa << " " << bb << " " << cc << " " << dd << endl;
           }
         }
       }
@@ -606,7 +579,7 @@ namespace bamg {
             else
               cerr << endl << " Bug " << i << " " << j << " t=" << t << endl;
 
-          }         // ke<0
+          }    // ke<0
           else {    // ke >=0
             kedge[3 * i + j] = nbvold + ke;
             kkk[nbsplitedge++] = j;    // previously splited
@@ -863,10 +836,7 @@ namespace bamg {
     for (i = 0; i < nbt; i++) triangles[i].check( );
 #endif
 
-    if (verbosity > 2)
-      cout << "    (out) Nb of Quadrilaterals = " << NbOfQuad
-           << " Nb Of Triangles = " << nbt - NbOutT - NbOfQuad * 2
-           << " Nb of outside triangles = " << NbOutT << endl;
+    if (verbosity > 2) cout << "    (out) Nb of Quadrilaterals = " << NbOfQuad << " Nb Of Triangles = " << nbt - NbOutT - NbOfQuad * 2 << " Nb of outside triangles = " << NbOutT << endl;
 
     CurrentTh = OCurrentTh;
     return 0;    // ok

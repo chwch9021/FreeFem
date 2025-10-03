@@ -236,9 +236,8 @@ int animat( ) {
 
     fprintf(stdout, "  File name(s) missing. Please enter : ");
     fflush(stdout);
-    while (fgetc(stdin) != EOF)
-      ;    // fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
-           // systems
+    while (fgetc(stdin) != EOF);    // fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
+                                    // systems
     res = fgets(data, 120, stdin);
     if (!strlen(data) || res == NULL) {
       fprintf(stdout, "  ## Error\n");
@@ -247,9 +246,8 @@ int animat( ) {
 
     fprintf(stdout, "  Enter range [start,end] :");
     fflush(stdout);
-    while (fgetc(stdin) != EOF)
-      ;    // fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
-           // systems
+    while (fgetc(stdin) != EOF);    // fflush() called on input stream 'stdin' may result in undefined behaviour on non-linux
+                                    // systems
     ret = fscanf(stdin, "%d %d", &animdep, &animfin);
     if (ret == EOF) {
       fprintf(stdout, "  ## Error\n");

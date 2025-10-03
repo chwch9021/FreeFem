@@ -48,10 +48,7 @@ class SCOTCH_Op : public E_F0mps {
   static const int n_name_param = 1;
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  SCOTCH_Op(const basicAC_F0 &args, Expression param1, Expression param2, Expression param3)
-    : partition(param1), Th(param2), lpartition(param3) {
-    args.SetNameParam(n_name_param, name_param, nargs);
-  }
+  SCOTCH_Op(const basicAC_F0 &args, Expression param1, Expression param2, Expression param3) : partition(param1), Th(param2), lpartition(param3) { args.SetNameParam(n_name_param, name_param, nargs); }
 
   AnyType operator( )(Stack stack) const;
 };
@@ -64,10 +61,7 @@ class SCOTCH : public OneOperator {
  public:
   SCOTCH( ) : OneOperator(atype< K >( ), atype< KN< K > * >( ), atype< V >( ), atype< long >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new SCOTCH_Op< T, V, K >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                                    t[2]->CastTo(args[2]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new SCOTCH_Op< T, V, K >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2])); }
 };
 
 template< class T, class V, class K >
@@ -82,7 +76,7 @@ AnyType SCOTCH_Op< T, V, K >::operator( )(Stack stack) const {
   int nve = T::RdHat::d + 1;
   long lpart = GetAny< long >((*lpartition)(stack));
   ffassert(lpart > 0 && part->n == nt && lpart < nt);
-  if(lpart == 1) {
+  if (lpart == 1) {
     *part = 0.0;
     return 0L;
   }
@@ -131,8 +125,7 @@ AnyType SCOTCH_Op< T, V, K >::operator( )(Stack stack) const {
   SCOTCH_Num *vendtab = NULL;
   SCOTCH_Num *vlbltab = NULL;
   SCOTCH_Num *edlotab = NULL;
-  SCOTCH_graphBuild(&GraphSCOTCH, baseval, vertnbr, verttab, vendtab, velotab, vlbltab, edgenbr,
-                    edgetab, edlotab);
+  SCOTCH_graphBuild(&GraphSCOTCH, baseval, vertnbr, verttab, vendtab, velotab, vlbltab, edgenbr, edgetab, edlotab);
 #ifdef DEBUG
   SCOTCH_graphCheck(&GraphSCOTCH);
 #endif

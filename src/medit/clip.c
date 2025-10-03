@@ -123,8 +123,7 @@ void updateClip(pClip clip, pMesh mesh) {
     dmax = mesh->xmax - mesh->xmin;
     dmax = max(dmax, mesh->ymax - mesh->ymin);
     dmax = max(dmax, mesh->zmax - mesh->zmin) / 1.8;
-    if (fabs(cliptr->tra[12]) > dmax || fabs(cliptr->tra[13]) > dmax ||
-        fabs(cliptr->tra[14]) > dmax) {
+    if (fabs(cliptr->tra[12]) > dmax || fabs(cliptr->tra[13]) > dmax || fabs(cliptr->tra[14]) > dmax) {
       if (cliptr->manim == GL_TRUE) {
         cliptr->panx = -cliptr->panx;
         cliptr->pany = -cliptr->pany;
@@ -192,8 +191,7 @@ void clipVertices(pMesh mesh, pScene sc, pClip clip) {
     p0 = &mesh->point[k];
     if (p0->tag & M_UNUSED) continue;
 
-    dd1 =
-      p0->c[0] * clip->eqn[0] + p0->c[1] * clip->eqn[1] + p0->c[2] * clip->eqn[2] + clip->eqn[3];
+    dd1 = p0->c[0] * clip->eqn[0] + p0->c[1] * clip->eqn[1] + p0->c[2] * clip->eqn[2] + clip->eqn[3];
     if (dd1 > zero)
       p0->clip = 2;
     else if (dd1 < zero)
@@ -369,8 +367,7 @@ void resetClip(pScene sc, pClip clip, pMesh mesh) {
   double dd;
 
   resetTransform(clip->cliptr);
-  dd = sc->par.clip[0] * sc->par.clip[3] + sc->par.clip[1] * sc->par.clip[4] +
-       sc->par.clip[2] * sc->par.clip[5];
+  dd = sc->par.clip[0] * sc->par.clip[3] + sc->par.clip[1] * sc->par.clip[4] + sc->par.clip[2] * sc->par.clip[5];
 
   clip->active |= C_REDO;
   clip->eqn[0] = sc->par.clip[3];

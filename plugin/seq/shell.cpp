@@ -195,9 +195,9 @@ long ffunsetenv(string *const &k) {
 #endif
 
 string *ff_getcwd(Stack s) {
-    char * buf  = getcwd(0,0);
-    string * cwd= new string(buf);
-    free(buf);
+  char *buf = getcwd(0, 0);
+  string *cwd = new string(buf);
+  free(buf);
   return Add2StackOfPtr2Free(s, cwd);
 }
 
@@ -238,13 +238,9 @@ string basename(const string *ppath) {
   return path.substr(i);
 }
 
-string *ff_dirname(Stack s, string *const &path) {
-  return Add2StackOfPtr2Free(s, new string(dirname(path)));
-}
+string *ff_dirname(Stack s, string *const &path) { return Add2StackOfPtr2Free(s, new string(dirname(path))); }
 
-string *ff_basename(Stack s, string *const &path) {
-  return Add2StackOfPtr2Free(s, new string(basename(path)));
-}
+string *ff_basename(Stack s, string *const &path) { return Add2StackOfPtr2Free(s, new string(basename(path))); }
 
 long copyfile(string *const &filecp, string *const &target) {
   int tagetisdir = ff_isdir(target);
@@ -337,7 +333,7 @@ static void init( ) {
   Global.Add("getenv", "(", new OneOperator1s_< string *, string * >(ffgetenv));
   Global.Add("setenv", "(", new OneOperator2_< long, string *, string * >(ffsetenv));
   Global.Add("unsetenv", "(", new OneOperator1_< long, string * >(ffunsetenv));
-    Global.Add("getcwd", "(", new OneOperator0s< string * >(ff_getcwd));
+  Global.Add("getcwd", "(", new OneOperator0s< string * >(ff_getcwd));
 }
 
 LOADFUNC(init);

@@ -119,8 +119,7 @@ void discretisation_max_mesh(const int choix, const Mesh &Th2, int &Nmax) {
   }
 }
 
-void tab_zmin_zmax_Ni_mesh(const int choix, const Mesh &Th2, int &Nmax, double *tab_zmin,
-                           double *tab_zmax, int *tab_Ni) {
+void tab_zmin_zmax_Ni_mesh(const int choix, const Mesh &Th2, int &Nmax, double *tab_zmin, double *tab_zmax, int *tab_Ni) {
   Nmax = 0;
 
   for (int ii = 0; ii < Th2.nv; ii++) {
@@ -175,8 +174,7 @@ void build_layer_map_tetrahedra(const Mesh &Th2, map< int, int > &maptet) {
   cout << "number of tetraedra label=" << numero_label << endl;
 }
 
-void build_layer_map_triangle(const Mesh &Th2, map< int, int > &maptrimil,
-                              map< int, int > &maptrizmax, map< int, int > &maptrizmin) {
+void build_layer_map_triangle(const Mesh &Th2, map< int, int > &maptrimil, map< int, int > &maptrizmax, map< int, int > &maptrizmin) {
   int numero_label = 0;
 
   for (int ii = 0; ii < Th2.nt; ii++) {
@@ -225,8 +223,7 @@ void build_layer_map_triangle(const Mesh &Th2, map< int, int > &maptrimil,
   cout << "number of triangle label =" << numero_label << endl;
 }
 
-void build_layer_map_edge(const Mesh &Th2, map< int, int > &mapemil, map< int, int > &mapezmax,
-                          map< int, int > &mapezmin) {
+void build_layer_map_edge(const Mesh &Th2, map< int, int > &mapemil, map< int, int > &mapezmax, map< int, int > &mapezmin) {
   int numero_label = 0;
 
   for (int ii = 0; ii < Th2.neb; ii++) {
@@ -252,11 +249,8 @@ void build_layer_map_edge(const Mesh &Th2, map< int, int > &mapemil, map< int, i
   }
 }
 
-Mesh3 *build_layer(const Mesh &Th2, const int Nmax, const int *tab_Ni, const double *tab_zmin,
-                   const double *tab_zmax, const map< int, int > &maptet,
-                   const map< int, int > &maptrimil, const map< int, int > &maptrizmax,
-                   const map< int, int > &maptrizmin, const map< int, int > &mapemil,
-                   const map< int, int > &mapezmax, const map< int, int > &mapezmin) {
+Mesh3 *build_layer(const Mesh &Th2, const int Nmax, const int *tab_Ni, const double *tab_zmin, const double *tab_zmax, const map< int, int > &maptet, const map< int, int > &maptrimil,
+                   const map< int, int > &maptrizmax, const map< int, int > &maptrizmin, const map< int, int > &mapemil, const map< int, int > &mapezmax, const map< int, int > &mapezmin) {
   int MajSom, MajElem, MajBord2D;
   Mesh3 *Th3 = new Mesh3;
 
@@ -271,15 +265,11 @@ Mesh3 *build_layer(const Mesh &Th2, const int Nmax, const int *tab_Ni, const dou
   cout << "debut :   Som3D_mesh_product_Version_Sommet_mesh_tab( Nmax, tab_Ni, tab_zmin, tab_zmax, "
           "Th2, Th3);   "
        << endl;
-  Som3D_mesh_product_Version_Sommet_mesh_tab(Nmax, tab_Ni, tab_zmin, tab_zmax, Th2, maptet,
-                                             maptrimil, maptrizmax, maptrizmin, mapemil, mapezmax,
-                                             mapezmin, *Th3);
+  Som3D_mesh_product_Version_Sommet_mesh_tab(Nmax, tab_Ni, tab_zmin, tab_zmax, Th2, maptet, maptrimil, maptrizmax, maptrizmin, mapemil, mapezmax, mapezmin, *Th3);
   return Th3;
 }
 
-void NbSom3D_NbElem3D_NbBord2D_mesh_product_mesh_tab(const int Nmax, const int *tab_Ni,
-                                                     const Mesh &Th2, int &MajSom, int &MajElem,
-                                                     int &MajBord2D) {
+void NbSom3D_NbElem3D_NbBord2D_mesh_product_mesh_tab(const int Nmax, const int *tab_Ni, const Mesh &Th2, int &MajSom, int &MajElem, int &MajBord2D) {
   int i;
 
   MajSom = 0;
@@ -314,12 +304,9 @@ void NbSom3D_NbElem3D_NbBord2D_mesh_product_mesh_tab(const int Nmax, const int *
   }
 }
 
-void Som3D_mesh_product_Version_Sommet_mesh_tab(
-  const int Nmax, const int *tab_Ni, const double *tab_zmin, const double *tab_zmax,
-  const Mesh &Th2, const map< int, int > &maptet, const map< int, int > &maptrimil,
-  const map< int, int > &maptrizmax, const map< int, int > &maptrizmin,
-  const map< int, int > &mapemil, const map< int, int > &mapezmax, const map< int, int > &mapezmin,
-  Mesh3 &Th3) {
+void Som3D_mesh_product_Version_Sommet_mesh_tab(const int Nmax, const int *tab_Ni, const double *tab_zmin, const double *tab_zmax, const Mesh &Th2, const map< int, int > &maptet,
+                                                const map< int, int > &maptrimil, const map< int, int > &maptrizmax, const map< int, int > &maptrizmin, const map< int, int > &mapemil,
+                                                const map< int, int > &mapezmax, const map< int, int > &mapezmin, Mesh3 &Th3) {
 
   int NumSommet;
   int NumElement;
@@ -989,8 +976,7 @@ void dpent1_mesh(int idl[3], int nu[12], int &nbe, int &option) {
     for (i2 = 1; i2 <= 2; i2++) {
       for (i1 = 1; i1 <= 2; i1++) {
         idf = idf + 1;
-        if ((pdd[idf] != 0) && (idl[0] == 0 || idl[0] == i1) && (idl[1] == 0 || idl[1] == i2) &&
-            (idl[2] == 0 || idl[2] == i3)) {
+        if ((pdd[idf] != 0) && (idl[0] == 0 || idl[0] == i1) && (idl[1] == 0 || idl[1] == i2) && (idl[2] == 0 || idl[2] == i3)) {
           // nbdp=nbdp+1;
           idp[nbdp] = idf;
           nbdp = nbdp + 1;

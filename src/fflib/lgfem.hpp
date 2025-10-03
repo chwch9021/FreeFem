@@ -39,22 +39,22 @@ extern Block *currentblock;
 
 void init_lgmat( );    // initialisation for sparse mat functionnallity
 
-class generic_v_fes;       // J. Morice : Added in 06/22
-class vect_generic_v_fes;  // J. Morice : Added in 06/22
+class generic_v_fes;         // J. Morice : Added in 06/22
+class vect_generic_v_fes;    // J. Morice : Added in 06/22
 class v_fes;
 class v_fes3;
 class v_fesS;
 class v_fesL;
 
-typedef generic_v_fes *pgenericfes;           // J. Morice : Added in 06/22
-typedef vect_generic_v_fes *pvectgenericfes;  // J. Morice : Added in 06/22
+typedef generic_v_fes *pgenericfes;             // J. Morice : Added in 06/22
+typedef vect_generic_v_fes *pvectgenericfes;    // J. Morice : Added in 06/22
 
 typedef v_fes *pfes;
 typedef v_fes3 *pfes3;
 typedef v_fesS *pfesS;
 typedef v_fesL *pfesL;
 
-//typedef v_fesVect *pfesVect; // J. Morice
+// typedef v_fesVect *pfesVect; // J. Morice
 
 namespace Fem2D {
   class Mesh3;
@@ -227,40 +227,44 @@ namespace {
       (*pTh).BoundaryElement((*pTh)(k), ee);
       return ee;
     }
-    R2 NBoundaryElement() const {Check() ;int ee;
-          int kk=(*pTh).BoundaryElement((*pTh)(k),ee);
-          return (*pTh)[kk].n(ee);}
-
+    R2 NBoundaryElement( ) const {
+      Check( );
+      int ee;
+      int kk = (*pTh).BoundaryElement((*pTh)(k), ee);
+      return (*pTh)[kk].n(ee);
+    }
   };
 
 }    // namespace
 
 void GetPeriodic(const int d, Expression perio, int &nbcperiodic, Expression *&periodic);
 
-bool BuildPeriodic2(int nbcperiodic, Expression *periodic, const Mesh &Th, Stack stack, int &nbdfv,
-                   KN< int > &ndfv, int &nbdfe, KN< int > &ndfe);
+bool BuildPeriodic2(int nbcperiodic, Expression *periodic, const Mesh &Th, Stack stack, int &nbdfv, KN< int > &ndfv, int &nbdfe, KN< int > &ndfe);
 
 // <<v_fes>> uses [[file:~/ff/src/femlib/RefCounter.hpp::RefCounter]]
 
 // virtual class for generic v_fes
 // Morice :: 06/2022
 class generic_v_fes : public RefCounter {
-  typedef void* pfes;
-  typedef void* FESpace;
+  typedef void *pfes;
+  typedef void *FESpace;
 
-  public:
-  virtual bool differentMesh(){ ffassert(0); return true; }; 
-  
+ public:
+  virtual bool differentMesh( ) {
+    ffassert(0);
+    return true;
+  };
+
   // declaration avec les virtuelles pure
   // function for vect_generic_v_fes
-  virtual void *getpVh()=0;         // get the pointer of FESpace
-  virtual void *getpVh()const=0;         // get the pointer of FESpace
-  virtual const void *getppTh()=0;  // get the pointer on the pointer of the mesh
-  virtual int getN()=0;             // get the number of item of the FESpace
+  virtual void *getpVh( ) = 0;           // get the pointer of FESpace
+  virtual void *getpVh( ) const = 0;     // get the pointer of FESpace
+  virtual const void *getppTh( ) = 0;    // get the pointer on the pointer of the mesh
+  virtual int getN( ) = 0;               // get the number of item of the FESpace
 };
 
 // 2d
-class v_fes : public generic_v_fes{
+class v_fes : public generic_v_fes {
  public:
   typedef ::pfes pfes;
   typedef ::FESpace FESpace;
@@ -282,10 +286,8 @@ class v_fes : public generic_v_fes{
 
   FESpace *update( );
 
-  v_fes(int NN, const pmesh *t, Stack s, int n, Expression *p)
-    : N(NN), ppTh(t), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
-  v_fes(int NN, const v_fes *f, Stack s, int n, Expression *p)
-    : N(NN), ppTh(f->ppTh), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
+  v_fes(int NN, const pmesh *t, Stack s, int n, Expression *p) : N(NN), ppTh(t), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
+  v_fes(int NN, const v_fes *f, Stack s, int n, Expression *p) : N(NN), ppTh(f->ppTh), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
 
   void destroy( ) {
     ppTh = 0;
@@ -296,12 +298,12 @@ class v_fes : public generic_v_fes{
   bool buildperiodic(Stack stack, int &nbdfv, KN< int > &ndfv, int &nbdfe, KN< int > &ndfe);
   virtual FESpace *buildupdate(int &nbdfv, KN< int > &ndfv, int &nbdfe, KN< int > &ndfe) = 0;
   virtual FESpace *buildupdate( ) = 0;
-  
-  // Added to return the pointer to FESpace 
-  const void *getppTh(){ return ppTh; }; // Morice : get the pointer on the pointer of the mesh
-  void *getpVh(){ return pVh; };         // Morice : get the pointer of FESpace
-  void *getpVh()const{ return pVh; };         // Morice : get the pointer of FESpace
-  int getN(){ return N;};                // Morice : get the number of item of the FESpace
+
+  // Added to return the pointer to FESpace
+  const void *getppTh( ) { return ppTh; };    // Morice : get the pointer on the pointer of the mesh
+  void *getpVh( ) { return pVh; };            // Morice : get the pointer of FESpace
+  void *getpVh( ) const { return pVh; };      // Morice : get the pointer of FESpace
+  int getN( ) { return N; };                  // Morice : get the number of item of the FESpace
 };
 
 // 3D volume
@@ -327,10 +329,8 @@ class v_fes3 : public generic_v_fes {
   }
   FESpace3 *update( );
 
-  v_fes3(int NN, const pmesh3 *t, Stack s, int n, Expression *p)
-    : N(NN), ppTh(t), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
-  v_fes3(int NN, const v_fes3 *f, Stack s, int n, Expression *p)
-    : N(NN), ppTh(f->ppTh), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
+  v_fes3(int NN, const pmesh3 *t, Stack s, int n, Expression *p) : N(NN), ppTh(t), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
+  v_fes3(int NN, const v_fes3 *f, Stack s, int n, Expression *p) : N(NN), ppTh(f->ppTh), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
 
   // void destroy(){ ppTh=0;pVh=0; delete this;}
   virtual ~v_fes3( ) {}
@@ -338,10 +338,10 @@ class v_fes3 : public generic_v_fes {
   virtual FESpace3 *buildupdate(KN< int > &ndfe) { return 0; }
   virtual FESpace3 *buildupdate( ) { return 0; };
 
-  const void * getppTh(){ return ppTh; }; // Morice : get the pointer on the pointer of the mesh
-  void * getpVh(){ return pVh; };         // Morice : get the pointer of FESpace
-  void * getpVh()const{ return pVh; };         // Morice : get the pointer of FESpace
-  int getN(){ return N;};                // Morice : get the number of item of the FESpace
+  const void *getppTh( ) { return ppTh; };    // Morice : get the pointer on the pointer of the mesh
+  void *getpVh( ) { return pVh; };            // Morice : get the pointer of FESpace
+  void *getpVh( ) const { return pVh; };      // Morice : get the pointer of FESpace
+  int getN( ) { return N; };                  // Morice : get the number of item of the FESpace
 };
 
 // 3D surface
@@ -368,11 +368,9 @@ class v_fesS : public generic_v_fes {
   }
   FESpaceS *update( );
 
-  v_fesS(int NN, const pmeshS *t, Stack s, int n, Expression *p)    /// TODO
-    : N(NN), ppTh(t), pVh(0), stack(s), nbcperiodic(n), periodic(p) {
-  }    // take a pmesh3 and use the pmeshS
-  v_fesS(int NN, const v_fesS *f, Stack s, int n, Expression *p)
-    : N(NN), ppTh(f->ppTh), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
+  v_fesS(int NN, const pmeshS *t, Stack s, int n, Expression *p)          /// TODO
+    : N(NN), ppTh(t), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}    // take a pmesh3 and use the pmeshS
+  v_fesS(int NN, const v_fesS *f, Stack s, int n, Expression *p) : N(NN), ppTh(f->ppTh), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
 
   // void destroy(){ ppTh=0;pVh=0; delete this;}
   virtual ~v_fesS( ) {}
@@ -380,10 +378,10 @@ class v_fesS : public generic_v_fes {
   virtual FESpaceS *buildupdate(KN< int > &ndfe) { return 0; }
   virtual FESpaceS *buildupdate( ) { return 0; };
 
-  const void * getppTh(){ return ppTh; }; // Morice : get the pointer on the pointer of the mesh
-  void * getpVh(){ return pVh; };         // Morice : get the pointer of FESpace
-  void * getpVh()const{ return pVh; };         // Morice : get the pointer of FESpac
-  int getN(){ return N;};                // Morice : get the number of item of the FESpace
+  const void *getppTh( ) { return ppTh; };    // Morice : get the pointer on the pointer of the mesh
+  void *getpVh( ) { return pVh; };            // Morice : get the pointer of FESpace
+  void *getpVh( ) const { return pVh; };      // Morice : get the pointer of FESpac
+  int getN( ) { return N; };                  // Morice : get the number of item of the FESpace
 };
 
 // 3D curve
@@ -410,11 +408,9 @@ class v_fesL : public generic_v_fes {
   }
   FESpaceL *update( );
 
-  v_fesL(int NN, const pmeshL *t, Stack s, int n, Expression *p)    /// TODO
-    : N(NN), ppTh(t), pVh(0), stack(s), nbcperiodic(n), periodic(p) {
-  }    // take a pmesh3 and use the pmeshS
-  v_fesL(int NN, const v_fesL *f, Stack s, int n, Expression *p)
-    : N(NN), ppTh(f->ppTh), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
+  v_fesL(int NN, const pmeshL *t, Stack s, int n, Expression *p)          /// TODO
+    : N(NN), ppTh(t), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}    // take a pmesh3 and use the pmeshS
+  v_fesL(int NN, const v_fesL *f, Stack s, int n, Expression *p) : N(NN), ppTh(f->ppTh), pVh(0), stack(s), nbcperiodic(n), periodic(p) {}
 
   // void destroy(){ ppTh=0;pVh=0; delete this;}
   virtual ~v_fesL( ) {}
@@ -422,23 +418,18 @@ class v_fesL : public generic_v_fes {
   virtual FESpaceL *buildupdate(KN< int > &ndfe) { return 0; }
   virtual FESpaceL *buildupdate( ) { return 0; };
 
-  const void *getppTh(){ return ppTh; }; // Morice : get the pointer on the pointer of the mesh
-  void *getpVh(){ return pVh; };         // Morice : get the pointer of FESpace
-  void * getpVh()const{ return pVh; };         // Morice : get the pointer of FESpac
-  int getN(){ return N;};                // Morice : get the number of item of the FESpace
+  const void *getppTh( ) { return ppTh; };    // Morice : get the pointer on the pointer of the mesh
+  void *getpVh( ) { return pVh; };            // Morice : get the pointer of FESpace
+  void *getpVh( ) const { return pVh; };      // Morice : get the pointer of FESpac
+  int getN( ) { return N; };                  // Morice : get the number of item of the FESpace
 };
 
 // 2d
 class pfes_tef : public v_fes {
  public:
   const TypeOfFE *tef;
-  pfes_tef(const pmesh *t, const TypeOfFE *tt, Stack s = NullStack, int n = 0, Expression *p = 0)
-    : v_fes(tt->N, t, s, n, p), tef(tt) {
-    operator FESpace *( );
-  }
-  FESpace *buildupdate(int &nbdfv, KN< int > &ndfv, int &nbdfe, KN< int > &ndfe) {
-    return *ppTh ? new FESpace(**ppTh, *tef, nbdfv, (int *)ndfv, nbdfe, (int *)ndfe) : 0;
-  }
+  pfes_tef(const pmesh *t, const TypeOfFE *tt, Stack s = NullStack, int n = 0, Expression *p = 0) : v_fes(tt->N, t, s, n, p), tef(tt) { operator FESpace *( ); }
+  FESpace *buildupdate(int &nbdfv, KN< int > &ndfv, int &nbdfe, KN< int > &ndfe) { return *ppTh ? new FESpace(**ppTh, *tef, nbdfv, (int *)ndfv, nbdfe, (int *)ndfe) : 0; }
   FESpace *buildupdate( ) { return *ppTh ? new FESpace(**ppTh, *tef) : 0; }
 };
 
@@ -446,9 +437,7 @@ class pfes_tefk : public v_fes {
  public:
   const TypeOfFE **tef;
   const int k;
-  pfes_tefk(const pmesh *t, const TypeOfFE **tt, int kk, Stack s = NullStack, int n = 0,
-            Expression *p = 0)
-    : v_fes(sum(tt, &Fem2D::TypeOfFE::N, kk), t, s, n, p), tef(tt), k(kk) {
+  pfes_tefk(const pmesh *t, const TypeOfFE **tt, int kk, Stack s = NullStack, int n = 0, Expression *p = 0) : v_fes(sum(tt, &Fem2D::TypeOfFE::N, kk), t, s, n, p), tef(tt), k(kk) {
     operator FESpace *( );
   }
   FESpace *buildupdate( ) {
@@ -467,13 +456,8 @@ class pfes_tefk : public v_fes {
 class pfes3_tef : public v_fes3 {
  public:
   const TypeOfFE3 *tef;
-  pfes3_tef(const pmesh3 *t, const TypeOfFE3 *tt, Stack s = NullStack, int n = 0, Expression *p = 0)
-    : v_fes3(tt->N, t, s, n, p), tef(tt) {
-    operator FESpace3 *( );
-  }
-  FESpace3 *buildupdate(KN< int > &ndfe) {
-    return *ppTh ? new FESpace3(**ppTh, *tef, ndfe.size( ) / 2, ndfe) : 0;
-  }
+  pfes3_tef(const pmesh3 *t, const TypeOfFE3 *tt, Stack s = NullStack, int n = 0, Expression *p = 0) : v_fes3(tt->N, t, s, n, p), tef(tt) { operator FESpace3 *( ); }
+  FESpace3 *buildupdate(KN< int > &ndfe) { return *ppTh ? new FESpace3(**ppTh, *tef, ndfe.size( ) / 2, ndfe) : 0; }
   FESpace3 *buildupdate( ) { return *ppTh ? new FESpace3(**ppTh, *tef) : 0; }
 };
 
@@ -490,10 +474,8 @@ class pfes3_tefk : public v_fes3 {
     return r;
   }
 
-  pfes3_tefk(const pmesh3 *t, const Fem2D::TypeOfFE3 **tt, int kk, Stack s = NullStack, int n = 0,
-             Expression *p = 0)
-    : v_fes3(sum((const Fem2D::TypeOfFE3 **)tt, &Fem2D::TypeOfFE3::N, kk), t, s, n, p), tef(tt),
-      k(kk), atef(kk, tt), tefs(atef)
+  pfes3_tefk(const pmesh3 *t, const Fem2D::TypeOfFE3 **tt, int kk, Stack s = NullStack, int n = 0, Expression *p = 0)
+    : v_fes3(sum((const Fem2D::TypeOfFE3 **)tt, &Fem2D::TypeOfFE3::N, kk), t, s, n, p), tef(tt), k(kk), atef(kk, tt), tefs(atef)
 
   {
     // cout << "pfes_tefk const" << tef << " " << this << endl;
@@ -505,22 +487,15 @@ class pfes3_tefk : public v_fes3 {
     return *ppTh ? new FESpace3(**ppTh, tefs) : 0;
   }
   virtual ~pfes3_tefk( ) { delete[] tef; }
-  FESpace3 *buildupdate(KN< int > &ndfe) {
-    return *ppTh ? new FESpace3(**ppTh, tefs, ndfe.size( ) / 2, ndfe) : 0;
-  }
+  FESpace3 *buildupdate(KN< int > &ndfe) { return *ppTh ? new FESpace3(**ppTh, tefs, ndfe.size( ) / 2, ndfe) : 0; }
 };
 
 // 3D surface
 class pfesS_tef : public v_fesS {
  public:
   const TypeOfFES *tef;
-  pfesS_tef(const pmeshS *t, const TypeOfFES *tt, Stack s = NullStack, int n = 0, Expression *p = 0)
-    : v_fesS(tt->N, t, s, n, p), tef(tt) {
-    operator FESpaceS *( );
-  }
-  FESpaceS *buildupdate(KN< int > &ndfe) {
-    return *ppTh ? new FESpaceS(**ppTh, *tef, ndfe.size( ) / 2, ndfe) : 0;
-  }
+  pfesS_tef(const pmeshS *t, const TypeOfFES *tt, Stack s = NullStack, int n = 0, Expression *p = 0) : v_fesS(tt->N, t, s, n, p), tef(tt) { operator FESpaceS *( ); }
+  FESpaceS *buildupdate(KN< int > &ndfe) { return *ppTh ? new FESpaceS(**ppTh, *tef, ndfe.size( ) / 2, ndfe) : 0; }
   FESpaceS *buildupdate( ) { return *ppTh ? new FESpaceS(**ppTh, *tef) : 0; }
 };
 
@@ -537,10 +512,8 @@ class pfesS_tefk : public v_fesS {
     return r;
   }
 
-  pfesS_tefk(const pmeshS *t, const Fem2D::TypeOfFES **tt, int kk, Stack s = NullStack, int n = 0,
-             Expression *p = 0)
-    : v_fesS(sum((const Fem2D::TypeOfFES **)tt, &Fem2D::TypeOfFES::N, kk), t, s, n, p), tef(tt),
-      k(kk), atef(kk, tt), tefs(atef)
+  pfesS_tefk(const pmeshS *t, const Fem2D::TypeOfFES **tt, int kk, Stack s = NullStack, int n = 0, Expression *p = 0)
+    : v_fesS(sum((const Fem2D::TypeOfFES **)tt, &Fem2D::TypeOfFES::N, kk), t, s, n, p), tef(tt), k(kk), atef(kk, tt), tefs(atef)
 
   {
     // cout << "pfes_tefk const" << tef << " " << this << endl;
@@ -552,22 +525,15 @@ class pfesS_tefk : public v_fesS {
     return *ppTh ? new FESpaceS(**ppTh, tefs) : 0;
   }
   virtual ~pfesS_tefk( ) { delete[] tef; }
-  FESpaceS *buildupdate(KN< int > &ndfe) {
-    return *ppTh ? new FESpaceS(**ppTh, tefs, ndfe.size( ) / 2, ndfe) : 0;
-  }
+  FESpaceS *buildupdate(KN< int > &ndfe) { return *ppTh ? new FESpaceS(**ppTh, tefs, ndfe.size( ) / 2, ndfe) : 0; }
 };
 
 // 3D curve
 class pfesL_tef : public v_fesL {
  public:
   const TypeOfFEL *tef;
-  pfesL_tef(const pmeshL *t, const TypeOfFEL *tt, Stack s = NullStack, int n = 0, Expression *p = 0)
-    : v_fesL(tt->N, t, s, n, p), tef(tt) {
-    operator FESpaceL *( );
-  }
-  FESpaceL *buildupdate(KN< int > &ndfe) {
-    return *ppTh ? new FESpaceL(**ppTh, *tef, ndfe.size( ) / 2, ndfe) : 0;
-  }
+  pfesL_tef(const pmeshL *t, const TypeOfFEL *tt, Stack s = NullStack, int n = 0, Expression *p = 0) : v_fesL(tt->N, t, s, n, p), tef(tt) { operator FESpaceL *( ); }
+  FESpaceL *buildupdate(KN< int > &ndfe) { return *ppTh ? new FESpaceL(**ppTh, *tef, ndfe.size( ) / 2, ndfe) : 0; }
   FESpaceL *buildupdate( ) { return *ppTh ? new FESpaceL(**ppTh, *tef) : 0; }
 };
 
@@ -584,10 +550,8 @@ class pfesL_tefk : public v_fesL {
     return r;
   }
 
-  pfesL_tefk(const pmeshL *t, const Fem2D::TypeOfFEL **tt, int kk, Stack s = NullStack, int n = 0,
-             Expression *p = 0)
-    : v_fesL(sum((const Fem2D::TypeOfFEL **)tt, &Fem2D::TypeOfFEL::N, kk), t, s, n, p), tef(tt),
-      k(kk), atef(kk, tt), tefs(atef)
+  pfesL_tefk(const pmeshL *t, const Fem2D::TypeOfFEL **tt, int kk, Stack s = NullStack, int n = 0, Expression *p = 0)
+    : v_fesL(sum((const Fem2D::TypeOfFEL **)tt, &Fem2D::TypeOfFEL::N, kk), t, s, n, p), tef(tt), k(kk), atef(kk, tt), tefs(atef)
 
   {
     // cout << "pfes_tefk const" << tef << " " << this << endl;
@@ -599,16 +563,14 @@ class pfesL_tefk : public v_fesL {
     return *ppTh ? new FESpaceL(**ppTh, tefs) : 0;
   }
   virtual ~pfesL_tefk( ) { delete[] tef; }
-  FESpaceL *buildupdate(KN< int > &ndfe) {
-    return *ppTh ? new FESpaceL(**ppTh, tefs, ndfe.size( ) / 2, ndfe) : 0;
-  }
+  FESpaceL *buildupdate(KN< int > &ndfe) { return *ppTh ? new FESpaceL(**ppTh, tefs, ndfe.size( ) / 2, ndfe) : 0; }
 };
 /*
 struct infoBlockCompositeFESpace{
 
   // struct useful for composite FESpace
   KN<int> beginBlock;
-  KN<int> indexBlock;  
+  KN<int> indexBlock;
   KN<int> localIndexInTheBlock;
 
   infoBlockCompositeFESpace( const KN<int> & b, const KN<int> & i, const KN<int> & li ): beginBlock(b), indexBlock(i), localIndexInTheBlock(li) {};
@@ -616,137 +578,126 @@ struct infoBlockCompositeFESpace{
 };
 */
 
-class vect_generic_v_fes {  //: public RefCounter{
-  public:
-
+class vect_generic_v_fes {    //: public RefCounter{
+ public:
   typedef pgenericfes A;
 
-  public:
-  int N;            // size of the vector ( the number of FESpace )
-  A *vect;          // the vector containing the adress of generic_v_fes 
-  KN<int> typeFE;   // ===== type of FE ====
-                 // The value of a type correspond to the second parameter of << forEachTypePtrfspace >>
-                 // in for pfes, pfes3, pfesS, pfesL in [[ fflib/lgfem.cpp ]].
+ public:
+  int N;               // size of the vector ( the number of FESpace )
+  A *vect;             // the vector containing the adress of generic_v_fes
+  KN< int > typeFE;    // ===== type of FE ====
+                       // The value of a type correspond to the second parameter of << forEachTypePtrfspace >>
+                       // in for pfes, pfes3, pfesS, pfesL in [[ fflib/lgfem.cpp ]].
 
-  //CountPointer< FESpace > pVh;  // A voir avec Frederic pour savoir si il faut rajouter un 
-                                  // un CountPointer
+  // CountPointer< FESpace > pVh;  // A voir avec Frederic pour savoir si il faut rajouter un
+  //  un CountPointer
 
-  
-  Stack stack; // the stack is use whith periodique expression
+  Stack stack;    // the stack is use whith periodique expression
 
-  
   // constructor
-  vect_generic_v_fes(const E_FEarray &args, Stack s): N( args.size() ), typeFE( args.size() ), stack(s){ 
+  vect_generic_v_fes(const E_FEarray &args, Stack s) : N(args.size( )), typeFE(args.size( )), stack(s) {
 
     // constructor
-    //vect_generic_v_fes(const E_FEarray &args, Stack s=NullStack): N( args.size() ), typeFE( args.size() ){
+    // vect_generic_v_fes(const E_FEarray &args, Stack s=NullStack): N( args.size() ), typeFE( args.size() ){
     // == PAC(e) == //
     // Morice :: attention <<pfes>> est redéfini pour cette classe.
     //           Il faut faire appel au type de <<pfes>> associé à v_fes:
     //                 ::pfes == typedef v_fes *pfes;
     //
-    typedef ::pfes pfesTrue; 
+    typedef ::pfes pfesTrue;
 
     aType atfs[] = {atype< ::pfes * >( ), atype< pfes3 * >( ), atype< pfesS * >( ), atype< pfesL * >( )};
     vect = new A[N];
-    
-    if(verbosity>3){
-      for(int i=0; i<args.size(); i++){
-        cout << "info FESpace["<<i<<"] === " << endl;
-        cout << "nbitem= " << args[i].nbitem() << endl;
+
+    if (verbosity > 3) {
+      for (int i = 0; i < args.size( ); i++) {
+        cout << "info FESpace[" << i << "] === " << endl;
+        cout << "nbitem= " << args[i].nbitem( ) << endl;
       }
     }
-    
-    for( int i=0; i<args.size(); i++ ){
-        //cout << "i=" << i << endl;
-        if( atype< ::pfes * >() == args[i].left( ) ){
-          //a = to< atfs[iii] >(args[i]);
-          pfesTrue * tmp = GetAny< pfesTrue *> ( args[i].eval(stack)) ;
-          vect[i] = *tmp;
-          //vect[i] = args[i].f;
-          typeFE[i] = args[i].TYPEOFID();
-        }
-        else if( atype< pfes3 * >() == args[i].left( ) ){
-          //a = to< atfs[iii] >(args[i]);
-          pfes3 * tmp = GetAny< pfes3*> ( args[i].eval(stack)) ;
-          vect[i] = *tmp;
-          //vect[i] = args[i].RightValue();
-          typeFE[i] = args[i].TYPEOFID();
-        }
-        else if( atype< pfesS * >() == args[i].left( ) ){
-          //a = to< atfs[iii] >(args[i]);
-          pfesS * tmp = GetAny< pfesS*> ( args[i].eval(stack)) ;
-          vect[i] = *tmp;
-          //vect[i] = args[i].RightValue();
-          typeFE[i] = args[i].TYPEOFID();
-        }
-        else if( atype< pfesL * >() == args[i].left( ) ){
-          //a = to< atfs[iii] >(args[i]);
-          pfesL *tmp = GetAny< pfesL* > ( args[i].eval(stack)) ;
-          vect[i] = *tmp;
-          //vect[i] = args[i].RightValue();
-          typeFE[i] = args[i].TYPEOFID();
-        }
-        else{
-          cerr << "Error in the constructor of <<vect_generic_v_fes>> " << endl;
-          cerr << "The aType of the FESpace " << args[i].left( ) << " is not considered." << endl;
-          cerr << "The aType considered for FESpace is " << atfs[0]  << "." << endl;
-          cerr << "The aType considered for FESpace is " << atfs[1]  << "." << endl;
-          cerr << "The aType considered for FESpace is " << atfs[2]  << "." << endl;
-          cerr << "The aType considered for FESpace is " << atfs[3]  << "." << endl;
-          cerr << "type pgenericfes= " << atype< pgenericfes *>() << endl;
-          ffassert(0);
-        }
+
+    for (int i = 0; i < args.size( ); i++) {
+      // cout << "i=" << i << endl;
+      if (atype< ::pfes * >( ) == args[i].left( )) {
+        // a = to< atfs[iii] >(args[i]);
+        pfesTrue *tmp = GetAny< pfesTrue * >(args[i].eval(stack));
+        vect[i] = *tmp;
+        // vect[i] = args[i].f;
+        typeFE[i] = args[i].TYPEOFID( );
+      } else if (atype< pfes3 * >( ) == args[i].left( )) {
+        // a = to< atfs[iii] >(args[i]);
+        pfes3 *tmp = GetAny< pfes3 * >(args[i].eval(stack));
+        vect[i] = *tmp;
+        // vect[i] = args[i].RightValue();
+        typeFE[i] = args[i].TYPEOFID( );
+      } else if (atype< pfesS * >( ) == args[i].left( )) {
+        // a = to< atfs[iii] >(args[i]);
+        pfesS *tmp = GetAny< pfesS * >(args[i].eval(stack));
+        vect[i] = *tmp;
+        // vect[i] = args[i].RightValue();
+        typeFE[i] = args[i].TYPEOFID( );
+      } else if (atype< pfesL * >( ) == args[i].left( )) {
+        // a = to< atfs[iii] >(args[i]);
+        pfesL *tmp = GetAny< pfesL * >(args[i].eval(stack));
+        vect[i] = *tmp;
+        // vect[i] = args[i].RightValue();
+        typeFE[i] = args[i].TYPEOFID( );
+      } else {
+        cerr << "Error in the constructor of <<vect_generic_v_fes>> " << endl;
+        cerr << "The aType of the FESpace " << args[i].left( ) << " is not considered." << endl;
+        cerr << "The aType considered for FESpace is " << atfs[0] << "." << endl;
+        cerr << "The aType considered for FESpace is " << atfs[1] << "." << endl;
+        cerr << "The aType considered for FESpace is " << atfs[2] << "." << endl;
+        cerr << "The aType considered for FESpace is " << atfs[3] << "." << endl;
+        cerr << "type pgenericfes= " << atype< pgenericfes * >( ) << endl;
+        ffassert(0);
+      }
     }
-    update();
+    update( );
   }
 
   // destructor
   void destroy( ) {
-    delete [] vect;
+    delete[] vect;
     delete this;
   }
 
-  ~vect_generic_v_fes(){
-  }
+  ~vect_generic_v_fes( ) {}
   /**
-    * @brief update the composant of the composite FESpace if a mesh have changed
-    * 
-    */
-  void update( ){
+   * @brief update the composant of the composite FESpace if a mesh have changed
+   *
+   */
+  void update( ) {
     // loop over the FESpace
-    for(int i=0; i<N; i++){
+    for (int i = 0; i < N; i++) {
       int tt = typeFE[i];
-      if(tt == 2){
-        pfes pFES = dynamic_cast<pfes>( vect[i] );
+      if (tt == 2) {
+        pfes pFES = dynamic_cast< pfes >(vect[i]);
         ffassert(pFES);
-        pmesh* ppTh = (pmesh *) vect[i]->getppTh();
-        FESpace * pVh = (FESpace *) vect[i]->getpVh(); 
+        pmesh *ppTh = (pmesh *)vect[i]->getppTh( );
+        FESpace *pVh = (FESpace *)vect[i]->getpVh( );
         // pfes pFES = dynamic_cast<pfes>( vect[i] );
         // cout << &pVh->Th << " "<< &mac->pVh->Th << endl;
         if (!pVh || *ppTh != &pVh->Th) pFES->pVh = CountPointer< FESpace >(pFES->update( ), true);
-      }
-      else if(tt == 3){
-        pmesh3* ppTh = (pmesh3 *) vect[i]->getppTh();
-        const pfes3 pFES = dynamic_cast<const pfes3>( vect[i] );
-        ffassert(pFES); 
-        FESpace3 * pVh =  (FESpace3*) vect[i]->getpVh();
-        if (!pVh || *ppTh != &pVh->Th) pFES->pVh = CountPointer< FESpace3 >(pFES->update( ), true);
-  
-      }
-      else if(tt == 4){
-        pmeshS* ppTh = (pmeshS *) vect[i]->getppTh();
-        const pfesS pFES = dynamic_cast<const pfesS>( vect[i] );
-        ffassert(pFES); 
-        FESpaceS * pVh =  (FESpaceS*) vect[i]->getpVh();
-        if (!pVh || *ppTh != &pVh->Th) pFES->pVh = CountPointer< FESpaceS >(pFES->update( ), true);
-        
-      }
-      else if(tt == 5){
-        pmeshL* ppTh = (pmeshL *) vect[i]->getppTh();
-        const pfesL pFES = dynamic_cast<const pfesL>( vect[i] );
+      } else if (tt == 3) {
+        pmesh3 *ppTh = (pmesh3 *)vect[i]->getppTh( );
+        const pfes3 pFES = dynamic_cast< const pfes3 >(vect[i]);
         ffassert(pFES);
-        FESpaceL * pVh =  (FESpaceL*) vect[i]->getpVh();
+        FESpace3 *pVh = (FESpace3 *)vect[i]->getpVh( );
+        if (!pVh || *ppTh != &pVh->Th) pFES->pVh = CountPointer< FESpace3 >(pFES->update( ), true);
+
+      } else if (tt == 4) {
+        pmeshS *ppTh = (pmeshS *)vect[i]->getppTh( );
+        const pfesS pFES = dynamic_cast< const pfesS >(vect[i]);
+        ffassert(pFES);
+        FESpaceS *pVh = (FESpaceS *)vect[i]->getpVh( );
+        if (!pVh || *ppTh != &pVh->Th) pFES->pVh = CountPointer< FESpaceS >(pFES->update( ), true);
+
+      } else if (tt == 5) {
+        pmeshL *ppTh = (pmeshL *)vect[i]->getppTh( );
+        const pfesL pFES = dynamic_cast< const pfesL >(vect[i]);
+        ffassert(pFES);
+        FESpaceL *pVh = (FESpaceL *)vect[i]->getpVh( );
         if (!pVh || *ppTh != &pVh->Th) pFES->pVh = CountPointer< FESpaceL >(pFES->update( ), true);
       }
       /*else{
@@ -757,71 +708,67 @@ class vect_generic_v_fes {  //: public RefCounter{
     }
   }
 
-
   // acces to the different pgenericfes
-  A &operator[](int i){ return vect[i];}
+  A &operator[](int i) { return vect[i]; }
 
   //=== Morice :: ATTENTION : PEUT ETRE A METTRE AILLEURS ===//
 
-  void printPointer(){
-    cout <<" %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% " <<endl;
-    cout <<" %%%%        pointer FESpace       %%%%%%%% " <<endl;
-    for(int i=0; i< N; i++){
-      cout << "pointer epace i =" << vect[i]->getpVh() << endl;
+  void printPointer( ) {
+    cout << " %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% " << endl;
+    cout << " %%%%        pointer FESpace       %%%%%%%% " << endl;
+    for (int i = 0; i < N; i++) {
+      cout << "pointer epace i =" << vect[i]->getpVh( ) << endl;
     }
-    cout <<" %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% " <<endl;
+    cout << " %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% " << endl;
   }
 
-  KN<int> vectOfNbOfDF(){
-    KN<int> result(N);
-    for(int i=0; i< N; i++){
+  KN< int > vectOfNbOfDF( ) {
+    KN< int > result(N);
+    for (int i = 0; i < N; i++) {
       int tt = typeFE[i];
-      if(tt == 2){
-        const FESpace * PUh =  (FESpace*) vect[i]->getpVh();
+      if (tt == 2) {
+        const FESpace *PUh = (FESpace *)vect[i]->getpVh( );
         result[i] = PUh->NbOfDF;
-      }
-      else if(tt == 3){
-        const FESpace3 * PUh =  (FESpace3*) vect[i]->getpVh();
-        result[i] =  PUh->NbOfDF;
-      }
-      else if(tt == 4){
-        const FESpaceS * PUh =  (FESpaceS*) vect[i]->getpVh();
+      } else if (tt == 3) {
+        const FESpace3 *PUh = (FESpace3 *)vect[i]->getpVh( );
         result[i] = PUh->NbOfDF;
-      }
-      else if(tt == 5){
-        const FESpaceL * PUh =  (FESpaceL*) vect[i]->getpVh();
+      } else if (tt == 4) {
+        const FESpaceS *PUh = (FESpaceS *)vect[i]->getpVh( );
+        result[i] = PUh->NbOfDF;
+      } else if (tt == 5) {
+        const FESpaceL *PUh = (FESpaceL *)vect[i]->getpVh( );
         result[i] = PUh->NbOfDF;
       }
     }
-    //cout << "vectOfNbOfDF=" << result << endl;
-    return result;    
-  }
-
-  int totalNbOfDF(){
-    KN<int> arrayNbOfDF = vectOfNbOfDF();
-    int tNbOfDF=0;
-    for(int i=0; i< N; i++){
-        tNbOfDF += arrayNbOfDF[i];
-    }
-    //cout << "total NbOfDF=" << tNbOfDF << endl;
-    return tNbOfDF;
-  }
-
-  KN<int> vectOfNbitem(){
-    KN<int> result(N);
-    for(int i=0; i< N; i++){
-      // get the number of item of i-th component of the composite vector of FESpace
-      result[i] = vect[i]->getN(); 
-    }
-    //cout << "vectOfNbitem=" << result << endl;
+    // cout << "vectOfNbOfDF=" << result << endl;
     return result;
   }
 
-  int totalNbitem(){
-    KN<int> arrayNbItem = vectOfNbitem();
-    int tNbItem=0;
-    for(int i=0; i< N; i++){
-        tNbItem += arrayNbItem[i];
+  int totalNbOfDF( ) {
+    KN< int > arrayNbOfDF = vectOfNbOfDF( );
+    int tNbOfDF = 0;
+    for (int i = 0; i < N; i++) {
+      tNbOfDF += arrayNbOfDF[i];
+    }
+    // cout << "total NbOfDF=" << tNbOfDF << endl;
+    return tNbOfDF;
+  }
+
+  KN< int > vectOfNbitem( ) {
+    KN< int > result(N);
+    for (int i = 0; i < N; i++) {
+      // get the number of item of i-th component of the composite vector of FESpace
+      result[i] = vect[i]->getN( );
+    }
+    // cout << "vectOfNbitem=" << result << endl;
+    return result;
+  }
+
+  int totalNbitem( ) {
+    KN< int > arrayNbItem = vectOfNbitem( );
+    int tNbItem = 0;
+    for (int i = 0; i < N; i++) {
+      tNbItem += arrayNbItem[i];
     }
     return tNbItem;
   }
@@ -831,10 +778,7 @@ class pfes_fes : public v_fes {
  public:
   pfes *Vh;
   int n;
-  pfes_fes(pfes *Vhh, int nn, Stack s = NullStack, int n = 0, Expression *p = 0)
-    : v_fes((**Vhh).N * nn, static_cast< const v_fes * >(*Vhh), s, n, p), Vh(Vhh), n(nn) {
-    operator FESpace *( );
-  };
+  pfes_fes(pfes *Vhh, int nn, Stack s = NullStack, int n = 0, Expression *p = 0) : v_fes((**Vhh).N * nn, static_cast< const v_fes * >(*Vhh), s, n, p), Vh(Vhh), n(nn) { operator FESpace *( ); };
   FESpace *buildupdate( ) { return new FESpace(*(FESpace *)**Vh, n); }
   FESpace *buildupdate(int &nbdfv, KN< int > &ndfv, int &nbdfe, KN< int > &ndfe) {
     InternalError(" No way to define a periodic BC in this case: tensorisation of FEspace ");
@@ -853,7 +797,7 @@ class FEcomp {
   friend class FEbase< K, v_fes >;
   FEbase< K, v_fes > *base;
   int comp;
-  FEcomp(FEbase< K, v_fes > *b, int c) : base(b), comp(c){};
+  FEcomp(FEbase< K, v_fes > *b, int c) : base(b), comp(c) {};
 
  private:    // rule of programming
   FEcomp(const FEcomp &);
@@ -933,8 +877,7 @@ class FEbaseArray : public FEbaseArrayKn< K > {
 
   // int N;
   FEbase< K, v_fes > **xx;
-  FEbaseArray(const pfes *ppVh, int NN)
-    : FEbaseArrayKn< K >(NN), xx(new FEbase< K, v_fes > *[std::max(NN, 1)]) {
+  FEbaseArray(const pfes *ppVh, int NN) : FEbaseArrayKn< K >(NN), xx(new FEbase< K, v_fes > *[std::max(NN, 1)]) {
     for (int i = 0; i < std::max(this->N, 1); i++) xx[i] = new FEbase< K, v_fes >(ppVh);
   }
   ~FEbaseArray( ) {
@@ -955,8 +898,7 @@ class FEbaseArray : public FEbaseArrayKn< K > {
       FEbase< K, v_fes > **yy = new FEbase< K, v_fes > *[i];
       if (i > this->N) {
         for (unsigned int j = 0; j < std::max(this->N, 1); ++j) yy[j] = xx[j];
-        for (unsigned int j = std::max(this->N, 1); j < i; ++j)
-          yy[j] = new FEbase< K, v_fes >(xx[0]->pVh);
+        for (unsigned int j = std::max(this->N, 1); j < i; ++j) yy[j] = new FEbase< K, v_fes >(xx[0]->pVh);
       } else {
         for (unsigned int j = 0; j < i; ++j) yy[j] = xx[j];
         for (unsigned int j = i; j < this->N; ++j) xx[j]->destroy( );
@@ -978,33 +920,27 @@ class FEbaseArray : public FEbaseArrayKn< K > {
 };
 
 void GetPeriodic(const int d, Expression perio, int &nbcperiodic, Expression *&periodic);
-int GetPeriodic(Expression bb, Expression &b);// 1dhat
-int GetPeriodic(Expression bb, Expression &b, Expression &f);//2dhat
-int GetPeriodic(Expression bb, Expression &b, Expression &f1, Expression &f2);//3dhat
+int GetPeriodic(Expression bb, Expression &b);                                    // 1dhat
+int GetPeriodic(Expression bb, Expression &b, Expression &f);                     // 2dhat
+int GetPeriodic(Expression bb, Expression &b, Expression &f1, Expression &f2);    // 3dhat
 
-C_F0 NewFEarray(const char *id, Block *currentblock, C_F0 &fespacetype, CC_F0 init, bool cplx,
-                int dim);
-C_F0 NewFEarray(ListOfId *ids, Block *currentblock, C_F0 &fespacetype, CC_F0 init, bool cplx,
-                int dim);
-C_F0 NewFEvariable(const char *id, Block *currentblock, C_F0 &fespacetype, CC_F0 init, bool cplx,
-                   int dim);
-C_F0 NewFEvariable(ListOfId *ids, Block *currentblock, C_F0 &fespacetype, CC_F0 init, bool cplx,
-                   int dim);
-inline C_F0 NewFEvariable(const char *id, Block *currentblock, C_F0 &fespacetype, bool cplx,
-                          int dim) {
+C_F0 NewFEarray(const char *id, Block *currentblock, C_F0 &fespacetype, CC_F0 init, bool cplx, int dim);
+C_F0 NewFEarray(ListOfId *ids, Block *currentblock, C_F0 &fespacetype, CC_F0 init, bool cplx, int dim);
+C_F0 NewFEvariable(const char *id, Block *currentblock, C_F0 &fespacetype, CC_F0 init, bool cplx, int dim);
+C_F0 NewFEvariable(ListOfId *ids, Block *currentblock, C_F0 &fespacetype, CC_F0 init, bool cplx, int dim);
+inline C_F0 NewFEvariable(const char *id, Block *currentblock, C_F0 &fespacetype, bool cplx, int dim) {
   CC_F0 init;
   init = 0;
   return NewFEvariable(id, currentblock, fespacetype, init, cplx, dim);
 }
 
-inline C_F0 NewFEvariable(ListOfId *ids, Block *currentblock, C_F0 &fespacetype, bool cplx,
-                          int dim) {
+inline C_F0 NewFEvariable(ListOfId *ids, Block *currentblock, C_F0 &fespacetype, bool cplx, int dim) {
   CC_F0 init;
   init = 0;
   return NewFEvariable(ids, currentblock, fespacetype, init, cplx, dim);
 }
 
-KN<size_t> dimFESpaceImage(const basicAC_F0 &args);
+KN< size_t > dimFESpaceImage(const basicAC_F0 &args);
 aType typeFESpace(const basicAC_F0 &args);
 
 template< class K, class vv_fes, class FE = FEbase< K, vv_fes > >
@@ -1016,13 +952,9 @@ class E_FEcomp : public E_F0mps {
   Expression a0;
   const int comp, N;
 
-  AnyType operator( )(Stack s) const {
-    return SetAny< Result >(Result(*GetAny< FE ** >((*a0)(s)), comp));
-  }
+  AnyType operator( )(Stack s) const { return SetAny< Result >(Result(*GetAny< FE ** >((*a0)(s)), comp)); }
   E_FEcomp(const C_F0 &x, const int cc, int NN) : a0(x.LeftValue( )), comp(cc), N(NN) {
-    if (x.left( ) != atype< FE ** >( ))
-      cout << "E_FEcomp: Bug " << *x.left( ) << " != " << *atype< FE ** >( ) << "  case "
-           << typeid(K).name( ) << endl;
+    if (x.left( ) != atype< FE ** >( )) cout << "E_FEcomp: Bug " << *x.left( ) << " != " << *atype< FE ** >( ) << "  case " << typeid(K).name( ) << endl;
     // CompileError("E_FEcomp: Bug ?");
     throwassert(x.left( ) == atype< FE ** >( ) && a0);
   }
@@ -1067,9 +999,7 @@ class interpolate_f_X_1 : public OneOperator {
 
   E_F0 *code(const basicAC_F0 &args) const { return new CODE(args); }
 
-  interpolate_f_X_1( )
-    : OneOperator(map_type[typeid(type).name( )], map_type[typeid(pfer).name( )],
-                  map_type[typeid(E_Array).name( )]) {}
+  interpolate_f_X_1( ) : OneOperator(map_type[typeid(type).name( )], map_type[typeid(pfer).name( )], map_type[typeid(E_Array).name( )]) {}
 };
 
 inline FESpace *v_fes::update( ) {
@@ -1169,8 +1099,7 @@ class E_F_StackF0F0opt2 : public E_F0mps {
 
     const E_FEcomp< K, v_fes > *e = dynamic_cast< const E_FEcomp< K, v_fes > * >(a0);
     if (e && e->N != 1) {
-      cerr << " err interpolation of  no scalar FE function componant (" << e->comp << " in  0.."
-           << e->N << ") <<  with scalar function \n";
+      cerr << " err interpolation of  no scalar FE function componant (" << e->comp << " in  0.." << e->N << ") <<  with scalar function \n";
       CompileError("interpolation of  no scalar FE function componant with scalar function ");
     }
 
@@ -1314,12 +1243,8 @@ class E_FEcomp_get_elmnt_array : public E_F0 {
   const E_KFEArray *a00;
   const int comp, N;
 
-  E_FEcomp_get_elmnt_array(Expression aa0, Expression aa1, int compp, int NN,
-                           const E_KFEArray *aa00)
-    : a0(aa0), a1(aa1), a00(aa00), comp(compp), N(NN) {}
-  AnyType operator( )(Stack s) const {
-    return SetAny< R >(get_element(GetAny< A >((*a0)(s)), GetAny< B >((*a1)(s))));
-  }
+  E_FEcomp_get_elmnt_array(Expression aa0, Expression aa1, int compp, int NN, const E_KFEArray *aa00) : a0(aa0), a1(aa1), a00(aa00), comp(compp), N(NN) {}
+  AnyType operator( )(Stack s) const { return SetAny< R >(get_element(GetAny< A >((*a0)(s)), GetAny< B >((*a1)(s)))); }
   bool MeshIndependent( ) const { return a0->MeshIndependent( ) && a1->MeshIndependent( ); }    //
 };
 
@@ -1350,10 +1275,7 @@ class OneOperator2_FE_get_elmnt : public OneOperator {
     ffassert(afe);
     return new CODE(t0->CastTo(args[0]), t1->CastTo(args[1]), afe->comp, afe->N, afe);
   }
-  OneOperator2_FE_get_elmnt( )
-    : OneOperator(map_type[typeid(R).name( )], map_type[typeid(A).name( )],
-                  map_type[typeid(B).name( )]),
-      t0(map_type[typeid(A).name( )]), t1(map_type[typeid(B).name( )]) {}
+  OneOperator2_FE_get_elmnt( ) : OneOperator(map_type[typeid(R).name( )], map_type[typeid(A).name( )], map_type[typeid(B).name( )]), t0(map_type[typeid(A).name( )]), t1(map_type[typeid(B).name( )]) {}
 };
 
 template< typename KK, typename vv_fes, typename CC >
@@ -1408,9 +1330,7 @@ class init_FE_eqarray : public OneOperator {
    public:
     Expression a0, a1;
     MC a2;
-    CODE(Expression aa0, Expression aa1, Expression aa2) : a0(aa0), a1(aa1), a2(FF::Clone(aa2)) {
-      ffassert(FF::Check(a2));
-    }
+    CODE(Expression aa0, Expression aa1, Expression aa2) : a0(aa0), a1(aa1), a2(FF::Clone(aa2)) { ffassert(FF::Check(a2)); }
     AnyType operator( )(Stack s) const {
 
       AnyType aa0 = (*a0)(s);
@@ -1433,19 +1353,10 @@ class init_FE_eqarray : public OneOperator {
       return aa0;
     }
     virtual size_t nbitem( ) const { return a2->nbitem( ); }
-    bool MeshIndependent( ) const {
-      return a0->MeshIndependent( ) && a1->MeshIndependent( ) && a2->MeshIndependent( );
-    }    //
+    bool MeshIndependent( ) const { return a0->MeshIndependent( ) && a1->MeshIndependent( ) && a2->MeshIndependent( ); }    //
   };
-  init_FE_eqarray(int ppref)
-    : OneOperator(map_type[typeid(R).name( )], map_type[typeid(A).name( )],
-                  map_type[typeid(B).name( )], map_type[typeid(C).name( )]) {
-    pref = ppref;
-  }
-  E_F0 *code(const basicAC_F0 &args) const {
-
-    return new CODE(args[0], args[1], map_type[typeid(C).name( )]->CastTo(args[2]));
-  }
+  init_FE_eqarray(int ppref) : OneOperator(map_type[typeid(R).name( )], map_type[typeid(A).name( )], map_type[typeid(B).name( )], map_type[typeid(C).name( )]) { pref = ppref; }
+  E_F0 *code(const basicAC_F0 &args) const { return new CODE(args[0], args[1], map_type[typeid(C).name( )]->CastTo(args[2])); }
 };
 
 #endif

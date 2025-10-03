@@ -63,27 +63,18 @@ class MeshGenQA : public E_F0mps {
     expM22 = to< double >(args[3]);
   }
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
-  KN< double > *arg(int i, Stack stack, KN< double > *a) const {
-    return nargs[i] ? GetAny< KN< double > * >((*nargs[i])(stack)) : a;
-  }
+  KN< double > *arg(int i, Stack stack, KN< double > *a) const { return nargs[i] ? GetAny< KN< double > * >((*nargs[i])(stack)) : a; }
 
   ~MeshGenQA( ) {}
 
   static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< pmesh >( ), atype< double >( ), atype< double >( ),
-                        atype< double >( ));
+    return ArrayOfaType(atype< pmesh >( ), atype< double >( ), atype< double >( ), atype< double >( ));
     ;
   }
 
@@ -92,14 +83,9 @@ class MeshGenQA : public E_F0mps {
   AnyType operator( )(Stack s) const;    // la vraie fonction qui fait faire le boulot
 };
 
-basicAC_F0::name_and_type MeshGenQA::name_param[MeshGenQA::n_name_param] = {
-  {"noIsoRef", &typeid(bool)},
-  {"finalRefine", &typeid(bool)},
-  {"exportIntermediateData", &typeid(bool)},
-  {"Lip", &typeid(double)},
-  {"exportToMathematica", &typeid(bool)},
-  {"exportMetricToMathematica", &typeid(bool)},
-  {"noRef", &typeid(bool)}};
+basicAC_F0::name_and_type MeshGenQA::name_param[MeshGenQA::n_name_param] = {{"noIsoRef", &typeid(bool)}, {"finalRefine", &typeid(bool)},         {"exportIntermediateData", &typeid(bool)},
+                                                                            {"Lip", &typeid(double)},    {"exportToMathematica", &typeid(bool)}, {"exportMetricToMathematica", &typeid(bool)},
+                                                                            {"noRef", &typeid(bool)}};
 AnyType MeshGenQA::operator( )(Stack stack) const {
   const bool noIsoRef = arg(0, stack, false);
   const bool finalRefine = arg(1, stack, false);
@@ -131,17 +117,13 @@ AnyType MeshGenQA::operator( )(Stack stack) const {
     Stack stack_;
 
    public:
-    FFMetric2(const MeshGenQA &MGQA, Stack stack, double Lip) : MGQA_(MGQA), stack_(stack) {
-      lip = Lip;
-    }
+    FFMetric2(const MeshGenQA &MGQA, Stack stack, double Lip) : MGQA_(MGQA), stack_(stack) { lip = Lip; }
 
     const mir::sym2 operator( )(const mir::R2 &P) const {
       MeshPointStack(stack_)->set(P.x, P.y);    // needs to be done three times ?
       MeshPointStack(stack_)->set(P.x, P.y);
       MeshPointStack(stack_)->set(P.x, P.y);
-      return mir::sym2(GetAny< double >((*MGQA_.expM11)(stack_)),
-                       GetAny< double >((*MGQA_.expM12)(stack_)),
-                       GetAny< double >((*MGQA_.expM22)(stack_)));
+      return mir::sym2(GetAny< double >((*MGQA_.expM11)(stack_)), GetAny< double >((*MGQA_.expM12)(stack_)), GetAny< double >((*MGQA_.expM22)(stack_)));
     }
   };
 

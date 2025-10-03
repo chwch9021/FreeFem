@@ -66,8 +66,7 @@ double distmin(const Rd &A, const Rd &B, const Rd &Q) {
   }
 
   if (verbosity > 9999) {
-    cout << " distmin: d =" << d << " /" << lc << " :: " << A << " " << B << " " << Q << " C" << C
-         << endl;
+    cout << " distmin: d =" << d << " /" << lc << " :: " << A << " " << B << " " << Q << " C" << C << endl;
   }
 
   return d;
@@ -90,8 +89,7 @@ double distmin(const Rd &A, const Rd &B, const Rd &Q, double aq, double bq) {
   }
 
   if (verbosity > 9999) {
-    cout << " distmin:AB/Q: d =" << d << " /" << lp << " :: A " << A << " B " << B << " Q " << Q
-         << "  P " << (A + lp * AB) << endl;
+    cout << " distmin:AB/Q: d =" << d << " /" << lp << " :: A " << A << " B " << B << " Q " << Q << "  P " << (A + lp * AB) << endl;
   }
 
   return d;
@@ -121,8 +119,7 @@ double distmin(const Rd &A, double a, const Rd &B, double b, const Rd &Q, double
     // lpm in [0,1]
     if (verbosity > 999) {
       Rd M = A + lpm * AB;
-      cout << " lgm " << lpm << " r= " << sqrt(r2) << " M= " << M << " Q =" << Q
-           << " ::" << a + lpm * ab << " " << ab << endl;
+      cout << " lgm " << lpm << " r= " << sqrt(r2) << " M= " << M << " Q =" << Q << " ::" << a + lpm * ab << " " << ab << endl;
     }
 
     lpm = max(0., min(1., lpm));
@@ -145,15 +142,13 @@ double distmin(const Rd &A, double a, const Rd &B, double b, const Rd &Q, double
   }
 
   if (verbosity > 99) {
-    cout << " distmin/ AaBaQ " << A << " " << a << " / " << B << " " << b << " / " << Q
-         << " / dmin= " << dmin << " cas =" << cas << endl;
+    cout << " distmin/ AaBaQ " << A << " " << a << " / " << B << " " << b << " / " << Q << " / dmin= " << dmin << " cas =" << cas << endl;
   }
 
   return dmin;
 }
 
-double distmin(const R3 &A, double a, const R3 &B, double b, const R3 &C, double c, const R3 &Q,
-               double aq, double bq, double cq) {
+double distmin(const R3 &A, double a, const R3 &B, double b, const R3 &C, double c, const R3 &Q, double aq, double bq, double cq) {
   // let fA the affine function on ABC
   const int in = 1;
   int cas = 0, flat = 0;
@@ -333,8 +328,7 @@ int DistanceIso0(const Tet &K, double *f, double *fK) {
   }
 
   if (np && debug) {
-    cout << " np " << np << " " << P[0] << " " << P[1] << " :: " << f[0] << " " << f[1] << " "
-         << f[2] << " " << f[3] << endl;
+    cout << " np " << np << " " << P[0] << " " << P[1] << " :: " << f[0] << " " << f[1] << " " << f[2] << " " << f[3] << endl;
   }
 
   if (np == 0) {
@@ -356,8 +350,7 @@ int DistanceIso0(const Tet &K, double *f, double *fK) {
   }
 
   if (debug) {
-    cout << ret << " 3d DistanceIso0  " << np << " " << fK[0] << " " << fK[1] << fK[2] << " "
-         << fK[3] << endl;
+    cout << ret << " 3d DistanceIso0  " << np << " " << fK[0] << " " << fK[1] << fK[2] << " " << fK[3] << endl;
   }
 
   return ret;
@@ -396,8 +389,7 @@ int DistanceIso0(const Triangle &K, double *f, double *fK) {
   }
 
   if (np && debug) {
-    cout << " np " << np << " " << P[0] << " " << P[1] << " :: " << f[0] << " " << f[1] << " "
-         << f[2] << endl;
+    cout << " np " << np << " " << P[0] << " " << P[1] << " :: " << f[0] << " " << f[1] << " " << f[2] << endl;
   }
 
   if (np == 0) {
@@ -442,27 +434,16 @@ class Distance2d_Op : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  KN< long > *arg(int i, Stack stack, KN< long > *a) const {
-    return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : a;
-  }
+  KN< long > *arg(int i, Stack stack, KN< long > *a) const { return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
-  Distance2d_Op(const basicAC_F0 &args, Expression tth, Expression fff, Expression xxx)
-    : eTh(tth), eff(fff), exx(xxx) {
-    args.SetNameParam(n_name_param, name_param, nargs);
-  }
+  Distance2d_Op(const basicAC_F0 &args, Expression tth, Expression fff, Expression xxx) : eTh(tth), eff(fff), exx(xxx) { args.SetNameParam(n_name_param, name_param, nargs); }
 
   AnyType operator( )(Stack stack) const;
 };
@@ -478,8 +459,7 @@ pair< double, long > Add(const Mesh &Th, int kk, int ee, double *fv) {
   double fq = distmin< R2 >(K[a], fv[ia], K[b], fv[ib], K[q]);
 
   if (debug) {
-    cout << iq << " ** add " << kk << " " << ee << " ; " << fq << " :: " << fv[ia] << " " << fv[ib]
-         << " || " << fv[iq] << endl;
+    cout << iq << " ** add " << kk << " " << ee << " ; " << fq << " :: " << fv[ia] << " " << fv[ib] << " || " << fv[iq] << endl;
   }
 
   return pair< double, long >(fq, kk * 3 + ee);
@@ -495,8 +475,7 @@ pair< double, long > Add(const Mesh3 &Th, int kk, int ee, double *fv) {
   int ia = Th(kk, a), ib = Th(kk, b), ic = Th(kk, c), iq = Th(kk, q);
   double fq = distmin(K[a], fv[ia], K[b], fv[ib], K[c], fv[ic], K[q]);
   if (debug) {
-    cout << " ** add " << kk << " " << ee << " ; " << fq << " :: " << fv[ia] << " " << fv[ib] << " "
-         << fv[ic] << " || " << fv[iq] << endl;
+    cout << " ** add " << kk << " " << ee << " ; " << fq << " :: " << fv[ia] << " " << fv[ib] << " " << fv[ic] << " || " << fv[iq] << endl;
   }
 
   return pair< double, long >(fq, kk * 4 + ee);
@@ -518,8 +497,7 @@ int DistanceIso0(const Mesh &Th, int k, double *f, double *fv) {
     fv[iK[1]] = min(fv[iK[1]], FK[1]);
     fv[iK[2]] = min(fv[iK[2]], FK[2]);
     if (debug) {
-      cout << " DistanceIso0 set K" << cas << " " << iK[0] << " " << iK[1] << " " << iK[2] << " "
-           << fv[iK[0]] << " " << fv[iK[1]] << " " << fv[iK[2]] << endl;
+      cout << " DistanceIso0 set K" << cas << " " << iK[0] << " " << iK[1] << " " << iK[2] << " " << fv[iK[0]] << " " << fv[iK[1]] << " " << fv[iK[2]] << endl;
     }
   }
 
@@ -614,8 +592,7 @@ AnyType Distance(Stack stack, const Mesh *pTh, Expression eff, KN< double > *pxx
 
   //
   if (verbosity > 3) {
-    cout << "    Distance: nb elemets in queue after init" << pqs.size( ) << " / nb set " << nt0
-         << endl;
+    cout << "    Distance: nb elemets in queue after init" << pqs.size( ) << " / nb set " << nt0 << endl;
   }
 
   double fm;
@@ -633,8 +610,7 @@ AnyType Distance(Stack stack, const Mesh *pTh, Expression eff, KN< double > *pxx
     int iq = Th(k, e);
 
     if (debug) {
-      cout << iq << " " << fm << " -- k=" << k << " e=" << e << " fv:" << fv[iq] << " / "
-           << markT[k] << endl;
+      cout << iq << " " << fm << " -- k=" << k << " e=" << e << " fv:" << fv[iq] << " / " << markT[k] << endl;
     }
 
     if (markT[k] != 0) {    // already done, skeep
@@ -689,27 +665,16 @@ class Distance3d_Op : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  KN< long > *arg(int i, Stack stack, KN< long > *a) const {
-    return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : a;
-  }
+  KN< long > *arg(int i, Stack stack, KN< long > *a) const { return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
-  Distance3d_Op(const basicAC_F0 &args, Expression tth, Expression fff, Expression xxx)
-    : eTh(tth), eff(fff), exx(xxx) {
-    args.SetNameParam(n_name_param, name_param, nargs);
-  }
+  Distance3d_Op(const basicAC_F0 &args, Expression tth, Expression fff, Expression xxx) : eTh(tth), eff(fff), exx(xxx) { args.SetNameParam(n_name_param, name_param, nargs); }
 
   AnyType operator( )(Stack stack) const;
 };
@@ -733,27 +698,17 @@ AnyType Distance3d_Op::operator( )(Stack stack) const {
 class Distance2d_P1 : public OneOperator {
  public:
   typedef const Mesh *pmesh;
-  Distance2d_P1( )
-    : OneOperator(atype< long >( ), atype< pmesh >( ), atype< double >( ),
-                  atype< KN< double > * >( )) {}
+  Distance2d_P1( ) : OneOperator(atype< long >( ), atype< pmesh >( ), atype< double >( ), atype< KN< double > * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new Distance2d_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                             t[2]->CastTo(args[2]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new Distance2d_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2])); }
 };
 
 class Distance3d_P1 : public OneOperator {
  public:
   typedef const Mesh3 *pmesh3;
-  Distance3d_P1( )
-    : OneOperator(atype< long >( ), atype< pmesh3 >( ), atype< double >( ),
-                  atype< KN< double > * >( )) {}
+  Distance3d_P1( ) : OneOperator(atype< long >( ), atype< pmesh3 >( ), atype< double >( ), atype< KN< double > * >( )) {}
 
-  E_F0 *code(const basicAC_F0 &args) const {
-    return new Distance3d_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                             t[2]->CastTo(args[2]));
-  }
+  E_F0 *code(const basicAC_F0 &args) const { return new Distance3d_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2])); }
 };
 
 static void finit( ) {

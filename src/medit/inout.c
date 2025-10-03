@@ -200,8 +200,7 @@ int loadMesh(pMesh mesh) {
 
   for (k = 1; k <= mesh->nhex; k++) {
     ph = &mesh->hexa[k];
-    GmfGetLin(inm, GmfHexahedra, &ph->v[0], &ph->v[1], &ph->v[2], &ph->v[3], &ph->v[4], &ph->v[5],
-              &ph->v[6], &ph->v[7], &ref);
+    GmfGetLin(inm, GmfHexahedra, &ph->v[0], &ph->v[1], &ph->v[2], &ph->v[3], &ph->v[4], &ph->v[5], &ph->v[6], &ph->v[7], &ref);
     ph->ref = ref & 0x7fff;
 
     for (i = 0; i < 8; i++) {
@@ -568,8 +567,7 @@ int saveMesh(pScene sc, pMesh mesh, char *fileout, ubyte clipon) {
     if (i < 3) continue;
 
     ref = pt->ref;
-    GmfSetLin(outm, GmfTriangles, mesh->point[pt->v[0]].tmp, mesh->point[pt->v[1]].tmp,
-              mesh->point[pt->v[2]].tmp, ref);
+    GmfSetLin(outm, GmfTriangles, mesh->point[pt->v[0]].tmp, mesh->point[pt->v[1]].tmp, mesh->point[pt->v[2]].tmp, ref);
   }
 
   /* write quads */
@@ -607,8 +605,7 @@ int saveMesh(pScene sc, pMesh mesh, char *fileout, ubyte clipon) {
     if (i < 4) continue;
 
     ref = pq->ref;
-    GmfSetLin(outm, GmfQuadrilaterals, mesh->point[pq->v[0]].tmp, mesh->point[pq->v[1]].tmp,
-              mesh->point[pq->v[2]].tmp, mesh->point[pq->v[3]].tmp, ref);
+    GmfSetLin(outm, GmfQuadrilaterals, mesh->point[pq->v[0]].tmp, mesh->point[pq->v[1]].tmp, mesh->point[pq->v[2]].tmp, mesh->point[pq->v[3]].tmp, ref);
   }
 
   /* write tetrahedra */
@@ -629,8 +626,7 @@ int saveMesh(pScene sc, pMesh mesh, char *fileout, ubyte clipon) {
     if (i < 4) continue;
 
     ref = ptt->ref;
-    GmfSetLin(outm, GmfTetrahedra, mesh->point[ptt->v[0]].tmp, mesh->point[ptt->v[1]].tmp,
-              mesh->point[ptt->v[2]].tmp, mesh->point[ptt->v[3]].tmp, ref);
+    GmfSetLin(outm, GmfTetrahedra, mesh->point[ptt->v[0]].tmp, mesh->point[ptt->v[1]].tmp, mesh->point[ptt->v[2]].tmp, mesh->point[ptt->v[3]].tmp, ref);
   }
 
   /* write hexahedra */
@@ -650,7 +646,7 @@ int saveMesh(pScene sc, pMesh mesh, char *fileout, ubyte clipon) {
 int loadSol(pMesh mesh, char *filename, int numsol) {
   pSolution sol;
   double dbuf[GmfMaxTyp];
-  float fbuf[GmfMaxTyp] = {};
+  float fbuf[GmfMaxTyp] = { };
   double m[6], lambda[3], eigv[3][3], vp[2][2];
   long inm;
   int k, i, key = 0, nel, size, type, iord, off, typtab[GmfMaxTyp], ver, dim;
@@ -678,8 +674,7 @@ int loadSol(pMesh mesh, char *filename, int numsol) {
 
   nel = GmfStatKwd(inm, GmfSolAtVertices, &type, &size, typtab);
   if (nel) {
-    if (nel > mesh->np)
-      fprintf(stderr, "  %%%% Wrong number: %d Solutions discarded\n", nel - mesh->np);
+    if (nel > mesh->np) fprintf(stderr, "  %%%% Wrong number: %d Solutions discarded\n", nel - mesh->np);
 
     mesh->typage = 2;
     key = GmfSolAtVertices;

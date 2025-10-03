@@ -61,38 +61,24 @@ class FINDLOCALMIN_P1_Op : public E_F0mps {
   static const int n_name_param = 2;    //
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  bool arg(int i, Stack stack, bool a) const {
-    return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a;
-  }
+  bool arg(int i, Stack stack, bool a) const { return nargs[i] ? GetAny< bool >((*nargs[i])(stack)) : a; }
 
-  KN< long > *arg(int i, Stack stack, KN< long > *a) const {
-    return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : a;
-  }
+  KN< long > *arg(int i, Stack stack, KN< long > *a) const { return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
-  FINDLOCALMIN_P1_Op(const basicAC_F0 &args, Expression tth, Expression fu, Expression fr)
-    : eTh(tth), eu(fu), er(fr) {
-    args.SetNameParam(n_name_param, name_param, nargs);
-  }
+  FINDLOCALMIN_P1_Op(const basicAC_F0 &args, Expression tth, Expression fu, Expression fr) : eTh(tth), eu(fu), er(fr) { args.SetNameParam(n_name_param, name_param, nargs); }
 
   AnyType operator( )(Stack stack) const;
 };
 
-basicAC_F0::name_and_type FINDLOCALMIN_P1_Op::name_param[] = {{"eps", &typeid(double)},
-                                                              {"convex", &typeid(long)}};
-template<class Mesh>
+basicAC_F0::name_and_type FINDLOCALMIN_P1_Op::name_param[] = {{"eps", &typeid(double)}, {"convex", &typeid(long)}};
+template< class Mesh >
 class ISOLINE_P1_Op : public E_F0mps {
  public:
   Expression eTh, eff, emat, exx, eyy, exy, iso;
@@ -100,47 +86,33 @@ class ISOLINE_P1_Op : public E_F0mps {
   static basicAC_F0::name_and_type name_param[];
   Expression nargs[n_name_param];
 
-  double arg(int i, Stack stack, double a) const {
-    return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a;
-  }
+  double arg(int i, Stack stack, double a) const { return nargs[i] ? GetAny< double >((*nargs[i])(stack)) : a; }
 
-  long arg(int i, Stack stack, long a) const {
-    return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-  }
+  long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
 
-  KN< long > *arg(int i, Stack stack, KN< long > *a) const {
-    return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : a;
-  }
+  KN< long > *arg(int i, Stack stack, KN< long > *a) const { return nargs[i] ? GetAny< KN< long > * >((*nargs[i])(stack)) : a; }
 
-  string *arg(int i, Stack stack, string *a) const {
-    return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a;
-  }
+  string *arg(int i, Stack stack, string *a) const { return nargs[i] ? GetAny< string * >((*nargs[i])(stack)) : a; }
 
  public:
-  ISOLINE_P1_Op(const basicAC_F0 &args, Expression tth, Expression fff, Expression xxx,
-                Expression yyy)
-    : eTh(tth), eff(fff), emat(0), exx(xxx), eyy(yyy), exy(0) {
+  ISOLINE_P1_Op(const basicAC_F0 &args, Expression tth, Expression fff, Expression xxx, Expression yyy) : eTh(tth), eff(fff), emat(0), exx(xxx), eyy(yyy), exy(0) {
     args.SetNameParam(n_name_param, name_param, nargs);
   }
 
-  ISOLINE_P1_Op(const basicAC_F0 &args, Expression tth, Expression fff, Expression xxyy)
-    : eTh(tth), eff(fff), emat(0), exx(0), eyy(0), exy(xxyy) {
+  ISOLINE_P1_Op(const basicAC_F0 &args, Expression tth, Expression fff, Expression xxyy) : eTh(tth), eff(fff), emat(0), exx(0), eyy(0), exy(xxyy) {
     args.SetNameParam(n_name_param, name_param, nargs);
   }
 
   AnyType operator( )(Stack stack) const;
 };
-template<class Mesh>
-basicAC_F0::name_and_type ISOLINE_P1_Op<Mesh>::name_param[] = {
-  {"iso", &typeid(double)},   {"close", &typeid(long)}, {"smoothing", &typeid(double)},
-  {"ratio", &typeid(double)}, {"eps", &typeid(double)}, {"beginend", &typeid(KN< long > *)},
-  {"file", &typeid(string *)}};
+template< class Mesh >
+basicAC_F0::name_and_type ISOLINE_P1_Op< Mesh >::name_param[] = {{"iso", &typeid(double)},   {"close", &typeid(long)}, {"smoothing", &typeid(double)},
+                                                                 {"ratio", &typeid(double)}, {"eps", &typeid(double)}, {"beginend", &typeid(KN< long > *)},
+                                                                 {"file", &typeid(string *)}};
 
-
-
-double twoArea(const R2 &A,const R2 &B,const R2 &C){return det(A,B,C);}
-double twoArea(const R3 &A,const R3 &B,const R3 &C){return ((A-B)^(A-C)).norme();}
-template<class Rd=R2>
+double twoArea(const R2 &A, const R2 &B, const R2 &C) { return det(A, B, C); }
+double twoArea(const R3 &A, const R3 &B, const R3 &C) { return ((A - B) ^ (A - C)).norme( ); }
+template< class Rd = R2 >
 int IsoLineK(Rd *P, double *f, Rd *Q, int *i0, int *i1, double eps) {
   int kv = 0, ke = 0, e = 3;
   int tv[3], te[3], vk[3];
@@ -245,7 +217,7 @@ int IsoLineK(Rd *P, double *f, Rd *Q, int *i0, int *i1, double eps) {
   // remark, the left of the line is upper .
   return 0;
 }
-template<class Rd=R2>
+template< class Rd = R2 >
 int LineBorder(Rd *P, double *f, long close, Rd *Q, int *i1, int *i2, double eps) {
   int np = 0;
 
@@ -269,7 +241,7 @@ int LineBorder(Rd *P, double *f, long close, Rd *Q, int *i1, int *i2, double eps
   return np;
 }
 
-template<class Rd=R2>
+template< class Rd = R2 >
 struct R2_I2 {
   Rd P;
   int nx;
@@ -336,13 +308,10 @@ int Th_Grid(const KNM_< double > *g, int k, int ii) {
   return J * (N + 1) + I;
 }
 
-
-
-
 R3 V_Grid(const KNM_< double > *g, int k) {
   int i = k % g->N( ), j = k / g->N( );
 
-  return R3(i, j,0);
+  return R3(i, j, 0);
 }
 
 int EA_Grid(const KNM_< double > *g, int k, int &e) {
@@ -358,27 +327,26 @@ int EA_Grid(const KNM_< double > *g, int k, int &e) {
   ffassert(0);
   return 0;
 }
-template<class Mesh>
+template< class Mesh >
 struct SMesh {
-    typedef typename Mesh::Rd Rd;
-    static Rd Proj(R3 A){return Rd(&A.x);}
+  typedef typename Mesh::Rd Rd;
+  static Rd Proj(R3 A) { return Rd(&A.x); }
   const Mesh *pTh;
   const KNM_< double > *g;
-    int nv, nt;//, neb;
+  int nv, nt;    //, neb;
   int operator( )(int k, int i) const { return pTh ? (*pTh)(k, i) : Th_Grid(g, k, i); }
 
-  Rd operator( )(int i) const { return pTh ? (Rd) (*pTh)(i) : Proj( V_Grid(g, i)); }
+  Rd operator( )(int i) const { return pTh ? (Rd)(*pTh)(i) : Proj(V_Grid(g, i)); }
 
   int ElementAdj(int k, int &e) { return pTh ? pTh->ElementAdj(k, e) : EA_Grid(g, k, e); }
 
-  SMesh(const Mesh *PTh) : pTh(PTh), g(0), nv(pTh->nv), nt(pTh->nt)/*, neb(pTh->neb)*/ {}
+  SMesh(const Mesh *PTh) : pTh(PTh), g(0), nv(pTh->nv), nt(pTh->nt) /*, neb(pTh->neb)*/ {}
 
   SMesh(KNM_< double > *gg)
     : pTh(0), g(gg), nv(gg->N( ) * gg->M( )), nt((gg->N( ) - 1) * (gg->M( ) - 1) * 2)
-    //,neb((gg->N( ) + gg->M( ) - 2) * 2)
-    {}
+  //,neb((gg->N( ) + gg->M( ) - 2) * 2)
+  {}
 };
-
 
 ::AnyType FINDLOCALMIN_P1_Op::operator( )(Stack stack) const {
   typedef std::pair< double, int > KEY;
@@ -503,8 +471,7 @@ struct SMesh {
               --nbrv[j2];
 
               if (ddd1) {
-                cout << "\t\t\t Add " << k << " " << j1 << " " << U[j1] << " / " << j2 << " "
-                     << U[j2] << endl;
+                cout << "\t\t\t Add " << k << " " << j1 << " " << U[j1] << " / " << j2 << " " << U[j2] << endl;
               }
 
               if (nbrv[j1] > 0) {
@@ -539,8 +506,8 @@ struct SMesh {
   KN< long > *ppr = new KN< long >(sm);
   return Add2StackOfPtr2Free(stack, ppr);
 }
-template<class Mesh>
-AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
+template< class Mesh >
+AnyType ISOLINE_P1_Op< Mesh >::operator( )(Stack stack) const {
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
   typedef typename Mesh::Rd Rd;
   KNM< double > *pxy = 0;
@@ -559,10 +526,10 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
   }
   const int d = Rd::d;
   ffassert((pxx || pyy) == !pxy);
-  //if(pxy)  cout << " PXY ???? " << pxy->N() << " "<< pxy->M() << " " << pxy << "  "<< pxx << " " << pyy <<endl;
+  // if(pxy)  cout << " PXY ???? " << pxy->N() << " "<< pxy->M() << " " << pxy << "  "<< pxx << " " << pyy <<endl;
   const Mesh *pTh = GetAny< const Mesh * >((*eTh)(stack));
   ffassert(pTh);
-  SMesh<Mesh> Th(pTh);
+  SMesh< Mesh > Th(pTh);
   int nbv = Th.nv;    // nombre de sommet
   int nbt = Th.nt;    // nombre de triangles
   // int nbe=Th.neb; // nombre d'aretes fontiere
@@ -575,7 +542,7 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
   double epsr = arg(4, stack, 1e-10);
   KN< long > *pbeginend = arg(5, stack, (KN< long > *)0);
   string *file = arg(6, stack, (string *)0);
-  vector< R2_I2<Rd> > P;
+  vector< R2_I2< Rd > > P;
   multimap< int, int > L;
   if (verbosity >= 1000) {
     debug = verbosity / 1000;
@@ -611,8 +578,7 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
 
   double tffmax = tff.max( ), tffmin = tff.min( );
   if (verbosity) {
-    cout << " -- isoline close=" << close << " iso= " << isovalue << " " << epsr << endl
-         << "    bound  isovalue :" << tffmin << " " << tffmax << " dim " << d << endl;
+    cout << " -- isoline close=" << close << " iso= " << isovalue << " " << epsr << endl << "    bound  isovalue :" << tffmin << " " << tffmax << " dim " << d << endl;
   }
 
   double eps = (tffmax - tffmin) * epsr;
@@ -652,7 +618,7 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
         pair< int, int > e(i1[i], i2[i]);
         ii = FP.insert(make_pair(e, P.size( )));
         if (ii.second) {
-          P.push_back(R2_I2<Rd>(Qk[i]));
+          P.push_back(R2_I2< Rd >(Qk[i]));
         }
 
         if (debug) {
@@ -668,12 +634,12 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
         cout << " +++ " << Qk[0] << " ->  " << Qk[1] << " :: " << p[0] << " -> " << p[1] << endl;
       }
 
-  /* PB perp en sur meshS
-   if (fff) {
-        *fff << Qk[0] << "\n"
-             << Qk[1] << "\n"
-             << ((Qk[0] * 0.4 + Qk[1] * .6) + Rd(Qk[0], Qk[1]).perp( ) * .4) << "\n\n";
-      }*/
+      /* PB perp en sur meshS
+       if (fff) {
+            *fff << Qk[0] << "\n"
+                 << Qk[1] << "\n"
+                 << ((Qk[0] * 0.4 + Qk[1] * .6) + Rd(Qk[0], Qk[1]).perp( ) * .4) << "\n\n";
+          }*/
     }
   }
 
@@ -697,8 +663,7 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
           Rd Qk[2];
           int i1[2], i2[2];
           if (debug) {
-            cout << " LB : " << Pk[0] << ", " << fk[0] << " ->  " << Pk[1] << ", " << fk[1] << " : "
-                 << iK[0] << " " << iK[1] << endl;
+            cout << " LB : " << Pk[0] << ", " << fk[0] << " ->  " << Pk[1] << ", " << fk[1] << " : " << iK[0] << " " << iK[1] << endl;
           }
 
           int np = LineBorder(Pk, fk, close, Qk, i1, i2, eps);
@@ -714,8 +679,7 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
             }
 
             if (debug) {
-              cout << " add  : " << Qk[0] << ", " << i1[0] << ',' << i2[0] << " ->   " << Qk[1]
-                   << ", " << i1[1] << ',' << i2[1] << endl;
+              cout << " add  : " << Qk[0] << ", " << i1[0] << ',' << i2[0] << " ->   " << Qk[1] << ", " << i1[1] << ',' << i2[1] << endl;
             }
 
             int p[2];    // point number
@@ -725,7 +689,7 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
               pair< int, int > ee(i1[i], i2[i]);
               ii = FP.insert(make_pair(ee, P.size( )));
               if (ii.second) {
-                P.push_back(R2_I2<Rd>(Qk[i]));
+                P.push_back(R2_I2< Rd >(Qk[i]));
               }
 
               if (debug) {
@@ -738,8 +702,7 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
             // add line k[0], k[1]
             P[p[0]].add(p[0], p[1], L);
             if (debug) {
-              cout << " +++ " << Qk[0] << " ->  " << Qk[1] << " :: " << p[0] << " -> " << p[1]
-                   << endl;
+              cout << " +++ " << Qk[0] << " ->  " << Qk[1] << " :: " << p[0] << " -> " << p[1] << endl;
             }
           }
         }
@@ -907,8 +870,7 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
       int i1 = iQ[i++] - 1;
       int nbsmoothing = pow((i1 - i0), ratio) * smoothing;
       if (verbosity > 2) {
-        cout << "     curve " << i << " size = " << i1 - i0 << " nbsmoothing = " << nbsmoothing
-             << " " << i0 << " " << i1 << endl;
+        cout << "     curve " << i << " size = " << i1 - i0 << " nbsmoothing = " << nbsmoothing << " " << i0 << " " << i1 << endl;
       }
 
       P2 = P1;
@@ -947,14 +909,14 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
 
     for (int i = 0; i < QQ.size( ); ++i) {
       int j = QQ[i];
-      
+
       (*pxx)[i] = P[j].P.x;
       (*pyy)[i] = P[j].P.y;
     }
   } else if (pxy) {
-      
-    pxy->resize(d+1, QQ.size( ));
-    if(verbosity>9)   cout << " resize " << " xy " << d+1 << " " << QQ.size() << endl;
+
+    pxy->resize(d + 1, QQ.size( ));
+    if (verbosity > 9) cout << " resize " << " xy " << d + 1 << " " << QQ.size( ) << endl;
     for (int k = 0; k < iQ.size( ); k += 2) {
       int i0 = iQ[k], i1 = iQ[k + 1];
       double lg = 0;
@@ -962,8 +924,7 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
 
       for (int i = i0; i < i1; ++i) {
         int j = QQ[i];
-          for(int k=0; k<d; ++k)
-          (*pxy)(k,i) = P[j].P[k];
+        for (int k = 0; k < d; ++k) (*pxy)(k, i) = P[j].P[k];
         lg += Rd(P[j].P, Po).norme( );
         (*pxy)(d, i) = lg;
         Po = P[j].P;
@@ -1016,29 +977,21 @@ AnyType ISOLINE_P1_Op<Mesh>::operator( )(Stack stack) const {
 
   return nbc;
 }
-template<class Mesh>
+template< class Mesh >
 class ISOLINE_P1 : public OneOperator {
  public:
   typedef const Mesh *pmesh;
   int cas;
 
-  ISOLINE_P1( )
-    : OneOperator(atype< long >( ), atype< pmesh >( ), atype< double >( ),
-                  atype< KN< double > * >( ), atype< KN< double > * >( )),
-      cas(4) {}
+  ISOLINE_P1( ) : OneOperator(atype< long >( ), atype< pmesh >( ), atype< double >( ), atype< KN< double > * >( ), atype< KN< double > * >( )), cas(4) {}
 
-  ISOLINE_P1(int)
-    : OneOperator(atype< long >( ), atype< pmesh >( ), atype< double >( ),
-                  atype< KNM< double > * >( )),
-      cas(3) {}
+  ISOLINE_P1(int) : OneOperator(atype< long >( ), atype< pmesh >( ), atype< double >( ), atype< KNM< double > * >( )), cas(3) {}
 
   E_F0 *code(const basicAC_F0 &args) const {
     if (cas == 4) {
-      return new ISOLINE_P1_Op<Mesh>(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                               t[2]->CastTo(args[2]), t[3]->CastTo(args[3]));
+      return new ISOLINE_P1_Op< Mesh >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]), t[3]->CastTo(args[3]));
     } else if (cas == 3) {
-      return new ISOLINE_P1_Op<Mesh>(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                               t[2]->CastTo(args[2]));
+      return new ISOLINE_P1_Op< Mesh >(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]));
     } else {
       ffassert(0);    // bug
     }
@@ -1050,24 +1003,19 @@ class FINDLOCALMIN_P1 : public OneOperator {
   typedef const Mesh *pmesh;
   int cas;
 
-  FINDLOCALMIN_P1( )
-    : OneOperator(atype< KN< long > * >( ), atype< pmesh >( ), atype< KN< double > * >( ),
-                  atype< KN< double > * >( )),
-      cas(1) {}
+  FINDLOCALMIN_P1( ) : OneOperator(atype< KN< long > * >( ), atype< pmesh >( ), atype< KN< double > * >( ), atype< KN< double > * >( )), cas(1) {}
 
   E_F0 *code(const basicAC_F0 &args) const {
     if (cas == 1) {
-      return new FINDLOCALMIN_P1_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]),
-                                    t[2]->CastTo(args[2]));
+      return new FINDLOCALMIN_P1_Op(args, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]));
     } else {
       ffassert(0);    // bug
     }
   }
 };
 
-R3 *Curve2(Stack stack, const KNM_< double > &b, const long &li0, const long &li1, const double &ss,
-          long *const &pi) {
-  assert(b.N( ) ==2 );
+R3 *Curve2(Stack stack, const KNM_< double > &b, const long &li0, const long &li1, const double &ss, long *const &pi) {
+  assert(b.N( ) == 2);
   int i0 = li0, i1 = li1, im;
   if (i0 < 0) {
     i0 = 0;
@@ -1077,15 +1025,15 @@ R3 *Curve2(Stack stack, const KNM_< double > &b, const long &li0, const long &li
     i1 = b.M( ) - 1;
   }
 
-  double lg =  (i1-i0);
+  double lg = (i1 - i0);
   R3 Q;
   double s = ss * lg;
-  i1 = min(i1, i0+1+(int) s );
-  i0 = i1-1;
+  i1 = min(i1, i0 + 1 + (int)s);
+  i0 = i1 - 1;
   R2 A(b(0, i0), b(1, i0));
   R2 B(b(0, i1), b(1, i1));
-  double l1 =  i1 - s;
-  double l0 =  s - i0;
+  double l1 = i1 - s;
+  double l0 = s - i0;
   Q = (l1 * A + l0 * B) / (l1 + l0);
 
   if (pi) {
@@ -1095,31 +1043,31 @@ R3 *Curve2(Stack stack, const KNM_< double > &b, const long &li0, const long &li
   R3 *pQ = Add2StackOfPtr2Free(stack, new R3(Q));
   return pQ;
 }
-long Dichotomy( const KN_< double >  &b,const double  & v)
-{
-    long i0 = 0, i1 = b.N()-1, im,k=0, k1 = i1;
-    if( v < b[i0] ) return -1L;
-    else if( v > b[i1] ) return -2L;
-    
-    while (i0 < i1 - 1) {
-      ffassert(k++ < k1);
-      im = (i0 + i1) / 2;
-      if (v < b(im)) {
-        i1 = im;
-      } else if (v > b(im)) {
-        i0 = im;
-      } else {
-        i0 = i1 = im;
-        break;
-      }
+long Dichotomy(const KN_< double > &b, const double &v) {
+  long i0 = 0, i1 = b.N( ) - 1, im, k = 0, k1 = i1;
+  if (v < b[i0])
+    return -1L;
+  else if (v > b[i1])
+    return -2L;
+
+  while (i0 < i1 - 1) {
+    ffassert(k++ < k1);
+    im = (i0 + i1) / 2;
+    if (v < b(im)) {
+      i1 = im;
+    } else if (v > b(im)) {
+      i0 = im;
+    } else {
+      i0 = i1 = im;
+      break;
     }
-    return i0;
+  }
+  return i0;
 }
-R3 *Curve(Stack stack, const KNM_< double > &b, const long &li0, const long &li1, const double &ss,
-          long *const &pi) {
-  if(b.N( )==2) return Curve2(stack,b,li0,li1,ss,pi);
+R3 *Curve(Stack stack, const KNM_< double > &b, const long &li0, const long &li1, const double &ss, long *const &pi) {
+  if (b.N( ) == 2) return Curve2(stack, b, li0, li1, ss, pi);
   assert(b.N( ) >= 3);
-  int d = b.N() == 3 ? 2 : 3;
+  int d = b.N( ) == 3 ? 2 : 3;
   int i0 = li0, i1 = li1, im;
   if (i0 < 0) {
     i0 = 0;
@@ -1143,8 +1091,8 @@ R3 *Curve(Stack stack, const KNM_< double > &b, const long &li0, const long &li1
     } else if (s > b(d, im)) {
       i0 = im;
     } else {
-      
-      Q = d==2 ? R3(b(0, im), b(1, im), 0) : R3(b(0, im), b(1, im), b(2, im));
+
+      Q = d == 2 ? R3(b(0, im), b(1, im), 0) : R3(b(0, im), b(1, im), b(2, im));
       i0 = i1 = im;
       break;
     }
@@ -1153,10 +1101,13 @@ R3 *Curve(Stack stack, const KNM_< double > &b, const long &li0, const long &li1
   if (i0 < i1) {
     ffassert(b(d, i0) <= s);
     ffassert(b(d, i1) >= s);
-    double b20=0,b21=0;
-      if( d==3) {b20=b(2, i0);b21=b(2, i1);}
-    R3 A(b(0, i0), b(1, i0),b20);
-    R3 B(b(0, i1), b(1, i1),b21);
+    double b20 = 0, b21 = 0;
+    if (d == 3) {
+      b20 = b(2, i0);
+      b21 = b(2, i1);
+    }
+    R3 A(b(0, i0), b(1, i0), b20);
+    R3 B(b(0, i1), b(1, i1), b21);
     double l1 = (b(d, i1) - s);
     double l0 = s - b(d, i0);
     Q = (l1 * A + l0 * B) / (l1 + l0);
@@ -1170,10 +1121,7 @@ R3 *Curve(Stack stack, const KNM_< double > &b, const long &li0, const long &li1
   return pQ;
 }
 
-R3 *Curve(Stack stack, const KNM_< double > &b, const long &li0, const long &li1,
-          const double &ss) {
-  return Curve(stack, b, li0, li1, ss, 0);
-}
+R3 *Curve(Stack stack, const KNM_< double > &b, const long &li0, const long &li1, const double &ss) { return Curve(stack, b, li0, li1, ss, 0); }
 
 double mesure(Stack stack, const KNM_< double > &b, const KN_< long > &be) {
   double mes = 0;
@@ -1201,9 +1149,7 @@ double mesure(Stack stack, const KNM_< double > &b, const KN_< long > &be) {
   return mes / 2.;
 }
 
-R3 *Curve(Stack stack, const KNM_< double > &b, const double &ss) {
-  return Curve(stack, b, -1, -1, ss);
-}
+R3 *Curve(Stack stack, const KNM_< double > &b, const double &ss) { return Curve(stack, b, -1, -1, ss); }
 
 template< class R, class A0, class A1, class A2, class A3, class A4,
           class E = E_F0 >    // extend (4th arg.)
@@ -1218,20 +1164,15 @@ class E_F_F0F0F0F0F0s_ : public E {
     : f(ff), a0(aa0), a1(aa1), a2(aa2), a3(aa3), a4(aa4) {}    // extend (4th arg.)
 
   AnyType operator( )(Stack s) const {
-    return SetAny< R >(f(s, GetAny< A0 >((*a0)(s)), GetAny< A1 >((*a1)(s)), GetAny< A2 >((*a2)(s)),
-                         GetAny< A3 >((*a3)(s)), GetAny< A4 >((*a4)(s))));
+    return SetAny< R >(f(s, GetAny< A0 >((*a0)(s)), GetAny< A1 >((*a1)(s)), GetAny< A2 >((*a2)(s)), GetAny< A3 >((*a3)(s)), GetAny< A4 >((*a4)(s))));
   }    // extend (4th arg.)
 
   virtual size_t nbitem( ) const { return a4->nbitem( ); }    // modif
 
-  bool MeshIndependent( ) const {
-    return a0->MeshIndependent( ) && a1->MeshIndependent( ) && a2->MeshIndependent( ) &&
-           a3->MeshIndependent( ) && a4->MeshIndependent( );
-  }    // extend (4th arg.)
+  bool MeshIndependent( ) const { return a0->MeshIndependent( ) && a1->MeshIndependent( ) && a2->MeshIndependent( ) && a3->MeshIndependent( ) && a4->MeshIndependent( ); }    // extend (4th arg.)
 };
 
-template< class R, class A = R, class B = A, class C = B, class D = C, class E = D,
-          class CODE = E_F_F0F0F0F0F0s_< R, A, B, C, D, E, E_F0 > >    // extend (4th arg.)
+template< class R, class A = R, class B = A, class C = B, class D = C, class E = D, class CODE = E_F_F0F0F0F0F0s_< R, A, B, C, D, E, E_F0 > >    // extend (4th arg.)
 class OneOperator5s_ : public OneOperator {
   aType r;    // return type
   typedef typename CODE::func func;
@@ -1243,15 +1184,12 @@ class OneOperator5s_ : public OneOperator {
       CompileError(" They are used Named parameter ");
     }
 
-    return new CODE(f, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]),
-                    t[3]->CastTo(args[3]), t[4]->CastTo(args[4]));
+    return new CODE(f, t[0]->CastTo(args[0]), t[1]->CastTo(args[1]), t[2]->CastTo(args[2]), t[3]->CastTo(args[3]), t[4]->CastTo(args[4]));
   }    // extend
 
   OneOperator5s_(func ff)
     :    // 3->4
-      OneOperator(map_type[typeid(R).name( )], map_type[typeid(A).name( )],
-                  map_type[typeid(B).name( )], map_type[typeid(C).name( )],
-                  map_type[typeid(D).name( )],
+      OneOperator(map_type[typeid(R).name( )], map_type[typeid(A).name( )], map_type[typeid(B).name( )], map_type[typeid(C).name( )], map_type[typeid(D).name( )],
                   map_type[typeid(E).name( )]),    // extens
       f(ff) {}
 };
@@ -1259,19 +1197,18 @@ class OneOperator5s_ : public OneOperator {
 static void finit( ) {
   typedef const Mesh *pmesh;
 
-    Global.Add("isoline", "(", new ISOLINE_P1<MeshS>);
-    Global.Add("isoline", "(", new ISOLINE_P1<MeshS>(1));
-    Global.Add("isoline", "(", new ISOLINE_P1<Mesh>);
-  Global.Add("isoline", "(", new ISOLINE_P1<Mesh>(1));
+  Global.Add("isoline", "(", new ISOLINE_P1< MeshS >);
+  Global.Add("isoline", "(", new ISOLINE_P1< MeshS >(1));
+  Global.Add("isoline", "(", new ISOLINE_P1< Mesh >);
+  Global.Add("isoline", "(", new ISOLINE_P1< Mesh >(1));
 
   Global.Add("Curve", "(", new OneOperator2s_< R3 *, KNM_< double >, double >(Curve));
   Global.Add("Curve", "(", new OneOperator4s_< R3 *, KNM_< double >, long, long, double >(Curve));
-  Global.Add("Curve", "(",
-             new OneOperator5s_< R3 *, KNM_< double >, long, long, double, long * >(Curve));
+  Global.Add("Curve", "(", new OneOperator5s_< R3 *, KNM_< double >, long, long, double, long * >(Curve));
 
   Global.Add("Area", "(", new OneOperator2s_< double, KNM_< double >, KN_< long > >(mesure));
-    Global.Add("findalllocalmin", "(", new FINDLOCALMIN_P1);
-    Global.Add("Dichotomy", "(", new OneOperator2_< long ,KN_< double > , double > (Dichotomy));
+  Global.Add("findalllocalmin", "(", new FINDLOCALMIN_P1);
+  Global.Add("Dichotomy", "(", new OneOperator2_< long, KN_< double >, double >(Dichotomy));
 }
 
 LOADFUNC(finit);    // une variable globale qui serat construite  au chargement dynamique

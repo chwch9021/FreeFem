@@ -27,7 +27,7 @@
  */
 
 #include <limits.h>
-//#include <cstdio>
+// #include <cstdio>
 #include <cstring>
 #include <cstdlib>
 
@@ -192,8 +192,7 @@ namespace bamg {
             Icoor1 iii = ii[l] + I_IJ(k, hb);
             Icoor1 jjj = jj[l] + J_IJ(k, hb);
 
-            if (INTER_SEG(iii, iii + hb, iplus - h, iplus + h) &&
-                INTER_SEG(jjj, jjj + hb, jplus - h, jplus + h)) {
+            if (INTER_SEG(iii, iii + hb, iplus - h, iplus + h) && INTER_SEG(jjj, jjj + hb, jplus - h, jplus + h)) {
               pb[++l] = b;
               pi[l] = b->n > 0 ? (int)b->n : 4;
               ii[l] = iii;
@@ -264,8 +263,7 @@ namespace bamg {
             long iii = ii[l] + I_IJ(k, hb);
             long jjj = jj[l] + J_IJ(k, hb);
 
-            if (INTER_SEG(iii, iii + hb, i - hx, i + hx) &&
-                INTER_SEG(jjj, jjj + hb, j - hy, j + hy)) {
+            if (INTER_SEG(iii, iii + hb, i - hx, i + hx) && INTER_SEG(jjj, jjj + hb, j - hy, j + hy)) {
               pb[++l] = b;
               pi[l] = b->n > 0 ? (int)b->n : 4;
               ii[l] = iii;
@@ -311,7 +309,7 @@ namespace bamg {
       b->n = -b->n;                                 // mark is pointer QuadTreeBox
       b->b[0] = b->b[1] = b->b[2] = b->b[3] = 0;    // set empty QuadTreeBox ptr
       l >>= 1;                                      // div the size by 2
-      for (int k = 0; k < 4; k++)    // for the 4 vertices find the sub QuadTreeBox ij
+      for (int k = 0; k < 4; k++)                   // for the 4 vertices find the sub QuadTreeBox ij
       {
         int ij;
         QuadTreeBox *bb = b->b[ij = IJ(v4[k]->i.x, v4[k]->i.y, l)];
@@ -327,9 +325,7 @@ namespace bamg {
     NbVertices++;
   }
 
-  QuadTree::QuadTree(Triangles *t, long nbv)
-    : lenStorageQuadTreeBox(t->nbvx / 8 + 10), th(t), NbQuadTreeBox(0), NbVertices(0),
-      NbQuadTreeBoxSearch(0), NbVerticesSearch(0) {
+  QuadTree::QuadTree(Triangles *t, long nbv) : lenStorageQuadTreeBox(t->nbvx / 8 + 10), th(t), NbQuadTreeBox(0), NbVertices(0), NbQuadTreeBoxSearch(0), NbVerticesSearch(0) {
     if (nbv == -1) nbv = t->nbv;
     sb = new StorageQuadTreeBox(lenStorageQuadTreeBox);
     root = NewQuadTreeBox( );
@@ -340,9 +336,7 @@ namespace bamg {
 #endif
   }
 
-  QuadTree::QuadTree( )
-    : lenStorageQuadTreeBox(100), th(0), NbQuadTreeBox(0), NbVertices(0), NbQuadTreeBoxSearch(0),
-      NbVerticesSearch(0) {
+  QuadTree::QuadTree( ) : lenStorageQuadTreeBox(100), th(0), NbQuadTreeBox(0), NbVertices(0), NbQuadTreeBoxSearch(0), NbVerticesSearch(0) {
     sb = new StorageQuadTreeBox(lenStorageQuadTreeBox);
     root = NewQuadTreeBox( );
   }
@@ -364,8 +358,7 @@ namespace bamg {
   ostream &operator<<(ostream &f, const QuadTree &qt) {
     f << " the quadtree " << endl;
     f << " NbQuadTreeBox = " << qt.NbQuadTreeBox << " Nb Vertices = " << qt.NbVertices << endl;
-    f << " NbQuadTreeBoxSearch " << qt.NbQuadTreeBoxSearch << " NbVerticesSearch "
-      << qt.NbVerticesSearch << endl;
+    f << " NbQuadTreeBoxSearch " << qt.NbQuadTreeBoxSearch << " NbVerticesSearch " << qt.NbVerticesSearch << endl;
     f << " SizeOf QuadTree" << qt.SizeOf( ) << endl;
     //     return  dump(f,*qt.root);
     return f;
@@ -451,8 +444,7 @@ namespace bamg {
             Icoor1 iii = ii[l] + I_IJ(k, hb);
             Icoor1 jjj = jj[l] + J_IJ(k, hb);
 
-            if (INTER_SEG(iii, iii + hb, iplus - h, iplus + h) &&
-                INTER_SEG(jjj, jjj + hb, jplus - h, jplus + h)) {
+            if (INTER_SEG(iii, iii + hb, iplus - h, iplus + h) && INTER_SEG(jjj, jjj + hb, jplus - h, jplus + h)) {
               pb[++l] = b;
               pi[l] = b->n > 0 ? (int)b->n : 4;
               ii[l] = iii;

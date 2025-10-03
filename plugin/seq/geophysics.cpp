@@ -31,8 +31,7 @@ class Data2D {
 
 template< char T >
 Data2D< T > *init_Data2D(Data2D< T > *const &a, string *const &s) {
-  if (verbosity)
-    cout << "Reading " << (T == 'M' ? "Marmousi" : "BPSalt") << " Model file " << *s << endl;
+  if (verbosity) cout << "Reading " << (T == 'M' ? "Marmousi" : "BPSalt") << " Model file " << *s << endl;
   a->file = new string(*s);
 
   ifstream f((*a->file).c_str( ), ios::in | ios::binary);
@@ -69,8 +68,7 @@ Data2D< T > *init_Data2D(Data2D< T > *const &a, string *const &s) {
   int ix, iy, iz;
 
   for (iy = 0; iy < a->mo_file_ny; iy++)
-    for (ix = 0; ix < a->mo_file_nx; ix++)
-      (*a->tab)(ix, a->mo_file_ny - 1 - iy) = buff[a->mo_file_ny * ix + iy];
+    for (ix = 0; ix < a->mo_file_nx; ix++) (*a->tab)(ix, a->mo_file_ny - 1 - iy) = buff[a->mo_file_ny * ix + iy];
 
   delete[] buff;
   if (T == 'S') (*a->tab) /= 1000.0;
@@ -144,9 +142,7 @@ Overthrust3d *init_Overthrust3d(Overthrust3d *const &a, string *const &s) {
 
   for (iz = 0; iz < a->mo_file_nz; iz++)
     for (iy = 0; iy < a->mo_file_ny; iy++)
-      for (ix = 0; ix < a->mo_file_nx; ix++)
-        (*a->tab)(ix, iy, a->mo_file_nz - 1 - iz) =
-          buff[a->mo_file_nx * a->mo_file_ny * iz + a->mo_file_nx * iy + ix];
+      for (ix = 0; ix < a->mo_file_nx; ix++) (*a->tab)(ix, iy, a->mo_file_nz - 1 - iz) = buff[a->mo_file_nx * a->mo_file_ny * iz + a->mo_file_nx * iy + ix];
 
   delete[] buff;
 
@@ -154,8 +150,7 @@ Overthrust3d *init_Overthrust3d(Overthrust3d *const &a, string *const &s) {
   return a;
 }
 
-double Overthrust3d_eval(Overthrust3d *const &a, const double &xi, const double &yi,
-                         const double &zi) {
+double Overthrust3d_eval(Overthrust3d *const &a, const double &xi, const double &yi, const double &zi) {
   int ix = a->mo_file_nx * (xi - a->mo_file_xstart) / (a->mo_file_xend - a->mo_file_xstart);
   int iy = a->mo_file_ny * (yi - a->mo_file_ystart) / (a->mo_file_yend - a->mo_file_ystart);
   int iz = a->mo_file_nz * (zi - a->mo_file_zstart) / (a->mo_file_zend - a->mo_file_zstart);
@@ -187,7 +182,7 @@ class Crustal3d {
   }
 };
 
-Crustal3d *init_Crustal3d(Crustal3d *const &a, string *const &s, KN<double> *const& bounds) {
+Crustal3d *init_Crustal3d(Crustal3d *const &a, string *const &s, KN< double > *const &bounds) {
   if (verbosity) cout << "Reading Crustal Model file " << *s << endl;
   a->file = new string(*s);
 
@@ -199,45 +194,44 @@ Crustal3d *init_Crustal3d(Crustal3d *const &a, string *const &s, KN<double> *con
 
   double h = 0.1;
 
-  KN<double>& bnds = *bounds;
+  KN< double > &bnds = *bounds;
 
-  int ixl = max(0,min(1020,(int)floor(bnds[0]/h-1)));
-  int ixu = max(0,min(1020,(int)ceil(bnds[1]/h+1)));
-  int iyl = max(0,min(200,(int)floor(bnds[2]/h-1)));
-  int iyu = max(0,min(200,(int)ceil(bnds[3]/h+1)));
-  int izl = max(0,min(283,(int)floor((28.3+bnds[4])/h-1)));
-  int izu = max(0,min(283,(int)ceil((28.3+bnds[5])/h+1)));
+  int ixl = max(0, min(1020, (int)floor(bnds[0] / h - 1)));
+  int ixu = max(0, min(1020, (int)ceil(bnds[1] / h + 1)));
+  int iyl = max(0, min(200, (int)floor(bnds[2] / h - 1)));
+  int iyu = max(0, min(200, (int)ceil(bnds[3] / h + 1)));
+  int izl = max(0, min(283, (int)floor((28.3 + bnds[4]) / h - 1)));
+  int izu = max(0, min(283, (int)ceil((28.3 + bnds[5]) / h + 1)));
 
-  int nx = ixu-ixl+1;
-  int ny = iyu-iyl+1;
-  int nz = izu-izl+1;
+  int nx = ixu - ixl + 1;
+  int ny = iyu - iyl + 1;
+  int nz = izu - izl + 1;
 
-  int sz = nx*ny*nz;
+  int sz = nx * ny * nz;
   a->mo_file_nx = nx;
-  a->mo_file_xstart = ixl*h;
-  a->mo_file_xend = ixu*h;
-  a->mo_file_dx = (a->mo_file_xend - a->mo_file_xstart)/(a->mo_file_nx-1);
+  a->mo_file_xstart = ixl * h;
+  a->mo_file_xend = ixu * h;
+  a->mo_file_dx = (a->mo_file_xend - a->mo_file_xstart) / (a->mo_file_nx - 1);
   a->mo_file_ny = ny;
-  a->mo_file_ystart = iyl*h;
-  a->mo_file_yend = iyu*h;
-  a->mo_file_dy = (a->mo_file_yend - a->mo_file_ystart)/(a->mo_file_ny-1);
+  a->mo_file_ystart = iyl * h;
+  a->mo_file_yend = iyu * h;
+  a->mo_file_dy = (a->mo_file_yend - a->mo_file_ystart) / (a->mo_file_ny - 1);
   a->mo_file_nz = nz;
-  a->mo_file_zstart = -28.3+izl*h;
-  a->mo_file_zend = -28.3+izu*h;
-  a->mo_file_dz = (a->mo_file_zend - a->mo_file_zstart)/(a->mo_file_nz-1);
+  a->mo_file_zstart = -28.3 + izl * h;
+  a->mo_file_zend = -28.3 + izu * h;
+  a->mo_file_dz = (a->mo_file_zend - a->mo_file_zstart) / (a->mo_file_nz - 1);
 
   int ix, iy, iz;
 
-  a->tab = new KNMK< float >(nx,ny,nz);
+  a->tab = new KNMK< float >(nx, ny, nz);
 
   float *buff = new float[nz];
 
   for (iy = 0; iy < a->mo_file_ny; iy++)
     for (ix = 0; ix < a->mo_file_nx; ix++) {
-      f.seekg((284L * 1021L * (long)(iy+iyl) + 284L * (long)(ix+ixl) + (long)(284 -1 -izu)) * (long)sizeof(float));
+      f.seekg((284L * 1021L * (long)(iy + iyl) + 284L * (long)(ix + ixl) + (long)(284 - 1 - izu)) * (long)sizeof(float));
       f.read((char *)buff, nz * sizeof(float));
-      for (iz = 0; iz < a->mo_file_nz; iz++)
-        (*a->tab)(ix, iy, nz -1 -iz) = buff[iz];
+      for (iz = 0; iz < a->mo_file_nz; iz++) (*a->tab)(ix, iy, nz - 1 - iz) = buff[iz];
     }
 
   delete[] buff;
@@ -246,11 +240,10 @@ Crustal3d *init_Crustal3d(Crustal3d *const &a, string *const &s, KN<double> *con
   return a;
 }
 
-double Crustal3d_eval(Crustal3d *const &a, const double &xi, const double &yi,
-                         const double &zi) {
-  int ix = (a->mo_file_nx-1) * (xi - a->mo_file_xstart + a->mo_file_dx/2) / (a->mo_file_xend - a->mo_file_xstart);
-  int iy = (a->mo_file_ny-1) * (yi - a->mo_file_ystart + a->mo_file_dy/2) / (a->mo_file_yend - a->mo_file_ystart);
-  int iz = (a->mo_file_nz-1) * (zi - a->mo_file_zstart + a->mo_file_dz/2) / (a->mo_file_zend - a->mo_file_zstart);
+double Crustal3d_eval(Crustal3d *const &a, const double &xi, const double &yi, const double &zi) {
+  int ix = (a->mo_file_nx - 1) * (xi - a->mo_file_xstart + a->mo_file_dx / 2) / (a->mo_file_xend - a->mo_file_xstart);
+  int iy = (a->mo_file_ny - 1) * (yi - a->mo_file_ystart + a->mo_file_dy / 2) / (a->mo_file_yend - a->mo_file_ystart);
+  int iz = (a->mo_file_nz - 1) * (zi - a->mo_file_zstart + a->mo_file_dz / 2) / (a->mo_file_zend - a->mo_file_zstart);
   ix = max(0, min(ix, a->mo_file_nx - 1));
   iy = max(0, min(iy, a->mo_file_ny - 1));
   iz = max(0, min(iz, a->mo_file_nz - 1));
@@ -263,31 +256,21 @@ static void Load_Init( ) {
 
   Dcl_Type< Data2D< 'M' > * >(InitP< Data2D< 'M' > >, Destroy< Data2D< 'M' > >);
   zzzfff->Add("Marmousi", atype< Data2D< 'M' > * >( ));
-  TheOperators->Add(
-    "<-", new OneOperator2_< Data2D< 'M' > *, Data2D< 'M' > *, string * >(&init_Data2D< 'M' >));
-  atype< Data2D< 'M' > * >( )->Add(
-    "(", "", new OneOperator3_< double, Data2D< 'M' > *, double, double >(Data2D_eval));
+  TheOperators->Add("<-", new OneOperator2_< Data2D< 'M' > *, Data2D< 'M' > *, string * >(&init_Data2D< 'M' >));
+  atype< Data2D< 'M' > * >( )->Add("(", "", new OneOperator3_< double, Data2D< 'M' > *, double, double >(Data2D_eval));
   Dcl_Type< Data2D< 'S' > * >(InitP< Data2D< 'S' > >, Destroy< Data2D< 'S' > >);
   zzzfff->Add("BPSalt", atype< Data2D< 'S' > * >( ));
-  TheOperators->Add(
-    "<-", new OneOperator2_< Data2D< 'S' > *, Data2D< 'S' > *, string * >(&init_Data2D< 'S' >));
-  atype< Data2D< 'S' > * >( )->Add(
-    "(", "", new OneOperator3_< double, Data2D< 'S' > *, double, double >(Data2D_eval));
+  TheOperators->Add("<-", new OneOperator2_< Data2D< 'S' > *, Data2D< 'S' > *, string * >(&init_Data2D< 'S' >));
+  atype< Data2D< 'S' > * >( )->Add("(", "", new OneOperator3_< double, Data2D< 'S' > *, double, double >(Data2D_eval));
 
   Dcl_Type< Overthrust3d * >(InitP< Overthrust3d >, Destroy< Overthrust3d >);
   zzzfff->Add("Overthrust", atype< Overthrust3d * >( ));
-  TheOperators->Add(
-    "<-", new OneOperator2_< Overthrust3d *, Overthrust3d *, string * >(&init_Overthrust3d));
-  atype< Overthrust3d * >( )->Add(
-    "(", "",
-    new OneOperator4_< double, Overthrust3d *, double, double, double >(Overthrust3d_eval));
+  TheOperators->Add("<-", new OneOperator2_< Overthrust3d *, Overthrust3d *, string * >(&init_Overthrust3d));
+  atype< Overthrust3d * >( )->Add("(", "", new OneOperator4_< double, Overthrust3d *, double, double, double >(Overthrust3d_eval));
 
   Dcl_Type< Crustal3d * >(InitP< Crustal3d >, Destroy< Crustal3d >);
   zzzfff->Add("Crustal", atype< Crustal3d * >( ));
-  TheOperators->Add(
-    "<-", new OneOperator3_< Crustal3d *, Crustal3d *, string *, KN<double> * >(&init_Crustal3d));
-  atype< Crustal3d * >( )->Add(
-    "(", "",
-    new OneOperator4_< double, Crustal3d *, double, double, double >(Crustal3d_eval));
+  TheOperators->Add("<-", new OneOperator3_< Crustal3d *, Crustal3d *, string *, KN< double > * >(&init_Crustal3d));
+  atype< Crustal3d * >( )->Add("(", "", new OneOperator4_< double, Crustal3d *, double, double, double >(Crustal3d_eval));
 }
 LOADFUNC(Load_Init)

@@ -8,9 +8,9 @@
  * the compile step is
  *
  * cc -c libff-mmap-semaphore.c
- # on linux, unix, 
+ # on linux, unix,
  * cc ffmaster.c -o ffmaster  libff-mmap-semaphore.o -g
- # on win32 
+ # on win32
  * cc ffmaster.c -o ffmaster  libff-mmap-semaphore.o -g  ../../3rdparty/lib/libpthread-google.a
 
  #build the freefem++ plugin
@@ -42,16 +42,15 @@
  */
 
 #include "libff-mmap-semaphore.h"
-#if defined ( _WIN32 )
-#  include <windows.h>
-#  include <process.h>
-#  define NO_STDIO_REDIRECT
+#if defined(_WIN32)
+#include <windows.h>
+#include <process.h>
+#define NO_STDIO_REDIRECT
 #else
-# include <unistd.h>
+#include <unistd.h>
 #endif
 #include <stdlib.h>
 #include <stdio.h>
-
 
 ff_Psem sem_ff, sem_c;    // the semaphore for mutex
 /*
@@ -66,7 +65,6 @@ int main(int argc, const char **argv) {
   double cff, rff;
   long status;
   int i, ret;
-
 
   if (argc > 1) {
     debug = atoi(argv[1]);
@@ -88,12 +86,8 @@ int main(int argc, const char **argv) {
 
   char ff[1024];
 #ifdef _WIN32
-  sprintf( ff, "%d", debug );
-  ret = spawnl( P_NOWAIT,
-                "..\\FreeFem++.exe",
-                "..\\FreeFem++.exe",
-                "..\\examples\\plugin\\ffslave.edp",
-                "-nw", "-ns", "-v", ff, NULL );
+  sprintf(ff, "%d", debug);
+  ret = spawnl(P_NOWAIT, "..\\FreeFem++.exe", "..\\FreeFem++.exe", "..\\examples\\plugin\\ffslave.edp", "-nw", "-ns", "-v", ff, NULL);
 #else
   sprintf(ff, "FreeFem++ /usr/share/doc/freefem++/examples/plugin/ffslave.edp -nw -ns -v %d&", debug);
   ret = system(ff);    // Lauch FF++ in batch no graphique

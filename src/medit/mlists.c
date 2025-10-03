@@ -29,8 +29,7 @@ extern "C" {
 #include "sproto.h"
 
 static int ct[4][3] = {{0, 1, 2}, {0, 3, 1}, {1, 3, 2}, {0, 2, 3}};
-static int ch[6][4] = {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4},
-                       {1, 2, 6, 5}, {2, 3, 7, 6}, {0, 3, 7, 4}};
+static int ch[6][4] = {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4}, {1, 2, 6, 5}, {2, 3, 7, 6}, {0, 3, 7, 4}};
 
 /* recursively subdivide a triangle */
 void cutTriangle(pScene sc, triangle t) {

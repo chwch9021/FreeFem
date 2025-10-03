@@ -45,12 +45,10 @@ class WriteHdf5 {
   void WriteHdf5MeshFile2D(float coordinates[][2], int connec[][3]);
   // void WriteHdf5MeshFile3D(float coordinates[][3], int connec[][4]);
   void WriteHdf5SolFile2DInit( );
-  void WriteHdf5SolFile2DAddField(string *fieldname, int result_order, int trans_dim, int what_type,
-                                  float *field);
+  void WriteHdf5SolFile2DAddField(string *fieldname, int result_order, int trans_dim, int what_type, float *field);
   void WriteHdf5SolFile2DFinalize( );
   void WriteHdf5SolFile3DInit( );
-  void WriteHdf5SolFile3DAddField(string *fieldname, int result_order, int trans_dim, int what_type,
-                                  float *field);
+  void WriteHdf5SolFile3DAddField(string *fieldname, int result_order, int trans_dim, int what_type, float *field);
   void WriteHdf5SolFile3DFinalize( );
 };
 

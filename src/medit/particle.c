@@ -117,8 +117,7 @@ void computeTetraParticle(pScene sc, pMesh mesh, int k) {
       pos[2] += pp->step * v[2];
     }
 
-    if (pos[0] < st->xmin || pos[0] > st->xmax || pos[1] < st->ymin || pos[1] > st->ymax ||
-        pos[2] < st->zmin || pos[2] > st->zmax) {
+    if (pos[0] < st->xmin || pos[0] > st->xmax || pos[1] < st->ymin || pos[1] > st->ymax || pos[2] < st->zmin || pos[2] > st->zmax) {
       pp->flag = 0;
       break;
     }

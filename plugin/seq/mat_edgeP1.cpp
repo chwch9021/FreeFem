@@ -42,9 +42,7 @@ class MatrixEdgeP1 : public E_F0 {
 
   MatrixEdgeP1( ) {}
 
-  static ArrayOfaType typeargs( ) {
-    return ArrayOfaType(atype< Matrice_Creuse< R > * >( ), atype< const Mesh * >( ));
-  }
+  static ArrayOfaType typeargs( ) { return ArrayOfaType(atype< Matrice_Creuse< R > * >( ), atype< const Mesh * >( )); }
 
   static E_F0 *f(const basicAC_F0 &args) { return new MatrixEdgeP1(args); }
 
@@ -77,7 +75,7 @@ AnyType MatrixEdgeP1< Mesh >::operator( )(Stack stack) const {
   const int d = RdHat::d;
   ffassert(d == 2 || d == 3 || d == 1);
   const int nbedgeE = d * (d + 1) / 2;
-  const int(*const nvedge)[2] = (d == 1) ? nvedgeSeg : (d == 2 ? nvedgeTria : nvedgeTet);
+  const int (*const nvedge)[2] = (d == 1) ? nvedgeSeg : (d == 2 ? nvedgeTria : nvedgeTet);
   Matrice_Creuse< R > *sparce_mat = GetAny< Matrice_Creuse< R > * >((*emat)(stack));
   MatriceMorse< R > *amorse = 0;
   MeshPoint *mp(MeshPointStack(stack)), mps = *mp;
@@ -96,8 +94,7 @@ AnyType MatrixEdgeP1< Mesh >::operator( )(Stack stack) const {
         SortArray< int, 2 > eki(Th(k, i0), Th(k, i1));
         if (!e.find(eki)) e.add(eki, ne++);
       }
-    if (verbosity > 2 && mpirank == 0)
-      cout << " ne = " << ne << " " << nbedgeE << " " << Th.nv << endl;
+    if (verbosity > 2 && mpirank == 0) cout << " ne = " << ne << " " << nbedgeE << " " << Th.nv << endl;
     MatriceMorse< R > *pAij = new MatriceMorse< R >(ne, Th.nv, 0, 0), &Aij = *pAij;
     // ffassert(Th.ne==ne);
     for (int k = 0; k < ne; k++) {
@@ -113,9 +110,8 @@ AnyType MatrixEdgeP1< Mesh >::operator( )(Stack stack) const {
   sparce_mat->Uh = UniqueffId( );
   sparce_mat->Vh = UniqueffId( );
   sparce_mat->A.master(amorse);
-  sparce_mat->typemat =
-    0;    //(amorse->n == amorse->m) ? TypeSolveMat(TypeSolveMat::GMRES) :
-          // TypeSolveMat(TypeSolveMat::NONESQUARE);// none square matrice (morse)
+  sparce_mat->typemat = 0;    //(amorse->n == amorse->m) ? TypeSolveMat(TypeSolveMat::GMRES) :
+                              // TypeSolveMat(TypeSolveMat::NONESQUARE);// none square matrice (morse)
   *mp = mps;
 
   if (verbosity > 3) {

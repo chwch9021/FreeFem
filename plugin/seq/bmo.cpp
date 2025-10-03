@@ -101,8 +101,7 @@ double BijanMO::main(Vect &xx, Vect &xxmin, Vect &xxmax) {
   double costsave;
   integer irestart;
   double f;
-  Vect v(ndim), v0(ndim), x1(ndim), hgc(ndim), fpx(ndim), fpx0(ndim), temp(ndim), xmin(ndim),
-    xmax(ndim), xsave(ndim), vinit(ndim), xsave0(ndim);
+  Vect v(ndim), v0(ndim), x1(ndim), hgc(ndim), fpx(ndim), fpx0(ndim), temp(ndim), xmin(ndim), xmax(ndim), xsave(ndim), vinit(ndim), xsave0(ndim);
   double rho;
   double rho0;
   double rho00;
@@ -180,8 +179,7 @@ double BijanMO::main(Vect &xx, Vect &xxmin, Vect &xxmax) {
         x1 = v;
         rho = rho0 / iterbvp2;
         if (debug > 4) {
-          cout << "MM " << irestart << " " << iter1 << " " << iterbvp << " " << rho
-               << " ------------------------------ \n";
+          cout << "MM " << irestart << " " << iter1 << " " << iterbvp << " " << rho << " ------------------------------ \n";
         }
 
         gradopt(x1, fpx, temp, rho, f, gnorm, fpx0, hgc);
@@ -301,8 +299,7 @@ void BijanMO::rand(Vect &v) {
  * \param fpx0 Vect &
  * \param hgc Vect &
  */
-int BijanMO::gradopt(Vect &x1, Vect &fpx, Vect &temp, double &rho, double &f, double &gnorm,
-                     Vect &fpx0, Vect &hgc) {
+int BijanMO::gradopt(Vect &x1, Vect &fpx, Vect &temp, double &rho, double &f, double &gnorm, Vect &fpx0, Vect &hgc) {
   /* Local variables */
   integer ii;
   integer igc, igr;
@@ -387,8 +384,7 @@ int BijanMO::gradopt(Vect &x1, Vect &fpx, Vect &temp, double &rho, double &f, do
     }
 
     if (debug > 2) {
-      cout << "\t\t\t " << f << " " << gnorm * gnorm0 << " " << x1[0] << " " << x1[1] << " /J/ "
-           << endl;
+      cout << "\t\t\t " << f << " " << gnorm * gnorm0 << " " << x1[0] << " " << x1[1] << " /J/ " << endl;
     }
 
     if (f < costsaveming) {

@@ -98,43 +98,42 @@ long read_pcm(string *const &filename, KNM< double > *const &u, KNM< double > *c
   return (long)pcm.width * pcm.height;
 }
 
-template<class T> inline T max (const T &a,const T & b,const T & c){return max(max(a,b),c);}
-template<class T> inline T min (const T &a,const T & b,const T & c){return min(min(a,b),c);}
+template< class T >
+inline T max(const T &a, const T &b, const T &c) {
+  return max(max(a, b), c);
+}
+template< class T >
+inline T min(const T &a, const T &b, const T &c) {
+  return min(min(a, b), c);
+}
 
-void rgb2hsv( double  r,double g, double b,double & h,double &s, double &v )
-{
+void rgb2hsv(double r, double g, double b, double &h, double &s, double &v) {
 
-    double vmax = max(r, g, b);
-    double vmin = min(r, g, b);
-    double delta =vmax - vmin;
-    v = vmax;
-    
+  double vmax = max(r, g, b);
+  double vmin = min(r, g, b);
+  double delta = vmax - vmin;
+  v = vmax;
 
-    if (vmax == 0.0) {
-        s = 0;
-        h = 0;
+  if (vmax == 0.0) {
+    s = 0;
+    h = 0;
+  } else if (delta < 1e-4) {
+    s = 0;
+    h = 0;
+  } else {
+    s = delta / vmax;
+
+    if (vmax == r) {
+      h = ((g - b) / delta) + 0.;
+    } else if (vmax == g) {
+      h = ((b - r) / delta) + 2.;
+    } else {
+      h = ((r - g) / delta) + 4.;
     }
-    else if (delta < 1e-4) {
-        s = 0;
-        h = 0;
-    }
-    else {
-        s = delta / vmax;
+  }
 
-        if (vmax == r) {
-            h =  ((g - b) / delta) + 0.;
-        }
-        else if (vmax == g) {
-            h =  ((b - r) / delta) + 2.;
-        }
-        else {
-            h =  ((r - g) / delta) + 4.;
-        }
-    }
-
-    if (h < 0) h += 6.;
-    h /= 6. ;
-
+  if (h < 0) h += 6.;
+  h /= 6.;
 }
 /*
 void hsv2rgb(const unsigned char &src_h, const unsigned char &src_s, const unsigned char &src_v, unsigned char &dst_r, unsigned char &dst_g, unsigned char &dst_b)
@@ -168,9 +167,7 @@ void hsv2rgb(const unsigned char &src_h, const unsigned char &src_s, const unsig
 static void Load_Init( ) {
   cout << " load: init pcm2rmn  " << endl;
 
-  Global.Add("readpcm", "(",
-             new OneOperator2< KNM< Complex > *, string *, KNM< Complex > * >(&read_pcm),
-             new OneOperator3_< long, string *, KNM< double > *, KNM< double > * >(&read_pcm));
+  Global.Add("readpcm", "(", new OneOperator2< KNM< Complex > *, string *, KNM< Complex > * >(&read_pcm), new OneOperator3_< long, string *, KNM< double > *, KNM< double > * >(&read_pcm));
 }
 
 LOADFUNC(Load_Init)

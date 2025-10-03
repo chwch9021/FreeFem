@@ -110,8 +110,7 @@ int main(int argc, char **argv) {
 #ifdef LONGLONG
   long long bidon = 2;
   if ((double)bidon != 2.0) {
-    cerr << "Compiler bug  Pb of cast of long long to a double => remove the LONGLONG define"
-         << endl;
+    cerr << "Compiler bug  Pb of cast of long long to a double => remove the LONGLONG define" << endl;
     exit(10);
   }
 #endif
@@ -150,9 +149,8 @@ int main(int argc, char **argv) {
   double power = 1;
   Triangles *Thr = 0, *Thb = 0;
 
-  char *fgeom = 0, *fmeshback = 0, *fmeshout = 0, *fmeshr = 0, *fmetrix = 0, *famfmt = 0, *fmsh = 0,
-       *fnopo = 0, *fftq = 0, *fam = 0, *famdba = 0, *rbb = 0, *rBB = 0, *wbb = 0, *wBB = 0,
-       *fMbb = 0, *foM = 0, *fMBB = 0;
+  char *fgeom = 0, *fmeshback = 0, *fmeshout = 0, *fmeshr = 0, *fmetrix = 0, *famfmt = 0, *fmsh = 0, *fnopo = 0, *fftq = 0, *fam = 0, *famdba = 0, *rbb = 0, *rBB = 0, *wbb = 0, *wBB = 0, *fMbb = 0,
+       *foM = 0, *fMBB = 0;
   verbosity = 2;
   char *datargv[128];
   int datargc = 1;
@@ -280,8 +278,7 @@ int main(int argc, char **argv) {
       omega = atof(argv[i]);
     else {
       cout << " Error in the arguments " << i << "  of " << bamgversion << endl;
-      cout << "      argument [" << i << "]= `" << ((i < argc) ? argv[i] : " The Lastest ") << "`"
-           << endl;
+      cout << "      argument [" << i << "]= `" << ((i < argc) ? argv[i] : " The Lastest ") << "`" << endl;
       cout << " Usage :" << endl;
       cout << "  Mesh INPUT: The 2 arguments are exclusives." << endl;
       cout << "" << endl;
@@ -303,21 +300,17 @@ int main(int argc, char **argv) {
       cout << "                     same as in the case of -b argument" << endl;
       cout << "" << endl;
       cout << "     -thetamax (double)   change the angular limit for a corner in degre " << endl;
-      cout << "                       the angle is defined from 2 normals of 2 concecutives edges "
-           << endl;
-      cout << "                       if no geometry cf reading an  am_fmt, amdba, nopo .. file "
-           << endl;
+      cout << "                       the angle is defined from 2 normals of 2 concecutives edges " << endl;
+      cout << "                       if no geometry cf reading an  am_fmt, amdba, nopo .. file " << endl;
 
       cout << "" << endl;
       cout << "  METRIC definition or mesh size definition, one of the" << endl;
       cout << "  2 next arguments is need in case of  mesh adaption." << endl;
       cout << "" << endl;
-      cout << "     -M filename     Set  the metric which is  defined on the background mesh "
-           << endl;
+      cout << "     -M filename     Set  the metric which is  defined on the background mesh " << endl;
       cout << "                     or on the geometry. Metric file." << endl;
       cout << "     -Mbb filename   Set the solution  defined on the background mesh for" << endl;
-      cout << "                     metric construction, the solutions was FE P1 defined on "
-           << endl;
+      cout << "                     metric construction, the solutions was FE P1 defined on " << endl;
       cout << "                     the background mesh. bb file. " << endl;
       cout << "     -MBB filename   same with -Mbb but with BB file " << endl;
       cout << "" << endl;
@@ -326,8 +319,7 @@ int main(int argc, char **argv) {
       cout << "                     coef on the mesh size (1 by default)." << endl;
       cout << "     -power (double) Set the power parameter of hessien to construct " << endl;
       cout << "                     the metric  (1 by default)" << endl;
-      cout << "     -maxsubdiv  (double) Change the metric  such that  the maximal subdivision  "
-           << endl;
+      cout << "     -maxsubdiv  (double) Change the metric  such that  the maximal subdivision  " << endl;
       cout << "                     of a background's edge is bound by the " << endl;
       cout << "                     given number (always limited by 10) " << endl;
       cout << "     -ratio (double) Set the ratio for a smoothing of the metric." << endl;
@@ -335,19 +327,15 @@ int main(int argc, char **argv) {
       cout << "	              and if ratio  is in  [1.1,10] then the smoothing " << endl;
       cout << "                     change the metrix such that the greatest geometrical" << endl;
       cout << "                     progression (speed of mesh size variation) " << endl;
-      cout << "                     in a mesh is bounded  by ratio (by default no smoothing)."
-           << endl;
+      cout << "                     in a mesh is bounded  by ratio (by default no smoothing)." << endl;
       cout << "     -hmin (double)  Set the value of the minimal edge size." << endl;
-      cout << "     -hminaniso (double)  Set the value of the minimal edge size and save aniso."
-           << endl;
+      cout << "     -hminaniso (double)  Set the value of the minimal edge size and save aniso." << endl;
       cout << "     -hmax (double)  Set the value of the maximal edge size." << endl;
       cout << "     -NbSmooth (int) Number of Smoothing iteration " << endl;
       cout << "                     (3 by default if the metric is set otherwise 0)." << endl;
       cout << "     -omega (double)  relaxation parameter for Smoothing " << endl;
-      cout << "     -splitpbedge     split in 2 all internal edges with 2 vertex on boundary"
-           << endl;
-      cout << "     -nosplitpbedge   d'ont cut internal edges with 2 vertex on boundary (default)"
-           << endl;
+      cout << "     -splitpbedge     split in 2 all internal edges with 2 vertex on boundary" << endl;
+      cout << "     -nosplitpbedge   d'ont cut internal edges with 2 vertex on boundary (default)" << endl;
       cout << "" << endl;
       cout << "" << endl;
       cout << "        the next arguments are used with the -Mbb argument" << endl;
@@ -375,8 +363,7 @@ int main(int argc, char **argv) {
       cout << "" << endl;
       cout << "     -v   (int)       Set the level of impression (verbosity) " << endl;
       cout << "                      between 0 and 10 (1 by default)." << endl;
-      cout << "     -nbv (int)       Set the maximal of  vertices (" << nbvx << " by default)."
-           << endl;
+      cout << "     -nbv (int)       Set the maximal of  vertices (" << nbvx << " by default)." << endl;
       cout << "" << endl;
       cout << "" << endl;
       cout << "  To interpoled a solution form background mesh to generated " << endl;
@@ -411,8 +398,7 @@ int main(int argc, char **argv) {
 
       cout << endl;
 
-      cout << " Remark: if no argument is given when the arguments are read in " << datafile
-           << " file" << endl;
+      cout << " Remark: if no argument is given when the arguments are read in " << datafile << " file" << endl;
       exit(3);
     }
   // some verification
@@ -445,26 +431,20 @@ int main(int argc, char **argv) {
   }
 #endif
 
-  if (verbosity)
-    cout << bamgversion << " : ";
-    if (fgeom && fileout)
-      cout << " Construction of a mesh from the geometry : " << fgeom << endl
-           << "     with less than " << nbvx << " vertices " << endl;
-    else if (fmeshback && fileout)
-      if (NoMeshReconstruction)
-        cout << " Modification of a adpated mesh " << fmeshback << "    with less than " << nbvx
-             << " vertices" << endl;
-      else
-        cout << " Construction of a adpated mesh from the background mesh: " << fmeshback
-             << "    with less than " << nbvx << " vertices" << endl;
-    else if (fmeshback && foM)
-      cout << " Construction of the metric file on the background mesh: " << fmeshback << endl;
+  if (verbosity) cout << bamgversion << " : ";
+  if (fgeom && fileout)
+    cout << " Construction of a mesh from the geometry : " << fgeom << endl << "     with less than " << nbvx << " vertices " << endl;
+  else if (fmeshback && fileout)
+    if (NoMeshReconstruction)
+      cout << " Modification of a adpated mesh " << fmeshback << "    with less than " << nbvx << " vertices" << endl;
+    else
+      cout << " Construction of a adpated mesh from the background mesh: " << fmeshback << "    with less than " << nbvx << " vertices" << endl;
+  else if (fmeshback && foM)
+    cout << " Construction of the metric file on the background mesh: " << fmeshback << endl;
 
   if (fgeom && fileout) {
     double time1;
-    if (verbosity)
-      cout << " Construction of a mesh from the geometry : " << fgeom << endl
-           << "     with less than " << nbvx << " vertices " << endl;
+    if (verbosity) cout << " Construction of a mesh from the geometry : " << fgeom << endl << "     with less than " << nbvx << " vertices " << endl;
 
     time0 = CPUtime( );
     Geometry Gh(fgeom);
@@ -504,9 +484,7 @@ int main(int argc, char **argv) {
 #endif
     time3 = CPUtime( );
     if (verbosity > 1)
-      cout << " Cpu for meshing         :" << setw(8) << time2 - time1 << "s, for  Smoothing "
-           << time3 - time2 << "s  Nb Vertices/s = " << (Th.nbv) / (time2 - time1) << setw(0)
-           << endl;
+      cout << " Cpu for meshing         :" << setw(8) << time2 - time1 << "s, for  Smoothing " << time3 - time2 << "s  Nb Vertices/s = " << (Th.nbv) / (time2 - time1) << setw(0) << endl;
     if (fmeshout) Th.Write(fmeshout, Triangles::BDMesh);
     if (famfmt) Th.Write(famfmt, Triangles::am_fmtMesh);
     if (fam) Th.Write(fam, Triangles::amMesh);
@@ -526,17 +504,14 @@ int main(int argc, char **argv) {
 
     time3 = CPUtime( );
     if (verbosity > 0) {
-      cout << " Cpu for meshing with io :" << setw(8) << time3 - time0
-           << "s  Nb Vertices/s = " << (Th.nbv) / (time3 - time0) << setw(0) << endl;
+      cout << " Cpu for meshing with io :" << setw(8) << time3 - time0 << "s  Nb Vertices/s = " << (Th.nbv) / (time3 - time0) << setw(0) << endl;
       cout << " Nb vertices = " << Th.nbv;
-      if (Th.nbt - Th.NbOutT - Th.NbOfQuad * 2)
-        cout << " Nb Triangles = " << (Th.nbt - Th.NbOutT - Th.NbOfQuad * 2);
+      if (Th.nbt - Th.NbOutT - Th.NbOfQuad * 2) cout << " Nb Triangles = " << (Th.nbt - Th.NbOutT - Th.NbOfQuad * 2);
       if (Th.NbOfQuad) cout << " Nb Quadrilaterals = " << Th.NbOfQuad;
       cout << endl;
     }
 
-  } else if (fmeshback && (fmetrix || fMbb || fMBB || NoMeshReconstruction) &&
-             (fileout || foM || (rbb && wbb) || (rBB && wBB))) {
+  } else if (fmeshback && (fmetrix || fMbb || fMBB || NoMeshReconstruction) && (fileout || foM || (rbb && wbb) || (rBB && wBB))) {
     // to be sure the value was not stupide
 
     time0 = CPUtime( );
@@ -560,8 +535,7 @@ int main(int argc, char **argv) {
         MeshError(99);
       }
       assert(lsolbb == BTh.nbv);
-      BTh.IntersectConsMetric(solMbb, nbsolbb, 0, hmin, hmax, sqrt(err) * coef, 1e30,
-                              AbsError ? 0.0 : CutOff, nbjacoby, Rescaling, power, ChoiseHessien);
+      BTh.IntersectConsMetric(solMbb, nbsolbb, 0, hmin, hmax, sqrt(err) * coef, 1e30, AbsError ? 0.0 : CutOff, nbjacoby, Rescaling, power, ChoiseHessien);
       if (!rbbeqMbb) delete[] solMbb, solMbb = 0;
     }
     if (fMBB) {
@@ -572,8 +546,7 @@ int main(int argc, char **argv) {
         MeshError(99);
       }
       assert(lsolBB == BTh.nbv);
-      BTh.IntersectConsMetric(solMBB, nbsolBB, 0, hmin, hmax, sqrt(err) * coef, 1e30,
-                              AbsError ? 0.0 : CutOff, nbjacoby, Rescaling, ChoiseHessien);
+      BTh.IntersectConsMetric(solMBB, nbsolBB, 0, hmin, hmax, sqrt(err) * coef, 1e30, AbsError ? 0.0 : CutOff, nbjacoby, Rescaling, ChoiseHessien);
       if (!rBBeqMBB) delete[] solMBB, solMBB = 0;
     }
 
@@ -598,10 +571,9 @@ int main(int argc, char **argv) {
         else
           Thr = new Triangles(fmeshr, cutoffradian), Thb = &BTh;    // read the new
 
-      Triangles &Th(*(NoMeshReconstruction
-                        ? new Triangles(*Thr, &Thr->Gh, Thb,
-                                        nbvx)    // copy the mesh + free space to modification
-                        : new Triangles(nbvx, BTh, KeepBackVertices)    // construct a new mesh
+      Triangles &Th(*(NoMeshReconstruction ? new Triangles(*Thr, &Thr->Gh, Thb,
+                                                           nbvx)                           // copy the mesh + free space to modification
+                                           : new Triangles(nbvx, BTh, KeepBackVertices)    // construct a new mesh
                       ));
       if (Thr != &BTh) delete Thr;
 
@@ -611,9 +583,7 @@ int main(int argc, char **argv) {
       Th.ReNumberingTheTriangleBySubDomain( );
       time3 = CPUtime( );
 
-      if (verbosity > 0)
-        cout << " Cpu time for meshing          : " << time3 - time2
-             << "s  Nb Vertices/s = " << (Th.nbv) / (time3 - time2) << endl;
+      if (verbosity > 0) cout << " Cpu time for meshing          : " << time3 - time2 << "s  Nb Vertices/s = " << (Th.nbv) / (time3 - time2) << endl;
       if (verbosity > 3) Th.ShowHistogram( );
       if (NbSmooth > 0) Th.SmoothingVertex(NbSmooth, omega);
       if (verbosity > 3 && NbSmooth > 0) Th.ShowHistogram( );
@@ -711,11 +681,9 @@ int main(int argc, char **argv) {
           Int4 iBB2 = nbfieldBB * i2;
           Int4 j = 0;
 
-          for (j = 0; j < nbfieldbb; j++)
-            *fbb << " " << (a[0] * solbb[ibb0++] + a[1] * solbb[ibb1++] + a[2] * solbb[ibb2++]);
+          for (j = 0; j < nbfieldbb; j++) *fbb << " " << (a[0] * solbb[ibb0++] + a[1] * solbb[ibb1++] + a[2] * solbb[ibb2++]);
 
-          for (j = 0; j < nbfieldBB; j++)
-            *fBB << " " << (a[0] * solBB[iBB0++] + a[1] * solBB[iBB1++] + a[2] * solBB[iBB2++]);
+          for (j = 0; j < nbfieldBB; j++) *fBB << " " << (a[0] * solBB[iBB0++] + a[1] * solBB[iBB1++] + a[2] * solBB[iBB2++]);
 
           if (fbb) *fbb << endl;
           if (fBB) *fBB << endl;
@@ -725,16 +693,12 @@ int main(int argc, char **argv) {
         if (solbb) delete[] solbb;
         if (solBB) delete[] solBB;
         double time04 = CPUtime( );
-        if (verbosity > 0)
-          cout << " Cpu time for interpolation " << time04 - time00 << " s" << endl;
+        if (verbosity > 0) cout << " Cpu time for interpolation " << time04 - time00 << " s" << endl;
       }
       time4 = CPUtime( );
       if (verbosity > 0) {
-        cout << " Cpu time for meshing with io  : " << time4 - time0
-             << "s  Nb Vertices/s = " << Th.nbv / (time4 - time0) << endl
-             << " Nb vertices = " << Th.nbv;
-        if (Th.nbt - Th.NbOutT - Th.NbOfQuad * 2)
-          cout << " Nb Triangles = " << (Th.nbt - Th.NbOutT - Th.NbOfQuad * 2);
+        cout << " Cpu time for meshing with io  : " << time4 - time0 << "s  Nb Vertices/s = " << Th.nbv / (time4 - time0) << endl << " Nb vertices = " << Th.nbv;
+        if (Th.nbt - Th.NbOutT - Th.NbOfQuad * 2) cout << " Nb Triangles = " << (Th.nbt - Th.NbOutT - Th.NbOfQuad * 2);
         if (Th.NbOfQuad) cout << " Nb Quadrilaterals = " << Th.NbOfQuad;
         cout << endl;
       }

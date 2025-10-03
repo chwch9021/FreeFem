@@ -79,9 +79,7 @@ CubicLineSearch< LS >::~CubicLineSearch( ) {}
 
 // Code for the Cubic Line Search
 template< class LS >
-typename CubicLineSearch< LS >::Param CubicLineSearch< LS >::search(const Param& current_solution,
-                                                                    Vect& p, Real slope,
-                                                                    double lambda) {
+typename CubicLineSearch< LS >::Param CubicLineSearch< LS >::search(const Param& current_solution, Vect& p, Real slope, double lambda) {
 
   int tst = 0;    // useful vars
   Real alpha = 0., alpha_prev = 0;

@@ -84,9 +84,13 @@ inline int smallmod(int a, int N) {
 #else
 #define assert_msg(condition, message) assert(condition)
 #define try_debug_msg(instructions, message) \
-  { instructions; }
+  {                                          \
+    instructions;                            \
+  }
 #define try_debug(instructions) \
-  { instructions; }
+  {                             \
+    instructions;               \
+  }
 #endif
 
 /*!
@@ -158,8 +162,7 @@ inline ostream_math operator<<(ostream_math f, double x) {
 }
 
 template< class ForwardIterator >
-void print_array(ostream_math f, ForwardIterator first, ForwardIterator last,
-                 bool one_per_line = false) {
+void print_array(ostream_math f, ForwardIterator first, ForwardIterator last, bool one_per_line = false) {
   string sep = one_per_line ? ",\n" : ",";
 
   f << "{";

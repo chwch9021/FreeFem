@@ -52,14 +52,7 @@ extern "C" {
 #define LEFT 1
 #define RIGHT 2
 
-enum {
-  WIRE = S_BDRY,
-  HIDDEN = S_BDRY + S_FILL,
-  DEPTH = S_BDRY + S_COLOR,
-  FILL = S_FILL + S_COLOR,
-  SHADED = S_BDRY + S_FILL + S_COLOR,
-  SIZEMAP = S_BDRY + S_FILL + S_MAP
-};
+enum { WIRE = S_BDRY, HIDDEN = S_BDRY + S_FILL, DEPTH = S_BDRY + S_COLOR, FILL = S_FILL + S_COLOR, SHADED = S_BDRY + S_FILL + S_COLOR, SIZEMAP = S_BDRY + S_FILL + S_MAP };
 
 enum { LTria, LQuad, LTets, LHexa, LEdges, LPoint };
 

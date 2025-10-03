@@ -37,17 +37,16 @@
 #include <string>
 #include <list>
 #include <map>
-typedef std::list<std::string>  OneEnvironmentData;
-typedef std::map<std::string,OneEnvironmentData > EnvironmentData;
+typedef std::list< std::string > OneEnvironmentData;
+typedef std::map< std::string, OneEnvironmentData > EnvironmentData;
 
-extern EnvironmentData  ffenvironment;
+extern EnvironmentData ffenvironment;
 extern long verbosity;
-extern int typeofscript;// 0 edp, 1 Markdown init 2 Markdown after init 
+extern int typeofscript;    // 0 edp, 1 Markdown init 2 Markdown after init
 
-bool EnvironmentInsert(std::string key,std::string item,std::string before);
+bool EnvironmentInsert(std::string key, std::string item, std::string before);
 
-void GetEnvironment();
-void EnvironmentLoad();
+void GetEnvironment( );
+void EnvironmentLoad( );
 
-#endif // ENVIRONMENT_HPP_
-
+#endif    // ENVIRONMENT_HPP_

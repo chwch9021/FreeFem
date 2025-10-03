@@ -31,7 +31,7 @@
 using namespace std;
 #include "ff++.hpp"
 #ifdef _WIN32
-typedef long long  int64;
+typedef long long int64;
 #else
 typedef long long int64;
 #endif
@@ -47,8 +47,7 @@ class VirtualSolverUMFPACK64 : public VirtualSolver< int, K > {
   HMat64 *pA64;
   VirtualSolverUMFPACK< SuiteSparse_long, K > v64;
 
-  VirtualSolverUMFPACK64(HMat &AA, const Data_Sparse_Solver &ds, Stack stack)
-    : pA(&AA), pA64(new HashMatrix< SuiteSparse_long, K >(AA)), v64(*pA64, ds, stack) {}
+  VirtualSolverUMFPACK64(HMat &AA, const Data_Sparse_Solver &ds, Stack stack) : pA(&AA), pA64(new HashMatrix< SuiteSparse_long, K >(AA)), v64(*pA64, ds, stack) {}
   void dosolver(K *x, K *b, int N, int trans) { return v64.dosolver(x, b, N, trans); }
 
   void fac_init( ) { v64.fac_init( ); }    // n, nzz fixe

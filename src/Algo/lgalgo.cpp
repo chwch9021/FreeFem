@@ -31,7 +31,7 @@ using namespace std;
 #include "BrentLS.hpp"
 #include "Optima.hpp"
 #include "BFGS.hpp"
-//#include  "CG.hpp"
+// #include  "CG.hpp"
 #include "NewtonRaphson.hpp"
 
 // template<class R>
@@ -60,9 +60,7 @@ class OptimAlgo : public OneOperator {
     Expression X;
     C_F0 inittheparam, theparam, closetheparam;
     Expression J, dJ, hJ;
-    long arg(int i, Stack stack, long a) const {
-      return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a;
-    }
+    long arg(int i, Stack stack, long a) const { return nargs[i] ? GetAny< long >((*nargs[i])(stack)) : a; }
     R arg(int i, Stack stack, R a) const { return nargs[i] ? GetAny< R >((*nargs[i])(stack)) : a; }
 
     class lgNRJ : public tNRJ< PARAM, VECT, VMAT, REAL > {
@@ -79,9 +77,7 @@ class OptimAlgo : public OneOperator {
       }
 
      public:
-      lgNRJ(Stack s, int n, Expression t, Expression JJ, Expression dJJ, Expression hJJ)
-        : tNRJ< PARAM, VECT, VMAT, REAL >(n), stack(s), J(JJ), dJ(dJJ), hJ(hJJ), theparame(t),
-          gg(0) {
+      lgNRJ(Stack s, int n, Expression t, Expression JJ, Expression dJJ, Expression hJJ) : tNRJ< PARAM, VECT, VMAT, REAL >(n), stack(s), J(JJ), dJ(dJJ), hJ(hJJ), theparame(t), gg(0) {
         if (dJ) gg = new VECT(n);
       }
 
@@ -122,8 +118,7 @@ class OptimAlgo : public OneOperator {
       X = to< Kn * >(args[nbj]);
       C_F0 X_n(args[nbj], "n");
       // the expression to init the theparam of all
-      inittheparam =
-        currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
+      inittheparam = currentblock->NewVar< LocalVariable >("the parameter", atype< KN< R > * >( ), X_n);
       theparam = currentblock->Find("the parameter");    // the expression for the parameter
       args.SetNameParam(n_name_param, name_param, nargs);
       const Polymorphic *opJ = 0;
@@ -144,9 +139,7 @@ class OptimAlgo : public OneOperator {
       J = dJ = hJ = 0;
 
       J = to< R >(C_F0(opJ, "(", theparam));
-      if (opdJ)
-        dJ = to< Kn_ >(C_F0(
-          opdJ, "(", theparam));    // May2019 (bug?) Modif FH 17102005 (to verify) to<Kn*> ->to<Kn>
+      if (opdJ) dJ = to< Kn_ >(C_F0(opdJ, "(", theparam));    // May2019 (bug?) Modif FH 17102005 (to verify) to<Kn*> ->to<Kn>
       if (ophJ) hJ = to< Matrice_Creuse< R > * >(C_F0(ophJ, "(", theparam));
 
       closetheparam = C_F0((Expression)Block::snewclose(currentblock),
@@ -232,22 +225,14 @@ class OptimAlgo : public OneOperator {
 
   E_F0 *code(const basicAC_F0 &args) const { return new E_LCG(args, cas); }
 
-  explicit OptimAlgo(int c)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
+  explicit OptimAlgo(int c) : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
 
-  OptimAlgo(int c, int cc)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< KN< R > * >( )),
-      cas(c) {}
+  OptimAlgo(int c, int cc) : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
 
-  OptimAlgo(int c, int cc, int ccc)
-    : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ),
-                  atype< Polymorphic * >( ), atype< KN< R > * >( )),
-      cas(c) {}
+  OptimAlgo(int c, int cc, int ccc) : OneOperator(atype< long >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< Polymorphic * >( ), atype< KN< R > * >( )), cas(c) {}
 };
 
-basicAC_F0::name_and_type OptimAlgo::E_LCG::name_param[] = {
-  {"eps", &typeid(double)}, {"nbiter", &typeid(long)}, {"nbiterline", &typeid(long)}};
+basicAC_F0::name_and_type OptimAlgo::E_LCG::name_param[] = {{"eps", &typeid(double)}, {"nbiter", &typeid(long)}, {"nbiterline", &typeid(long)}};
 void init_algo( );
 
 void init_algo( ) {
@@ -260,5 +245,5 @@ void init_algo( ) {
   // End mesh3 debug
 }
 
-//#include "InitFunct.hpp"
-// static addingInitFunct TheaddingInitFunct(-9, init_algo);
+// #include "InitFunct.hpp"
+//  static addingInitFunct TheaddingInitFunct(-9, init_algo);

@@ -55,8 +55,7 @@ namespace bamg {
     double *sol = 0;
     frbb >> dimlu >> nbsol >> lsol >> typesollu;
     if (typesol != typesollu) {
-      cerr << " incorrect type of solution (read) " << typesollu << " != (wanted) " << typesol
-           << endl;
+      cerr << " incorrect type of solution (read) " << typesollu << " != (wanted) " << typesol << endl;
       cerr << "  or       dim  of solution (read) " << dimlu << " != (wanted) " << dim << endl;
       nbsol = 0;
       lsol = 0;
@@ -72,8 +71,7 @@ namespace bamg {
   }
 
   ///////////////////////////////////////////////////////////
-  double *ReadBBFile(const char *file, long &nbsol, long &lsol, int *&typesols, const int dim,
-                     const int typesol) {
+  double *ReadBBFile(const char *file, long &nbsol, long &lsol, int *&typesols, const int dim, const int typesol) {
 
     MeshIstream frbb(file);
     int dimlu, typesollu;
@@ -89,8 +87,7 @@ namespace bamg {
       frbb >> typesols[i];
       typesols[i]--;
       if (typesols[i] < 0 || typesols[i] >= 4) {
-        cerr << " Error reading BBFile the type solution " << i + 1 << " is " << typesols[i] + 1
-             << " is not in [1..4] " << endl;
+        cerr << " Error reading BBFile the type solution " << i + 1 << " is " << typesols[i] + 1 << " is not in [1..4] " << endl;
         frbb.ShowIoErr(998);
         nbsol = 0;
         lsol = 0;
@@ -102,20 +99,15 @@ namespace bamg {
     }
     frbb >> lsol >> typesollu;
     if (typesol != typesollu) {
-      cerr << " incorrect type of solution (read) " << typesollu << " != (wanted) " << typesol
-           << endl;
+      cerr << " incorrect type of solution (read) " << typesollu << " != (wanted) " << typesol << endl;
       cerr << "  or       dim  of solution (read) " << dimlu << " != (wanted) " << dim << endl;
       frbb.ShowIoErr(999);
       nbsol = 0;
       lsol = 0;
     } else {
-      if (verbosity > 5)
-        cout << "     read BB file " << file << "  with nbsol " << nbsol
-             << " total nb of field = " << n << endl;
+      if (verbosity > 5) cout << "     read BB file " << file << "  with nbsol " << nbsol << " total nb of field = " << n << endl;
       if (verbosity > 9)
-        for (i = 0; i < nbsol; i++)
-          cout << "      the type of solution " << i + 1 << " is " << sizeoftype[typesols[i]]
-               << " and  the number of sub-field are " << sizeoftype[typesols[i]] << endl;
+        for (i = 0; i < nbsol; i++) cout << "      the type of solution " << i + 1 << " is " << sizeoftype[typesols[i]] << " and  the number of sub-field are " << sizeoftype[typesols[i]] << endl;
       sol = new double[lsol * n];
       double *s = sol;
       for (i = 0; i < lsol; i++)
@@ -129,9 +121,8 @@ namespace bamg {
   void MeshIstream::ShowIoErr(int s) {
     LineError = 1;
     if (CurrentFile) cerr << " In  file " << CurrentFile;
-    cerr << ", Erreur Lecture " << s << ", good=" << (s & ios::goodbit)
-         << ", bad=" << (s & ios::badbit) << ", fail=" << (s & ios::failbit)
-         << ", eof=" << (s & ios::eofbit) << " Line " << LineNumber << endl;
+    cerr << ", Erreur Lecture " << s << ", good=" << (s & ios::goodbit) << ", bad=" << (s & ios::badbit) << ", fail=" << (s & ios::failbit) << ", eof=" << (s & ios::eofbit) << " Line " << LineNumber
+         << endl;
     if (!in.eof( )) {
       in.clear(ios::goodbit);
       int i = 0;
@@ -155,8 +146,7 @@ namespace bamg {
       while (*ss && c == *ss && in.get(c)) ss++;
 
     if (*ss) {    // no
-      if (verbosity > 9)
-        cout << "IsString: not " << s << " " << n << "  putback " << ss - s << " :" << c;
+      if (verbosity > 9) cout << "IsString: not " << s << " " << n << "  putback " << ss - s << " :" << c;
       if (in.good( )) in.putback(c), ss--;
       while (ss - s > 0) {
         cout << *ss;
@@ -201,8 +191,7 @@ namespace bamg {
     // save the last record
     if (l == 0) {    // l rec no set --
       l = where( );
-      if (verbosity > 9)
-        cout << " size of last record  = " << l << " n = " << nb_rec << " i= " << i << endl;
+      if (verbosity > 9) cout << " size of last record  = " << l << " n = " << nb_rec << " i= " << i << endl;
       if (!f->good( )) Error(3);
       f->seekp(i - sizeof(long));
       if (!f->good( )) Error(3);
@@ -217,8 +206,7 @@ namespace bamg {
     if (!f->good( )) Error(3);
 
     if (f && to_close) {
-      if (verbosity > 9)
-        cout << "delete OFortranUnFormattedFile " << file_name << " @end  = " << n << endl;
+      if (verbosity > 9) cout << "delete OFortranUnFormattedFile " << file_name << " @end  = " << n << endl;
       delete f;
     }
     f = 0;
@@ -226,8 +214,7 @@ namespace bamg {
 
   IFortranUnFormattedFile::~IFortranUnFormattedFile( ) {
     if (f && to_close) {
-      if (verbosity > 9)
-        cout << " delete IFortranUnFormattedFile" << file_name << "  @end = " << n << endl;
+      if (verbosity > 9) cout << " delete IFortranUnFormattedFile" << file_name << "  @end = " << n << endl;
       delete f;
     }
     f = 0;
@@ -241,9 +228,7 @@ namespace bamg {
     if (!f->good( )) Error(3);
     i = j = n + sizeof(l);
     n += l + sizeof(l);    // end
-    if (verbosity > 9)
-      cout << " Read  rec end =" << n << " l=  " << l << " current= " << j << " begin= " << i
-           << endl;
+    if (verbosity > 9) cout << " Read  rec end =" << n << " l=  " << l << " current= " << j << " begin= " << i << endl;
     return l;
   }
 
@@ -259,8 +244,7 @@ namespace bamg {
     if (n >= 0) {
       if (l == 0) {    // l rec no set --
         l = where( );
-        if (verbosity > 9)
-          cout << " set len  of rec  " << nb_rec << " = " << l << " @ " << i - sizeof(long) << endl;
+        if (verbosity > 9) cout << " set len  of rec  " << nb_rec << " = " << l << " @ " << i - sizeof(long) << endl;
 
         f->seekp(i - sizeof(long));
         f->write((char *)&l, sizeof(l));
@@ -281,9 +265,7 @@ namespace bamg {
     j = n;
     i = n;
     n += l;
-    if (verbosity > 9)
-      cout << " Write rec end =" << n << " l=  " << l << " current= " << j << " begin= " << i
-           << endl;
+    if (verbosity > 9) cout << " Write rec end =" << n << " l=  " << l << " current= " << j << " begin= " << i << endl;
     return l;
   }
   void OFortranUnFormattedFile::Error(int err) {
@@ -299,8 +281,7 @@ namespace bamg {
     else
       cerr << " unknown err " << err;
 
-    cerr << " Record number = " << nb_rec << endl
-         << " read position  in file " << j << " < " << n << " =  end on record " << endl;
+    cerr << " Record number = " << nb_rec << endl << " read position  in file " << j << " < " << n << " =  end on record " << endl;
     cerr << " position in the record = " << where( ) << " length of record = " << l << endl;
     cerr << " file = " << file_name << endl;
     MeshError(900);
@@ -319,8 +300,7 @@ namespace bamg {
     else
       cerr << " unknown err " << err;
 
-    cerr << " Record number = " << nb_rec << endl
-         << " read position  in file " << j << " < " << n << " =  end on record " << endl;
+    cerr << " Record number = " << nb_rec << endl << " read position  in file " << j << " < " << n << " =  end on record " << endl;
     cerr << " position in the record = " << where( ) << " length of record = " << l << endl;
     cerr << " file = " << file_name << endl;
     MeshError(900);
